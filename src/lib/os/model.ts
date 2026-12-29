@@ -2,7 +2,16 @@
 
 /** Topics live in the database: whoever runs the forum adds them from the administration page. */
 export type Topic = string;
-export type TopicEntry = Readonly<{ id: Topic; nome: string; icona: string; colore: string; diBase: boolean }>;
+export type TopicEntry = Readonly<{ id: Topic; nome: string; icona: string; colore: string; diBase: boolean; gruppo: TopicGroup; descrizione: string | null }>;
+/** A category says what someone brings (an investigation, a study), a topic what it is about. A discussion has from one to `MAX_TOPICS`, of either kind. */
+export const TOPIC_GROUPS = { categoria: "Categorie", argomento: "Argomenti" } as const;
+export type TopicGroup = keyof typeof TOPIC_GROUPS;
+export const MAX_TOPICS = 5;
+/** The one that says most about where a discussion belongs: what it is about, before what it is. */
+export const mainTopic = (ids: readonly Topic[], topics: readonly TopicEntry[]): TopicEntry | undefined => {
+  const own = topics.filter(({ id }) => ids.includes(id));
+  return own.find(({ gruppo }) => gruppo === "argomento") ?? own[0];
+};
 
 export const SORTS = { evidenza: "In evidenza", nuove: "Nuove", votate: "Popolari" } as const;
 export type Sort = keyof typeof SORTS;
@@ -17,8 +26,8 @@ export const RULES = [
   ["Niente propaganda", "Né per partiti, né per candidati."],
   ["Niente insulti", "Si criticano le idee, non le persone. Niente odio o minacce."],
   ["Niente dati personali", "Indirizzi, telefoni, documenti, referti: nemmeno i tuoi."],
-  ["Resta in tema", "Si parla di servizi pubblici e di come farli funzionare meglio."],
-  ["Cita la fonte", "Se scrivi un dato, metti il link."],
+  ["Resta in tema", "Si parla di spesa pubblica, di servizi pubblici e di come farli funzionare meglio."],
+  ["Cita la fonte", "Se scrivi un dato, metti il link. Se segnali un caso, racconta i fatti e metti il link ai documenti pubblici. Niente accuse senza prove."],
   ["Un solo account a persona", "Votare i propri testi con un secondo account è barare."],
 ] as const;
 
@@ -49,7 +58,8 @@ export type Discussion = Readonly<{
   id: number;
   titolo: string;
   testo: string;
-  argomento: Topic;
+  /** Categories first. */
+  argomenti: readonly Topic[];
   stato: "in_attesa" | "pubblica" | "non_approvata" | "rimossa" | "eliminata";
   origine: "os" | "github";
   motivo: string | null;
@@ -142,7 +152,7 @@ export type Draft = Readonly<{
   agente: string;
   creata: string;
   titolo: string | null;
-  argomento: Topic | null;
+  argomenti: readonly Topic[] | null;
   testo: string;
   discussione: number | null;
   commento: number | null;

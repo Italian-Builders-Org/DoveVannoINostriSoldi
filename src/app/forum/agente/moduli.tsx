@@ -62,7 +62,7 @@ export function DraftForm({ draft }: { draft: Draft }) {
         {draft.rispondeA && <p className={s.excerpt}>Risponde a: {draft.rispondeA}</p>}
         {draft.tipo === "discussione" && <>
           <Field name="titolo" label="Titolo" max={140} defaultValue={draft.titolo ?? ""} state={state} />
-          <TopicChoice defaultValue={draft.argomento ?? ""} state={state} />
+          <TopicChoice defaultValue={draft.argomenti ?? []} state={state} />
         </>}
         <Area name="testo" label={draft.tipo === "issue" ? "Cosa c'è da fare?" : "Testo"} rows={draft.tipo === "discussione" ? 8 : 4} max={MAX[draft.tipo]} defaultValue={draft.testo} state={state} />
         <ErrorText state={state} />

@@ -40,25 +40,42 @@ export function rankSimilar<T extends Readonly<{ id: number; voti: number }>>(li
 }
 
 type SitePage = readonly [href: string, label: string];
-/** Data of the site on the seven topics everyone starts with. */
+/** Data of the site on the categories and topics everyone starts with. */
 export const SITE_PAGES: Readonly<Record<string, readonly SitePage[]>> = {
   servizi: [["/enti", "Registro enti"], ["/personale-pa/conto-annuale", "Personale pubblico"], ["/trasparenza", "Trasparenza"]],
   salute: [["/spese/sanita", "Spesa sanitaria"], ["/spese/sanita/dispositivi", "Dispositivi medici"], ["/spese/invalidita", "Invalidità INPS"]],
   trasporti: [["/mobilita", "Mobilità"], ["/mappe/mobilita", "Mappa della mobilità"], ["/opere", "Opere pubbliche"]],
-  soldi: [["/spese/panoramica", "Spesa pubblica"], ["/manovra/2027", "Manovra 2027"], ["/appalti", "Appalti"]],
+  soldi: [["/spese/panoramica", "Spesa pubblica"], ["/manovra/2027", "Manovra 2027"], ["/debito", "Debito pubblico"]],
+  appalti: [["/appalti", "Appalti"], ["/appalti/senza-gara", "Appalti senza gara"], ["/appalti/affidamenti-diretti", "Affidamenti diretti"]],
+  consulenze: [["/incarichi", "Incarichi"], ["/spese/consulenze", "Consulenze ministeriali"], ["/incarichi/consulenze-legali", "Consulenze legali"]],
   scuola: [["/istruzione", "Atlante della scuola"], ["/istruzione/universita-ricerca", "Università e ricerca"], ["/pnrr/studentati", "Studentati"]],
   ai: [["/assistente", "Assistente del sito"], ["/mcp", "Collega la tua AI ai dati"]],
   sito: [["/dati", "Catalogo dati"], ["/fonti", "Fonti"], ["/metodologia", "Metodo"]],
+  segnalazioni: [["/controlli/segnalazioni", "Casi da spiegare"], ["/controlli/radar-anomalie", "Radar anomalie"], ["/trasparenza/documenti-mancanti", "Documenti mancanti"]],
+  inchieste: [["/esplora", "Esplora relazioni"], ["/corte-dei-conti", "Delibere Corte dei conti"], ["/appalti/fornitori", "Fornitori"]],
+  "analisi-dati": [["/dati", "Catalogo dati"], ["/esplora/serie", "Confronta serie"], ["/assistente", "Assistente"]],
+  studi: [["/studi", "Studi di DVNS"], ["/fonti", "Fonti"]],
+  riforme: [["/manovra/2027/cosa-cambia", "Cosa cambia con la manovra"], ["/governi", "Pagella dei governi"], ["/simulatori", "Simulatori"]],
 };
+/** For a discussion in more than one topic: the first page of each, then the second, without repeating any. */
+export function sitePages(topics: readonly string[], max = 4): SitePage[] {
+  const lists = topics.map((id) => SITE_PAGES[id] ?? []);
+  const found = new Map<string, SitePage>();
+  for (let place = 0; place < 3; place += 1) for (const list of lists) if (list[place]) found.set(list[place][0], list[place]);
+  return [...found.values()].slice(0, max);
+}
 
 /** The other way round: from a page of the site to the topic where people discuss it. The most precise path comes first. */
 const PLACES: readonly (readonly [path: string, id: string, name: string])[] = [
   ["/spese/sanita", "salute", "Salute"], ["/spese/invalidita", "salute", "Salute"],
   ["/pnrr/studentati", "scuola", "Scuola"], ["/coesione/asili", "scuola", "Scuola"], ["/istruzione", "scuola", "Scuola"],
   ["/mobilita", "trasporti", "Trasporti"], ["/opere", "trasporti", "Trasporti"],
+  ["/appalti", "appalti", "Appalti"],
+  ["/incarichi", "consulenze", "Consulenze"], ["/spese/consulenze", "consulenze", "Consulenze"], ["/pnrr/incarichi", "consulenze", "Consulenze"],
+  ["/controlli", "segnalazioni", "Segnalazioni"], ["/corte-dei-conti", "segnalazioni", "Segnalazioni"], ["/studi", "studi", "Studi"], ["/esplora", "analisi-dati", "Analisi dati"], ["/confronti", "analisi-dati", "Analisi dati"],
   ["/enti", "servizi", "Uffici e servizi"], ["/personale-pa", "servizi", "Uffici e servizi"], ["/trasparenza", "servizi", "Uffici e servizi"],
   ["/dati", "sito", "Sito e dati"], ["/fonti", "sito", "Sito e dati"], ["/metodologia", "sito", "Sito e dati"], ["/mcp", "ai", "Intelligenza artificiale"],
-  ...["/spese", "/entrate", "/debito", "/manovra", "/appalti", "/stato", "/pnrr", "/coesione"].map((path) => [path, "soldi", "Soldi pubblici"] as const),
+  ...["/spese", "/entrate", "/debito", "/manovra", "/stato", "/pnrr", "/coesione"].map((path) => [path, "soldi", "Soldi pubblici"] as const),
 ];
 export function topicOfPage(pathname: string): Readonly<{ id: string; name: string }> | null {
   const place = PLACES.find(([path]) => pathname === path || pathname.startsWith(`${path}/`));

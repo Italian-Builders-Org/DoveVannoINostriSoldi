@@ -14,5 +14,5 @@ export default async function NewDiscussionPage({ searchParams }: { searchParams
   if (viewer.stato !== "attivo") redirect("/forum");
   const wanted = (await searchParams).argomento;
   const topic = (await topicList()).find(({ id }) => id === wanted)?.id;
-  return <div className={s.page}><h1>Nuova discussione</h1><DiscussionForm topic={topic} /></div>;
+  return <div className={s.page}><h1>Nuova discussione</h1><DiscussionForm topics={topic ? [topic] : []} /></div>;
 }

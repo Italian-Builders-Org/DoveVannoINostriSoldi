@@ -10,7 +10,7 @@ import { osOrigin } from "@/lib/os/outside";
 import { OS_TAG } from "@/lib/os/public";
 import { currentSession } from "@/lib/os/session";
 import { OsRefusal, store } from "@/lib/os/store";
-import { check, commentSchema, discussionSchema, fields, issueRequestSchema, targetSchema } from "@/lib/os/validation";
+import { check, commentSchema, discussionFields, discussionSchema, fields, issueRequestSchema, targetSchema } from "@/lib/os/validation";
 import type { FormState } from "../azioni";
 
 const BROKEN = "Si è verificato un errore. Riprova tra qualche minuto.";
@@ -60,7 +60,7 @@ export async function decidiBozza(_state: FormState, form: FormData): Promise<Fo
       await store.discardDraft(await currentSession(), id);
     } else {
       // The kind only picks which rules to check: the database uses the one it kept.
-      const entry = input.tipo === "discussione" ? check(discussionSchema, input)
+      const entry = input.tipo === "discussione" ? check(discussionSchema, discussionFields(form))
         : input.tipo === "commento" ? check(commentSchema, { discussione: 1, padre: "", testo: input.testo })
         : check(issueRequestSchema, { id: 1, cosa: input.testo });
       if (!entry.ok) return { error: entry.message, field: entry.field === "cosa" ? "testo" : entry.field };

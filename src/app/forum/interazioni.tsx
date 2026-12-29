@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { createContext, useActionState, useContext, useEffect, useId, useRef, useState, useSyncExternalStore, useTransition, type FormEvent, type ReactNode } from "react";
+import { createContext, Fragment, useActionState, useContext, useEffect, useId, useRef, useState, useSyncExternalStore, useTransition, type FormEvent, type ReactNode } from "react";
 import { accessPath } from "@/lib/os/access";
 import { DOTS, signPath, topicIconPath, type Sign } from "@/lib/os/icons";
-import { REPORT_REASONS, type Target, type Topic, type TopicEntry, type VoteValue } from "@/lib/os/model";
+import { MAX_TOPICS, REPORT_REASONS, TOPIC_GROUPS, type Target, type Topic, type TopicEntry, type TopicGroup, type VoteValue } from "@/lib/os/model";
 import { PICTURE_MAX_BYTES } from "@/lib/os/jpeg-limit";
 import { NEWSLETTER_URL, PUBLIC_SITE_URL } from "@/lib/site";
 import { getTheme, setTheme, subscribeToTheme } from "@/lib/theme";
@@ -20,17 +20,47 @@ export const Icon = ({ sign }: { sign: Sign | "dots" }) => <svg className={s.ico
 const Topics = createContext<readonly TopicEntry[]>([]);
 export const TopicsProvider = ({ topics, children }: { topics: readonly TopicEntry[]; children: ReactNode }) => <Topics value={topics}>{children}</Topics>;
 
-export const Tile = ({ icon, color }: { icon: string; color: string }) => <svg className={s.tile} style={{ background: color }} viewBox="0 0 109 109" aria-hidden="true"><path d={topicIconPath(icon)} /></svg>;
+/** A topic is a dark drawing on its colour, a category the other way round. */
+export const Tile = ({ icon, color, group = "argomento" }: { icon: string; color: string; group?: TopicGroup }) => <svg className={s.tile} style={group === "categoria" ? { background: "#0b0c0c", color } : { background: color }} viewBox="0 0 109 109" aria-hidden="true"><path d={topicIconPath(icon)} /></svg>;
 
-export function TopicName({ topic }: { topic: Topic }) {
-  const entry = useContext(Topics).find(({ id }) => id === topic);
-  if (!entry) return null;
-  return <Link className={s.topic} href={`/forum?argomento=${entry.id}`} prefetch={false}><Tile icon={entry.icona} color={entry.colore} />{entry.nome}</Link>;
+/** `except`: the one of the page people are already on. `max`: how many before "+2". */
+export function TopicNames({ ids, except = null, max = MAX_TOPICS }: { ids: readonly Topic[]; except?: Topic | null; max?: number }) {
+  const topics = useContext(Topics);
+  const shown = ids.flatMap((id) => id === except ? [] : topics.filter((topic) => topic.id === id));
+  if (shown.length === 0) return null;
+  return <div className={s.topics}>
+    {shown.slice(0, max).map(({ id, nome, icona, colore, gruppo }) => <Link key={id} className={s.topic} href={`/forum?argomento=${id}`} prefetch={false}><Tile icon={icona} color={colore} group={gruppo} />{nome}</Link>)}
+    {max < shown.length && <span title={shown.slice(max).map(({ nome }) => nome).join(", ")}>+{shown.length - max}<span className={s.hidden}> tra categorie e argomenti</span></span>}
+  </div>;
 }
 
-export function TopicChoice({ state, defaultValue }: { state: FormState; defaultValue?: string }) {
-  const options = Object.fromEntries(useContext(Topics).map(({ id, nome }) => [id, nome]));
-  return <Choice name="argomento" label="Argomento" options={options} first="Scegli" defaultValue={defaultValue} state={state} />;
+const QUESTIONS = { categoria: "Che cosa proponi?", argomento: "Di che cosa parla?" } as const;
+
+/** One or more, of either kind. */
+export function TopicChoice({ state, defaultValue = [] }: { state: FormState; defaultValue?: readonly Topic[] }) {
+  const topics = useContext(Topics);
+  const [chosen, setChosen] = useState(defaultValue);
+  const hint = useId();
+  const full = chosen.length >= MAX_TOPICS;
+  return (
+    <div className={s.stack}>
+      {(Object.keys(QUESTIONS) as TopicGroup[]).map((group) => (
+        <fieldset key={group} className={s.picks} data-group={group} aria-describedby={hint}>
+          <legend className={s.label}>{QUESTIONS[group]}</legend>
+          {topics.filter(({ gruppo }) => gruppo === group).map(({ id, nome, icona, colore, descrizione }) => (
+            <label key={id} className={s.pick}>
+              <input type="checkbox" name="argomenti" value={id} checked={chosen.includes(id)} disabled={full && !chosen.includes(id)}
+                aria-invalid={state.error && state.field === "argomenti" ? true : undefined}
+                onChange={(event) => setChosen(event.target.checked ? [...chosen, id] : chosen.filter((one) => one !== id))} />
+              <Tile icon={icona} color={colore} group={group} />
+              <span>{nome}{descrizione && <small>{descrizione}</small>}</span>
+            </label>
+          ))}
+        </fieldset>
+      ))}
+      <p id={hint} className={s.hint} role="status">{full ? `Hai scelto ${MAX_TOPICS} voci, il massimo.` : `Puoi sceglierne più di una, fino a ${MAX_TOPICS} in tutto.`}</p>
+    </div>
+  );
 }
 
 export function NavLink({ href, label, children }: { href: string; label: string; children: ReactNode }) {
@@ -76,10 +106,15 @@ export function Places({ member, waiting }: { member: boolean; waiting: number |
         {waiting !== null && place("/forum/amministrazione", <Icon sign="desk" />, "Amministrazione", pathname === "/forum/amministrazione",
           waiting > 0 && <span className={s.count}>{waiting}<span className={s.hidden}> da decidere</span></span>)}
       </ul>
-      <h2>Argomenti</h2>
-      <ul>
-        {topics.map(({ id, nome, icona, colore }) => place(`/forum?argomento=${id}`, <Tile icon={icona} color={colore} />, nome, list && topic === id))}
-      </ul>
+      {(Object.keys(TOPIC_GROUPS) as TopicGroup[]).map((group) => (
+        <Fragment key={group}>
+          <h2>{TOPIC_GROUPS[group]}</h2>
+          <ul>
+            {topics.filter(({ gruppo }) => gruppo === group).map(({ id, nome, icona, colore }) =>
+              place(`/forum?argomento=${id}`, <Tile icon={icona} color={colore} group={group} />, nome, list && topic === id))}
+          </ul>
+        </Fragment>
+      ))}
       <ul className={s.apart}>{place("/forum/app", <Icon sign="install" />, "App e notifiche", pathname === "/forum/app")}</ul>
       <h2>Il progetto</h2>
       <div className={s.project}><ProjectLinks /></div>
@@ -92,10 +127,10 @@ export function TopicStrip({ current }: { current: Topic | null }) {
   const here = useRef<HTMLAnchorElement>(null);
   useEffect(() => { here.current?.scrollIntoView({ block: "nearest", inline: "center" }); }, [current]);
   return (
-    <nav className={`${s.strip} ${s.narrow}`} aria-label="Argomenti">
-      {useContext(Topics).map(({ id, nome, icona, colore }) => (
+    <nav className={`${s.strip} ${s.narrow}`} aria-label="Categorie e argomenti">
+      {useContext(Topics).map(({ id, nome, icona, colore, gruppo }) => (
         <Link key={id} ref={id === current ? here : undefined} href={`/forum?argomento=${id}`} prefetch={false} aria-current={id === current ? "true" : undefined}>
-          <Tile icon={icona} color={colore} />{nome}
+          <Tile icon={icona} color={colore} group={gruppo} />{nome}
         </Link>
       ))}
     </nav>
@@ -209,12 +244,12 @@ export function Area({ defaultValue, rows, ...rest }: FieldProps & { defaultValu
   const { id, props } = useField(rest);
   return <div><Label id={id} label={rest.label} hint={rest.hint} /><textarea {...props} maxLength={rest.max} rows={rows ?? 5} defaultValue={defaultValue} /></div>;
 }
-export function Choice({ options, first, defaultValue = "", ...rest }: FieldProps & { options: Readonly<Record<string, string>>; first: string; defaultValue?: string }) {
+export function Choice({ options, first, defaultValue = "", ...rest }: FieldProps & { options: Readonly<Record<string, string>>; first?: string; defaultValue?: string }) {
   const { id, props } = useField(rest);
   return (
     <div>
       <Label id={id} label={rest.label} hint={rest.hint} />
-      <select {...props} defaultValue={defaultValue}><option value="">{first}</option>{Object.entries(options).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>
+      <select {...props} defaultValue={defaultValue}>{first && <option value="">{first}</option>}{Object.entries(options).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import type { Topic, TopicEntry } from "@/lib/os/model";
+import { MAX_TOPICS, type Topic, type TopicEntry } from "@/lib/os/model";
 
 /**
  * What DVNS Forum writes on GitHub and what it reads from there. Pure functions:
@@ -71,16 +71,21 @@ const TOPIC_WORDS: readonly (readonly [Topic, RegExp])[] = [
   ["trasporti", /\b(?:trasport|mobilit|infrastruttur|ferrov|autobus|strad|aeroport)/iu],
   ["scuola", /\b(?:scuol|universit|istruzion|student|studentat)/iu],
   ["ai", /\b(?:intelligenza artificiale|assistente|ai\b|mcp\b)/iu],
+  ["appalti", /\b(?:appalt|gar[ae]\b|band[oi]\b|cig\b|consip|mepa\b|affidament)/iu],
+  ["consulenze", /\b(?:consulen|incaric)/iu],
   ["servizi", /\b(?:tribunal|giustizia|sportell|foia\b|accesso civico|uffici|anagraf|scheda ente)/iu],
   ["sito", /\b(?:ui\b|ux\b|bug|sito|pagina|grafic|mobile|build|ci\b|api\b|github|issue|pr\b|vercel|supabase|performance)/iu],
-  ["soldi", /\b(?:spes|bilanci|manovra|appalt|pnrr|fondi|debito|tass|impost|fisc|contribut|pension|stipend|cost)/iu],
+  ["soldi", /\b(?:spes|bilanci|manovra|pnrr|fondi|debito|tass|impost|fisc|contribut|pension|stipend|cost)/iu],
 ];
-/** Issues have no topic: a label with the name of one, or a guess from labels and title. */
-export function topicOf(title: string, labels: readonly string[], topics: readonly Pick<TopicEntry, "id" | "nome">[]): Topic {
-  const named = topics.find(({ nome }) => labels.some((label) => label.trim().toLowerCase() === nome.toLowerCase()));
-  if (named) return named.id;
+/** Issues have no topics: the labels with the name of one, or a guess from labels and title. */
+export function topicsOf(title: string, labels: readonly string[], topics: readonly Pick<TopicEntry, "id" | "nome">[]): Topic[] {
+  const names = new Set(labels.map((label) => label.trim().toLowerCase()));
+  const named = topics.filter(({ nome }) => names.has(nome.toLowerCase())).map(({ id }) => id).slice(0, MAX_TOPICS);
+  if (named.length > 0) return named;
   const text = `${title} ${labels.join(" ")}`;
-  return TOPIC_WORDS.find(([, words]) => words.test(text))?.[0] ?? "sito";
+  // A guess is worth less than a label: two at most.
+  const guessed = TOPIC_WORDS.filter(([, words]) => words.test(text)).map(([id]) => id).slice(0, 2);
+  return guessed.length > 0 ? guessed : ["sito"];
 }
 
 export function validSignature(secret: string, body: string, header: string | null): boolean {

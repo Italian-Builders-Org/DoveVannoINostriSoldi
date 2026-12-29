@@ -168,7 +168,7 @@ function Similar({ title }: { title: string }) {
   );
 }
 
-export function DiscussionForm({ topic }: { topic?: string }) {
+export function DiscussionForm({ topics }: { topics: readonly string[] }) {
   const { state, pending, form } = useOsForm(proponi);
   const [title, setTitle] = useState("");
   return (
@@ -177,8 +177,8 @@ export function DiscussionForm({ topic }: { topic?: string }) {
         <Field name="titolo" label="Titolo" max={140} state={state} />
         <Similar title={title} />
       </div>
-      <TopicChoice state={state} defaultValue={topic} />
-      <Area name="testo" label="Testo" hint="Se citi un dato, metti il link alla fonte." rows={8} max={5_000} state={state} />
+      <TopicChoice state={state} defaultValue={topics} />
+      <Area name="testo" label="Testo" hint="Scrivi che cosa succede, dove e quando. Se citi un dato, metti il link alla fonte." rows={8} max={5_000} state={state} />
       <PictureField />
       <ErrorText state={state} />
       <div><button className={s.button} disabled={pending}>{pending ? "Invio…" : "Proponi"}</button></div>

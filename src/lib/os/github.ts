@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import { commentBody, issueBody, marker, readMarker, topicOf } from "@/lib/os/github-text";
+import { commentBody, issueBody, marker, readMarker, topicsOf } from "@/lib/os/github-text";
 import { discussionPath, picturePath } from "@/lib/os/model";
 import { osOrigin, outsideOrigin } from "@/lib/os/outside";
 import { topicList } from "@/lib/os/public";
@@ -162,7 +162,7 @@ export async function receiveIssue(issue: Issue, secret: string, picked = false)
   const body = issue.body ?? "";
   return store.issueArrived({
     numero: issue.number, titolo: cut(issue.title.trim() || `Issue ${issue.number}`, 300), testo: cut(body, 69_000),
-    argomento: topicOf(issue.title, issue.labels, await topicList()), autore: issue.user.login, autoreId: issue.user.id,
+    argomenti: topicsOf(issue.title, issue.labels, await topicList()), autore: issue.user.login, autoreId: issue.user.id,
     aperta: issue.state !== "closed", creata: issue.created_at, nostra: readMarker(secret, "d", body), scelta: picked,
   });
 }

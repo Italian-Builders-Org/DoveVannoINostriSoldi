@@ -3,13 +3,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { accessPath } from "@/lib/os/access";
-import { commentTree, discussionPath, plural, type Author } from "@/lib/os/model";
+import { commentTree, discussionPath, mainTopic, plural, type Author } from "@/lib/os/model";
 import { topicList, visitorDiscussion, visitorList } from "@/lib/os/public";
 import { readAccess } from "@/lib/os/session";
 import { store } from "@/lib/os/store";
 import { REPO_URL } from "@/lib/site";
 import { People, WithSide } from "../../colonna";
-import { CommentForm } from "../../interazioni";
+import { CommentForm, TopicNames } from "../../interazioni";
 import { Markdown, wordsWith } from "../../markdown";
 import { canTakePart, CommentTree, OnGitHubNote, DiscussionActions, Figure, Meta, SiteData, Titles } from "../../pezzi";
 import s from "../../forum.module.css";
@@ -38,17 +38,18 @@ export default async function DiscussionPage({ params, searchParams }: Props) {
   const open = item.stato === "pubblica";
   const live = open || item.stato === "in_attesa";
   const member = canTakePart(viewer);
-  const [topics, sameTopic] = await Promise.all([topicList(), visitorList("evidenza", item.argomento, 1)]);
-  const topic = topics.find(({ id }) => id === item.argomento);
-  const more = sameTopic.filter(({ id }) => id !== item.id).slice(0, 4);
+  // One list only, however many topics it has: each is one more read for every visit.
+  const topic = mainTopic(item.argomenti, await topicList());
+  const more = (topic ? await visitorList("evidenza", topic.id, 1) : []).filter(({ id }) => id !== item.id).slice(0, 4);
   // Whoever opened it first, then in the order they wrote.
   const people = [...new Map([item.autore, ...item.elenco.map((comment) => comment.autore)].filter((one): one is Author => one !== null).map((one) => [one.nome, one])).values()];
   const words = wordsWith(people.map(({ nome }) => nome));
   return (
     <WithSide seen={[item.id, ...more.map(({ id }) => id)]} first={<People people={people} />}><article className={s.stackWide}>
       <div className={s.stack}>
-        <Meta item={item} now={now} />
+        <TopicNames ids={item.argomenti} />
         <h1>{item.titolo}</h1>
+        <Meta item={item} now={now} />
         <div className={`${s.prose} ${s.lead}`}><Markdown source={item.testo} words={words} github={item.origine === "github"} /></div>
         <Figure picture={item.immagine} first />
         {item.motivo && <p className={s.box}><span><strong>Motivo:</strong> {item.motivo}</span></p>}
@@ -75,13 +76,13 @@ export default async function DiscussionPage({ params, searchParams }: Props) {
         </section>
       )}
       <footer className={s.stack}>
-        {more.length > 0 && (
+        {topic && more.length > 0 && (
           <section className={s.side}>
-            <div className={s.between}><h2>Altre su {topic?.nome ?? "questo argomento"}</h2><Link className={s.plain} href={`/forum?argomento=${item.argomento}`} prefetch={false}>Vedi tutte</Link></div>
+            <div className={s.between}><h2>Altre su {topic.nome}</h2><Link className={s.plain} href={`/forum?argomento=${topic.id}`} prefetch={false}>Vedi tutte</Link></div>
             <Titles items={more} now={now} topics={false} />
           </section>
         )}
-        <SiteData topic={topic} />
+        <SiteData topics={item.argomenti} />
       </footer>
     </article></WithSide>
   );

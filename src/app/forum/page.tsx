@@ -42,15 +42,16 @@ export default async function DiscussionsPage({ searchParams }: { searchParams: 
     // The first ones are on the screen together with the column on the right.
     <WithSide seen={items.slice(0, 6).map(({ id }) => id)}>
       {topic && !search && <TopicStrip current={topic} />}
-      {welcome ? <Welcome /> : <h1 className={filtered ? s.listTitle : s.hidden}>{entry && !search && <Tile icon={entry.icona} color={entry.colore} />}{search ? `«${search}»` : entry?.nome ?? "Discussioni"}</h1>}
-      {!search && <SiteData topic={entry} />}
+      {welcome ? <Welcome /> : <h1 className={filtered ? s.listTitle : s.hidden}>{entry && !search && <Tile icon={entry.icona} color={entry.colore} group={entry.gruppo} />}{search ? `«${search}»` : entry?.nome ?? "Discussioni"}</h1>}
+      {entry?.descrizione && !search && <p className={s.listNote}>{entry.descrizione}</p>}
+      {entry && !search && <SiteData topics={[entry.id]} />}
       {!topic && !search && <TopicStrip current={null} />}
       {member && !search && <Compose viewer={viewer!} topic={topic} />}
       {/* On large screens the menu on the left has the same choices, except inside a topic or a search. */}
       <nav className={filtered ? s.tabs : `${s.tabs} ${s.narrow}`} aria-label="Ordina">
         {(Object.keys(SORTS) as Sort[]).map((value) => <Link key={value} href={link({ ordine: value })} aria-current={value === sort ? "true" : undefined} prefetch={false}>{SORTS[value]}</Link>)}
       </nav>
-      <DiscussionList items={items} viewer={viewer} now={new Date().getTime()} topics={!topic} empty={<>
+      <DiscussionList items={items} viewer={viewer} now={new Date().getTime()} topic={topic} empty={<>
         <p>{filtered ? "Nessuna discussione trovata." : "Ancora nessuna discussione."}</p>
         <div className={s.buttons}>
           {member && <Link className={s.button} href={topic ? `/forum/nuova?argomento=${topic}` : "/forum/nuova"} prefetch={false}><Icon sign="plus" />Apri la prima</Link>}

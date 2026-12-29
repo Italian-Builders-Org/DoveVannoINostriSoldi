@@ -3,7 +3,7 @@ import { z } from "zod";
 import { normalizeUserText } from "@/lib/report/contract";
 import { isAvatar } from "@/lib/os/avatar";
 import { TOPIC_COLORS, TOPIC_ICONS } from "@/lib/os/icons";
-import { REPORT_REASONS } from "@/lib/os/model";
+import { MAX_TOPICS, REPORT_REASONS, TOPIC_GROUPS } from "@/lib/os/model";
 import { REPO_URL } from "@/lib/site";
 
 const text = (min: number, max: number, message: string) =>
@@ -69,10 +69,13 @@ export const codeSchema = z.object({
     .pipe(z.string().regex(/^\d{6}$/u, "Il codice ha sei cifre.")),
 });
 
+const ONE_TOPIC = "Scegli almeno una categoria o un argomento.";
+const MANY_TOPICS = `Puoi scegliere al massimo ${MAX_TOPICS} tra categorie e argomenti.`;
 export const discussionSchema = z.object({
   titolo: line(10, 140, "Il titolo deve avere da 10 a 140 caratteri."),
   // Whether it still exists is up to the database.
-  argomento: z.string({ error: "Scegli un argomento." }).regex(/^[a-z0-9-]{1,40}$/u, "Scegli un argomento."),
+  argomenti: z.array(z.string().regex(/^[a-z0-9-]{1,40}$/u, ONE_TOPIC), { error: ONE_TOPIC }).max(30, MANY_TOPICS).transform((ids) => [...new Set(ids)])
+    .pipe(z.array(z.string()).min(1, ONE_TOPIC).max(MAX_TOPICS, MANY_TOPICS)),
   testo: text(20, 5_000, "Spiega di cosa vuoi parlare, da 20 a 5000 caratteri."),
 });
 export const commentSchema = z.object({
@@ -106,6 +109,8 @@ export const topicSchema = z.object({
   nome: line(2, 30, TOPIC_NAME),
   icona: z.enum(keys(TOPIC_ICONS), { error: "Scegli un'icona." }),
   colore: z.enum(keys(TOPIC_COLORS), { error: "Scegli un colore." }),
+  gruppo: z.enum(keys(TOPIC_GROUPS), { error: "Scegli se è una categoria o un argomento." }),
+  descrizione: orEmpty(line(5, 120, "La descrizione può avere da 5 a 120 caratteri.")),
 }).transform((topic) => ({ ...topic, id: topic.nome.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/gu, "-").replace(/^-|-$/gu, "") }))
   .refine((topic) => /^[a-z0-9-]{2,30}$/u.test(topic.id), { message: TOPIC_NAME, path: ["nome"] });
 /** The services of Chrome and Edge, Firefox, Safari and Windows. The site calls this address, so no other host is allowed. */
@@ -149,3 +154,5 @@ export function fields(form: FormData): Record<string, string> {
   for (const [key, value] of form) if (typeof value === "string") result[key] = value;
   return result;
 }
+/** Categories and topics are the only field with more than one value. */
+export const discussionFields = (form: FormData) => ({ ...fields(form), argomenti: form.getAll("argomenti") });

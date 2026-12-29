@@ -5,11 +5,11 @@ import { avatarLayers } from "@/lib/os/avatar";
 import { plainText } from "@/lib/os/github-text";
 import {
   discussionPath, picturePath, plural, profilePath, timeAgo,
-  type Author, type Comment, type CommentNode, type Discussion, type Picture, type TopicEntry, type Viewer,
+  type Author, type Comment, type CommentNode, type Discussion, type Picture, type Viewer,
 } from "@/lib/os/model";
-import { SITE_PAGES } from "@/lib/os/links";
+import { sitePages } from "@/lib/os/links";
 import { PUBLIC_SITE_URL, REPO_URL } from "@/lib/site";
-import { CommentForm, Fold, Icon, More, Save, Share, TopicName, Vote } from "./interazioni";
+import { CommentForm, Fold, Icon, More, Save, Share, TopicNames, Vote } from "./interazioni";
 import { Markdown } from "./markdown";
 import s from "./forum.module.css";
 
@@ -54,7 +54,6 @@ const OnGitHub = ({ item }: { item: Discussion }) => item.numero === null ? null
 export function Meta({ item, now }: { item: Discussion; now: number }) {
   return (
     <div className={s.meta}>
-      <TopicName topic={item.argomento} />
       <Byline author={item.autore} />
       <time dateTime={item.creata}>{timeAgo(item.creata, now)}</time>
       <State item={item} />
@@ -73,10 +72,10 @@ export function OnGitHubNote({ item }: { item: Discussion }) {
   return <p className={s.note}><Icon sign="issue" /><span>{text} <Link href="/forum/come-funziona" prefetch={false}>Come funziona</Link></span></p>;
 }
 
-/** From a topic to the data of the site about it. */
-export function SiteData({ topic }: { topic: TopicEntry | undefined }) {
-  const pages = topic && SITE_PAGES[topic.id];
-  if (!pages) return null;
+/** From the topics to the data of the site about them. */
+export function SiteData({ topics }: { topics: readonly string[] }) {
+  const pages = sitePages(topics);
+  if (pages.length === 0) return null;
   return (
     <p className={s.siteData}>
       <Icon sign="popular" /><span>I dati sul sito:</span>
@@ -101,7 +100,7 @@ export function Titles({ items, now, topics = true }: { items: readonly Discussi
       {items.map((item) => (
         <li key={item.id}>
           <div>
-            <div className={s.meta}>{topics && <TopicName topic={item.argomento} />}<time dateTime={item.creata}>{timeAgo(item.creata, now)}</time></div>
+            <div className={s.meta}>{topics && <TopicNames ids={item.argomenti.slice(0, 1)} />}<time dateTime={item.creata}>{timeAgo(item.creata, now)}</time></div>
             <Link href={discussionPath(item.id)} prefetch={false}>{item.titolo}</Link>
             <p className={s.meta}><span>{plural(item.voti, "voto", "voti")}</span><span>{plural(item.commenti, "commento", "commenti")}</span></p>
           </div>
@@ -115,18 +114,18 @@ export function Titles({ items, now, topics = true }: { items: readonly Discussi
 export const canTakePart = (viewer: Viewer | null) => viewer?.stato === "attivo";
 
 /** A discussion in the list: the whole box leads to it, the commands stay on top. */
-export function Post({ item, viewer, now, topics }: { item: Discussion; viewer: Viewer | null; now: number; topics: boolean }) {
+export function Post({ item, viewer, now, topic }: { item: Discussion; viewer: Viewer | null; now: number; topic: string | null }) {
   const text = plainText(item.testo).slice(0, 400);
   return (
     <li className={s.post}>
+      <TopicNames ids={item.argomenti} except={topic} max={3} />
+      <h2 className={s.postTitle}><Link href={discussionPath(item.id)} prefetch={false}>{item.titolo}</Link></h2>
       <div className={s.meta}>
-        {topics && <TopicName topic={item.argomento} />}
         <Byline author={item.autore} />
         <time dateTime={item.creata}>{timeAgo(item.creata, now)}</time>
         <State item={item} />
         <OnGitHub item={item} />
       </div>
-      <h2 className={s.postTitle}><Link href={discussionPath(item.id)} prefetch={false}>{item.titolo}</Link></h2>
       {text && <p className={s.excerpt}>{text}</p>}
       <Figure picture={item.immagine} />
       <div className={s.actions}>
@@ -139,10 +138,10 @@ export function Post({ item, viewer, now, topics }: { item: Discussion; viewer: 
   );
 }
 
-/** `topics`: false where every discussion has the same one. */
-export function DiscussionList({ items, viewer, now, empty, topics = true }: { items: readonly Discussion[]; viewer: Viewer | null; now: number; empty: ReactNode; topics?: boolean }) {
+/** `topic`: the one every discussion here has, which is not repeated. */
+export function DiscussionList({ items, viewer, now, empty, topic = null }: { items: readonly Discussion[]; viewer: Viewer | null; now: number; empty: ReactNode; topic?: string | null }) {
   if (items.length === 0) return <div className={s.empty}>{empty}</div>;
-  return <ul className={s.posts}>{items.map((item) => <Post key={item.id} item={item} viewer={viewer} now={now} topics={topics} />)}</ul>;
+  return <ul className={s.posts}>{items.map((item) => <Post key={item.id} item={item} viewer={viewer} now={now} topic={topic} />)}</ul>;
 }
 
 /** The same for every comment of a page. `author`: who opened the discussion. */

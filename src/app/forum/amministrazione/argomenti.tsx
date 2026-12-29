@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { TOPIC_COLORS, TOPIC_ICONS } from "@/lib/os/icons";
-import type { TopicEntry } from "@/lib/os/model";
+import { TOPIC_GROUPS, type TopicEntry, type TopicGroup } from "@/lib/os/model";
 import { creaArgomento, eliminaArgomento } from "../azioni";
-import { ErrorText, Field, Icon, Tile, TopicName, useOsForm } from "../interazioni";
+import { ErrorText, Field, Icon, Tile, TopicNames, useOsForm } from "../interazioni";
 import s from "../forum.module.css";
 
 const ICONS = Object.entries(TOPIC_ICONS);
@@ -28,13 +28,19 @@ function TopicFields({ onDone }: { onDone: (text: string) => void }) {
   // Neither is taken by the topics the forum starts with, so a new one stands out.
   const [icon, setIcon] = useState("casa");
   const [color, setColor] = useState("#d9c3a5");
+  const [group, setGroup] = useState<TopicGroup>("argomento");
   return (
     <form {...form} className={s.form}>
       <input type="hidden" name="icona" value={icon} />
       <input type="hidden" name="colore" value={color} />
-      <Field name="nome" label="Nuovo argomento" max={30} state={state} />
+      <input type="hidden" name="gruppo" value={group} />
+      <Field name="nome" label="Nuova voce" max={30} state={state} />
+      <Field name="descrizione" label="Descrizione" hint="Facoltativa. Compare quando si sceglie." max={120} state={state} />
+      <div className={s.tabs} role="group" aria-label="Gruppo">
+        {(Object.keys(TOPIC_GROUPS) as TopicGroup[]).map((value) => <button key={value} type="button" aria-pressed={group === value} onClick={() => setGroup(value)}>{TOPIC_GROUPS[value]}</button>)}
+      </div>
       <div className={s.swatches} role="group" aria-label="Icona">
-        {ICONS.map(([id, name]) => <button key={id} type="button" title={name} aria-label={name} aria-pressed={icon === id} onClick={() => setIcon(id)}><Tile icon={id} color={color} /></button>)}
+        {ICONS.map(([id, name]) => <button key={id} type="button" title={name} aria-label={name} aria-pressed={icon === id} onClick={() => setIcon(id)}><Tile icon={id} color={color} group={group} /></button>)}
       </div>
       <div className={s.swatches} role="group" aria-label="Colore">
         {COLORS.map(([value, name]) => <button key={value} type="button" title={name} aria-label={name} aria-pressed={color === value} onClick={() => setColor(value)}><span style={{ background: value }} /></button>)}
@@ -51,7 +57,7 @@ export function TopicRow({ topic }: { topic: TopicEntry }) {
     <li className={s.rowPlain}>
       <form {...form} className={s.between}>
         <input type="hidden" name="id" value={topic.id} />
-        <TopicName topic={topic.id} />
+        <TopicNames ids={[topic.id]} />
         <button className={s.plain} disabled={pending} aria-label={`Elimina ${topic.nome}`}><Icon sign="trash" />Elimina</button>
       </form>
       <ErrorText state={state} />

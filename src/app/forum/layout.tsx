@@ -18,13 +18,13 @@ export const maxDuration = 30;
 export const metadata: Metadata = {
   metadataBase: new URL(PUBLIC_OS_URL),
   title: { absolute: "DVNS Forum", template: "%s · DVNS Forum" },
-  description: "Un forum indipendente per discutere di come far funzionare meglio i servizi pubblici, collegato al progetto su GitHub.",
+  description: "Un forum indipendente per discutere di spesa pubblica e di come far funzionare meglio i servizi, collegato al progetto su GitHub.",
   // Closed to search engines until the first discussions are open to everyone.
   robots: { index: false, follow: false },
   manifest: "/forum/app.webmanifest",
   icons: { icon: "/forum/icone/192.png", apple: "/forum/icone/apple.png" },
   appleWebApp: { capable: true, title: "DVNS Forum", statusBarStyle: "default" },
-  openGraph: { title: "DVNS Forum", description: "Discutiamo di come far funzionare meglio i servizi pubblici.", siteName: "DVNS Forum", locale: "it_IT", type: "website" },
+  openGraph: { title: "DVNS Forum", description: "Discutiamo di spesa pubblica e di come far funzionare meglio i servizi.", siteName: "DVNS Forum", locale: "it_IT", type: "website" },
 };
 
 const WAITING = {

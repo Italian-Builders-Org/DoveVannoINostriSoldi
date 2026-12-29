@@ -18,7 +18,7 @@ import { pushWelcome } from "@/lib/os/push";
 import { currentSession, endSession, fingerprint, newSessionToken, startSession } from "@/lib/os/session";
 import { OsRefusal, osEnabled, store, type NewPicture } from "@/lib/os/store";
 import {
-  check, codeSchema, commentSchema, discussionSchema, feedbackSchema, fields, issueNumber, issueRequestSchema, optionalReason, phoneAddress, phoneSchema, pictureNote, profileSchema, reason, reportSchema,
+  check, codeSchema, commentSchema, discussionFields, discussionSchema, feedbackSchema, fields, issueNumber, issueRequestSchema, optionalReason, phoneAddress, phoneSchema, pictureNote, profileSchema, reason, reportSchema,
   signInSchema, signUpSchema, targetSchema, topicSchema, voteSchema,
 } from "@/lib/os/validation";
 import { clientAddress, SlidingWindowLimiter } from "@/lib/report/rate-limit";
@@ -158,7 +158,7 @@ export async function salvaProfilo(_state: FormState, form: FormData): Promise<F
 // Forum ------------------------------------------------------------------------
 
 export async function proponi(_state: FormState, form: FormData): Promise<FormState> {
-  const entry = check(discussionSchema, fields(form));
+  const entry = check(discussionSchema, discussionFields(form));
   if (!entry.ok) return { error: entry.message, field: entry.field };
   const image = await readPicture(form);
   if ("error" in image) return { error: image.error, field: "immagine" };
@@ -387,7 +387,7 @@ export async function creaArgomento(_state: FormState, form: FormData): Promise<
   try {
     await store.createTopic(await currentSession(), entry.value);
     updateTag(OS_TAG);
-    return { done: `Argomento «${entry.value.nome}» creato.` };
+    return { done: entry.value.gruppo === "categoria" ? `Categoria «${entry.value.nome}» creata.` : `Argomento «${entry.value.nome}» creato.` };
   } catch (error) {
     return failed("nuovo argomento", error);
   }
@@ -397,7 +397,7 @@ export async function eliminaArgomento(_state: FormState, form: FormData): Promi
   try {
     await store.deleteTopic(await currentSession(), String(form.get("id")).slice(0, 40));
     updateTag(OS_TAG);
-    return { done: "Argomento eliminato." };
+    return { done: "Eliminato." };
   } catch (error) {
     return failed("argomento eliminato", error);
   }

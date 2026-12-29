@@ -81,9 +81,11 @@ try {
   const member = await addPerson("Massimiliano Bartolomeo Rossi", "iscritto");
   const admin = await addPerson("Domenico", "admin");
   await addPerson("Francesca in attesa", "iscritto", "in_attesa");
-  const discussion = async (titolo, stato) => (await db`insert into dvns_os.discussioni (autore_id, origine, argomento, titolo, testo, stato) values (${member.id}, 'os', 'scuola', ${titolo}, ${`Nel mio comune **nessuno** lo sa.\n\nhttps://www.esempio.it/${"documento-molto-lungo-".repeat(8)}\n\n- Prima domanda\n- Seconda domanda`}, ${stato}) returning id`)[0].id;
+  const discussion = async (titolo, stato) => (await db`insert into dvns_os.discussioni (autore_id, origine, titolo, testo, stato) values (${member.id}, 'os', ${titolo}, ${`Nel mio comune **nessuno** lo sa.\n\nhttps://www.esempio.it/${"documento-molto-lungo-".repeat(8)}\n\n- Prima domanda\n- Seconda domanda`}, ${stato}) returning id`)[0].id;
   const main = await discussion(LONG, "pubblica");
   await discussion("Una proposta che aspetta una risposta", "in_attesa");
+  // As many as they can be, with the longest names: they have to fit on a phone.
+  await db`insert into dvns_os.discussioni_argomenti (discussione_id, argomento) select id, unnest(array['segnalazioni', 'analisi-dati', 'consulenze', 'servizi', 'scuola']) from dvns_os.discussioni`;
   let parent = null;
   for (let depth = 0; depth < 7; depth += 1) {
     [{ id: parent }] = await db`insert into dvns_os.commenti (discussione_id, origine, padre_id, autore_id, testo) values (${main}, 'os', ${parent}, ${depth % 2 ? member.id : admin.id}, ${`Risposta numero ${depth + 1}, con una parola lunghissima: ${"precipitevolissimevolmente".repeat(3)}`}) returning id`;

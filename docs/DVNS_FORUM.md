@@ -6,8 +6,9 @@ Pagine in `src/app/forum/`, logica in `src/lib/os/`, database in
 `supabase/migrations/20261227132021_dvns_os_agenti.sql`,
 `supabase/migrations/20261227132049_dvns_os_argomenti.sql`,
 `supabase/migrations/20261227153119_dvns_os_telefoni.sql`,
-`supabase/migrations/20261229113131_dvns_os_link.sql` e
-`supabase/migrations/20261229122514_dvns_os_issue_scelte.sql`. Finché manca
+`supabase/migrations/20261229113131_dvns_os_link.sql`,
+`supabase/migrations/20261229122514_dvns_os_issue_scelte.sql` e
+`supabase/migrations/20261229145149_dvns_os_categorie.sql`. Finché manca
 `DVNS_OS_DATABASE_URL` tutte le pagine rispondono 404.
 
 Fino al 27 dicembre 2026 si chiamava DVNS OS. Il vecchio nome resta dove chi usa il forum
@@ -25,10 +26,11 @@ discussioni già al centro. Chi non ha un account trova in cima un benvenuto bre
 
 Le pagine si collegano così (`src/lib/os/links.ts`):
 
-- Ogni argomento porta alle pagine del sito con i dati, e quelle pagine portano
+- Ogni categoria e ogni argomento porta alle pagine del sito con i dati, e quelle pagine portano
   all'argomento. Il link dal sito compare solo con `DVNS_OS_OPEN=1`. Un argomento nuovo,
   creato in Amministrazione, non ha pagine finché non lo si aggiunge a `SITE_PAGES`.
-- Sotto una discussione ci sono le altre dello stesso argomento, a destra chi partecipa.
+  Una discussione con più argomenti mostra al massimo quattro pagine, una per argomento a turno.
+- Sotto una discussione ci sono le altre del suo argomento principale, a destra chi partecipa.
 - `@nome` porta al profilo solo se quella persona è nella discussione, e non manda avvisi.
   `#numero` porta a GitHub solo nei testi scritti lì.
 - Mentre si scrive un titolo compaiono le discussioni simili: al massimo tre parole
@@ -83,10 +85,14 @@ dal menu, dal piede e dalla schermata di accesso (`ProjectLinks`).
   solo qui: la issue rimanda alla discussione.
 - Su GitHub scrive sempre la GitHub App, con il nome di chi ha scritto e il link.
   Nessuno collega il proprio account GitHub.
-- Gli argomenti stanno nel database. Chi amministra ne crea altri da Amministrazione,
-  sotto «Argomenti», con nome, icona e colore: al massimo venti in tutto. Si elimina
-  solo un argomento vuoto. I sette iniziali non si eliminano: servono a smistare le
-  issue di GitHub, che finiscono in un altro argomento se hanno un'etichetta con il suo nome.
+- Una discussione ha da una a cinque voci, scelte da chi la scrive. Le categorie dicono
+  che cosa si propone (Segnalazioni, Inchieste, Analisi dati, Studi, Riforme), gli argomenti
+  di che cosa si parla. Compare nella pagina di ognuna.
+- Categorie e argomenti stanno nella stessa tabella, distinti da `gruppo`. Chi amministra
+  ne crea altri da Amministrazione: al massimo trenta in tutto. Si elimina solo una voce
+  vuota. Le quattordici iniziali non si eliminano: hanno le pagine del sito e servono a
+  smistare le issue di GitHub, che prendono tutte le voci con il nome di una loro etichetta
+  oppure, se non ce ne sono, al massimo due in base alle parole del titolo.
 - Le regole stanno in `RULES` (`src/lib/os/model.ts`), i motivi delle segnalazioni
   in `REPORT_REASONS` e nella migrazione: vanno cambiati insieme.
 - Ogni testo che mandiamo finisce con un contrassegno firmato, invisibile: serve
@@ -194,7 +200,7 @@ lascia le schermate in `artifacts/browser/os-*.png`.
 
 Serve il via libera di chi gestisce il progetto per ogni passo.
 
-1. **Supabase**: fatto, ultima modifica il 29 dicembre 2026. Le sei migrazioni, le due pulizie in `cron.job` e
+1. **Supabase**: fatto, ultima modifica il 29 dicembre 2026. Le sette migrazioni, le due pulizie in `cron.job` e
    il ruolo `dvns_os_web` sono attivi. Per cambiare la password del ruolo si manda al database
    il verificatore SCRAM già calcolato, mai la password: resterebbe in chiaro nei log.
 2. **Vercel**: `DVNS_OS_DATABASE_URL`, `DVNS_OS_FROM_EMAIL`, `DVNS_OS_SECRET` e

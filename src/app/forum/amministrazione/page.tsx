@@ -11,6 +11,7 @@ import { decidiDiscussione, decidiIscrizione, decidiIssue, decidiSegnalazione } 
 import { Markdown } from "../markdown";
 import { DecisionForm, Decisions, GitHubTools } from "../moduli";
 import { Figure, Meta } from "../pezzi";
+import { TopicNames } from "../interazioni";
 import s from "../forum.module.css";
 import { TopicForm, TopicRow } from "./argomenti";
 
@@ -32,6 +33,7 @@ export default async function AdministrationPage() {
         {desk.discussioni.map((item) => (
           <article key={item.id} className={s.case}>
             <div className={s.stackTight}>
+              <TopicNames ids={item.argomenti} />
               <Meta item={item} now={now} />
               <h3>{item.titolo}</h3>
               <div className={s.prose}><Markdown source={item.testo} /></div>
@@ -72,7 +74,7 @@ export default async function AdministrationPage() {
       </section>}
 
       {desk.segnalazioni.length > 0 && <section className={s.stack} aria-labelledby="segnalazioni">
-        <h2 id="segnalazioni">Segnalazioni</h2>
+        <h2 id="segnalazioni">Testi segnalati</h2>
         {desk.segnalazioni.map((report) => (
           <article key={report.id} className={s.case}>
             <div className={s.stackTight}>
@@ -99,7 +101,7 @@ export default async function AdministrationPage() {
           </div>
         </details>
         <details>
-          <summary>Argomenti</summary>
+          <summary>Categorie e argomenti</summary>
           <div className={s.stack}>
             {topics.some(({ diBase }) => !diBase) && <ul className={s.list}>{topics.filter(({ diBase }) => !diBase).map((topic) => <TopicRow key={topic.id} topic={topic} />)}</ul>}
             <TopicForm />

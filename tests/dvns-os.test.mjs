@@ -5,11 +5,11 @@ import "./helpers/register-ts-alias.mjs";
 
 // The complete path runs in a browser (scripts/browser/os.mjs). Here only what it cannot reach.
 const { cleanJpeg } = await import("../src/lib/os/jpeg.ts");
-const { commentBody, issueBody, marker, plainText, readMarker, topicOf, validSignature } = await import("../src/lib/os/github-text.ts");
-const { commentTree, dayName } = await import("../src/lib/os/model.ts");
-const { insidePath, mentionPattern, rankSimilar, searchWords, SITE_PAGES, topicOfPage } = await import("../src/lib/os/links.ts");
+const { commentBody, issueBody, marker, plainText, readMarker, topicsOf, validSignature } = await import("../src/lib/os/github-text.ts");
+const { commentTree, dayName, mainTopic } = await import("../src/lib/os/model.ts");
+const { insidePath, mentionPattern, rankSimilar, searchWords, SITE_PAGES, sitePages, topicOfPage } = await import("../src/lib/os/links.ts");
 const { flattenNavLinks, PRIMARY_NAV, NAV_SERVICE_PATHS } = await import("../src/lib/site-navigation.ts");
-const { check, commentSchema, feedbackSchema, issueNumber, phoneSchema, profileSchema, signUpSchema, topicSchema, voteSchema } = await import("../src/lib/os/validation.ts");
+const { check, commentSchema, discussionSchema, feedbackSchema, issueNumber, phoneSchema, profileSchema, signUpSchema, topicSchema, voteSchema } = await import("../src/lib/os/validation.ts");
 const { pushKeys, pushMessage } = await import("../src/lib/os/push-text.ts");
 const { osDatabaseUrl } = await import("../src/lib/os/store.ts");
 const { osOrigin, outsideOrigin } = await import("../src/lib/os/outside.ts");
@@ -123,17 +123,39 @@ test("an issue is picked by number or by its address in this repository, never b
 });
 
 test("a topic gets a readable address, and only icons and colours of the forum", () => {
-  const create = (change) => check(topicSchema, { nome: "Casa e città", icona: "casa", colore: "#d9c3a5", ...change });
+  const create = (change) => check(topicSchema, { nome: "Casa e città", icona: "casa", colore: "#d9c3a5", gruppo: "argomento", descrizione: "", ...change });
   assert.equal(create({}).value.id, "casa-e-citta");
   for (const nome of ["", "A", "!!!", "日本", "x".repeat(31)]) assert.equal(create({ nome }).field, "nome", nome);
   assert.equal(create({ icona: "constructor" }).ok, false);
   assert.equal(create({ colore: "#38d6c4" }).ok, false, "aqua is only for what people can press");
+  assert.equal(create({ gruppo: "altro" }).ok, false);
+  assert.equal(create({}).value.descrizione, null);
+  assert.equal(create({ descrizione: "x".repeat(121) }).field, "descrizione");
 });
 
-test("an issue goes under the topic named by its label, or under the best guess", () => {
+test("a discussion has from one to five topics, each counted once", () => {
+  const propose = (argomenti) => check(discussionSchema, { titolo: "Quanto costano le consulenze?", testo: "Vorrei confrontare i ministeri.", argomenti });
+  assert.deepEqual(propose(["inchieste", "appalti", "inchieste"]).value.argomenti, ["inchieste", "appalti"]);
+  assert.equal(propose(["a", "b", "c", "d", "e"]).ok, true);
+  for (const wrong of [undefined, [], [""], ["Salute"], ['x","y'], ["a", "b", "c", "d", "e", "f"]]) assert.equal(propose(wrong).field, "argomenti", JSON.stringify(wrong));
+  assert.match(propose([]).message, /almeno/u);
+  assert.match(propose(["a", "b", "c", "d", "e", "f"]).message, /al massimo 5/u);
+});
+
+test("the discussions suggested next share what it is about, not only what it is", () => {
+  const topics = [{ id: "studi", gruppo: "categoria" }, { id: "salute", gruppo: "argomento" }];
+  assert.equal(mainTopic(["studi", "salute"], topics).id, "salute");
+  assert.equal(mainTopic(["studi"], topics).id, "studi");
+  assert.equal(mainTopic(["sparito"], topics), undefined);
+});
+
+test("an issue goes under the topics named by its labels, or under the best guess", () => {
   const topics = [{ id: "sito", nome: "Sito e dati" }, { id: "casa", nome: "Casa" }];
-  assert.equal(topicOf("Affitti a Milano", ["casa"], topics), "casa");
-  assert.equal(topicOf("Affitti a Milano", ["bug"], topics), "sito");
+  assert.deepEqual(topicsOf("Affitti a Milano", ["casa"], topics), ["casa"]);
+  assert.deepEqual(topicsOf("Affitti a Milano", ["CASA", "Sito e dati"], topics), ["sito", "casa"]);
+  assert.deepEqual(topicsOf("Affitti a Milano", ["bug"], topics), ["sito"]);
+  assert.deepEqual(topicsOf("Affitti a Milano", [], topics), ["sito"], "never without one");
+  assert.deepEqual(topicsOf("Gare e consulenze negli ospedali", [], topics), ["salute", "appalti"], "two guesses at most");
 });
 
 test("only the forum role on the site's database is accepted, and local shortcuts do not exist on Vercel", () => {
@@ -251,6 +273,12 @@ test("every page of the site suggested by a topic exists, and a page leads back 
   assert.equal(topicOfPage("/spese/sanita/dispositivi")?.id, "salute");
   assert.equal(topicOfPage("/spese/difesa")?.id, "soldi");
   assert.equal(topicOfPage("/mobilita")?.id, "trasporti");
+  assert.equal(topicOfPage("/appalti/senza-gara")?.id, "appalti");
+  assert.equal(topicOfPage("/spese/consulenze")?.id, "consulenze");
+  assert.equal(topicOfPage("/controlli/radar-anomalie")?.id, "segnalazioni");
+  assert.deepEqual(sitePages(["inchieste", "appalti"]).map(([href]) => href), ["/esplora", "/appalti", "/corte-dei-conti", "/appalti/senza-gara"]);
+  assert.deepEqual(sitePages(["analisi-dati", "sito"]).filter(([href]) => href === "/dati").length, 1, "no page twice");
+  assert.deepEqual(sitePages(["giustizia"]), []);
   assert.equal(topicOfPage("/spesette"), null);
   assert.equal(topicOfPage("/parlamento"), null);
 });

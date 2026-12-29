@@ -33,8 +33,8 @@ export function Welcome() {
     <section className={s.welcome}>
       <Crowd squares={11} className={s.crowdRow} />
       <div className={s.stackTight}>
-        <h1>Come far funzionare meglio i servizi pubblici?</h1>
-        <p>Leggi le proposte, vota, commenta o scrivi la tua. Per leggere non serve un account.</p>
+        <h1>Come spendere meglio i soldi pubblici?</h1>
+        <p>Segnala una spesa che non ti torna, proponi un&apos;analisi o una riforma, vota e commenta. Per leggere non serve un account.</p>
         <div className={s.buttons}>
           <Link className={s.button} href="/forum/iscriviti"><Icon sign="person" />Partecipa</Link>
           <Link className={s.plain} href="/forum/come-funziona"><Icon sign="help" />Come funziona</Link>

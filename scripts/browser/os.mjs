@@ -84,10 +84,6 @@ class Person {
     await field.type(value);
   }
   async open(summary) { await this.page.click(`::-p-xpath(//summary[normalize-space(.)="${summary}"])`); }
-  async choose(label, value) {
-    const id = await this.page.$eval(`::-p-xpath(//label[normalize-space(.)="${label}"])`, (element) => element.htmlFor);
-    await this.page.select(`[id="${id}"]`, value);
-  }
   async at(path) { await until(`${this.name} arriva a ${path}`, () => new URL(this.page.url()).pathname === path); }
   /**
    * The real push service is not reachable from here, so the browser gets the address of the fake one.
@@ -109,6 +105,14 @@ class Person {
         return read();
       };
     }, { address: this.phone.address, p256dh: this.phone.p256dh, auth: this.phone.auth });
+  }
+  async pick(...topics) {
+    for (const topic of topics) {
+      const box = await this.page.$(`input[name=argomenti][value="${topic}"]`);
+      // Away from the bar at the top, which stays over the page and would take the click.
+      await box.evaluate((element) => element.scrollIntoView({ block: "center", behavior: "instant" }));
+      await box.click();
+    }
   }
   received = () => state.pushes.filter((one) => one.phone === this.phone);
   async check() { await this.diagnostics.assertNoErrors((entry) => this.expected.some((pattern) => pattern.test(entry))); }
@@ -253,8 +257,15 @@ try {
   await member.click("Proponi");
   await until("il campo sbagliato riceve il focus", () => member.page.evaluate(() => document.activeElement?.getAttribute("name") === "titolo"));
   await member.fill("Titolo", "Perché la mensa cambia da scuola a scuola?");
-  await member.choose("Argomento", "scuola");
   await member.fill("Testo", "Nel mio comune il **prezzo** raddoppia da un quartiere all'altro. @tutti sapete perché?");
+  await member.click("Proponi");
+  await member.sees("Scegli almeno una categoria o un argomento.");
+  await member.pick("segnalazioni", "analisi-dati", "scuola", "appalti", "soldi");
+  await member.sees("Hai scelto 5 voci, il massimo.");
+  assert.ok(await member.page.$eval("input[name=argomenti][value=salute]", (box) => box.disabled), "la sesta non si può scegliere");
+  await member.pick("analisi-dati", "soldi");
+  const picked = () => member.page.$$eval("input[name=argomenti]:checked", (boxes) => boxes.map((box) => box.value).join());
+  await until("chi ne toglie due può sceglierne altre", async () => await picked() === "segnalazioni,appalti,scuola" && !(await member.page.$("input[name=argomenti]:disabled")));
   await attachPicture(member, "main");
   await member.fill("Descrivi l'immagine", "Quattro barre con i prezzi della mensa");
   await member.click("Proponi");
@@ -386,7 +397,7 @@ try {
   await member.go("/forum?argomento=scuola");
   await member.click("Di cosa vuoi parlare?", "link");
   await member.at("/forum/nuova");
-  assert.equal(await member.page.$eval("select[name=argomento]", (select) => select.value), "scuola", "l'argomento è già scelto");
+  assert.deepEqual(await member.page.$$eval("input[name=argomenti]:checked", (boxes) => boxes.map((box) => box.value)), ["scuola"], "l'argomento è già scelto");
   await member.fill("Titolo", "I prezzi della mensa scolastica");
   await member.sees("Forse se ne parla già qui");
   assert.equal(await member.page.$eval("form [aria-live] a", (link) => link.getAttribute("href")), path);
@@ -534,6 +545,13 @@ try {
   await until("l'argomento filtra l'elenco", async () => !(await visitor.text()).includes("ospedali"));
   await visitor.sees("Perché la mensa cambia");
   await until("il menu si chiude dopo la scelta", async () => !(await visitor.page.$("dialog")));
+  // The same discussion is under each of its topics, which lead from one to the other.
+  await visitor.click("Segnalazioni", "link", "main ul");
+  await until("dalla scuola alle segnalazioni", async () => (await visitor.page.$eval("h1", (title) => title.textContent)) === "Segnalazioni");
+  await visitor.sees("Una spesa, una gara o un incarico che non ti torna.");
+  assert.deepEqual(await visitor.page.$$eval("main [class*=columns] > div:first-child ul li:first-child a[href*='argomento=']", (links) => links.map((link) => link.textContent)), ["Appalti", "Scuola"], "la voce della pagina non si ripete");
+  await visitor.go("/forum?argomento=studi");
+  await visitor.noSees("Perché la mensa cambia");
   await admin.go("/forum");
   await admin.click("Cerca una discussione", "searchbox");
   await admin.page.keyboard.type("mensa");
@@ -545,9 +563,9 @@ try {
   // For a member the page does not exist: the browser reports the 404 we want.
   member.expected.push(/404.*\/forum\/amministrazione/u);
   assert.equal((await member.page.goto(`${siteUrl}/forum/amministrazione`)).status(), 404, "un iscritto non crea argomenti");
-  const newTopic = async (name) => { await admin.fill("Nuovo argomento", name); await admin.click("Crea"); };
+  const newTopic = async (name) => { await admin.fill("Nuova voce", name); await admin.click("Crea"); };
   await admin.go("/forum/amministrazione");
-  await admin.open("Argomenti");
+  await admin.open("Categorie e argomenti");
   await newTopic("salute");
   await admin.sees("C'è già un argomento con questo nome.");
   await admin.click("Bilancia");
@@ -557,13 +575,16 @@ try {
   await admin.sees("Argomento «Giustizia e città» creato.");
   await admin.control("Giustizia e città", "link", "nav[aria-label=Discussioni]");
   assert.deepEqual({ ...(await db`select icona, colore, di_base from dvns_os.argomenti where id = 'giustizia-e-citta'`)[0] }, { icona: "giustizia", colore: "#a9b8ff", di_base: false });
+  await admin.click("Categorie", "button", "main");
+  await admin.fill("Descrizione", "Una voce che dura poco.");
   await newTopic("Prova");
+  await admin.sees("Categoria «Prova» creata.");
   await admin.control("Elimina Prova");
   for (const [viewport, size] of [[MOBILE, 390], [DESKTOP, 1_280]]) for (const theme of ["light", "dark"]) {
     await admin.page.setViewport(viewport);
     await admin.page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: theme }, { name: "prefers-reduced-motion", value: "reduce" }]);
     // Going from phone to computer loads the page again, with the section closed.
-    if (theme === "light") { await admin.go("/forum/amministrazione"); await admin.open("Argomenti"); }
+    if (theme === "light") { await admin.go("/forum/amministrazione"); await admin.open("Categorie e argomenti"); }
     await new Promise((resolve) => setTimeout(resolve, 400));
     assert.ok(await admin.page.evaluate(() => [...document.querySelectorAll("main form *")].every((element) => element.getBoundingClientRect().right <= document.documentElement.clientWidth + 1)), `argomenti a ${size}px esce dallo schermo`);
     await admin.page.screenshot({ path: `artifacts/browser/os-argomenti-${size}${theme === "dark" ? "-scuro" : ""}.png`, fullPage: true });
@@ -572,19 +593,19 @@ try {
   await admin.click("Elimina Prova");
   await until("l'argomento vuoto sparisce", async () => !(await admin.page.$eval("body", (body) => body.innerText)).includes("Prova\n"));
   await member.go("/forum/nuova");
-  await member.choose("Argomento", "giustizia-e-citta");
+  await member.pick("giustizia-e-citta");
   await member.fill("Titolo", "Quanto dura un processo civile?");
   await member.fill("Testo", "Vorrei confrontare i tribunali con una fonte ufficiale.");
   await member.click("Proponi", "button", "main");
-  await until("la discussione nasce nel nuovo argomento", async () => (await db`select 1 from dvns_os.discussioni where argomento = 'giustizia-e-citta'`).length === 1);
+  await until("la discussione nasce nel nuovo argomento", async () => (await db`select 1 from dvns_os.discussioni_argomenti where argomento = 'giustizia-e-citta'`).length === 1);
   await member.go("/forum?argomento=giustizia-e-citta");
   await member.sees("Quanto dura un processo civile?");
   assert.equal(await member.page.$eval("h1", (title) => title.textContent), "Giustizia e città");
   await admin.go("/forum/amministrazione");
-  await admin.open("Argomenti");
+  await admin.open("Categorie e argomenti");
   await admin.click("Elimina Giustizia e città");
   await admin.sees("non si può eliminare");
-  await db`delete from dvns_os.discussioni where argomento = 'giustizia-e-citta'`;
+  await db`delete from dvns_os.discussioni where id in (select discussione_id from dvns_os.discussioni_argomenti where argomento = 'giustizia-e-citta')`;
   step("chi amministra crea un argomento, che compare ovunque, e può eliminarlo solo se è vuoto");
 
   // Report and take down ------------------------------------------------------------------------
@@ -861,7 +882,7 @@ try {
 
   // Permissions -------------------------------------------------------------------------------------------
   const web = postgres(site.webUrl, { max: 1, onnotice: () => {} });
-  for (const table of ["iscritti", "codici", "sessioni", "discussioni", "registro", "argomenti", "telefoni"]) {
+  for (const table of ["iscritti", "codici", "sessioni", "discussioni", "registro", "argomenti", "discussioni_argomenti", "telefoni"]) {
     await assert.rejects(web.unsafe(`select 1 from dvns_os.${table}`), /permission denied/u);
   }
   await assert.rejects(web.unsafe("select dvns_os.da_decidere('nessuno')"), /non_entrato/u);
@@ -869,7 +890,8 @@ try {
   assert.equal((await web`show statement_timeout`)[0].statement_timeout, "8s", "una query lenta si ferma prima di finire nei log con i suoi dati");
   const [plain] = await db`insert into dvns_os.iscritti (nome, email, motivo, informativa, stato) values ('Carla', 'carla@example.it', 'Prova', '2026-12-27', 'attivo') returning id`;
   await db`insert into dvns_os.sessioni (impronta, iscritto_id, scade) values (${"c".repeat(64)}, ${plain.id}, now() + interval '1 hour')`;
-  await assert.rejects(web`select dvns_os.crea_argomento(${"c".repeat(64)}, 'casa', 'Casa', 'casa', '#d9c3a5')`, /non_admin/u);
+  await assert.rejects(web`select dvns_os.crea_argomento(${"c".repeat(64)}, 'casa', 'Casa', 'casa', '#d9c3a5', 'argomento', null)`, /non_admin/u);
+  await assert.rejects(web`select dvns_os.assegna_argomenti(1, array['salute'])`, /permission denied/u);
   await assert.rejects(web`select dvns_os.elimina_argomento(${"c".repeat(64)}, 'giustizia-e-citta')`, /non_admin/u);
   // Phones: gone with the sign-out, and after 60 days without a new sign-in.
   const phones = async () => (await db`select indirizzo from dvns_os.telefoni where iscritto_id = ${plain.id}`).map((entry) => entry.indirizzo);

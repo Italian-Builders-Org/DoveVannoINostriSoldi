@@ -49,7 +49,7 @@ const REFUSALS: Record<string, string> = {
   argomento_esiste: "C'è già un argomento con questo nome.",
   argomento_usato: "Questo argomento ha già delle discussioni o delle bozze: non si può eliminare.",
   argomento_sparito: "Questo argomento non c'è più. Scegline un altro.",
-  limite_argomenti: "Ci sono già venti argomenti. Prima eliminane uno.",
+  limite_argomenti: "Ci sono già trenta tra categorie e argomenti. Prima eliminane uno.",
   limite_agenti: "Hai già dieci assistenti collegati. Scollegane uno e riprova.",
   limite_bozze: "Ci sono già venti bozze da controllare. Prima pubblicane o eliminane qualcuna.",
   limite_issue: "Hai già tre richieste in attesa. Aspetta una risposta.",
@@ -98,6 +98,8 @@ async function call<T>(name: string, ...args: readonly (readonly [Value, string]
 
 const text = (value: string | null) => [value, "text"] as const;
 const face = (value: readonly number[] | null) => [value && `{${value.join(",")}}`, "smallint[]"] as const;
+/** Ids of topics: letters, numbers and hyphens, checked before they get here. */
+const ids = (value: readonly Topic[] | null) => [value && `{${value.map((id) => `"${id}"`).join(",")}}`, "text[]"] as const;
 const int = (value: number | null) => [value, "integer"] as const;
 const bool = (value: boolean) => [value, "boolean"] as const;
 const uuid = (value: string) => [value, "uuid"] as const;
@@ -138,8 +140,8 @@ export const store = {
   picture: async (session: Session, id: string) =>
     (await rows<{ contenuto: Buffer; pubblica: boolean }>("immagine", [text(session), uuid(id)], true))[0] ?? null,
 
-  propose: (session: Session, entry: Readonly<{ titolo: string; testo: string; argomento: Topic }>, image: NewPicture | null) =>
-    call<{ id: number; avvisa: boolean }>("proponi", text(session), text(entry.titolo), text(entry.testo), text(entry.argomento), ...picture(image)),
+  propose: (session: Session, entry: Readonly<{ titolo: string; testo: string; argomenti: readonly Topic[] }>, image: NewPicture | null) =>
+    call<{ id: number; avvisa: boolean }>("proponi", text(session), text(entry.titolo), text(entry.testo), ids(entry.argomenti), ...picture(image)),
   comment: (session: Session, entry: Readonly<{ discussione: number; padre: number | null; testo: string }>, image: NewPicture | null) =>
     call<number>("commenta", text(session), int(entry.discussione), int(entry.padre), text(entry.testo), ...picture(image)),
   vote: (session: Session, kind: Target, id: number, value: number) => call<number>("vota", text(session), text(kind), int(id), int(value)),
@@ -153,7 +155,7 @@ export const store = {
 
   topics: () => call<TopicEntry[]>("elenco_argomenti"),
   createTopic: (session: Session, topic: Omit<TopicEntry, "diBase">) =>
-    call<unknown>("crea_argomento", text(session), text(topic.id), text(topic.nome), text(topic.icona), text(topic.colore)),
+    call<unknown>("crea_argomento", text(session), text(topic.id), text(topic.nome), text(topic.icona), text(topic.colore), text(topic.gruppo), text(topic.descrizione)),
   deleteTopic: (session: Session, id: Topic) => call<unknown>("elimina_argomento", text(session), text(id)),
 
   desk: (session: Session) => call<Desk>("da_decidere", text(session)),
@@ -171,8 +173,8 @@ export const store = {
     call<{ esito: "richiesta" | "approvata"; avvisa: boolean }>("richiedi_issue", text(session), int(id), text(what)),
   decideIssue: (session: Session, id: number, approve: boolean, why: string) =>
     call<unknown>("decidi_issue", text(session), int(id), bool(approve), text(why)),
-  issueArrived: (issue: Readonly<{ numero: number; titolo: string; testo: string; argomento: Topic; autore: string; autoreId: number; aperta: boolean; creata: string; nostra: number | null; scelta: boolean }>) =>
-    call<number | null>("gh_issue", int(issue.numero), text(issue.titolo), text(issue.testo), text(issue.argomento), text(issue.autore),
+  issueArrived: (issue: Readonly<{ numero: number; titolo: string; testo: string; argomenti: readonly Topic[]; autore: string; autoreId: number; aperta: boolean; creata: string; nostra: number | null; scelta: boolean }>) =>
+    call<number | null>("gh_issue", int(issue.numero), text(issue.titolo), text(issue.testo), ids(issue.argomenti), text(issue.autore),
       big(issue.autoreId), bool(issue.aperta), time(issue.creata), int(issue.nostra), bool(issue.scelta)),
   commentArrived: (entry: Readonly<{ numero: number; id: number; testo: string; autore: string; autoreId: number; creato: string; nostro: number | null }>) =>
     call<boolean>("gh_commento", int(entry.numero), big(entry.id), text(entry.testo), text(entry.autore), big(entry.autoreId), time(entry.creato), int(entry.nostro)),
@@ -203,13 +205,13 @@ export const store = {
   agentKey: (key: string) => call<{ id: string; scade: number } | null>("chiave_valida", text(key)),
   drafts: (session: Session) => call<Draft[]>("bozze_di", text(session)),
   discardDraft: (session: Session, id: number) => call<unknown>("scarta_bozza", text(session), int(id)),
-  publishDraft: (session: Session, id: number, entry: Readonly<{ titolo?: string; argomento?: Topic; testo: string }>) =>
+  publishDraft: (session: Session, id: number, entry: Readonly<{ titolo?: string; argomenti?: readonly Topic[]; testo: string }>) =>
     call<{ discussione: number; commento: number | null; avvisa: boolean }>("pubblica_bozza", text(session), int(id),
-      text(entry.titolo ?? null), text(entry.argomento ?? null), text(entry.testo)),
+      text(entry.titolo ?? null), ids(entry.argomenti ?? null), text(entry.testo)),
 } as const;
 
 type NewDraft =
-  | Readonly<{ tipo: "discussione"; titolo: string; argomento: Topic; testo: string }>
+  | Readonly<{ tipo: "discussione"; titolo: string; argomenti: readonly Topic[]; testo: string }>
   | Readonly<{ tipo: "commento"; discussione: number; commento: number | null; testo: string }>
   | Readonly<{ tipo: "issue"; discussione: number; testo: string }>;
 

@@ -79,8 +79,9 @@ export async function inspectParlamento(page) {
 
   // Another year, from the keyboard: total, items and details follow.
   const first = camera[0];
+  // End does not select the last native option on macOS. Type the year instead.
   await page.focus("#parlamento-anno-camera");
-  await page.keyboard.press("End");
+  await page.keyboard.type(String(first.year));
   await page.waitForFunction((t) => document.querySelector("#camera [role=status]").textContent.includes(t), { timeout: 10_000 }, `Totale ${first.year}: ${amount(total(first) * 1e8)}`);
   const deputies = first.categories.find((c) => c.id === "deputies");
   const row = '#camera [data-voce="deputies"]';

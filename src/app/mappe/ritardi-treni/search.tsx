@@ -7,6 +7,7 @@ import { Icon } from "@/components/icons";
 import { normalise } from "@/lib/comuni-map/data";
 import { integer, type Station } from "@/lib/ritardi-treni/data";
 import styles from "./treni.module.css";
+import { useItalianSearch } from "@/lib/i18n/use-italian-search";
 
 const plainName = (name: string) => normalise(name).replaceAll("-", " ");
 type Choices = Readonly<{ stations: readonly Station[] | null; regionName: (code: string | null) => string }>;
@@ -15,9 +16,10 @@ type Choices = Readonly<{ stations: readonly Station[] | null; regionName: (code
 function StationField({ id, label, placeholder, stations, regionName, chosen = "", among, nothing, eager = false, onPick }: Choices & Readonly<{
   id: string; label: string; placeholder?: string; chosen?: string; among?: readonly Readonly<{ index: number; trains: number }>[] | null; nothing: string; eager?: boolean; onPick: (index: number) => void;
 }>) {
+  const inItalian = useItalianSearch("places");
   const [text, setText] = useState(chosen);
   const plain = useMemo(() => stations?.map((item) => plainName(item.name)) ?? [], [stations]);
-  const wanted = text === chosen ? "" : plainName(text);
+  const wanted = text === chosen ? "" : plainName(inItalian(text));
   const trains = useMemo(() => (among ? new Map(among.map((item) => [item.index, item.trains])) : null), [among]);
   const found = useMemo(() => {
     if (wanted.length < 2) return among?.slice(0, 8).map((item) => item.index) ?? [];

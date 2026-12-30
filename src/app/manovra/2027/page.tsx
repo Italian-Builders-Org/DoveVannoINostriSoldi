@@ -160,7 +160,7 @@ export default async function Manovra2027Page() {
 
       <section className={styles.section} id="fonti" aria-labelledby="fonti-title">
         <h2 id="fonti-title">Fonti</h2>
-        <p className={styles.note}>Gli importi sono stanziamenti di competenza: quanto lo Stato può impegnare, non quanto ha già pagato. Quando il Senato avrà votato aggiorneremo i numeri con la legge pubblicata in Gazzetta Ufficiale.</p>
+        <p className={styles.note}>Gli importi sono stanziamenti di competenza: quanto lo Stato può impegnare, non quanto ha già pagato. I numeri vengono dal testo votato dalla Camera e approvato senza modifiche dal Senato.</p>
         <ul className={styles.sources}>{data.sources.map((s) => <li key={s.id}><a href={s.url} target="_blank" rel="noreferrer">{s.label}</a></li>)}</ul>
       </section>
     </main>

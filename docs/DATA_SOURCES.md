@@ -176,7 +176,7 @@ Nota di variazioni, disegno di legge del Governo, Allegato A della seduta 766, d
   si usano. Le norme cancellate dalla Camera, come l’addizionale IRES su banche e assicurazioni, stanno in un gruppo a parte e non hanno un comma.
 - MCP: `query_dataset` con `dataset: "manovra_2027"` e `table`; legge gli stessi snapshot delle pagine tramite `src/lib/manovra-mcp.ts`.
   Il campo `stato` viene da `iter`: cambia quando si aggiorna lo snapshot. Un filtro che la tabella non usa dà errore.
-- Il testo non è legge finché non lo approva il Senato e non esce in Gazzetta Ufficiale: allora si aggiornano spec, hash e payload.
+- Il Senato ha approvato il testo della Camera senza modifiche il 29 dicembre 2026. Con la pubblicazione in Gazzetta Ufficiale si aggiornano `iter` nella spec e il payload.
 - I bilanci 2027-2029 delle Regioni non hanno ancora una fonte unica: la pagina lo dichiara e non pubblica valori parziali.
 
 ## Emendamenti alla legge di bilancio 2027 · Camera dei deputati

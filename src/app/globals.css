@@ -1362,23 +1362,23 @@ details[open] > .immersive-bar-summary::after { transform: rotate(180deg); }
 /* Deeper trails inside a page ("Appalti pubblici / TED") look like the site
    trail above them on every route: small grey text, ink for where you are.
    Layout (margins, wrapping) stays with each page. */
-main nav[aria-label="Percorso"] {
+main nav:is([aria-label="Percorso"], [aria-label="Breadcrumb"]) {
   font-size: var(--text-sm);
   font-weight: 400;
   letter-spacing: normal;
   text-transform: none;
   color: var(--color-neutral-600);
 }
-main nav[aria-label="Percorso"] a {
+main nav:is([aria-label="Percorso"], [aria-label="Breadcrumb"]) a {
   color: var(--color-neutral-700);
   font-weight: 400;
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
   text-underline-offset: 3px;
 }
-main nav[aria-label="Percorso"] [aria-current="page"] { color: var(--color-text); font-weight: 600; }
+main nav:is([aria-label="Percorso"], [aria-label="Breadcrumb"]) [aria-current="page"] { color: var(--color-text); font-weight: 600; }
 @media (hover: hover) and (pointer: fine) {
-  main nav[aria-label="Percorso"] a:hover { color: var(--color-text); text-decoration-color: currentColor; }
+  main nav:is([aria-label="Percorso"], [aria-label="Breadcrumb"]) a:hover { color: var(--color-text); text-decoration-color: currentColor; }
 }
 
 /* ── footer ─────────────────────────────────────────────────────────────── */
@@ -1842,3 +1842,60 @@ body:has([data-home-editorial]) .site-footer { margin-top: 0; border-top: 0; }
 .home-header-links { display: flex; align-items: center; flex: none; gap: 28px; margin-left: auto; margin-right: 14px; }
 .home-header-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-text); font-size: var(--text-md); font-weight: 500; }
 @media (max-width: 1099px) { .home-header-links { display: none; } }
+
+/* Here and not in a module: shared by the site header and the bar of the maps, a module pulls the styles of the maps into every page. */
+.language-toggle { display: inline-flex; align-items: center; flex: none; height: 44px; }
+.language-toggle > button {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--color-neutral-700);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+.language-toggle > button + button::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  height: 16px;
+  border-left: 1px solid var(--color-neutral-400);
+}
+.language-toggle > button[aria-pressed="true"] { color: var(--color-text); font-weight: 600; }
+.language-toggle > button[aria-pressed="true"] span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.language-toggle-long { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .language-toggle > button:hover { color: var(--color-text); }
+}
+@media (min-width: 1100px) {
+  .language-toggle > button { padding: 0 10px; }
+  .language-toggle-long { display: inline; }
+  .language-toggle-short { display: none; }
+}
+
+/* English version: the text waits for its dictionary (two seconds at most, see i18n/language.ts). */
+html[data-translating] body { visibility: hidden; }
+/* Narrow phones, and the crowded bar of the maps: only the language to switch to. */
+@media (max-width: 480px) {
+  .immersive-bar [data-language-toggle] > [aria-pressed="true"],
+  .immersive-bar [data-language-toggle] > button::before,
+  /* «Municipalities» needs the room of the word next to the arrow. */
+  html[data-language="en"] .immersive-back-short { display: none; }
+  .immersive-bar .immersive-back { min-width: 44px; }
+  .immersive-bar-maps { min-width: 0; }
+  .immersive-bar-title { max-width: calc(100% + 2 * var(--space-2)); }
+  .immersive-bar-title-short { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+@media (max-width: 379px) {
+  [data-language-toggle] > [aria-pressed="true"],
+  [data-language-toggle] > button::before { display: none !important; }
+  .immersive-back-short { display: none; }
+  .immersive-bar-brand { margin-left: -8px; }
+  .immersive-bar-utilities { margin-right: -14px; }
+}

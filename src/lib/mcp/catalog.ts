@@ -784,7 +784,7 @@ const datasetDescriptors: DatasetDescriptorInput[] = [
     freshness: "snapshot",
     publicationCadence: "a ogni passaggio parlamentare",
     filters: ["table", "code", "family", "region", "query", "limit", "offset"],
-    caveat: "Testo approvato dalla Camera il 22 dicembre 2026: il campo stato dice se è già legge. Sono stanziamenti, non pagamenti. Tabelle diverse non si sommano.",
+    caveat: "Testo approvato dalla Camera il 22 dicembre 2026 e dal Senato, senza modifiche, il 29: il campo stato dice se è già in Gazzetta Ufficiale. Sono stanziamenti, non pagamenti. Tabelle diverse non si sommano.",
     publicMetadata: {
       period: ["2027, 2028 e 2029, con il 2026 a confronto dove c'è. previsioni parte dal 2025."],
       units: ["Il campo unita lo dice per ogni tabella: euro interi, oppure milioni per misure e previsioni. null: il testo non indica l'importo, non è uno zero."],

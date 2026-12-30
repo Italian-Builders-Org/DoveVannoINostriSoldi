@@ -549,7 +549,7 @@ export function AssistantChat() {
   </span> : null;
 
   return (
-    <main ref={pageRoot} className={styles.page} data-conversation={hasConversation} data-toolbar-hidden={hasConversation && toolbarHidden} aria-label="Assistente sui dati pubblici"
+    <main ref={pageRoot} lang="it" translate="no" className={styles.page} data-conversation={hasConversation} data-toolbar-hidden={hasConversation && toolbarHidden} aria-label="Assistente sui dati pubblici"
       onKeyDown={(event) => {
         if (event.key !== "Escape" || event.defaultPrevented) return;
         if (menu) { event.preventDefault(); setMenu(null); input.current?.focus(); }

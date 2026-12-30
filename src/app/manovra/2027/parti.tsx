@@ -55,9 +55,11 @@ export function metadati(path: `/${string}`, title: string, description: string)
 }
 
 export function Stato({ data }: Readonly<{ data: ManovraTriennio }>) {
+  const published = data.iter.at(-1)?.date;
   return (
     <aside className={styles.status} aria-label="Stato della legge">
-      <strong>Non è ancora legge.</strong> I numeri sono quelli del testo approvato dalla Camera il {day("2026-12-22")}. Manca il voto del Senato ({data.act.senato}).
+      <strong>Il Parlamento ha approvato la manovra.</strong> Il {day("2026-12-29")} il Senato ha votato lo stesso testo della Camera ({data.act.senato}): i numeri di queste pagine non cambiano.{" "}
+      {published ? <>È in Gazzetta Ufficiale dal {day(published)}.</> : "Manca la pubblicazione in Gazzetta Ufficiale."}
       <ol className={styles.iter}>
         {data.iter.map((step) => <li key={step.label} data-done={step.date ? "" : undefined}><strong>{step.date ? day(step.date) : "Da fare"}</strong><span>{step.label}</span></li>)}
       </ol>
@@ -73,7 +75,7 @@ export function Analisi({ data, path, titolo, intro, note, occhiello, fonti, chi
         <Link href="/manovra" prefetch={false}>Manovra</Link> <span aria-hidden="true">/</span> <Link href={MANOVRA_2027_PATH} prefetch={false}>2027</Link> <span aria-hidden="true">/</span> <span>{MANOVRA_2027_PAGINE.find((p) => p.href === path)?.breve}</span>
       </nav>
       <header className={styles.hero}>
-        <p className={styles.eyebrow}>{occhiello ?? `Manovra 2027 · testo della Camera del ${day("2026-12-22")}, non ancora legge`}</p>
+        <p className={styles.eyebrow}>{occhiello ?? `Manovra 2027 · testo approvato dal Parlamento il ${day("2026-12-29")}`}</p>
         <h1>{titolo}</h1>
         <p className={styles.dek}>{intro}</p>
       </header>

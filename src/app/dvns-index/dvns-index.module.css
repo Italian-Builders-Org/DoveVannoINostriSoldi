@@ -258,6 +258,8 @@
 .methodDetails > summary h2 { margin: 0; }
 .methodHint::after { content: "Apri il metodo"; color: var(--color-accent); font-size: var(--text-md); font-weight: 600; white-space: nowrap; }
 .methodDetails[open] .methodHint::after { content: "Chiudi il metodo"; }
+:global(html[data-language="en"]) .methodHint::after { content: "Open the method"; }
+:global(html[data-language="en"]) .methodDetails[open] .methodHint::after { content: "Close the method"; }
 /* The shared summary chevron follows the hint, in the hint's colour. */
 .methodDetails > summary::after { margin-left: -6px; color: var(--color-accent); }
 .methodDetails > summary:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 4px; }

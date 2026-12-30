@@ -65,6 +65,8 @@ test("every table answers, says the text is not law yet and carries its unit and
     assert.match(result.paginaSito, /^https:\/\/www\.dovevannoinostrisoldi\.com\/(manovra|studi)\//u);
   }
   const law = fixture();
+  law.iter = law.iter.map((step) => (step.label === "Voto del Senato" ? { ...step, date: "2026-12-29" } : step));
+  assert.match(ask({}, law).stato, /Approvata dal Parlamento, non ancora in Gazzetta/u);
   law.iter = law.iter.map((step) => ({ ...step, date: step.date ?? "2026-12-30" }));
   assert.doesNotMatch(ask({}, law).stato, /non è ancora legge/iu);
 });
@@ -121,7 +123,7 @@ test("forecasts keep the State's budget out and need the October table", () => {
 
 test("the catalogue entry points to the state of the act and the adapter rejects other filters before reading", async () => {
   const entry = datasetCatalog.find((dataset) => dataset.id === "manovra_2027");
-  assert.match(entry.caveat, /campo stato dice se è già legge/u);
+  assert.match(entry.caveat, /campo stato dice se è già in Gazzetta Ufficiale/u);
   for (const table of MANOVRA_TABLES) assert.ok(entry.publicMetadata.queryNotes[0].includes(table), table);
   await assert.rejects(() => queryPublicDataset({ dataset: "manovra_2027", year: 2027 }), /Filtri non supportati/u);
 });

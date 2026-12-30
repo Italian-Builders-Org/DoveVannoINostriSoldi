@@ -21,6 +21,7 @@ import styles from "./mappa.module.css";
 import { ComuneFacts, YearBars } from "./place-sheet";
 import { PrismLayer, type Look } from "./prism-layer";
 import { ReportDialog } from "./report-dialog";
+import { useItalianSearch } from "@/lib/i18n/use-italian-search";
 
 const LEVELS: readonly { id: Level; label: string; one: string }[] = [
   { id: "comuni", label: "Comuni", one: "Comune" }, { id: "province", label: "Province", one: "provincia" }, { id: "regioni", label: "Regioni", one: "Regione" },
@@ -586,10 +587,11 @@ function Choice<T extends string>({ label, value, options, onPick }: Readonly<{ 
 }
 
 function MetricPicker({ current, title, onPick, onClose }: Readonly<{ current: string; title: string; onPick: (id: string) => void; onClose: () => void }>) {
+  const inItalian = useItalianSearch("words");
   const [text, setText] = useState("");
   const field = useRef<HTMLInputElement>(null), box = useRef<HTMLDivElement>(null);
   useEffect(() => { if (!isPhone()) field.current?.focus(); box.current?.querySelector("[aria-pressed=true]")?.scrollIntoView({ block: "center" }); }, []);
-  const wanted = normalise(text), found = MAP_METRICS.filter((item) => !wanted || normalise(`${item.group} ${item.label} ${item.description}`).includes(wanted));
+  const wanted = normalise(inItalian(text)), found = MAP_METRICS.filter((item) => !wanted || normalise(`${item.group} ${item.label} ${item.description}`).includes(wanted));
   return (
     <div className={styles.picker}>
       <header className={styles.sideHead}><h2>{title}</h2><button type="button" className={styles.iconButton} aria-label="Chiudi" onClick={onClose}><Icon name="close" size={20} /></button></header>
@@ -605,9 +607,10 @@ function MetricPicker({ current, title, onPick, onClose }: Readonly<{ current: s
 }
 
 function PlaceSearch({ listing, onPick }: Readonly<{ listing: Listing | null; onPick: (istat: string) => void }>) {
+  const inItalian = useItalianSearch("places");
   const [text, setText] = useState("");
   const index = useMemo(() => listing?.comuni.map((item) => normalise(item.name)) ?? [], [listing]);
-  const wanted = normalise(text);
+  const wanted = normalise(inItalian(text));
   const found = useMemo(() => {
     if (!listing || wanted.length < 2) return [];
     return index.flatMap((name, i) => { const score = name === wanted ? 0 : name.startsWith(wanted) ? 1 : name.includes(` ${wanted}`) ? 2 : name.includes(wanted) ? 3 : 9; return score < 9 ? [{ item: listing.comuni[i]!, score }] : []; })

@@ -7,18 +7,20 @@ import { importo, numero, semplice, uno } from "@/components/dossier/formato";
 import { useFile } from "@/components/dossier/usa-file";
 
 import styles from "./sanita.module.css";
+import { useItalianSearch } from "@/lib/i18n/use-italian-search";
 
 export type Ente = Readonly<{ id: string; nome: string; regione: string; v: readonly (number | null)[] }>;
 const PASSO = 10;
 
 export function CercaEnti({ esempi, regioni, totale }: Readonly<{ esempi: readonly Ente[]; regioni: readonly string[]; totale: number }>) {
   const id = useId();
+  const inItalian = useItalianSearch("places");
   const [testo, setTesto] = useState("");
   const [regione, setRegione] = useState("");
   const [quanti, setQuanti] = useState(PASSO);
   const [serve, setServe] = useState(false);
   const { dati, errore, riprova } = useFile<readonly Ente[]>("/api/sanita/enti", serve);
-  const parole = semplice(testo).split(/\s+/u).filter(Boolean);
+  const parole = semplice(inItalian(testo)).split(/\s+/u).filter(Boolean);
   const trovati = dati?.filter((e) => (!regione || e.regione === regione) && parole.every((p) => semplice(`${e.nome} ${e.regione}`).includes(p))).sort((a, b) => (b.v[0] ?? 0) - (a.v[0] ?? 0));
   const cambia = (f: () => void) => { f(); setServe(true); setQuanti(PASSO); };
   return (

@@ -6,6 +6,7 @@ import { ImmersiveBackLink } from "@/components/immersive-back-link";
 import { ImmersiveMenus } from "@/components/immersive-menus";
 export { ImmersiveCrumb } from "@/components/immersive-crumb";
 import { SitePageLink } from "@/components/site-page-link";
+import { LanguageToggle } from "@/components/language-toggle";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { IMMERSIVE_MAPS, type ImmersiveMapId } from "@/lib/immersive-maps";
 
@@ -85,6 +86,7 @@ export function ImmersiveBar({ map, crumb, tools, actions, sourcesTitle, sources
         </details>
         <ImmersiveBackLink />
         <ThemeToggle />
+        <LanguageToggle />
       </div>
       <ImmersiveMenus />
     </header>

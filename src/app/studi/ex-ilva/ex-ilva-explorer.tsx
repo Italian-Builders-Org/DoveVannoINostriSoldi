@@ -28,6 +28,7 @@ import { PlantDeaths } from "./plant-deaths";
 import { PlantMap } from "./plant-map";
 import mapStyles from "./plant-map.module.css";
 import { PlantTimeline } from "./plant-timeline";
+import { useItalianSearch } from "@/lib/i18n/use-italian-search";
 
 type Mode = "paid" | "authorized" | "both";
 type LevelFilter = Level | "all";
@@ -67,6 +68,7 @@ export function ExIlvaExplorer({
   const [mapYear, setMapYear] = useState(2023);
   const scale = useMemo(() => timeScale(MAP_FIRST_YEAR, observedYear, KEY_YEARS), [observedYear]);
   const [level, setLevel] = useState<LevelFilter>("all");
+  const inItalian = useItalianSearch("words");
   const [query, setQuery] = useState("");
   const sourceById = useMemo(() => new Map(sources.map((s) => [s.id, s])), [sources]);
 
@@ -94,13 +96,13 @@ export function ExIlvaExplorer({
   }, [items, year, mode]);
 
   const ledger = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = inItalian(query).trim().toLowerCase();
     return items
       .filter((i) => level === "all" || i.level === level)
       .filter((i) => !q || `${i.label} ${i.legalBasis} ${i.note} ${i.yearLabel}`.toLowerCase().includes(q))
       // Items without a single year (Taranto area, Riva money) close the list.
       .sort((a, b) => (a.year ?? 9999) - (b.year ?? 9999) || b.euro - a.euro);
-  }, [items, level, query]);
+  }, [items, level, query, inItalian]);
 
   const theme = useSyncExternalStore<Theme>(subscribeToTheme, getTheme, () => "light");
   const figureRef = useRef<HTMLElement>(null);

@@ -106,8 +106,8 @@
   .brief { display: inline; }
   .dock[data-route] > section { max-height: none; }
   /* The sheet of a route names both stations: the fields make room for the line on the map. */
-  .route:has(~ aside[aria-label^="Da "]) { display: none; }
-  .route ~ aside[aria-label^="Da "] { max-height: 60%; }
+  .route:has(~ aside:is([aria-label^="Da "], [aria-label^="From "])) { display: none; }
+  .route ~ aside:is([aria-label^="Da "], [aria-label^="From "]) { max-height: 60%; }
 }
 /* The dashboard names TrainStats already in its title: on narrow phones one line is enough. */
 @media (max-width: 480px) { .partnerData { display: none; } }

@@ -28,7 +28,8 @@ test("la ricerca usa la query rifilata e riparte anche per variazioni di spaziat
 });
 
 test("un nuovo input invalida subito la risposta precedente, anche mentre è pronta o in attesa", () => {
-  const inputHandler = headerSearch.match(/onChange=\{\(event\) => \{([\s\S]*?)\n        \}\}/);
+  assert.match(headerSearch, /onChange=\{\(event\) => changeQuery\(event.target.value\)\}/);
+  const inputHandler = headerSearch.match(/function changeQuery\(nextQuery: string\) \{([\s\S]*?)\n  \}/);
 
   assert.ok(inputHandler, "il campo deve gestire il cambio della query");
   assert.match(

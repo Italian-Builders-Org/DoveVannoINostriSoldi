@@ -159,7 +159,7 @@ export default async function PnrrPage({ searchParams }: { searchParams: Promise
   const nelForm = ["mission", "region", "province", "measure", "code"] as const;
   const attivi = nelForm.filter((field) => value(field));
   const menu = (field: "mission" | "region" | "measure", nome: string, vuoto: string, etichetta: (o: { code: string; label: string }) => string) => (
-    <label className={styles.field}>
+    <label>
       <span>{nome}</span>
       <select name={field} defaultValue={value(field)}>
         <option value="">{vuoto}</option>
@@ -170,18 +170,18 @@ export default async function PnrrPage({ searchParams }: { searchParams: Promise
 
   const ricerca = (
     <>
-      <form action="/pnrr" role="search" aria-label="Trova un progetto" key={JSON.stringify([...pnrrFilterNames.map(value), cercato])} className={styles.ricerca}>
-        <label className={styles.field}><span>Comune</span><input type="search" name="comune" defaultValue={cercato || territorio} maxLength={60} placeholder="Es. Matera" autoComplete="off" spellCheck={false} /></label>
-        <label className={styles.field}><span>Codice del progetto (CUP)</span><input type="search" name="cup" defaultValue={value("cup")} maxLength={15} placeholder="Es. F81C23001370006" autoCapitalize="characters" spellCheck={false} /></label>
+      <form action="/pnrr" role="search" aria-label="Trova un progetto" key={JSON.stringify([...pnrrFilterNames.map(value), cercato])} className={`filter-grid ${styles.ricerca}`}>
+        <label><span>Comune</span><input type="search" name="comune" defaultValue={cercato || territorio} maxLength={60} placeholder="Es. Matera" autoComplete="off" spellCheck={false} /></label>
+        <label><span>Codice del progetto (CUP)</span><input type="search" name="cup" defaultValue={value("cup")} maxLength={15} placeholder="Es. F81C23001370006" autoCapitalize="characters" spellCheck={false} /></label>
         <button className="btn btn-primary" type="submit">Cerca</button>
         <details open={attivi.length > 0}>
           <summary>Altri filtri{attivi.length > 0 && ` (${attivi.length})`}</summary>
-          <div className={styles.filtri}>
+          <div className={`filter-grid ${styles.filtri}`}>
             {menu("mission", "Missione", "Tutte", (o) => o.label)}
             {menu("region", "Regione", "Tutte", (o) => (o.code === "000" ? "Tutta Italia" : nomeRegione(o.label)))}
-            <label className={styles.field}><span>Provincia</span><select name="province" defaultValue={value("province")}><option value="">Tutte</option>{PROVINCE.map((p) => <option value={p.code} key={p.code}>{p.nome}</option>)}</select></label>
+            <label><span>Provincia</span><select name="province" defaultValue={value("province")}><option value="">Tutte</option>{PROVINCE.map((p) => <option value={p.code} key={p.code}>{p.nome}</option>)}</select></label>
             {menu("measure", "Misura", "Tutte", (o) => `${o.label} (${o.code})`)}
-            <label className={styles.field}><span>Codice fiscale di chi realizza il progetto</span><input name="code" defaultValue={value("code")} maxLength={13} placeholder="Es. 97832870584" spellCheck={false} /></label>
+            <label><span>Codice fiscale di chi realizza il progetto</span><input name="code" defaultValue={value("code")} maxLength={13} placeholder="Es. 97832870584" spellCheck={false} /></label>
           </div>
         </details>
         {/* Filters that only a link can set: kept when the form is sent again. */}

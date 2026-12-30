@@ -133,7 +133,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
                     {group.results.map((entry) => (
                       <li className={styles.resultItem} key={entry.id}>
                         <div>
-                          <Link href={entry.href}>{entry.title}</Link>
+                          <Link prefetch={false} href={entry.href}>{entry.title}</Link>
                           <span className={styles.resultContext}>{entry.context}</span>
                         </div>
                         {entry.description ? (

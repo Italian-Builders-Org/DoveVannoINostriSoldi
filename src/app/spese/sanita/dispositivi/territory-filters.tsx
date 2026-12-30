@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import type { MedicalDeviceFilterOptions } from "@/lib/medical-device-spending";
-import styles from "./dispositivi.module.css";
 
 export function TerritoryFilters({ years, regionLabels, names, initial, allYears = false }: {
   years: MedicalDeviceFilterOptions["years"];
@@ -18,7 +17,7 @@ export function TerritoryFilters({ years, regionLabels, names, initial, allYears
   const companies = regions.find((item) => item.code === region)?.companies ?? [];
 
   return <>
-    <label className={styles.field}>Anno
+    <label>Anno
       <select name={names[0]} value={year} onChange={(event) => {
         setYear(event.target.value); setRegion(""); setCompany("");
       }}>
@@ -26,7 +25,7 @@ export function TerritoryFilters({ years, regionLabels, names, initial, allYears
         {years.map((item) => <option key={item.year} value={item.year}>{item.year}</option>)}
       </select>
     </label>
-    <label className={styles.field}>Regione
+    <label>Regione
       <select name={names[1]} value={region} disabled={!year} onChange={(event) => {
         setRegion(event.target.value); setCompany("");
       }}>
@@ -34,7 +33,7 @@ export function TerritoryFilters({ years, regionLabels, names, initial, allYears
         {regions.map((item) => <option key={item.code} value={item.code}>{regionLabels[item.code]}</option>)}
       </select>
     </label>
-    <label className={styles.field}>Azienda sanitaria
+    <label>Azienda sanitaria
       <select name={names[2]} value={company} disabled={!region} onChange={(event) => setCompany(event.target.value)}>
         <option value="">Tutte</option>
         {companies.map((item) => <option key={item.code} value={item.code}>{item.names[0] ?? item.code}</option>)}

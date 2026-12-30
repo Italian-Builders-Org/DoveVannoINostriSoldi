@@ -8,6 +8,7 @@ import { useCapitoli } from "./capitoli-client";
 import { Colonne } from "@/components/dossier/colonne";
 import { euro, importo, numero, semplice } from "@/components/dossier/formato";
 import dossier from "@/components/dossier/dossier.module.css";
+import { useItalianSearch } from "@/lib/i18n/use-italian-search";
 
 const PASSO = 10;
 export type Esempio = Readonly<{ s: string; c: number; n: string; pagato: readonly (number | null)[] }>;
@@ -15,6 +16,7 @@ const chiave = (c: Readonly<{ s: string; c: number }>) => `${c.s}/${c.c}`;
 
 export function CercaVoci({ anni, strutture, esempi, parole: comuni, totale }: Readonly<{ anni: readonly number[]; strutture: readonly (readonly [string, string])[]; esempi: readonly Esempio[]; parole: readonly (readonly [string, string])[]; totale: number }>) {
   const id = useId();
+  const inItalian = useItalianSearch("words");
   const [testo, setTesto] = useState("");
   const [struttura, setStruttura] = useState("");
   const [quante, setQuante] = useState(PASSO);
@@ -23,7 +25,7 @@ export function CercaVoci({ anni, strutture, esempi, parole: comuni, totale }: R
   const { dati, errore, riprova } = useCapitoli(serve);
   const nomi = new Map(strutture);
   const uso = new Map(comuni);
-  const parole = semplice(testo).split(/\s+/u).filter(Boolean);
+  const parole = semplice(inItalian(testo)).split(/\s+/u).filter(Boolean);
   const ultimo = anni.at(-1)!;
   const trovate = dati ? dati.capitoli
     .filter((c) => (!struttura || c.s === struttura) && parole.every((p) => semplice(`${c.n} ${uso.get(chiave(c)) ?? ""}`).includes(p) || String(c.c) === p))

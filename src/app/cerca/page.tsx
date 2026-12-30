@@ -127,7 +127,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
           {result.groups.length > 0 ? (
             <div className={styles.resultGroups}>
               {result.groups.map((group) => (
-                <section className={styles.resultGroup} key={group.type} aria-labelledby={`search-group-${group.type}`}>
+                <section className={styles.resultGroup} data-kind={group.type} key={group.type} aria-labelledby={`search-group-${group.type}`}>
                   <h2 id={`search-group-${group.type}`}>{group.label}</h2>
                   <ul className={styles.resultList}>
                     {group.results.map((entry) => (

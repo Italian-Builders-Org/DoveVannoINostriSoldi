@@ -9,6 +9,14 @@ import {
   type GlobalSearchResponse,
   type SearchResult,
 } from "@/lib/global-search-contract";
+import { getLanguage } from "@/lib/i18n/language";
+
+/** An English reader's words, in the language of the index. Italian readers download nothing more. */
+async function indexQuery(query: string): Promise<string> {
+  if (getLanguage() !== "en") return query;
+  // Without the rules the search still opens, with the words as typed.
+  return import("@/lib/i18n/search").then((rules) => rules.italianQuery(query), () => query);
+}
 
 const RESULT_ICONS = {
   pagina: "file",
@@ -23,6 +31,11 @@ const SUGGESTION_LIMIT = 8;
 const CLIENT_SEARCH_CACHE_LIMIT = 24;
 
 const clientSearchCache = new Map<string, GlobalSearchResponse>();
+
+/** The same word is looked up in a different way in the two languages. */
+function cacheKey(query: string): string {
+  return getLanguage() === "en" ? `en:${query}` : query;
+}
 
 function rememberClientSearch(query: string, payload: GlobalSearchResponse): void {
   clientSearchCache.set(query, payload);
@@ -87,7 +100,7 @@ export function HeaderSearch() {
     const timer = setTimeout(() => {
       if (requestId !== requestIdRef.current) return;
 
-      const cached = clientSearchCache.get(effectQuery);
+      const cached = clientSearchCache.get(cacheKey(effectQuery));
       if (cached) {
         setResponse(cached);
         setActiveIndex(-1);
@@ -100,16 +113,17 @@ export function HeaderSearch() {
       abortRef.current = controller;
       setLoading(true);
 
-      fetch(`/api/search?q=${encodeURIComponent(effectQuery)}&limit=${SUGGESTION_LIMIT}`, {
-        signal: controller.signal,
-      })
+      indexQuery(effectQuery)
+        .then((words) => fetch(`/api/search?q=${encodeURIComponent(words)}&limit=${SUGGESTION_LIMIT}`, {
+          signal: controller.signal,
+        }))
         .then((request) => {
           if (!request.ok) throw new Error(`Ricerca globale HTTP ${request.status}`);
           return request.json() as Promise<GlobalSearchResponse>;
         })
         .then((payload) => {
           if (requestId !== requestIdRef.current || payload.ok !== true) return;
-          rememberClientSearch(effectQuery, payload);
+          rememberClientSearch(cacheKey(effectQuery), payload);
           setResponse(payload);
           setActiveIndex(-1);
           setSearchError(false);
@@ -124,7 +138,7 @@ export function HeaderSearch() {
         .finally(() => {
           if (requestId === requestIdRef.current) setLoading(false);
         });
-    }, clientSearchCache.has(effectQuery) ? 0 : DEBOUNCE_MS);
+    }, clientSearchCache.has(cacheKey(effectQuery)) ? 0 : DEBOUNCE_MS);
 
     return () => {
       clearTimeout(timer);
@@ -212,7 +226,12 @@ export function HeaderSearch() {
       role="search"
       autoComplete="off"
       ref={rootRef}
-      onSubmit={() => closeSearch()}
+      onSubmit={(event) => {
+        closeSearch();
+        if (getLanguage() !== "en") return;
+        event.preventDefault();
+        void indexQuery(trimmedQuery).then((words) => router.push(`/cerca?q=${encodeURIComponent(words)}`));
+      }}
     >
       <label htmlFor="global-site-search">Cerca nel sito</label>
       <input
@@ -308,7 +327,7 @@ export function HeaderSearch() {
           {response?.hasMore ? (
             <Link
               prefetch={false}
-              href={`/cerca?q=${encodeURIComponent(trimmedQuery)}`}
+              href={`/cerca?q=${encodeURIComponent(response.query)}`}
               className="header-search-all"
               onClick={() => closeSearch()}
             >

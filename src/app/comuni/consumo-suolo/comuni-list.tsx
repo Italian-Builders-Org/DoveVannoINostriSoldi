@@ -7,6 +7,7 @@ import { FILTRI_VUOTI, filtraElenco, ordinaElenco, valore, type Colonna, type Fi
 
 import base from "../dissesto/dissesto.module.css";
 import styles from "./consumo-suolo.module.css";
+import { useItalianSearch } from "@/lib/i18n/use-italian-search";
 
 const PAGE_SIZE = 25;
 const integer = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 0, useGrouping: "always" });
@@ -38,7 +39,9 @@ export function ConsumoSuoloList({ first, total, regions, groups }: Props) {
   const [ordine, setOrdine] = useState<Ordine>({ colonna: "abitanti", crescente: false });
   const [page, setPage] = useState(0);
   const pending = useRef<Promise<void> | null>(null);
-  const deferred = useDeferredValue(filtri);
+  const inItalian = useItalianSearch("places");
+  const typed = useDeferredValue(filtri);
+  const deferred = useMemo(() => ({ ...typed, cerca: inItalian(typed.cerca) }), [typed, inItalian]);
   const regionName = useMemo(() => new Map(regions), [regions]);
 
   function load() {

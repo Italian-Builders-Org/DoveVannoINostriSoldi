@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 
 import styles from "./spesa-informatica.module.css";
+import { useItalianSearch } from "@/lib/i18n/use-italian-search";
 
 /** [name, works contracts, of which with a subcontract] */
 export type RigaSubappalti = readonly [nome: string, contratti: number, conSubappalto: number];
@@ -14,9 +15,10 @@ const semplice = (text: string) => text.normalize("NFD").replace(/\p{Diacritic}/
 
 export function EntiSubappalti({ righe }: Readonly<{ righe: readonly RigaSubappalti[] }>) {
   const id = useId();
+  const inItalian = useItalianSearch("places");
   const [testo, setTesto] = useState("");
   const [tutte, setTutte] = useState(false);
-  const parole = semplice(testo).split(/\s+/u).filter(Boolean);
+  const parole = semplice(inItalian(testo)).split(/\s+/u).filter(Boolean);
   const trovate = righe.filter(([nome]) => parole.every((p) => semplice(nome).includes(p)));
   const visibili = tutte ? trovate : trovate.slice(0, PRIME);
   return (

@@ -29,6 +29,14 @@ class GeneratedArtifactsRegistryTests(TestCase):
 
         self.assertEqual(validator.validate_schema(registry), [])
 
+    def test_committed_registry_references_existing_files_and_directories(self) -> None:
+        # Directories go through the stat-mode branch, which must not rely on posixpath internals.
+        registry = json.loads(
+            (ROOT / "scripts/ci/generated-artifacts.json").read_text(encoding="utf-8")
+        )
+
+        self.assertEqual(validator.validate_references(registry), [])
+
     def test_shared_inventory_rejects_an_unapproved_third_owner(self) -> None:
         registry = json.loads(
             (ROOT / "scripts/ci/generated-artifacts.json").read_text(encoding="utf-8")

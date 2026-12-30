@@ -43,7 +43,8 @@ export default async function OsLayout({ children }: { children: ReactNode }) {
   const news = viewer ? viewer.notifiche + (waiting ?? 0) : 0;
   const publicKey = member ? pushPublicKey() : null;
   return (
-    <div className={`${s.os} ${font.variable}`} data-immersive-page="os">
+    // What people write stays as it is: at the root of its own address the site would take the forum for its home, which has an English version.
+    <div className={`${s.os} ${font.variable}`} data-immersive-page="os" data-italian="" lang="it">
       {publicKey && <PhoneKeeper publicKey={publicKey} mark={phoneMark(session!, viewer!.nome)} unread={news} />}
       <TopicsProvider topics={topics}>
       <header className={s.top}>

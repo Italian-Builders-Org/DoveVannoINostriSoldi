@@ -435,6 +435,23 @@ try {
   await visitor.go("/spese/sanita");
   assert.ok(await visitor.page.$("[data-section-continue] p a"), "manca il link al forum: la build va fatta con DVNS_OS_OPEN=1");
   assert.match(await visitor.page.$eval("[data-section-continue] p a", (link) => link.href), /\/forum\?argomento=salute$/u, "dai dati si arriva all'argomento giusto");
+  // The English version of the site: its links to the forum are translated, what people write in the forum is not.
+  const reader = await Person.open("chi legge in inglese", { width: 1280, height: 900, deviceScaleFactor: 1 });
+  await reader.go("/?lang=en");
+  await reader.sees("Enter the forum");
+  await reader.go("/spese/sanita");
+  await reader.sees("Discuss it in the forum");
+  await reader.go("/forum");
+  await until("il sito è in inglese", () => reader.page.evaluate(() => document.documentElement.lang === "en" && !("translating" in document.documentElement.dataset)));
+  // At the root of forum.dovevannoinostrisoldi.com the site sees its home, a translated page: a known word must stay as written.
+  assert.equal(await reader.page.evaluate(async () => {
+    document.querySelector("#contenuto-principale").removeAttribute("data-italian");
+    const word = Object.assign(document.createElement("p"), { textContent: "Salute" });
+    document.querySelector("main").append(word);
+    await new Promise((done) => setTimeout(done, 300));
+    return word.textContent;
+  }), "Salute", "i testi del forum non si traducono");
+  await reader.context.close();
   step("argomento già scelto, discussioni simili, nomi e link nei testi, passaggio dal sito al forum e ritorno");
 
 

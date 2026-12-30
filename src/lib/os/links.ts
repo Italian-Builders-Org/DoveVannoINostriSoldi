@@ -86,7 +86,7 @@ export function sitePages(topics: readonly string[], max = 4): SitePage[] {
 }
 
 /** The other way round: from a page of the site to the topic where people discuss it. The most precise path comes first. */
-const PLACES: readonly (readonly [path: string, id: string, name: string])[] = [
+export const PLACES: readonly (readonly [path: string, id: string, name: string])[] = [
   ["/spese/sanita", "salute", "Salute"],
   ...["/spese/pensioni", "/spese/famiglie", "/spese/invalidita"].map((path) => [path, "pensioni", "Pensioni e famiglie"] as const),
   ["/spese/ambiente", "ambiente", "Ambiente e rifiuti"], ["/comuni/consumo-suolo", "ambiente", "Ambiente e rifiuti"],

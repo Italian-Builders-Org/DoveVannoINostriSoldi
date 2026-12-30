@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import "./helpers/register-ts-alias.mjs";
 
@@ -7,7 +8,7 @@ import "./helpers/register-ts-alias.mjs";
 const { cleanJpeg } = await import("../src/lib/os/jpeg.ts");
 const { commentBody, issueBody, marker, plainText, readMarker, topicsOf, validSignature } = await import("../src/lib/os/github-text.ts");
 const { commentTree, dayName, mainTopic } = await import("../src/lib/os/model.ts");
-const { insidePath, mentionPattern, rankSimilar, searchWords, SITE_PAGES, sitePages, topicOfPage } = await import("../src/lib/os/links.ts");
+const { insidePath, mentionPattern, PLACES, rankSimilar, searchWords, SITE_PAGES, sitePages, topicOfPage } = await import("../src/lib/os/links.ts");
 const { flattenNavLinks, PRIMARY_NAV, NAV_SERVICE_PATHS } = await import("../src/lib/site-navigation.ts");
 const { check, commentSchema, discussionSchema, feedbackSchema, issueNumber, phoneSchema, profileSchema, signUpSchema, topicSchema, voteSchema } = await import("../src/lib/os/validation.ts");
 const { pushKeys, pushMessage } = await import("../src/lib/os/push-text.ts");
@@ -293,4 +294,10 @@ test("notices are grouped by the day in Italy, not by the clock of the server", 
   assert.equal(dayName("2027-01-03T23:30:00Z", now), "Oggi", "half past midnight in Rome");
   assert.equal(dayName("2027-01-03T22:30:00Z", now), "Ieri");
   assert.equal(dayName("2027-01-02T10:00:00Z", now), "2 gennaio");
+});
+
+test("chi legge il sito in inglese trova tradotto l'invito al forum, per ogni argomento", () => {
+  const dictionary = JSON.parse(readFileSync(new URL("../public/i18n/en/common.json", import.meta.url), "utf8"));
+  const missing = [...new Set(PLACES.map(([, , name]) => name))].filter((name) => !dictionary[`Hai una domanda o una proposta su questi dati? <1>Parlane nel forum, in ${name}</1>`]);
+  assert.deepEqual(missing, [], "voci da aggiungere in public/i18n/en/common.json");
 });

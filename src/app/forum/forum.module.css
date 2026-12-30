@@ -57,6 +57,8 @@
   color: inherit;
   font-size: 17px;
 }
+/* The site rounds every dropdown with this same selector: here they stay like the other fields. */
+.os select:not([multiple]):not([size]):not([data-own-chevron]) { border-radius: 4px; padding-inline: 11px 40px; }
 .os :where(textarea) { min-height: 92px; resize: vertical; }
 .os :where([aria-invalid="true"]) { border: 2px solid var(--wrong); }
 .label { display: block; margin-bottom: 5px; padding: 0; font-weight: 700; }

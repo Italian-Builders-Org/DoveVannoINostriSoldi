@@ -631,6 +631,8 @@ try {
   const reported = outsideId;
   await member.click("Altro", "button", reported);
   await member.click("Segnala", "button", reported);
+  assert.equal(await member.page.$eval("select[name=motivo]", (menu) => getComputedStyle(menu).borderRadius), "4px", "il menu del motivo ha lo stile del forum, non quello del sito");
+  await (await member.page.$("select[name=motivo]")).evaluateHandle((menu) => menu.closest("form")).then((form) => form.screenshot({ path: "artifacts/browser/os-segnala.png" }));
   await member.click("Manda", "button", reported);
   await member.sees("Segnalazione inviata.");
   await until("la segnalazione arriva sul telefono di chi gestisce", () => admin.received().some((one) => one.title === "Nuova segnalazione" && one.url === "/forum/amministrazione"));

@@ -298,7 +298,7 @@ def dataset_defs(spec: dict) -> list[dict[str, Any]]:
                 "Finanziamento PNRR e totale non sono pagamenti ReGiS né liquidazioni sisma: non sommare con importi commissariali.",
             ],
             "sourceFields": ["URL progetti"],
-            "project": lambda s: project_pnrr_cratere(s),
+            "project": project_pnrr_cratere,
         },
         *aperti.definizioni(spec),
     ]

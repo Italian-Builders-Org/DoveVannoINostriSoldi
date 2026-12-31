@@ -15,7 +15,10 @@ import type { IntegratedSourceBundle } from "@/lib/integrated-sources";
 type ChunkProofs = Record<string, readonly [rawSha256: string, compressedBytes: number]>;
 let chunkProofs: Promise<ChunkProofs> | undefined;
 type DatabaseRow = { ordinal: string; payload: unknown };
-let snapshot: Promise<string> | undefined;
+export type DatabaseReceipt = {
+  snapshot_id: string; metadata: unknown; compressed_sha256: string; rows_count: number | string;
+  verified_rows: number | string; rows_sha256: string; expected_rows_sha256: string | null;
+};
 
 import { database, databaseConnectionUrl } from "@/lib/snapshot-database";
 
@@ -38,6 +41,22 @@ export async function validateDatabaseChunk(
   const proof = (await chunkProofs)[expectedHash];
   if (!proof || sha256Hex(raw) !== proof[0]) throw new Error("Payload PostgreSQL DVNS divergente dalla prova di rilascio.");
   return { ordinal, rows, compressedBytes: proof[1], uncompressedBytes: raw.length };
+}
+
+/**
+ * A release imports only the datasets it adds or changes: unchanged ones stay in
+ * the import where they were first verified. The import is therefore chosen by
+ * content (catalog entry, chunk digest, readback receipt), never by release id.
+ */
+export function selectDatabaseReceipt(
+  receipts: readonly DatabaseReceipt[], dataset: IntegratedDatasetCatalogEntry, expectedHash: string,
+): DatabaseReceipt {
+  const expected = canonicalJson(dataset);
+  const proof = receipts.find((receipt) =>
+    canonicalJson(receipt.metadata) === expected && receipt.compressed_sha256 === expectedHash &&
+    Number(receipt.verified_rows) === dataset.publicRows && receipt.rows_sha256 === receipt.expected_rows_sha256);
+  if (!proof) throw new Error("Ricevuta PostgreSQL DVNS assente o divergente.");
+  return proof;
 }
 
 export type DatabaseChunk = Awaited<ReturnType<typeof validateDatabaseChunk>>;
@@ -93,27 +112,22 @@ async function readVerifiedChunk(
 ) {
   const boundedSignal = signal ? AbortSignal.any([signal, AbortSignal.timeout(15000)]) : AbortSignal.timeout(15000);
   try {
-    snapshot ??= readFile(join(process.cwd(), "data/source-ledger/release-proof.json")).then(sha256Hex);
-    const sid = await snapshot;
     const sql = database();
     return await sql.begin("read only", async (tx) => {
       await tx`set local statement_timeout = '10s'`;
       await tx`set local lock_timeout = '2s'`;
-      const receipt = await tx`
-        select d.metadata, c.compressed_sha256, c.rows_count, i.verified_rows,
+      const receipts = await tx<DatabaseReceipt[]>`
+        select d.snapshot_id, d.metadata, c.compressed_sha256, c.rows_count, i.verified_rows,
                i.rows_sha256, d.receipt->>'rowsSha256' as expected_rows_sha256
         from dvns_metadata.datasets d
         join dvns_metadata.chunks c on c.snapshot_id=d.snapshot_id and c.dataset_id=d.id
         join dvns_metadata.imports i on i.snapshot_id=d.snapshot_id and i.dataset_id=d.id
-        where d.snapshot_id=${sid} and d.id=${dataset.id} and c.chunk_index=${ordinal}
-        limit 1`.signal(boundedSignal);
-      const proof = receipt[0];
-      if (!proof || canonicalJson(proof.metadata) !== canonicalJson(dataset) ||
-        proof.compressed_sha256 !== expectedHash || Number(proof.verified_rows) !== dataset.publicRows ||
-        proof.rows_sha256 !== proof.expected_rows_sha256) throw new Error("Ricevuta PostgreSQL DVNS assente o divergente.");
+        where d.id=${dataset.id} and c.chunk_index=${ordinal}
+          and c.compressed_sha256=${expectedHash}`.signal(boundedSignal);
+      const proof = selectDatabaseReceipt(receipts, dataset, expectedHash);
       const records = await tx<DatabaseRow[]>`
         select r.ordinal::text, r.payload from dvns_corpus.rows r
-        where snapshot_id=${sid} and dataset_id=${dataset.id}
+        where snapshot_id=${proof.snapshot_id} and dataset_id=${dataset.id}
           and ordinal>${ordinal * 1000} and ordinal<=${(ordinal + 1) * 1000}
         order by r.ordinal limit 1000`.signal(boundedSignal);
       if (records.length !== Number(proof.rows_count)) throw new Error("Chunk PostgreSQL DVNS incompleto.");

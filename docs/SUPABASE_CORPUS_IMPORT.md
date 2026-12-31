@@ -57,9 +57,12 @@ quelli invariati dall'import precedente. Non ricaricare tutto il corpus: ne
 raddoppierebbe lo spazio. Non cancellare un import finché un dataset del
 catalogo corrente viene letto da lì.
 
+Rigenerare anche le impronte dei chunk con
+`python3 scripts/etl/supabase_chunk_digests.py`: un test ferma la CI se ne manca una.
+
 L'import va completato **prima del merge**: la build di produzione legge il
 database e si ferma se manca una ricevuta. La CI usa i file del repository e non
-rileva questa mancanza.
+rileva questa mancanza: prima del merge serve una build di preview riuscita.
 
 Per un dataset usare `--dataset ID`; ripetere il comando riprende dai checkpoint.
 `--batch-chunks` accetta 1–25 chunk. Il lock di sessione impedisce due importer

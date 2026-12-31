@@ -106,6 +106,10 @@
       "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
     },
     {
+      "path": "src/data/generated/sisma-2016-centro-italia.receipt.json",
+      "reason": "Receipt nello source spec; lo snapshot JSON dello studio è l'unico codice MCP."
+    },
+    {
       "path": "src/data/generated/tax-credit-natale.json",
       "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
     },
@@ -5289,6 +5293,31 @@
       "sourceSpec": "scripts/etl/specs/bilancio-ue.source.json",
       "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato. Cartella della Commissione con SHA-256 nel source spec; per ogni anno e Paese le rubriche devono dare il totale, i Paesi la somma dell'Unione e le voci delle entrate il contributo nazionale; i valori dell'Italia 2021-2024 devono coincidere con la Corte dei conti; una cella senza cifra resta mancante; reader fail-closed che ricalcola le somme.",
       "publication": null
+    },
+    {
+      "id": "sisma-2016-centro-italia",
+      "owner": "Studio e corpus integrato Sisma 2016 Centro Italia: ricostruzione privata e pubblica, contratti ANAC con varianti, sospensioni e collaudi, avanzamento delle opere, fondi per emergenza e imprese",
+      "files": [
+        "src/data/generated/sisma-2016-centro-italia.json"
+      ],
+      "verificationMode": "curated-committed",
+      "offlineCheck": {
+        "command": "bash scripts/etl/sisma_2016_check.sh --check-corpus --check-study",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_sisma_2016.py"
+      ],
+      "nodeTests": [
+        "tests/sisma-2016-centro-italia.test.mjs"
+      ],
+      "generator": {
+        "command": "bash scripts/etl/sisma_2016_check.sh --register-corpus --publish-corpus --write-study",
+        "requiresNetworkInput": false
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/sisma-2016.source.json",
+      "trustModel": "Fixture verificate per byte e SHA-256. Fasi contabili separate; un importo per CIG; accordi quadro, schede doppie e importi dubbi fuori dalle somme; fasi 2025 e 2026 confrontate solo su identificativi univoci; nessun nome o codice fiscale di persone. Reader che ricalcola i totali."
     }
   ]
 }

@@ -182,3 +182,76 @@ test("distribuzione dell'imponibile per fasce: conta solo RN4, fasce contigue, t
   assert.equal(bins.find((b) => b.from <= 100000 && (b.to === null || 100000 < b.to)).count, 1);
   assert.equal(bins[0].count, 1);
 });
+
+// Deputies who sat in the Senate in earlier legislatures also have an empty senator card in the source table.
+const senatoreVuoto = {
+  ...parlamentare,
+  source_id: "sen-9",
+  chamber: "senato",
+  full_name: "Mario Rossi",
+  gruppo: null,
+  gruppo_abbr: null,
+};
+
+test("chi è deputato oggi non conta anche come senatore per la scheda vuota di una legislatura passata", () => {
+  const completo = { ...parlamentare, full_name: "Mario Luigi D'angelo Rossi" };
+  for (const [deputato, nome] of [
+    [parlamentare, "Mario Rossi"],
+    [parlamentare, "MARIO ROSSI"],
+    [completo, "Mario D'Angelo Rossi"],
+  ]) {
+    const snapshot = buildSnapshot([deputato, { ...senatoreVuoto, full_name: nome }], [dichiarazione2025]);
+    assert.deepEqual(snapshot.members.map((m) => m.sourceId), ["cam-1"], nome);
+    assert.equal(snapshot.totals.parlamentari, 1);
+    assert.equal(snapshot.yearKpis[0].byChamber.senato.profiles, 0);
+  }
+});
+
+test("restano le schede del Senato con dichiarazioni, con un gruppo o senza un deputato omonimo", () => {
+  const ids = (snapshot) => snapshot.members.map((m) => m.sourceId).sort();
+  assert.deepEqual(ids(buildSnapshot([parlamentare, senatoreVuoto], [dichiarazione2025, { ...sen2025, source_id: "sen-9" }])), ["cam-1", "sen-9"]);
+  assert.deepEqual(ids(buildSnapshot([parlamentare, { ...senatoreVuoto, gruppo: "FdI" }], [dichiarazione2025])), ["cam-1", "sen-9"]);
+  assert.deepEqual(ids(buildSnapshot([parlamentare, { ...senatoreVuoto, full_name: "Mario Bianchi" }], [dichiarazione2025])), ["cam-1", "sen-9"]);
+});
+
+test("un imponibile incompatibile con il complessivo resta fuori dai confronti, il complessivo si vede ancora", () => {
+  const illeggibile = { ...dichiarazione2025, reddito_complessivo: 144754, reddito_imponibile: 5, reddito_riferimento: 5 };
+  const snapshot = buildSnapshot([parlamentare], [illeggibile, dichiarazione2026]);
+  const [d2025] = snapshot.members[0].declarations;
+  assert.equal(d2025.redditoImponibile, null);
+  assert.equal(d2025.redditoRiferimento, null);
+  assert.equal(d2025.redditoComplessivo, 144754);
+  assert.deepEqual(snapshot.yoyVariations, []);
+  assert.equal(snapshot.yearKpis.find((k) => k.declarationYear === 2025).rn1Only, 1);
+  // Low figures that agree with the total income, or come without it, are real data.
+  assert.equal(parseDichiarazioneRow({ ...illeggibile, reddito_complessivo: 1500, reddito_imponibile: 1197 }).redditoImponibile, 1197);
+  assert.equal(parseDichiarazioneRow({ ...illeggibile, reddito_complessivo: null, reddito_imponibile: 1197 }).redditoImponibile, 1197);
+  assert.equal(parseDichiarazioneRow({ ...illeggibile, reddito_complessivo: 9000, reddito_imponibile: 0 }).redditoImponibile, 0);
+});
+
+test("lo stesso gruppo scritto in maiuscolo e minuscolo è uno solo; il Misto di Camera e Senato resta distinto", () => {
+  const riga = (id, gruppo, extra = {}) => ({ ...parlamentare, source_id: id, full_name: `Persona ${id}`, gruppo, ...extra });
+  const snapshot = buildSnapshot(
+    [
+      riga("cam-1", "Lega - Salvini Premier"),
+      riga("cam-2", "LEGA - SALVINI PREMIER"),
+      riga("cam-3", "LEGA - SALVINI PREMIER"),
+      riga("cam-4", "MISTO"),
+      riga("cam-5", "MISTO-Minoranze Linguistiche"),
+      riga("sen-6", "Misto", { chamber: "senato" }),
+    ],
+    ["cam-1", "cam-2", "cam-3"].map((source_id) => ({ ...dichiarazione2025, source_id })),
+  );
+  assert.deepEqual(snapshot.gruppi, ["Lega - Salvini Premier", "Misto - Minoranze Linguistiche", "Misto (Camera)", "Misto (Senato)"]);
+  assert.deepEqual(snapshot.groupByYear[2025].map((g) => [g.gruppo, g.count]), [["Lega - Salvini Premier", 3]]);
+});
+
+test("la sigla mostrata alla Camera segue il gruppo attuale, non quello di elezione", () => {
+  const sigla = (gruppo, gruppo_abbr, chamber = "camera") => parseParlamentareRow({ ...parlamentare, gruppo, gruppo_abbr, chamber }).gruppoAbbr;
+  assert.equal(sigla("Fratelli d'Italia", "M5S"), "FdI");
+  assert.equal(sigla("FORZA ITALIA - BERLUSCONI PRESIDENTE - PPE", "Lega"), "FI");
+  assert.equal(sigla("MISTO-Sud chiama Nord", "FdI"), "Misto");
+  assert.equal(sigla("Azione-Popolari europeisti riformatori-Renew Europe", "Az-IV"), "AZ");
+  assert.equal(sigla("Gruppo nuovo", "GN"), "GN");
+  assert.equal(sigla("LSP-PSd'Az", "Lega", "senato"), "Lega");
+});

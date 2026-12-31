@@ -235,7 +235,7 @@ export function GovernmentComparison({
   }
 
   return (
-    <main className={`shell ${styles.page} ${styles.comparisonPage}`} id="contenuto-principale">
+    <main className={`shell ${styles.page} ${styles.comparisonPage}`}>
       <header className={styles.comparisonPageHeader}>
         <Link href="/governi">← Pagella dei governi</Link>
         <h1>{left.label} e {right.label}</h1>

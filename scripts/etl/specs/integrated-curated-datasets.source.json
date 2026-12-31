@@ -1150,6 +1150,42 @@
           "https://www.camera.it/temiap/2025/12/10/OCD177-8688.pdf",
           "https://www.corteconti.it/Download?id=ba08845e-dfd0-48d4-98cd-3becaf658bee"
         ]
+      },
+      "sisma-2016-riscontro-actionaid": {
+        "holder": "Commissario straordinario per la ricostruzione post-sisma 2016 / Invitalia; proiezione OnData e ActionAid su open data ANAC, BDAP-MOP, OpenCUP",
+        "referencePeriod": "Sisma Centro Italia 2016-2026; date di taglio distinte per dataset (privata 31/05/2026, pubblica 30/04/2026, PNC 11/11/2025)",
+        "publicationDate": "2026-07-23",
+        "acquisitionDate": "2026-12-31",
+        "checkedAt": "2026-12-31",
+        "updateFrequency": "Aggiornamenti commissariali e FOIA; snapshot DVNS 31/12/2026",
+        "canonicalUrls": [
+          "https://bdap-opendata.rgs.mef.gov.it/",
+          "https://dati.anticorruzione.it/opendata",
+          "https://github.com/ondata/liberiamoli-tutti/tree/main/dati_ricostruzione",
+          "https://opencup.gov.it/",
+          "https://sisma2016.gov.it/wp-content/uploads/2026/06/INVITALIA_IMPAGINATO_290626.pdf",
+          "https://sisma2016.gov.it/wp-content/uploads/2026/08/Comunicato-stampa-24-agosto-2026-.pdf",
+          "https://www.camera.it/temiap/2025/12/10/OCD177-8688.pdf",
+          "https://www.corteconti.it/Download?id=ba08845e-dfd0-48d4-98cd-3becaf658bee"
+        ]
+      },
+      "sisma-2016-pnrr-cratere": {
+        "holder": "Commissario straordinario per la ricostruzione post-sisma 2016 / Invitalia; proiezione OnData e ActionAid su open data ANAC, BDAP-MOP, OpenCUP",
+        "referencePeriod": "Sisma Centro Italia 2016-2026; date di taglio distinte per dataset (privata 31/05/2026, pubblica 30/04/2026, PNC 11/11/2025)",
+        "publicationDate": "2026-07-23",
+        "acquisitionDate": "2026-12-31",
+        "checkedAt": "2026-12-31",
+        "updateFrequency": "Aggiornamenti commissariali e FOIA; snapshot DVNS 31/12/2026",
+        "canonicalUrls": [
+          "https://bdap-opendata.rgs.mef.gov.it/",
+          "https://dati.anticorruzione.it/opendata",
+          "https://github.com/ondata/liberiamoli-tutti/tree/main/dati_ricostruzione",
+          "https://opencup.gov.it/",
+          "https://sisma2016.gov.it/wp-content/uploads/2026/06/INVITALIA_IMPAGINATO_290626.pdf",
+          "https://sisma2016.gov.it/wp-content/uploads/2026/08/Comunicato-stampa-24-agosto-2026-.pdf",
+          "https://www.camera.it/temiap/2025/12/10/OCD177-8688.pdf",
+          "https://www.corteconti.it/Download?id=ba08845e-dfd0-48d4-98cd-3becaf658bee"
+        ]
       }
     }
   },
@@ -8658,6 +8694,92 @@
           "items",
           "n",
           "note"
+        ]
+      }
+    },
+    {
+      "id": "sisma-2016-riscontro-actionaid",
+      "title": "Sisma 2016 · riscontro ActionAid/OpenCoesione su opere pubbliche (30/04/2025)",
+      "domain": "public-spending",
+      "relativePath": "sisma-2016-riscontro-actionaid.psv",
+      "dataKind": "delimited",
+      "delimiter": "pipe",
+      "authority": "official-primary",
+      "licenseStatus": "not-declared",
+      "publication": "rows",
+      "evidenceLabel": "documented-fact",
+      "sourceFields": [
+        "URL fonte",
+        "URL CUP",
+        "URL ordinanza"
+      ],
+      "privateFields": [],
+      "caveats": [
+        "Tabella di riscontro curata da OnData/ActionAid su open data commissariali e schede CUP: la fase è al 30/04/2025, non alla data FOIA 2026.",
+        "Non sostituisce il file opere pubbliche 2026: serve per incrociare fasi, ordinanze e URL CUP aggiuntivi."
+      ],
+      "expected": {
+        "bytes": 1708557,
+        "sha256": "256f9b1fbbf0ccfdf7c375ee8840849a7e89c6b7d868715815dbf13c62527d8e",
+        "rows": 3542,
+        "columns": 16,
+        "headers": [
+          "Comune",
+          "Provincia",
+          "Categoria OCOS",
+          "ID intervento EUES",
+          "Ordinanza attuale",
+          "Regione",
+          "CUP",
+          "Denominazione intervento",
+          "Categoria",
+          "Soggetto attuatore",
+          "Importo programmato (euro)",
+          "Fase al 30/04/2025",
+          "URL CUP",
+          "Codice ISTAT comune",
+          "URL ordinanza",
+          "URL fonte"
+        ]
+      }
+    },
+    {
+      "id": "sisma-2016-pnrr-cratere",
+      "title": "Sisma 2016 · progetti PNRR/ReGiS localizzati nei comuni del cratere",
+      "domain": "public-spending",
+      "relativePath": "sisma-2016-pnrr-cratere.psv",
+      "dataKind": "delimited",
+      "delimiter": "pipe",
+      "authority": "official-primary",
+      "licenseStatus": "CC-BY-4.0",
+      "publication": "rows",
+      "evidenceLabel": "documented-fact",
+      "sourceFields": [
+        "URL progetti"
+      ],
+      "privateFields": [],
+      "caveats": [
+        "Selezione da catalogo nazionale Italia Domani (rilascio 13/06/2026 già nel corpus DVNS): include tutti i progetti con localizzazione in uno dei comuni ISTAT del perimetro commissariale, non solo NextAppennino o PNC.",
+        "Finanziamento PNRR e totale non sono pagamenti ReGiS né liquidazioni sisma: non sommare con importi commissariali."
+      ],
+      "expected": {
+        "bytes": 6097531,
+        "sha256": "04a6bbcab3e208707c0015899c59af8f7cab1d71e568ce8542c1a0240f1ac893",
+        "rows": 16994,
+        "columns": 12,
+        "headers": [
+          "CUP",
+          "Codice Locale Progetto",
+          "Codice Univoco Submisura",
+          "Missione",
+          "Componente",
+          "Titolo Progetto",
+          "Soggetto Attuatore",
+          "Finanziamento PNRR (euro)",
+          "Finanziamento Totale (euro)",
+          "Stato Avanzamento Progetto",
+          "Localizzazioni",
+          "URL progetti"
         ]
       }
     }

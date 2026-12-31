@@ -23,14 +23,6 @@ export const HOME_UPDATES_MAX = 3;
 
 export const HOME_UPDATES: readonly HomeUpdate[] = [
   {
-    id: "sisma-2016-centro-italia",
-    date: "2026-12-31",
-    href: "/studi/sisma-2016-centro-italia",
-    kind: "Studio",
-    title: "Sisma 2016: fondi e ricostruzione nel Centro Italia",
-    summary: "Contributi privati, opere pubbliche per fase, gare CIG e pagamenti in Marche, Umbria, Lazio e Abruzzo, con fonti Commissario e open data 2026.",
-  },
-  {
     id: "unione-europea",
     date: "2026-12-31",
     href: "/unione-europea",
@@ -45,5 +37,13 @@ export const HOME_UPDATES: readonly HomeUpdate[] = [
     kind: "Dati",
     title: "Quanto tempo serve al tuo tribunale",
     summary: "Giorni per chiudere una causa, cause aperte e arretrato in 140 tribunali e 29 corti d'appello, dal 2019 a giugno 2026.",
+  },
+  {
+    id: "ritardi-treni",
+    date: "2026-12-28",
+    href: "/mappe/ritardi-treni",
+    kind: "Mappa",
+    title: "I ritardi dei treni, stazione per stazione",
+    summary: "Arrivi in ritardo, minuti persi e fermate soppresse in 2.250 stazioni, mese per mese dal 2020 a luglio 2026.",
   },
 ];

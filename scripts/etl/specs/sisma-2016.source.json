@@ -82,6 +82,18 @@
       "path": "tests/fixtures/sisma-2016/ondata/ordinanze.csv",
       "bytes": 190643,
       "sha256": "0e34e95b5b3b9b9157d386e9b628c61e60396c63465dc5f8feb5239f882e1533"
+    },
+    "riscontroActionAid": {
+      "path": "tests/fixtures/sisma-2016/ondata/riscontro_action_aid.csv",
+      "bytes": 1456355,
+      "sha256": "51d476ea26ff8a4766347a10d99be563a08d33a8a67d69043a790d5d933cdc95",
+      "url": "https://raw.githubusercontent.com/ondata/liberiamoli-tutti/main/dati_ricostruzione/data/17/riscontro_action_aid.csv"
+    },
+    "pnrrCratere": {
+      "path": "tests/fixtures/sisma-2016/derived/pnrr_progetti_cratere.csv",
+      "bytes": 6095551,
+      "sha256": "f036059ada9f04a4b38363db197976ca4d9e7a26600544eac79aad6d86722a8c",
+      "url": "https://www.italiadomani.gov.it/content/dam/sogei-ng/opendata/PNRR_Progetti.csv"
     }
   },
   "sourceUrls": {

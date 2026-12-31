@@ -271,6 +271,34 @@ def dataset_defs(spec: dict) -> list[dict[str, Any]]:
             "sourceFields": ["URL fonte"],
             "project": lambda s: project_ordinanze(s, spec["sourceUrls"]["rapporto2026"]),
         },
+        {
+            "id": "sisma-2016-riscontro-actionaid",
+            "title": "Sisma 2016 · riscontro ActionAid/OpenCoesione su opere pubbliche (30/04/2025)",
+            "domain": "public-spending",
+            "relativePath": "sisma-2016-riscontro-actionaid.psv",
+            "authority": "official-primary",
+            "licenseStatus": "not-declared",
+            "caveats": [
+                "Tabella di riscontro curata da OnData/ActionAid su open data commissariali e schede CUP: la fase è al 30/04/2025, non alla data FOIA 2026.",
+                "Non sostituisce il file opere pubbliche 2026: serve per incrociare fasi, ordinanze e URL CUP aggiuntivi.",
+            ],
+            "sourceFields": ["URL fonte", "URL CUP", "URL ordinanza"],
+            "project": lambda s: project_riscontro_actionaid(s, foia),
+        },
+        {
+            "id": "sisma-2016-pnrr-cratere",
+            "title": "Sisma 2016 · progetti PNRR/ReGiS localizzati nei comuni del cratere",
+            "domain": "public-spending",
+            "relativePath": "sisma-2016-pnrr-cratere.psv",
+            "authority": "official-primary",
+            "licenseStatus": "CC-BY-4.0",
+            "caveats": [
+                "Selezione da catalogo nazionale Italia Domani (rilascio 13/06/2026 già nel corpus DVNS): include tutti i progetti con localizzazione in uno dei comuni ISTAT del perimetro commissariale, non solo NextAppennino o PNC.",
+                "Finanziamento PNRR e totale non sono pagamenti ReGiS né liquidazioni sisma: non sommare con importi commissariali.",
+            ],
+            "sourceFields": ["URL progetti"],
+            "project": lambda s: project_pnrr_cratere(s),
+        },
     ]
 
 
@@ -666,6 +694,83 @@ def project_ordinanze(spec: dict, landing: str) -> bytes:
     return psv(headers, body)
 
 
+def project_riscontro_actionaid(spec: dict, foia: str) -> bytes:
+    headers = [
+        "Comune",
+        "Provincia",
+        "Categoria OCOS",
+        "ID intervento EUES",
+        "Ordinanza attuale",
+        "Regione",
+        "CUP",
+        "Denominazione intervento",
+        "Categoria",
+        "Soggetto attuatore",
+        "Importo programmato (euro)",
+        "Fase al 30/04/2025",
+        "URL CUP",
+        "Codice ISTAT comune",
+        "URL ordinanza",
+        "URL fonte",
+    ]
+    body: list[list[str | None]] = []
+    for row in read_csv(spec["assets"]["riscontroActionAid"]):
+        body.append([
+            clean(row["comune"]),
+            clean(row["prov"]),
+            clean(row["ocos"]),
+            clean(row["eues_id"]),
+            clean(row["ordinanza_attuale"]),
+            clean(row["regione"]),
+            clean(row["cupxall"]),
+            clean(row["denominazione_interventoxall"]),
+            clean(row["categoria"]),
+            clean(row["soggetto_attuatore"]),
+            money_cell(row["importo_totale_dellintervento_x_all_hp_1"]),
+            clean(row["fase_di_avanzamento_al_30_aprile_2025"]),
+            clean(row["url_cup"]),
+            clean(row["cod_istat_comune"]),
+            clean(row["url_ordinanza"]),
+            foia,
+        ])
+    return psv(headers, body)
+
+
+def project_pnrr_cratere(spec: dict) -> bytes:
+    headers = [
+        "CUP",
+        "Codice Locale Progetto",
+        "Codice Univoco Submisura",
+        "Missione",
+        "Componente",
+        "Titolo Progetto",
+        "Soggetto Attuatore",
+        "Finanziamento PNRR (euro)",
+        "Finanziamento Totale (euro)",
+        "Stato Avanzamento Progetto",
+        "Localizzazioni",
+        "URL progetti",
+    ]
+    body: list[list[str | None]] = []
+    url = "https://www.italiadomani.gov.it/content/dam/sogei-ng/opendata/PNRR_Progetti.csv"
+    for row in read_csv(spec["assets"]["pnrrCratere"]):
+        body.append([
+            clean(row["CUP"]),
+            clean(row["Codice Locale Progetto"]),
+            clean(row["Codice Univoco Submisura"]),
+            clean(row["Missione"]),
+            clean(row["Componente"]),
+            clean(row["Titolo Progetto"]),
+            clean(row["Soggetto Attuatore"]),
+            money_cell(row["Finanziamento PNRR (euro)"]),
+            money_cell(row["Finanziamento Totale (euro)"]),
+            clean(row["Stato Avanzamento Progetto"]),
+            clean(row["Localizzazioni"]),
+            clean(row["URL progetti"]) or url,
+        ])
+    return psv(headers, body)
+
+
 def build_payloads(spec: dict) -> dict[str, bytes]:
     return {item["id"]: item["project"](spec) for item in dataset_defs(spec)}
 
@@ -763,7 +868,7 @@ def build_study_snapshot(spec: dict, payloads: dict[str, bytes]) -> dict[str, An
         "updatedAt": "2026-12-31",
         "caveats": [
             "Stanziato, programmato, richiesto, concesso, aggiudicato, liquidato ed erogato misurano fasi diverse: non si sommano in un unico totale di spesa.",
-            "I pagamenti BDAP-MOP coprono solo una parte dei CUP del programma pubblico; OpenCoesione, RNA ZFU e serie emergenza Protezione Civile 2016-2026 non sono ancora integrate in questo snapshot.",
+            "OpenCoesione bulk, RNA ZFU sisma, varianti BDNCP e serie emergenza Protezione Civile 2016-2026 restano fuori finché le fonti non sono scaricabili in modo verificabile; vedi gap nel snapshot e docs/sisma-2016-rete.md.",
             "Le gare vanno deduplicate per CIG prima di qualsiasi somma di importi aggiudicati.",
         ],
         "quadro": [
@@ -810,10 +915,11 @@ def build_study_snapshot(spec: dict, payloads: dict[str, bytes]) -> dict[str, An
         },
         "datasets": list(payloads.keys()),
         "gaps": [
-            "OpenCoesione CIS Aree Sisma e POR FESR/FSE per i 138 codici ISTAT del cratere (richiede bulk download).",
-            "PNRR ReGiS e graduatorie NextAppennino a livello di singolo progetto (oltre alla sintesi CdC nel quadro fondi).",
-            "RNA aiuti ZFU sisma e contributi imprese.",
-            "Spesa emergenza Protezione Civile (SAE, CAS, macerie) in serie storica 2016-2026.",
+            "ANAC BDNCP open data (dettaglio contratto, varianti, date fine lavori): HTTP 403 Forbidden da questo ambiente su dati.anticorruzione.it (intero filesystem CIG/aggiudicazioni).",
+            "OpenCoesione progetti/CSV/API: HTTP 403 Forbidden su opencoesione.gov.it.",
+            "Italia Domani open data CSV/API live: HTTP 403 Forbidden; il dataset pnrr-cratere usa il rilascio 13/06/2026 già fissato nel corpus nazionale.",
+            "RNA Registro nazionale aiuti (ZFU sisma): incentivitalia.gov.it non raggiungibile in modo stabile (SSLError/timeout); nessun XML mensile acquisito in questo task.",
+            "Protezione Civile spesa emergenza 2016-2026: URL open data dedicato non trovato (404 sul path candidato).",
             "Pagamenti effettivi per singola opera dalla contabilità speciale commissariale.",
         ],
         "sources": spec["sourceUrls"],

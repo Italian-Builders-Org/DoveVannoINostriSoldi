@@ -19,6 +19,10 @@ Riferimento operativo per la PR su [#1163](https://github.com/Italian-Builders-O
 | `sisma-2016-enti-attuatori` | 357 | Anagrafica IPA attuatori |
 | `sisma-2016-cup-cig` | 14.204 | Collegamenti CUP–CIG |
 | `sisma-2016-ordinanze` | 416 | Catalogo ordinanze (senza importi) |
+| `sisma-2016-riscontro-actionaid` | 3.542 | Riscontro ActionAid/OpenCoesione (30/04/2025), da GitHub OnData |
+| `sisma-2016-pnrr-cratere` | 16.994 | Progetti PNRR/ReGiS nel corpus nazionale localizzati nei comuni del perimetro |
+
+**Totale righe sisma:** 53.985 (15 dataset). Acquisizioni di rete e errori: [sisma-2016-rete.md](sisma-2016-rete.md).
 
 ## Studio
 

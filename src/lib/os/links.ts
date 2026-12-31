@@ -97,7 +97,7 @@ export const PLACES: readonly (readonly [path: string, id: string, name: string]
   ["/mobilita", "trasporti", "Trasporti"], ["/opere", "opere", "Opere pubbliche"],
   ["/appalti/licenze-software", "ai", "Digitale e AI"], ["/appalti", "appalti", "Appalti"],
   ["/incarichi", "consulenze", "Consulenze"], ["/spese/consulenze", "consulenze", "Consulenze"], ["/pnrr/incarichi", "consulenze", "Consulenze"],
-  ["/pnrr", "pnrr", "PNRR e fondi europei"], ["/coesione", "pnrr", "PNRR e fondi europei"],
+  ["/pnrr", "pnrr", "PNRR e fondi europei"], ["/coesione", "pnrr", "PNRR e fondi europei"], ["/unione-europea", "pnrr", "PNRR e fondi europei"],
   ["/entrate", "enti-locali", "Comuni e Regioni"], ["/comuni", "enti-locali", "Comuni e Regioni"], ["/regioni", "enti-locali", "Comuni e Regioni"],
   ["/territori/fisco", "tasse", "Tasse"], ["/territori/irpef", "tasse", "Tasse"], ["/cuneo-fiscale", "tasse", "Tasse"],
   ["/partecipazioni", "partecipate", "Aziende pubbliche"], ["/imprese", "imprese", "Lavoro e imprese"],

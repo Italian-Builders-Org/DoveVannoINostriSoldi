@@ -1,4 +1,5 @@
-{"(max-width: 600px) 112px, 400px":"(max-width: 600px) 112px, 400px",
+{
+"(max-width: 600px) 112px, 400px":"(max-width: 600px) 112px, 400px",
 "Affidamenti diretti e procedure negoziate senza bando da {0} in su, dal {1} al {2}: confronto tra Regioni, province e tipi di ente, ricerca per ente e controllo dei {3} affidamenti sopra soglia senza un'eccezione indicata.":"Direct awards and negotiated procedures without a call from {0} upwards, from {1} to {2}: comparison between regions, provinces and types of public body, search by body and checks on the {3} above-threshold awards with no exception stated.",
 "Aggiornata il {a}":"Updated on {a}",
 "Apri la classifica":"Open the ranking",
@@ -19,7 +20,6 @@
 "Consumo di suolo: dove si costruisce mentre gli abitanti calano":"Land take: where building goes on while residents decline",
 "Controlli sui bilanci":"Checks on accounts",
 "Corte dei conti e bilanci locali: le delibere {0}-{1} in numeri":"Court of Auditors and local accounts: the {0}-{1} rulings in numbers",
-"Cosa prevede la manovra {0}, chi riguarda, la stima del Governo rifatta passo per passo, scenari dichiarati come ipotesi e il confronto con Francia, Germania, Spagna, Stati Uniti e Norvegia.":"What the {0} budget package provides, whom it affects, the Government's estimate redone step by step, scenarios stated as hypotheses and the comparison with France, Germany, Spain, the United States and Norway.",
 "DVNS Law: errori e storia delle leggi italiane":"DVNS Law: errors and history of Italian laws",
 "Da verificare":"To be verified",
 "Dati e codice":"Data and code",
@@ -49,6 +49,7 @@
 "Imprese e territori":"Businesses and areas",
 "Informatica pubblica":"Public-sector IT",
 "L'elenco della Corte dei conti dei {0} Comuni in dissesto o in riequilibrio al {1}, con anticipazioni di tesoreria, rimborso dei prestiti, ritardi nei pagamenti e investimenti di tutti i Comuni dai dati SIOPE e PCC.":"The Court of Auditors' list of the {0} municipalities in financial default or under a financial recovery plan as at {1}, with treasury advances, loan repayments, late payments and investment of all municipalities from SIOPE and PCC data.",
+"L'imposta proposta dal Governo a {0} e quella, più ristretta, della legge di bilancio {1}: la stima del Governo rifatta passo per passo, scenari dichiarati come ipotesi e il confronto con Francia, Germania, Spagna, Stati Uniti e Norvegia.":"The tax proposed by the Government in {0} and the narrower one in the {1} Budget Law: the Government's estimate rebuilt step by step, scenarios stated as assumptions and a comparison with France, Germany, Spain, the United States and Norway.",
 "Le cifre dei tre casi hanno significati diversi e non si sommano. Gli scenari AIFA sono alternative complete, non risparmi già conseguiti. I pagamenti Pinto {0} includono arretrati. I {1} sugli incentivi edilizi sono investimenti storici stimati come non aggiuntivi, non contributi oggi recuperabili. Non equivale a peer review esterna.":"The figures in the three cases have different meanings and cannot be added together. The AIFA scenarios are complete alternatives, not savings already achieved. The {0} Pinto payments (compensation for court delays) include arrears. The {1} on building incentives are past investments estimated as not additional, not grants recoverable today. It is not equivalent to external peer review.",
 "Le delibere con cui la Corte dei conti esamina i bilanci di Comuni ed enti sanitari dal {0} al {1}: quanti Comuni ha controllato ogni regione, piani di riequilibrio respinti, Comuni in dissesto, temi citati e sanità.":"The rulings in which the Court of Auditors examines the accounts of municipalities and health bodies from {0} to {1}: how many municipalities each region checked, rejected recovery plans, municipalities in financial default, topics cited and healthcare.",
 "Le detrazioni maturate con il Superbonus per regione e per abitante, condomini e case unifamiliari a confronto, andamento mese per mese e peso delle frodi, dai report ENEA e dai dati dell'Agenzia delle Entrate.":"Tax deductions accrued under the Superbonus by region and per resident, apartment blocks and single-family homes compared, month-by-month trend and the weight of fraud, from ENEA reports and Revenue Agency data.",
@@ -115,4 +116,5 @@
 "Welfare e scuola":"Welfare and schools",
 "{0} domande di indagine e sette proposte di riforma, con fonti ufficiali di partenza. Nessuna stima economica non documentata.":"{0} research questions and seven reform proposals, with official sources as a starting point. No undocumented economic estimates.",
 "{0} e {1} per mille: dove vanno le scelte sulla dichiarazione dei redditi":"{0} and {1} per thousand: where the choices on the tax return go",
-"{0} voci":"{0} items"}
+"{0} voci":"{0} items"
+}

@@ -1,4 +1,5 @@
-{"Accise su carburanti, luce e gas":"Excise duties on fuel, electricity and gas",
+{
+"Accise su carburanti, luce e gas":"Excise duties on fuel, electricity and gas",
 "Accise su carburanti, luce e gas: {0}":"Excise duties on fuel, electricity and gas: {0}",
 "Affitti a canone concordato":"Rents at agreed rates",
 "Affitto di negozi":"Shop rents",
@@ -84,9 +85,11 @@
 "Le entrate sono previsioni di competenza. Quanto lo Stato incassa davvero si sa solo a consuntivo.":"Revenue figures are commitment-basis forecasts. How much the State actually collects is known only from the final accounts.",
 "Le tasse cambiate dal Parlamento":"The taxes changed by Parliament",
 "Le {0} imposte, milioni di euro":"The {0} taxes, millions of euros",
+"Legge {0}, n. {1}, Gazzetta Ufficiale n. {2}, supplemento ordinario n. {3}/L":"Law no. {1} of {0}, Official Gazette no. {2}, ordinary supplement no. {3}/L",
 "Lo Stato conta di incassare {0} nel {1}, {2} più della previsione per il {3}. {4} arrivano dalle tasse.":"The State expects to collect {0} in {1}, {2} more than the forecast for {3}. {4} come from taxes.",
 "Lo Stato conta di incassare {a} miliardi nel {0}, {b} più della previsione per il {1}. {c} arrivano dalle tasse.":"The State expects to collect {a} billion in {0}, {b} more than the forecast for {1}. {c} comes from taxes.",
 "L’imposta di bollo passa da {0} a {1} l’anno. Per gli altri clienti che non sono persone fisiche resta {2}.":"Stamp duty goes from {0} to {1} a year. For other customers who are not natural persons it stays at {2}.",
+"Manovra {0} · legge {1}, n. {2}":"{0} Budget · Law no. {2} of {1}",
 "Miliardi di euro. Previsione di {0}, prima della manovra (<1>dossier, p. {1}</1>).":"Billions of euros. Forecast for {0}, before the budget package (<1>dossier, p. {1}</1>).",
 "Miliardi di euro. Previsione di {0}, prima della manovra (<{1}>dossier, p. {2}</{3}>).":"Billions of euros. Forecast of {0}, before the budget package (<{1}>dossier, p. {2}</{3}>).",
 "Misure sulle entrate":"Revenue measures",
@@ -140,4 +143,5 @@
 "{0} voci":"{0} items",
 "{a}, milioni di euro":"{a}, millions of euros",
 "{a}, pagina {b} del dossier":"{a}, page {b} of the dossier",
-"{a}, pagina {b} del testo":"{a}, page {b} of the text"}
+"{a}, pagina {b} del testo":"{a}, page {b} of the text"
+}

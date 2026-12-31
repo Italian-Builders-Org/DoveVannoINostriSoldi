@@ -62,6 +62,7 @@ export const ENGLISH_PAGES: readonly string[] = [
   "/studi/tax-credit-film-natale",
   "/studi/tre-interventi-sprechi",
   "/tribunali",
+  "/unione-europea",
 ];
 
 const pages = new Set(ENGLISH_PAGES);

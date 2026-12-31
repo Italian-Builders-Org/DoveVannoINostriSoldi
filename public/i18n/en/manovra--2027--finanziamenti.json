@@ -1,4 +1,5 @@
-{"<1>ASP Giovanni XXIII di Viterbo</1> (VT)<2>Miglioramento delle condizioni igienico-sanitarie, del riscaldamento e raffrescamento e risparmio energetico · <3>p. {0}</3></2>":"<1>ASP Giovanni XXIII di Viterbo</1> (VT)<2>Improvement of hygiene and sanitary conditions, heating and cooling, and energy saving · <3>p. {0}</3></2>",
+{
+"<1>ASP Giovanni XXIII di Viterbo</1> (VT)<2>Miglioramento delle condizioni igienico-sanitarie, del riscaldamento e raffrescamento e risparmio energetico · <3>p. {0}</3></2>":"<1>ASP Giovanni XXIII di Viterbo</1> (VT)<2>Improvement of hygiene and sanitary conditions, heating and cooling, and energy saving · <3>p. {0}</3></2>",
 "<1>Comune di Forni di Sopra</1> (UD)<2>Manutenzione straordinaria del complesso piscina palestra · <3>p. {0}</3></2>":"<1>Municipality of Forni di Sopra</1> (UD)<2>Extraordinary maintenance of the swimming pool and gym complex · <3>p. {0}</3></2>",
 "<1>Osservatorio Nazionale sul Bullismo e sul Disagio Giovanile</1> (RM)<2>Potenziamento dei progetti di educazione e formazione nelle scuole primarie e secondarie, dei percorsi di educazione digitale e prevenzione del cyberbullismo, dei programmi di formazione per docenti e genitori, di campagne nazionali di sensibilizzazione, attività di ricerca e monitoraggio del disagio giovanile, valorizzando il ruolo degli enti del Terzo settore · <3>p. {0}</3></2>":"<1>Osservatorio Nazionale sul Bullismo e sul Disagio Giovanile</1> (RM)<2>Strengthening of education and training projects in primary and secondary schools, digital education and cyberbullying prevention courses, training programmes for teachers and parents, national awareness campaigns, and research and monitoring of youth distress, enhancing the role of third sector bodies · <3>p. {0}</3></2>",
 "Archivi della storia delle donne":"Women’s history archives",
@@ -44,8 +45,10 @@
 "La manovra crea due fondi per {0} e {1}, in tutto {2}. Come spenderli lo indicano dieci ordini del giorno, accolti alla Camera il {3} con il parere favorevole del Governo. Contengono nomi e importi per {4}. Sono indicazioni: i soldi arrivano solo dopo i decreti dei ministeri, attesi entro {5} giorni dalla legge.":"The budget package creates two funds for {0} and {1}, {2} in all. How to spend them is set out in ten parliamentary motions (ordini del giorno), accepted by the Chamber on {3} with the Government’s backing. They contain names and amounts for {4}. They are guidance: the money arrives only after the ministries’ decrees, expected within {5} days of the law.",
 "La manovra crea due fondi per {0} e {1}, in tutto {a} milioni. Come spenderli lo indicano dieci ordini del giorno, accolti alla Camera il {2} con il parere favorevole del Governo. Contengono nomi e importi per {b} milioni. Sono indicazioni: i soldi arrivano solo dopo i decreti dei ministeri, attesi entro {3} giorni dalla legge.":"The budget package creates two funds for {0} and {1}, {a} million in all. How to spend them is set out in ten agenda motions, accepted by the Chamber on {2} with the Government’s favourable opinion. They contain names and amounts totalling {b} million. These are indications: the money arrives only after the ministerial decrees, expected within {3} days of the law.",
 "Lavoratori dell’evento esonerati dai contributi per la pensione · <1>comma {0}, p. {1}</1>":"Event workers exempted from pension contributions · <1>paragraph {0}, p. {1}</1>",
+"Legge {0}, n. {1}, Gazzetta Ufficiale n. {2}, supplemento ordinario n. {3}/L":"Law no. {1} of {0}, Official Gazette no. {2}, ordinary supplement no. {3}/L",
 "Linee guida sul Parkinson · <1>comma {0}, p. {1}</1>":"Parkinson’s guidelines · <1>paragraph {0}, p. {1}</1>",
 "L’Aquila e i Comuni del cratere":"L’Aquila and the municipalities of the earthquake area",
+"Manovra {0} · legge {1}, n. {2}":"{0} Budget · Law no. {2} of {1}",
 "Ministeri ed enti pubblici":"Ministries and public bodies",
 "Ministeri ed enti pubblici: {0}":"Ministries and public bodies: {0}",
 "Ministero della Salute":"Ministry of Health",
@@ -108,4 +111,5 @@
 "{0} l’anno, {1}-{2}":"{0} a year, {1}-{2}",
 "{0} nel {1} e nel {2}, {3} l’anno dal {4}":"{0} in {1} and {2}, {3} a year from {4}",
 "{0} nel {1} e {2} nel {3}, più {4} e {5} l’anno":"{0} in {1} and {2} in {3}, plus {4} and {5} a year",
-"{0} tra {1} e {2}":"{0} between {1} and {2}"}
+"{0} tra {1} e {2}":"{0} between {1} and {2}"
+}

@@ -300,4 +300,7 @@
 "{0}: {1} · anno selezionato":"{0}: {1} · selected year",
 "{a} I dati di {b} sono parziali.":"{a} The data for {b} are partial.",
 "· verificato {a}":"· checked {a}",
-"È il conto totale per lo Stato, fino a {0}.":"This is the total bill for the State, up to {0}."}
+"È il conto totale per lo Stato, fino a {0}.":"This is the total bill for the State, up to {0}.",
+"Quanto diamo all'Europa e quanto riceviamo":"How much we give Europe and how much we get back",
+"Versamenti, fondi ricevuti e saldo dell'Italia dal {0} al {1}, con il confronto fra tutti i Paesi dell'Unione.":"Italy's payments, funds received and balance from {0} to {1}, compared with every country in the Union.",
+"Digitale":"Digital"}

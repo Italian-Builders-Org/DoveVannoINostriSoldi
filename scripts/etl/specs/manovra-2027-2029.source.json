@@ -1,12 +1,19 @@
 {
- "version": "2026-12-30",
- "observedAt": "2026-12-30",
+ "version": "2026-12-31",
+ "observedAt": "2026-12-31",
  "act": {
   "id": "A.C. 3174-bis-A/R",
   "title": "Bilancio di previsione dello Stato per l’anno finanziario 2027 e bilancio pluriennale per il triennio 2027-2029",
   "url": "https://www.camera.it/leg19/126?leg=19&idDocumento=3174-bis",
   "commi": 894,
-  "senato": "A.S. 2132"
+  "senato": "A.S. 2132",
+  "legge": {
+   "id": "legge 30 dicembre 2026, n. 242",
+   "gazzetta": "Gazzetta Ufficiale n. 302 del 30 dicembre 2026, supplemento ordinario n. 48/L",
+   "pubblicata": "2026-12-30",
+   "inVigore": "2027-01-01",
+   "url": "https://www.gazzettaufficiale.it/eli/id/2026/12/30/26G00262/sg"
+  }
  },
  "iter": [
   {
@@ -34,11 +41,17 @@
    "label": "Voto finale del Senato: 107 sì, 60 no"
   },
   {
-   "date": null,
+   "date": "2026-12-30",
    "label": "Pubblicazione in Gazzetta Ufficiale"
   }
  ],
  "artefacts": {
+  "legge": {
+   "path": ".cache/manovra-2027/locked/gazzetta-2026-302-so48.pdf",
+   "sha256": "a1690c6bbdbf8eff3ba166481ba3e1219bc0aa711bf8fb8da0af2541b4f5222a",
+   "url": "https://www.gazzettaufficiale.it/eli/gu/2026/12/30/302/so/48/sg/pdf",
+   "label": "Legge 30 dicembre 2026, n. 242, Gazzetta Ufficiale n. 302, supplemento ordinario n. 48/L"
+  },
   "testo": {
    "path": ".cache/manovra-2027/locked/camera-ac-3174-bis-A-R.pdf",
    "sha256": "3e2c5f64b8772dab6eb4a56b8d3de700896e7abcf0aa3e46273acb5f38a2c4ef",

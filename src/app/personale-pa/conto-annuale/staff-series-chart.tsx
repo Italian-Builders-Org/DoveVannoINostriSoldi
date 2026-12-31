@@ -60,11 +60,9 @@ type ChartPointInput = Readonly<{
 
 export function StaffSeriesChart({
   points,
-  id,
   label,
 }: {
   points: readonly ChartPointInput[];
-  id: string;
   label: string;
 }) {
   if (points.length === 0) return <p>Serie non disponibile.</p>;
@@ -83,7 +81,9 @@ export function StaffSeriesChart({
       <div
         className={styles.chartPlot}
         role="img"
-        aria-labelledby={`${id}-title ${id}-desc`}
+        aria-label={`${label}: personale e lavoro flessibile dal ${firstYear} al ${lastYear}. Personale al 31 dicembre in persone${
+          dualAxis ? " (asse sinistro)" : ""
+        }; lavoro flessibile in unità annue${dualAxis ? " (asse destro)" : ""}. Valori esatti nella tabella.`}
         data-testid="staff-series-chart"
       >
         <ResponsiveContainer width="100%" height="100%">
@@ -154,14 +154,6 @@ export function StaffSeriesChart({
           </LineChart>
         </ResponsiveContainer>
       </div>
-      <title id={`${id}-title`}>{`${label}: personale e lavoro flessibile dal ${firstYear} al ${lastYear}`}</title>
-      <desc id={`${id}-desc`}>
-        Personale al 31 dicembre in persone
-        {dualAxis ? " (asse sinistro)" : ""}
-        ; lavoro flessibile in unità annue
-        {dualAxis ? " (asse destro)" : ""}
-        . Valori esatti nella tabella.
-      </desc>
       <figcaption className={styles.legend}>
         <span><i className={styles.legendPermanent} aria-hidden="true" />Personale al 31 dicembre ({integer(maxPermanent)} max.)</span>
         <span><i className={styles.legendFlexible} aria-hidden="true" />Lavoro flessibile ({formatStaffAxisTick(maxFlexible, "flexible")} max.)</span>

@@ -196,6 +196,36 @@ function average(values: number[]): number | null {
   return Math.round(values.reduce((sum, v) => sum + v, 0) / values.length);
 }
 
+/**
+ * Short names of the Camera groups. The source keeps the abbreviation of the
+ * group a deputy was elected with; the full label is the current one.
+ */
+const CAMERA_GROUP_ABBR: ReadonlyArray<readonly [prefix: string, abbr: string]> = [
+  ["ALLEANZA VERDI E SINISTRA", "AVS"],
+  ["AZIONE-", "AZ"],
+  ["FORZA ITALIA", "FI"],
+  ["FRATELLI D'ITALIA", "FdI"],
+  ["ITALIA VIVA", "IV"],
+  ["LEGA ", "Lega"],
+  ["MISTO", "Misto"],
+  ["MOVIMENTO 5 STELLE", "M5S"],
+  ["NOI MODERATI", "NM"],
+  ["PARTITO DEMOCRATICO", "PD"],
+];
+
+/** Both chambers have a Misto group: the label says which one. */
+function groupLabel(value: string | null, chamber: Chamber): string | null {
+  if (value === null) return null;
+  const label = value.replace(/^MISTO-/, "Misto - ").replace(/^MISTO$/, "Misto");
+  return label === "Misto" && chamber !== "governo" ? `Misto (${CHAMBER_LABEL[chamber]})` : label;
+}
+
+function groupAbbr(group: string | null, stored: string | null, chamber: Chamber): string | null {
+  if (chamber !== "camera" || group === null) return stored;
+  const upper = group.toUpperCase();
+  return CAMERA_GROUP_ABBR.find(([prefix]) => upper.startsWith(prefix))?.[1] ?? stored;
+}
+
 export function parseParlamentareRow(row: Record<string, unknown>): Omit<RedditiMember, "declarations"> {
   const chamber = parseText(row.chamber) as Chamber;
   require(CHAMBERS.has(chamber), "camera non valida");
@@ -205,14 +235,15 @@ export function parseParlamentareRow(row: Record<string, unknown>): Omit<Redditi
   require(fullName !== null, "nome mancante");
   require(typeof row.is_governo === "boolean", "is_governo mancante");
   require(typeof row.cessato === "boolean", "cessato mancante");
+  const gruppo = parseText(row.gruppo);
   return {
     sourceId,
     chamber,
     isGoverno: row.is_governo,
     governoRole: parseText(row.governo_role),
     fullName,
-    gruppo: parseText(row.gruppo),
-    gruppoAbbr: parseText(row.gruppo_abbr),
+    gruppo: groupLabel(gruppo, chamber),
+    gruppoAbbr: groupAbbr(gruppo, parseText(row.gruppo_abbr), chamber),
     coalizione: parseText(row.coalizione),
     regioneCircoscrizione: parseText(row.regione_circoscrizione),
     professione: parseText(row.professione),
@@ -221,6 +252,15 @@ export function parseParlamentareRow(row: Record<string, unknown>): Omit<Redditi
     profileUrl: parseText(row.profile_url),
     governoProfileUrl: parseText(row.governo_profile_url),
   };
+}
+
+/**
+ * A positive taxable income below 1% of the total income in the same document
+ * is a misread figure (for instance 5 euro against 144,754): it is dropped, and
+ * the total income stays visible. Zero is a legitimate value.
+ */
+function isMisreadTaxable(taxable: number | null, total: number | null): boolean {
+  return taxable !== null && total !== null && taxable > 0 && taxable < total / 100;
 }
 
 export function parseDichiarazioneRow(row: Record<string, unknown>): RedditiDeclaration & { sourceId: string } {
@@ -232,13 +272,17 @@ export function parseDichiarazioneRow(row: Record<string, unknown>): RedditiDecl
   require(taxYear >= 2000 && taxYear <= declarationYear, "anno reddito incoerente");
   const officialPageUrl = parseText(row.official_page_url);
   require(officialPageUrl !== null, "pagina ufficiale mancante");
+  const redditoComplessivo = parseMoney(row.reddito_complessivo);
+  const imponibile = parseMoney(row.reddito_imponibile);
+  const riferimento = parseMoney(row.reddito_riferimento);
+  const misread = isMisreadTaxable(imponibile, redditoComplessivo);
   return {
     sourceId,
     declarationYear,
     taxYear,
-    redditoComplessivo: parseMoney(row.reddito_complessivo),
-    redditoImponibile: parseMoney(row.reddito_imponibile),
-    redditoRiferimento: parseMoney(row.reddito_riferimento),
+    redditoComplessivo,
+    redditoImponibile: misread ? null : imponibile,
+    redditoRiferimento: misread && riferimento === imponibile ? null : riferimento,
     impostaLorda: parseMoney(row.imposta_lorda),
     modello: parseText(row.modello),
     pdfUrl: parseText(row.pdf_url),
@@ -447,6 +491,35 @@ function buildYoy(members: RedditiMember[]): YoyVariation[] {
     .slice(0, 12);
 }
 
+function nameTokens(name: string): string[] {
+  return name.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().match(/[a-z]+/g) ?? [];
+}
+
+/**
+ * The source table also carries the cards of former senators who now sit in the
+ * Camera: no group, no declarations, sometimes a shorter name. Counting them
+ * would count the same person twice.
+ */
+function withoutFormerSenatorCards(members: RedditiMember[]): RedditiMember[] {
+  const deputies = members.filter((m) => m.chamber === "camera").map((m) => new Set(nameTokens(m.fullName)));
+  return members.filter((m) => {
+    if (m.chamber !== "senato" || m.gruppo !== null || m.declarations.length > 0) return true;
+    const tokens = nameTokens(m.fullName);
+    return tokens.length < 2 || !deputies.some((deputy) => tokens.every((token) => deputy.has(token)));
+  });
+}
+
+/** Former members carry the group in capitals: same group, one label. */
+function withOneLabelPerGroup(members: RedditiMember[]): RedditiMember[] {
+  const labels = new Map<string, string>();
+  for (const { gruppo } of members) {
+    if (gruppo === null) continue;
+    const key = gruppo.toUpperCase();
+    if (!labels.has(key) || gruppo !== key) labels.set(key, gruppo);
+  }
+  return members.map((m) => (m.gruppo === null ? m : { ...m, gruppo: labels.get(m.gruppo.toUpperCase()) ?? m.gruppo }));
+}
+
 export function buildSnapshot(
   parlamentariRows: Record<string, unknown>[],
   dichiarazioniRows: Record<string, unknown>[],
@@ -483,7 +556,7 @@ export function buildSnapshot(
     });
   }
 
-  const members = [...byId.values()].map((member) => ({
+  const members = withOneLabelPerGroup(withoutFormerSenatorCards([...byId.values()])).map((member) => ({
     ...member,
     declarations: [...member.declarations].sort((a, b) => a.declarationYear - b.declarationYear),
   }));

@@ -93,6 +93,8 @@ try {
             assert.deepEqual(mostrati.map(([id]) => id), attesi.map((r) => r.paese), `${misura}, ordine`);
             const scritto = { "In euro": saldo, "Per abitante": (n) => `${n > 0 ? "+" : ""}${it(n)} €`, "Sul reddito nazionale": (n) => `${n > 0 ? "+" : ""}${it(n, 2)}%` }[misura];
             assert.deepEqual(mostrati.map(([, n]) => n), attesi.map((r) => scritto(r.n)), `${misura}, valori`);
+            const scala = Math.max(...attesi.filter((r) => !["BE", "LU"].includes(r.paese)).map((r) => Math.abs(r.n)));
+            assert.equal(await page.$$eval("[data-sfumata]", (els) => els.length), attesi.some((r) => Math.abs(r.n) > scala) ? 1 : 0, `${misura}: la nota sulle barre sfumate c'è solo quando serve`);
           }
         }
         // Before 2021 the grants cannot be counted; the United Kingdom is there and Croatia joins in 2013.
@@ -120,7 +122,26 @@ try {
 
         await page.goto(new URL(`${PAGE}?paese=UK`, baseUrl), { waitUntil: "domcontentloaded" });
         await until("[data-scheda]", `Nel ${ANNO} non faceva parte dell'Unione europea`);
-        await page.goto(new URL(PAGE, baseUrl), { waitUntil: "load" });
+        // In English every state is translated: measures, legend, card, years before 2021 and outside the Union.
+        await page.goto(new URL(`${PAGE}?lang=en`, baseUrl), { waitUntil: "load" });
+        const english = async (where) => {
+          await page.waitForFunction(() => document.documentElement.lang === "en" && !document.documentElement.dataset.translating);
+          await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => setTimeout(done, 60))));
+          const left = (await text("[data-flussi]") + "\n" + await text("[data-confronto]")).split("\n")
+            .filter((line) => /\b(da|di|del|nel|non|oltre|meno|versa|versati|riceve|ricevuti|saldo|posto|miliard[io]|milioni|abitante|anno|uffici|barra|sovvenzioni)\b/iu.test(line));
+          assert.deepEqual(left, [], `inglese, ${where}: testi rimasti in italiano`);
+        };
+        for (const i of [0, 1, 2]) {
+          await page.$$eval("[data-confronto] button", (buttons, n) => buttons[n].click(), i);
+          await english(`misura ${i + 1}`);
+        }
+        await page.click("[data-confronto] input[type=checkbox]");
+        await page.click('[data-riga="LU"] button');
+        await english("Lussemburgo con Next Generation EU");
+        for (const selector of ["[data-flussi] input", "[data-confronto] input[type=range]"]) { await page.focus(selector); await page.keyboard.press("Home"); }
+        await english("anno 2000");
+
+        await page.goto(new URL(`${PAGE}?lang=it`, baseUrl), { waitUntil: "load" });
         await page.screenshot({ path: `${screenshots}/unione-europea-${width}.png`, fullPage: true });
       },
     });

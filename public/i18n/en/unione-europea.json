@@ -1,4 +1,5 @@
-{"* Belgio e Lussemburgo ospitano gli uffici dell'Unione: stipendi e sedi contano come soldi ricevuti. Una barra sfumata esce dalla scala.":"* Belgium and Luxembourg host the Union's offices: salaries and buildings count as money received. A fading bar goes beyond the scale.",
+{"* Belgio e Lussemburgo ospitano gli uffici dell'Unione: stipendi e sedi contano come soldi ricevuti.":"* Belgium and Luxembourg host the Union's offices: salaries and buildings count as money received.",
+"Una barra sfumata esce dalla scala.":"A fading bar goes beyond the scale.",
 "<1/>Next Generation EU":"<1/>Next Generation EU",
 "<1/>Ricevuti":"<1/>Received",
 "<1/>Versati":"<1/>Paid",
@@ -122,4 +123,7 @@
 "{0}<1>{1} con Next Generation EU</1>":"{0}<1>{1} with Next Generation EU</1>",
 "{0}<1>{1} per abitante</1>":"{0}<1>{1} per resident</1>",
 "È il programma nato dopo la pandemia, che finanzia il PNRR. L'Unione ha preso i soldi in prestito sui mercati e li ha dati ai Paesi, in parte come sovvenzioni e in parte come prestiti. Per questo è fuori dal bilancio ordinario e qui è sempre contato a parte.":"This programme was created after the pandemic and funds the PNRR. The Union borrowed the money on the markets and passed it on to the countries, partly as grants and partly as loans. That is why it sits outside the ordinary budget and is always counted separately here.",
-"È un contributo che lo Stato paga con il proprio bilancio. Più imballaggi di plastica si riciclano, più scende.":"The state pays this contribution from its own budget. The more plastic packaging is recycled, the lower it gets."}
+"È un contributo che lo Stato paga con il proprio bilancio. Più imballaggi di plastica si riciclano, più scende.":"The state pays this contribution from its own budget. The more plastic packaging is recycled, the lower it gets.",
+"meno di {0}%":"less than {0}%",
+"da {0}% a {1}%":"from {0}% to {1}%",
+"oltre {0}%":"over {0}%"}

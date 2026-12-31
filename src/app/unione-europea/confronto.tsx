@@ -131,7 +131,8 @@ export function Confronto({ anni, serie }: Readonly<{ anni: readonly number[]; s
               );
             })}
           </ol>
-          <p className={styles.piccolo}>* Belgio e Lussemburgo ospitano gli uffici dell&apos;Unione: stipendi e sedi contano come soldi ricevuti. Una barra sfumata esce dalla scala.</p>
+          <p className={styles.piccolo}>* Belgio e Lussemburgo ospitano gli uffici dell&apos;Unione: stipendi e sedi contano come soldi ricevuti.</p>
+          {righe.some((r) => Math.abs(r.valore) > scala) && <p className={styles.piccolo} data-sfumata>Una barra sfumata esce dalla scala.</p>}
         </div>
       </div>
     </div>

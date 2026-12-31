@@ -5241,6 +5241,32 @@
       "publication": null
     },
     {
+      "id": "comuni-anagrafe",
+      "owner": "Spesa dei Comuni per elezioni, anagrafe e stato civile (/comuni/anagrafe): rendiconti 2021-2025 di OpenBDAP, popolazione ISTAT e gestione associata da OpenCivitas",
+      "files": [
+        "src/data/generated/comuni-anagrafe.json"
+      ],
+      "verificationMode": "source-lock",
+      "offlineCheck": {
+        "command": "python3 scripts/etl/comuni_anagrafe.py --validate-committed",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_comuni_anagrafe.py"
+      ],
+      "nodeTests": [
+        "tests/comuni-anagrafe.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/comuni_anagrafe.py --fetch --write",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/comuni-anagrafe.source.json",
+      "trustModel": "Rendiconti, tabelle ISTAT e OpenCivitas bloccati per byte e SHA-256 nel source spec. L'ETL si ferma su intestazioni, anni o righe inattese; la ripartizione per macroaggregato è usata solo se torna con il titolo 1. Il reader ricalcola esiti, mediane e totali e rifiuta un dato mancante trasformato in zero.",
+      "publication": null
+    },
+    {
       "id": "tribunali",
       "owner": "Tempi dei tribunali e delle corti d'appello (/tribunali): giorni per chiudere le cause, cause aperte e arretrato per ufficio dal 2019 a giugno 2026, durata effettiva 2014-2025 e cause arrivate e chiuse 2019-2025, Ministero della Giustizia. Riuso per fini non commerciali, citando la fonte",
       "files": [

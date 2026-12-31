@@ -154,6 +154,7 @@ export const PRIMARY_NAV: readonly NavSection[] = [
       { href: "/comuni/dissesto", label: "Comuni in dissesto o riequilibrio", group: "Comuni" },
       { href: "/comuni/riscossione", label: "Riscossione IMU, TARI e multe", group: "Comuni" },
       { href: "/comuni/consumo-suolo", label: "Consumo di suolo", group: "Comuni" },
+      { href: "/comuni/anagrafe", label: "Anagrafe e stato civile", group: "Comuni" },
       {
         href: "/mobilita",
         label: "Mobilità",

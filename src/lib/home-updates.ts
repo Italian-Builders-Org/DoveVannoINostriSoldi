@@ -23,6 +23,14 @@ export const HOME_UPDATES_MAX = 3;
 
 export const HOME_UPDATES: readonly HomeUpdate[] = [
   {
+    id: "comuni-anagrafe",
+    date: "2027-01-01",
+    href: "/comuni/anagrafe",
+    kind: "Dati",
+    title: "Quanto spende il tuo Comune per l'anagrafe",
+    summary: "Stipendi e spesa per abitante per anagrafe, stato civile ed elezioni dal 2021 al 2025, tra Comuni di dimensione simile.",
+  },
+  {
     id: "deficit-e-prestiti",
     date: "2027-01-01",
     href: "/studi/deficit-e-prestiti",
@@ -37,13 +45,5 @@ export const HOME_UPDATES: readonly HomeUpdate[] = [
     kind: "Dati",
     title: "Quanto diamo all'Europa e quanto riceviamo",
     summary: "Versamenti, fondi ricevuti e saldo dell'Italia dal 2000 al 2025, con il confronto fra tutti i Paesi dell'Unione.",
-  },
-  {
-    id: "tribunali",
-    date: "2026-12-29",
-    href: "/tribunali",
-    kind: "Dati",
-    title: "Quanto tempo serve al tuo tribunale",
-    summary: "Giorni per chiudere una causa, cause aperte e arretrato in 140 tribunali e 29 corti d'appello, dal 2019 a giugno 2026.",
   },
 ];

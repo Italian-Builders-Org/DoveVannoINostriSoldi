@@ -1,0 +1,30 @@
+.search { max-width: 36rem; margin-top: 1.4rem; }
+.tags { display: flex; flex-wrap: wrap; gap: .5rem; list-style: none; margin: 0; padding: 0; font-size: var(--text-sm); }
+.tags li { padding: .2rem .65rem; border: 1px solid var(--color-neutral-400); line-height: 1.5; }
+.tags li[data-excluded] { background: var(--color-raised); border-color: var(--color-text); font-weight: 600; }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem; margin: 2rem 0 0; }
+.stats > div { display: grid; gap: .35rem; align-content: start; padding: 1rem 1.2rem; background: var(--color-raised); }
+.stats dt { font-size: var(--text-sm); font-weight: 600; }
+.stats dd { margin: 0; font-size: clamp(1.35rem, 2.4vw, 1.85rem); font-weight: 600; letter-spacing: -.025em; font-variant-numeric: tabular-nums; }
+.stats span { font-size: var(--text-sm); color: var(--color-neutral-600); }
+.legend { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; list-style: none; margin: 0 0 1rem; padding: 0; font-size: var(--text-sm); }
+.legend li { display: inline-flex; align-items: center; gap: .4rem; }
+.legend i { display: inline-block; width: 14px; height: 14px; }
+.own { background: var(--chart-data-primary); }
+.peer { background: color-mix(in srgb, var(--chart-data-primary) 35%, transparent); }
+.chart { list-style: none; margin: 0; padding: 0; max-width: 780px; display: grid; gap: 1rem; }
+.chart > li { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: .25rem .8rem; align-items: center; }
+.year { grid-row: span 2; font-weight: 600; font-variant-numeric: tabular-nums; }
+.year small { display: block; font-weight: 400; color: var(--color-neutral-600); }
+.bar { display: grid; grid-template-columns: minmax(0, 1fr) 6.5rem; gap: .6rem; align-items: center; font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.bar > span:first-child { display: block; height: 12px; background: var(--chart-data-track); }
+.bar > span:first-child > span { display: block; height: 100%; }
+.bar > span:last-child { text-align: right; white-space: nowrap; }
+.links { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 1.6rem; }
+.table small { display: block; color: var(--color-neutral-600); font-weight: 400; }
+@media (max-width: 900px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) {
+  .stats > div { padding: .8rem .9rem; }
+  .chart > li { grid-template-columns: 3.5rem minmax(0, 1fr); }
+  .bar { grid-template-columns: minmax(0, 1fr) 5.2rem; }
+}

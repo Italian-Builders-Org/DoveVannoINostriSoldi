@@ -1,0 +1,125 @@
+import assert from "node:assert/strict";
+import { mkdirSync, readFileSync } from "node:fs";
+import { closeBrowser, defaultArtifactsDir, defaultBaseUrl, launchBrowser, runScenario, waitForServer } from "./harness.mjs";
+
+const baseUrl = defaultBaseUrl();
+const PAGE = "/comuni/anagrafe";
+await waitForServer(baseUrl, { readyPath: PAGE });
+const browser = await launchBrowser();
+const screenshots = `${defaultArtifactsDir()}/comuni-anagrafe`;
+mkdirSync(screenshots, { recursive: true });
+
+const data = JSON.parse(readFileSync(new URL("../../src/data/generated/comuni-anagrafe.json", import.meta.url), "utf8"));
+const rows = (table) => table.rows.map((row) => Object.fromEntries(table.columns.map((column, index) => [column, row[index]])));
+const comuni = rows(data.comuni);
+const spending = rows(data.spese);
+const year = data.latestYear;
+const money = (value) => new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR", minimumFractionDigits: 2, useGrouping: "always" }).format(value);
+const flat = (text) => text.replace(/\s+/gu, " ");
+const has = (text, needle, message) => assert.ok(flat(text).includes(flat(needle)), `${message}: atteso «${needle}» in «${flat(text).slice(0, 200)}»`);
+const perResident = (comune, item = year) => {
+  const row = spending.find((entry) => entry.codiceIstat === comune.codiceIstat && entry.anno === item);
+  return row.correnti === null ? null : row.correnti / comune.abitanti;
+};
+const median = (values) => {
+  const sorted = [...values].sort((a, b) => a - b);
+  const middle = sorted.length >> 1;
+  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+};
+const bandMedian = (band) => median(comuni.filter((comune) => comune.fascia === band && comune.esito === "Confrontabile").map((comune) => perResident(comune)));
+
+const EXAMPLES = { confrontabile: "c_e897", escluso: "c_f979", mancante: "c_l086" };
+const byName = (name, region) => comuni.find((comune) => comune.comune === name && comune.regione === region);
+const mantova = byName("Mantova", "Lombardia");
+const nuoro = byName("Nuoro", "Sardegna");
+
+const ownError = (failure) => /googletagmanager|ERR_TUNNEL_CONNECTION_FAILED/u.test(failure);
+const hydrated = (page, selector) => page.waitForFunction((s) => {
+  const el = document.querySelector(s);
+  return Boolean(el && Object.keys(el).some((key) => key.startsWith("__reactProps")));
+}, {}, selector);
+const text = (page, selector) => page.$eval(selector, (el) => el.innerText);
+
+async function assertLayout(page, where) {
+  const state = await page.evaluate(() => ({
+    overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    escaping: [...document.querySelectorAll("main *")].filter((el) => {
+      if (el.closest(".table-scroll") || el.closest("[class*=tableScroll]") || el.closest("[class*=sr-only]")) return false;
+      const box = el.getBoundingClientRect();
+      return box.width > 0 && box.height > 0 && (box.right > innerWidth + 1 || box.left < -1);
+    }).map((el) => `${el.tagName}.${String(el.className).slice(0, 40)}`).slice(0, 5),
+    h1: document.querySelectorAll("h1").length,
+    text: document.querySelector("main").innerText,
+  }));
+  assert.ok(state.overflow <= 1, `${where}: overflow orizzontale di ${state.overflow}px`);
+  assert.deepEqual(state.escaping, [], `${where}: elementi fuori dallo schermo`);
+  assert.equal(state.h1, 1, `${where}: un solo h1`);
+  assert.doesNotMatch(state.text, /\bNaN\b|\bundefined\b|\bnull\b|Infinity/u, `${where}: valore non formattato`);
+}
+
+try {
+  for (const width of [390, 768, 1280]) {
+    const scenario = (label, pathname, validate, extra = {}) =>
+      runScenario(browser, { suite: "comuni-anagrafe", label: `${label} ${width}px`, pathname, width, expectedFailure: ownError, validate, ...extra });
+
+    await scenario("Panoramica", PAGE, async (page) => {
+      await assertLayout(page, `panoramica ${width}px`);
+      const table = await text(page, "#simili");
+      has(table, money(bandMedian("5.000–19.999 abitanti")), "mediana della fascia");
+      const excluded = comuni.filter((comune) => comune.esito === "Senza stipendi 2025").length;
+      has(await text(page, "#esclusi"), `Senza stipendi 2025 ${excluded}`, "motivi di esclusione");
+      await page.screenshot({ path: `${screenshots}/panoramica-${width}.png`, fullPage: true });
+
+      const input = "#cerca input[type=search]";
+      await hydrated(page, input);
+      await page.focus(input);
+      await page.keyboard.type("Mantova");
+      await page.waitForSelector("#cerca [role=option]");
+      await page.keyboard.press("ArrowDown");
+      await Promise.all([
+        page.waitForFunction(() => location.pathname === "/comuni/anagrafe/c_e897"),
+        page.keyboard.press("Enter"),
+      ]);
+      await page.waitForFunction(() => document.querySelector("main h1").textContent === "Mantova");
+    });
+
+    await scenario("Comune confrontabile", `${PAGE}/${EXAMPLES.confrontabile}`, async (page) => {
+      await assertLayout(page, `Mantova ${width}px`);
+      const stats = await text(page, "main dl");
+      has(stats, money(perResident(mantova)), "per abitante");
+      has(stats, money(bandMedian(mantova.fascia)), "mediana dei simili");
+      assert.equal(await page.$("main [data-excluded]"), null, "Mantova è confrontabile");
+      for (const item of data.years) {
+        has(await text(page, `main [data-year="${item}"]`), money(perResident(mantova, item)), `serie ${item}`);
+      }
+      assert.equal((await page.$$eval("main [data-year] small", (els) => els.length)), data.voteYears.length, "anni di voto segnati");
+      await page.screenshot({ path: `${screenshots}/comune-${width}.png`, fullPage: true });
+    });
+
+    await scenario("Comune non confrontabile", `${PAGE}/${EXAMPLES.escluso}`, async (page) => {
+      await assertLayout(page, `Nuoro ${width}px`);
+      has(await text(page, "main header"), "Non confrontabile", "stato");
+      has(await text(page, "main header"), nuoro.esito, "motivo");
+      has(await text(page, "main dl"), perResident(nuoro) === null ? "n.d." : money(perResident(nuoro)), "il valore resta visibile");
+      await page.screenshot({ path: `${screenshots}/escluso-${width}.png`, fullPage: true });
+    });
+
+    await scenario("Rendiconto mancante", `${PAGE}/${EXAMPLES.mancante}`, async (page) => {
+      await assertLayout(page, `mancante ${width}px`);
+      has(await text(page, "main dl"), "n.d.", "nessuno zero inventato");
+      has(await text(page, "main"), "Rendiconto mancante", "stato");
+    });
+
+    await scenario("Confronta", `/comuni/confronta?ente=${EXAMPLES.confrontabile}&con=${EXAMPLES.escluso}`, async (page) => {
+      const table = await page.$$eval("main table tbody tr", (els) => els.map((el) => el.innerText).find((row) => row.startsWith("Anagrafe")));
+      has(table, "Non confrontabile", "il Comune escluso è segnato");
+      await assertLayout(page, `confronta ${width}px`);
+      await page.screenshot({ path: `${screenshots}/confronta-${width}.png`, fullPage: true });
+    });
+  }
+
+  const missing = await fetch(new URL(`${PAGE}/c_zzzz`, baseUrl));
+  assert.equal(missing.status, 404, "un codice ignoto deve dare 404");
+} finally {
+  await closeBrowser(browser);
+}

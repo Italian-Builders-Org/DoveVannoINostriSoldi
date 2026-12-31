@@ -187,6 +187,8 @@ const siteDocumentRuntimeFiles = siteDataRuntimeFiles(
   (JSON.parse(readFileSync(new URL("./scripts/ci/generated-artifacts.json", import.meta.url), "utf8")) as { artifacts: RegistryArtifact[] }).artifacts,
 );
 
+const comuniAnagrafeRuntimeFiles = ["src/data/generated/comuni-anagrafe.json"];
+
 const istatBesLavoroRuntimeFiles = [
   "src/data/generated/istat-bes-lavoro-2008-2024.data.json",
   "scripts/etl/specs/istat-bes-lavoro-2008-2024.source.json",
@@ -950,7 +952,12 @@ const nextConfig: NextConfig = {
       ...mefIrpefRuntimeFiles,
       ...openCivitas2022RuntimeFiles,
     ],
+    "/app/comuni/anagrafe/\\[ente\\]": [
+      ...comuniAnagrafeRuntimeFiles,
+      ...siopeMunicipalRuntimeFiles,
+    ],
     "/app/comuni/confronta!(/**)": [
+      ...comuniAnagrafeRuntimeFiles,
       ...siopeMunicipalRuntimeFiles,
       ...siopeReceiptsRuntimeFiles,
       ...mefIrpefRuntimeFiles,
@@ -963,6 +970,7 @@ const nextConfig: NextConfig = {
       ...openCivitas2022ViabilitaRuntimeFiles,
     ],
     "/app/snapshot-pages/comuni/confronta/\\[codice\\]": [
+      ...comuniAnagrafeRuntimeFiles,
       ...siopeMunicipalRuntimeFiles,
       ...siopeReceiptsRuntimeFiles,
       ...mefIrpefRuntimeFiles,

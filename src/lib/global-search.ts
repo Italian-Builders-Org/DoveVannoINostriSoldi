@@ -324,6 +324,7 @@ const ROUTE_ALIASES: Readonly<Record<string, readonly string[]>> = {
   "/metodologia": ["metodo", "metodologia", "come leggiamo i dati"],
   "/spese/famiglie": ["figli", "assegno unico", "natalita"],
   "/comuni/riscossione": ["tributi locali", "multe", "autovelox"],
+  "/comuni/anagrafe": ["anagrafe", "stato civile", "carta d'identità", "elezioni"],
   "/mappe/mobilita": ["autobus", "trasporto pubblico", "tram e metropolitane", "atac"],
   "/studi/otto-e-due-per-mille": ["otto per mille", "due per mille", "chiesa cattolica", "partiti"],
   "/studi/tax-credit-film-natale": ["cinema", "film"],

@@ -1,0 +1,65 @@
+# Spesa per elezioni, anagrafe e stato civile (`/comuni/anagrafe`)
+
+Issue [#1045](https://github.com/Italian-Builders-Org/DoveVannoINostriSoldi/issues/1045).
+
+## Fonti
+
+| Fonte | Uso |
+| --- | --- |
+| [OpenBDAP, rendiconti dei Comuni 2021-2025](https://openbdap.rgs.mef.gov.it/IT/FET/Analizza), "Schemi di bilancio": spese e spese correnti per macroaggregato | Missione 01, Programma 07 |
+| ISTAT, elenco 2025 dei Comuni (popolazione 2024) | denominatore, unico per tutti gli anni |
+| ISTAT, ricodifica dei Comuni sardi | abbinamento dei codici |
+| [OpenCivitas 2023, amministrazione](https://www.opencivitas.it/portale/open-data) | etichetta "Gestione associata" (solo Regioni a statuto ordinario) |
+
+URL, byte e SHA-256 sono in `scripts/etl/specs/comuni-anagrafe.source.json`.
+
+## Regole
+
+- Spesa = impegni di competenza del titolo 1.
+- Rendiconto mancante, voce assente, ripartizione incoerente e zero restano distinti.
+- Confrontabile: stipendi nel programma sia nel 2025 sia nel 2023. Il 2023 è l'anno senza voto nazionale: chi
+  ha stipendi solo negli anni di voto sta registrando le elezioni, non l'ufficio anagrafe.
+- Mediana per fascia di popolazione, tra i soli confrontabili, con almeno cinque Comuni.
+- Il Comune si abbina per codice fiscale, poi per codice ISTAT. I codici ISTAT dei rendiconti non sempre
+  coincidono con quelli ufficiali.
+
+## Cosa non c'è
+
+- Carte d'identità emesse per Comune, addetti all'anagrafe e pratiche per addetto: non pubblicati dal
+  Ministero dell'Interno, da ANPR o da OpenCivitas.
+- Anagrafe separata dalle elezioni: il bilancio le tiene nello stesso programma.
+- La spesa per abitante non è un costo per pratica né una misura di produttività.
+
+## Aggiornare
+
+```bash
+python3 scripts/etl/comuni_anagrafe.py --fetch --write
+python3 scripts/etl/comuni_anagrafe.py --validate-committed
+```
+
+`--fetch` scarica circa 1,8 GB in `.cache/comuni-anagrafe/`. Serve `openpyxl` (`requirements-etl.txt`).
+Dopo un nuovo anno aggiorna nel source spec anno, hash, `voteYears` ed `expectedReported`.
+
+## Supabase
+
+Il caricamento è di un maintainer, sul commit unito in `main`:
+
+```bash
+python3 scripts/etl/supabase_snapshot_documents.py --code-sha SHA --env-file FILE
+```
+
+Verifica (attesi: 7.896 Comuni, 39.480 righe, anni 2021-2025, 7 fonti):
+
+```sql
+select f.source_sha256, f.source_bytes,
+       jsonb_array_length(d.payload->'comuni'->'rows') as comuni,
+       jsonb_array_length(d.payload->'spese'->'rows') as righe,
+       d.payload->'years' as anni,
+       d.payload->>'observedAt' as letti_il,
+       jsonb_array_length(d.payload->'sources') as fonti
+from dvns_snapshots.documents d
+join dvns_snapshots.files f using (code_sha, path)
+where d.code_sha = 'SHA' and d.path = 'src/data/generated/comuni-anagrafe.json';
+```
+
+`source_sha256` deve coincidere con `shasum -a 256 src/data/generated/comuni-anagrafe.json`.

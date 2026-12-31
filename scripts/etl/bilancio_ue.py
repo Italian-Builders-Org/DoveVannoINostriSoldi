@@ -135,8 +135,11 @@ def read_sheet(year: int, rows: list[tuple[Any, ...]]) -> list[Line]:
         if columns is None:
             continue
         first = min(columns)
-        # Some codes of the headings are written as numbers.
-        texts = [re.sub(r"\s+", " ", str(v)).strip() for v in row[:first] if isinstance(v, int) or (isinstance(v, str) and v.strip())]
+        # Some codes of the headings are written as numbers; a number after a text is a stray cell, not part of the name.
+        texts: list[str] = []
+        for v in row[:first]:
+            if (isinstance(v, int) and not texts) or (isinstance(v, str) and v.strip()):
+                texts.append(re.sub(r"\s+", " ", str(v)).strip())
         inside = [i for i, v in enumerate(row) if v == "of which NGEU"]
         if inside:
             columns = {**columns, inside[0]: "ngeuInclusi"}
@@ -287,7 +290,8 @@ def compose(spec: dict[str, Any], sheets: dict[int, list[tuple[Any, ...]]], popu
         unions.append(union)
         names = list(dict.fromkeys(name for item in lines for name in item["valori"]))
         detail.append({"anno": year, "columns": ["riga", "sezione", "codice", "nome", *names], "rows": [
-            [item["riga"], item["sezione"], item["codice"], item["nome"], *(None if (v := item["valori"].get(n)) is None else round(v, 3) for n in names)] for item in lines]})
+            # "+ 0.0": a tiny negative amount is rounded to zero, not to minus zero.
+            [item["riga"], item["sezione"], item["codice"], item["nome"], *(None if (v := item["valori"].get(n)) is None else round(v, 3) + 0.0 for n in names)] for item in lines]})
     cross_check(rows, spec["crossCheck"]["rows"])
     source, check, people = spec["files"]["commissione"], spec["crossCheck"], spec["populationSource"]
     return {

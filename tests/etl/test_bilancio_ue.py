@@ -132,6 +132,11 @@ class BilancioUeRules(unittest.TestCase):
         self.assertEqual(belgium["saldoOperativo"], france["saldoOperativo"])
         self.assertGreater(belgium["saldo"], france["saldo"] + 400)
 
+    def test_a_number_after_the_name_is_not_part_of_the_name(self):
+        """The real sheets have a stray 0 next to the name of some revenue lines."""
+        rows = [("Expenditure", None, "EUR million", "BE", "IT"), (1, "Research", None, 1, 2), (None, "Sugar levies", 0, 3, 4)]
+        self.assertEqual([(item["codice"], item["nome"]) for item in module.read_sheet(2021, rows)], [("1", "Research"), ("", "Sugar levies")])
+
     def test_a_dash_is_a_missing_figure(self):
         self.assertEqual([module.figure(v, "prova") for v in ("-", "n.a.", None, 0)], [None, None, None, 0])
         with self.assertRaisesRegex(module.BilancioUeError, "non numerica"):

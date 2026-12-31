@@ -22,11 +22,11 @@ workflow scrive su `main`.
 
 ## Riepilogo
 
-- Artefatti nel registro: 189
+- Artefatti nel registro: 190
 - PR automatica: 11 (data bot, branch `automation/data/*`, PR)
 - solo rilevamento: 3 (controlla l'upstream, non pubblica)
 - invalidazione cache: 3 (invalida tag, non tocca gli snapshot)
-- manuale: 172 (PR umana dopo revisione)
+- manuale: 173 (PR umana dopo revisione)
 
 ## Rollback per modo
 

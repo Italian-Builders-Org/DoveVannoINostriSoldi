@@ -1,4 +1,5 @@
-{"(nuova scheda)":"(new tab)",
+{
+"(nuova scheda)":"(new tab)",
 "({0} volte il PIL {1})":"({0} times GDP in {1})",
 ") + variazione grezza della liquidità (":") + raw change in liquidity (",
 ") è una parte della funzione Eurostat famiglie e figli (":") is one part of Eurostat’s family and children function (",
@@ -40,7 +41,6 @@
 "<1>Evento </1>precedente ({0})":"<1></1>Previous ({0})",
 "<1>Evento </1>successivo":"<1></1>Next",
 "<1>Evento </1>successivo ({0})":"<1></1>Next ({0})",
-"<1>Il Parlamento ha approvato la manovra.</1> Il {0} il Senato ha votato lo stesso testo della Camera (A.S. 2132): i numeri di queste pagine non cambiano. Manca la pubblicazione in Gazzetta Ufficiale.":"<1>Parliament has approved the budget law.</1> On {0} the Senate passed the same text as the Chamber of Deputies (A.S. 2132), so the figures on these pages do not change. It has yet to be published in the Official Gazette.",
 "<1>Limiti</1> Aggregati contabili PG, senza nominativi di consulenti. Non è una classifica di merito o di spreco.":"<1>Limits</1> PG accounting aggregates, without consultants’ names. It is not a ranking of merit or waste.",
 "<1>Limiti</1> Circa {0} derivano da acquisti senza un impegno contabile preventivo.":"<1>Limits</1> About {0} come from purchases made without a prior accounting commitment.",
 "<1>Limiti</1> Classificazione descrittiva sui livelli pubblicati (soglia {0}). Non è una graduatoria di merito.":"<1>Limits</1> Descriptive classification on the published levels (threshold {0}). It is not a ranking of merit.",
@@ -596,6 +596,7 @@
 "Istruzioni MCP":"MCP instructions",
 "Italia":"Italy",
 "Italia Domani · progetti PNRR, localizzazioni, gare e aggiudicatari":"Italia Domani · NRRP projects, locations, tenders and contract winners",
+"Italia e Unione europea":"Italy and the European Union",
 "Italia {0} anni, {1}° su {2}":"Italy {0} years, ranked {1} of {2}",
 "Italia {0} ogni mille abitanti, {1}° su {2}":"Italy {0} per thousand residents, ranked {1} of {2}",
 "Italia {0} ogni {1}, {2}° su {3}":"Italy {0} per {1}, ranked {2} of {3}",
@@ -655,7 +656,6 @@
 "Manovra":"Budget package",
 "Manovra a confronto":"Budget packages compared",
 "Manovra {0}":"Budget package {0}",
-"Manovra {0} · testo approvato dal Parlamento il {1}":"{0} budget package · text approved by Parliament on {1}",
 "Manovra {0}-{1}":"Budget law {0}-{1}",
 "Mantova":"Mantua",
 "Mappa dei Comuni":"Map of municipalities",
@@ -1176,5 +1176,5 @@
 "· {0} abitanti":"· {0} residents",
 "· {0} aggiudicati ·":"· {0} awarded ·",
 "· {0} aggiudicati · {1}/{2}/{3}":"· {0} awarded · {1}/{2}/{3}",
-"€ per abitante. Erano":"€ per resident. It was",
-"Italia e Unione europea":"Italy and the European Union"}
+"€ per abitante. Erano":"€ per resident. It was"
+}

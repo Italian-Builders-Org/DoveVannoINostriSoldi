@@ -37,8 +37,8 @@ export function SuperbolloPerAuto() {
   const calcola = (regola?: typeof REGOLA_SCONTO_200) =>
     superbolloAuto({ kw, annoCostruzione: anno, annoPagamento: ANNO_RIFERIMENTO, regola });
   const regole = [
-    { nome: "Oggi", valore: calcola() },
-    { nome: "Con lo sconto 2027", valore: calcola(REGOLA_SCONTO_200) },
+    { nome: "Con la regola ordinaria", valore: calcola() },
+    { nome: "Con lo sconto in vigore nel 2027", valore: calcola(REGOLA_SCONTO_200) },
     { nome: "Con l'abolizione", valore: calcola(REGOLA_ABOLIZIONE) },
   ];
   return (

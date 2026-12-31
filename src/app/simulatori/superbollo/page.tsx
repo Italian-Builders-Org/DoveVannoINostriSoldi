@@ -333,7 +333,8 @@ export default async function SuperbolloSimulatorePage() {
       </section>
 
       <p className={styles.dek}>
-        È una tassa di {integer.format(n("euro_per_kw"))} euro l&apos;anno per ogni kW oltre i {integer.format(n("soglia_kw"))}.
+        È una tassa di {integer.format(n("euro_per_kw"))} euro l&apos;anno per ogni kW oltre i {integer.format(n("soglia_kw"))}; solo per
+        il 2027 si paga oltre i {integer.format(n("soglia_kw_emendamento_2027"))}.
         Nel {ultimo.anno} l&apos;hanno pagata {integer.format(n("veicoli_soggetti_2025"))} auto e lo Stato ha incassato{" "}
         {one.format(ultimo.ordinario)} milioni.
       </p>

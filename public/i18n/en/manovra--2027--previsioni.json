@@ -1,4 +1,5 @@
-{"Acquisti di beni e servizi":"Purchases of goods and services",
+{
+"Acquisti di beni e servizi":"Purchases of goods and services",
 "Altri aiuti alle persone":"Other support for individuals",
 "Aumento dei prezzi":"Price increases",
 "Conti della pubblica amministrazione":"Public administration accounts",
@@ -32,6 +33,8 @@
 "L'inflazione":"Inflation",
 "Le righe principali non sommano al totale: mancano le voci minori. Fonte: <1>dossier di {0}, p. {1}</1>.":"The main rows do not add up to the total: the minor items are missing. Source: <1>dossier of {0}, p. {1}</1>.",
 "Le righe principali non sommano al totale: mancano le voci minori. Fonte: {a}.":"The main rows do not add up to the total: the minor items are missing. Source: {a}.",
+"Legge {0}, n. {1}, Gazzetta Ufficiale n. {2}, supplemento ordinario n. {3}/L":"Law no. {1} of {0}, Official Gazette no. {2}, ordinary supplement no. {3}/L",
+"Manovra {0} · legge {1}, n. {2}":"{0} Budget · Law no. {2} of {1}",
 "Manovra {0} · previsioni del Governo di {1}":"{0} budget package · Government forecasts of {1}",
 "Manovra {0}: che cosa si prevede fino al {1}":"{0} budget package: what is expected up to {1}",
 "Miliardi di euro, prima della manovra":"Billions of euros, before the budget package",
@@ -51,4 +54,5 @@
 "Tutte le spese":"All spending",
 "dossier di sintesi, pp. {0}-{1}":"summary dossier, pp. {0}-{1}",
 "dossier di {0}, p. {1}":"dossier of {0}, p. {1}",
-"dossier sulle misure, p. {0}":"dossier on the measures, p. {0}"}
+"dossier sulle misure, p. {0}":"dossier on the measures, p. {0}"
+}

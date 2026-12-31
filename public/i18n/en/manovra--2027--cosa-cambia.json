@@ -1,4 +1,5 @@
-{"Acquisti di beni e servizi":"Purchases of goods and services",
+{
+"Acquisti di beni e servizi":"Purchases of goods and services",
 "Agricoltura e pesca":"Agriculture and fisheries",
 "Agricoltura, politiche agroalimentari e pesca":"Agriculture, agri-food policies and fisheries",
 "Altri trasferimenti in conto capitale":"Other capital transfers",
@@ -67,6 +68,8 @@
 "Le missioni che calano":"The missions that fall",
 "Le riserve da assegnare durante l'anno valgono {a}, {b} meno della previsione. Quando lo Stato le usa, passano alle altre missioni.":"The reserves to be allocated during the year are worth {a}, {b} less than forecast. When the State uses them, they move to the other missions.",
 "Le {0} missioni, milioni di euro":"The {0} missions, millions of euros",
+"Legge {0}, n. {1}, Gazzetta Ufficiale n. {2}, supplemento ordinario n. {3}/L":"Law no. {1} of {0}, Official Gazette no. {2}, ordinary supplement no. {3}/L",
+"Manovra {0} · legge {1}, n. {2}":"{0} Budget · Law no. {2} of {1}",
 "Manovra {0}: dove si mette di più, dove di meno":"{0} budget package: where more goes, where less",
 "Ministero della Salute e prevenzione":"Ministry of Health and prevention",
 "Missioni internazionali":"International missions",
@@ -133,4 +136,5 @@
 "{0} ora":"{0} now",
 "{0} previsto un anno fa":"{0} planned a year ago",
 "{a} · ora {b} · <{0}>p. {c}</{1}>":"{a} · now {b} · <{0}>p. {c}</{1}>",
-"{a}, pagina {b} della nota di variazioni":"{a}, page {b} of the note of variations"}
+"{a}, pagina {b} della nota di variazioni":"{a}, page {b} of the note of variations"
+}

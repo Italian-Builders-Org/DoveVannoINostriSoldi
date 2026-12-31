@@ -1,4 +1,5 @@
-{", {a} per abitante ({b} residenti)":", {a} per resident ({b} residents)",
+{
+", {a} per abitante ({b} residenti)":", {a} per resident ({b} residents)",
 "<1>{0}</1> contributi, {1} tra {2} e {3}":"<1>{0}</1> grants, {1} between {2} and {3}",
 "<1>{0}</1> per abitante ({1} abitanti)":"<1>{0}</1> per resident ({1} residents)",
 "<1>{0}</1> per {1} contributi":"<1>{0}</1> for {1} grants",
@@ -89,7 +90,9 @@
 "Lavori di adeguamento funzionale ed impiantistico del teatro comunale Giuseppe Verdi – {0}° stralcio":"Functional and systems upgrade works at the Giuseppe Verdi municipal theatre – section {0}",
 "Lavori di messa in sicurezza del Palazzetto dello Sport":"Safety works on the sports hall",
 "Lavori di rigenerazione urbana – rifacimento camminamento Piazza Garibaldi – lotto n° {0}":"Urban regeneration works – rebuilding of the Piazza Garibaldi walkway – lot no. {0}",
+"Legge {0}, n. {1}, Gazzetta Ufficiale n. {2}, supplemento ordinario n. {3}/L":"Law no. {1} of {0}, Official Gazette no. {2}, ordinary supplement no. {3}/L",
 "Livigno":"Livigno",
+"Manovra {0} · legge {1}, n. {2}":"{0} Budget · Law no. {2} of {1}",
 "Manutenzione straordinaria del complesso piscina palestra":"Extraordinary maintenance of the swimming pool and gym complex",
 "Manutenzione straordinaria del complesso piscina palestra · <1>p. {0}</1>":"Extraordinary maintenance of the swimming pool and gym complex · <1>p. {0}</1>",
 "Manutenzione straordinaria del reparto Hospice, Palazzina Liberty ed edificio Ex Ospedale S. Spirito, acquisto di arredi, attrezzature, hardware e software informatici e automezzi nonché sistemazione delle aree esterne":"Extraordinary maintenance of the Hospice ward, Palazzina Liberty and the former S. Spirito Hospital building, purchase of furniture, equipment, IT hardware and software and vehicles, and landscaping of the outdoor areas",
@@ -187,4 +190,5 @@
 "per abitante, {0} e {1} insieme":"per resident, {0} and {1} combined",
 "senza Comune":"no municipality",
 "{0} contributi":"{0} grants",
-"{a} contributi per {b} in due anni: feste, chiese, campi sportivi, strade, associazioni. I nomi e gli importi li hanno scritti i deputati negli ordini del giorno del {0}.":"{a} grants worth {b} over two years: festivals, churches, sports grounds, roads, associations. The names and amounts were written by deputies in the agenda motions of {0}."}
+"{a} contributi per {b} in due anni: feste, chiese, campi sportivi, strade, associazioni. I nomi e gli importi li hanno scritti i deputati negli ordini del giorno del {0}.":"{a} grants worth {b} over two years: festivals, churches, sports grounds, roads, associations. The names and amounts were written by deputies in the agenda motions of {0}."
+}

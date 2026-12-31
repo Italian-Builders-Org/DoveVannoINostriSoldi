@@ -1,4 +1,5 @@
-{"A chi vanno i soldi":"Who the money goes to",
+{
+"A chi vanno i soldi":"Who the money goes to",
 "Accertamento e riscossione delle entrate e gestione dei beni immobiliari dello Stato":"Assessment and collection of revenue and management of State property",
 "Acquisti di beni e servizi, cantieri, armamenti":"Purchases of goods and services, construction works, armaments",
 "Agricoltura e pesca":"Agriculture and fisheries",
@@ -136,7 +137,9 @@
 "La spesa sale nel {0}, poi scende":"Spending rises in {0}, then falls",
 "Lavoro: {0}":"Work: {0}",
 "Le stesse spese, divise per chi riceve il pagamento. Più di quattro euro su dieci passano ad altri enti pubblici, che poi pagano pensioni, ospedali e servizi.":"The same spending, broken down by who receives the payment. More than four euros in ten go to other public bodies, which then pay pensions, hospitals and services.",
+"Legge {0}, n. {1}, Gazzetta Ufficiale n. {2}, supplemento ordinario n. {3}/L":"Law no. {1} of {0}, Official Gazette no. {2}, ordinary supplement no. {3}/L",
 "Lotta alla contraffazione e tutela della proprietà industriale":"Fight against counterfeiting and protection of industrial property",
+"Manovra {0} · legge {1}, n. {2}":"{0} Budget · Law no. {2} of {1}",
 "Miliardi di euro, prestiti restituiti esclusi. Il {0} e il {1} sono previsioni: ogni anno una nuova legge di bilancio le cambia.":"Billions of euros, loan repayments excluded. {0} and {1} are forecasts: each year a new Budget Law changes them.",
 "Ministero della Salute e prevenzione":"Ministry of Health and prevention",
 "Missione {a}, {b}":"Mission {a}, {b}",
@@ -353,4 +356,5 @@
 "nei programmi ci sono, nel totale no (":"they are included in the programmes, but not in the total (",
 "{0} nel {1}, {2}":"{0} in {1}, {2}",
 "È il bilancio dello Stato. Le pensioni e la sanità costano di più, perché una parte è pagata dai contributi all'INPS e dalle tasse regionali. Per tutta la pubblica amministrazione, prima della manovra, il {0} vale {1}: {2} di pensioni e {3} di sanità (<1>dossier di {4}, p. {5}</1>).":"This is the State budget. Pensions and healthcare cost more, because part is paid by contributions to INPS and by regional taxes. For the whole public administration, before the budget package, {0} is worth {1}: {2} of pensions and {3} of healthcare (<1>dossier of {4}, p. {5}</1>).",
-"È il bilancio dello Stato. Le pensioni e la sanità costano di più, perché una parte è pagata dai contributi all'INPS e dalle tasse regionali. Per tutta la pubblica amministrazione, prima della manovra, il {0} vale {a} miliardi: {b} di pensioni e {c} di sanità (<{1}>dossier di {2}, p. {3}</{4}>).":"This is the State budget. Pensions and healthcare cost more, because part is paid for by contributions to INPS and by regional taxes. For the whole public administration, before the budget package, {0} is worth {a} billion: {b} for pensions and {c} for healthcare (<{1}>dossier of {2}, p. {3}</{4}>)."}
+"È il bilancio dello Stato. Le pensioni e la sanità costano di più, perché una parte è pagata dai contributi all'INPS e dalle tasse regionali. Per tutta la pubblica amministrazione, prima della manovra, il {0} vale {a} miliardi: {b} di pensioni e {c} di sanità (<{1}>dossier di {2}, p. {3}</{4}>).":"This is the State budget. Pensions and healthcare cost more, because part is paid for by contributions to INPS and by regional taxes. For the whole public administration, before the budget package, {0} is worth {a} billion: {b} for pensions and {c} for healthcare (<{1}>dossier of {2}, p. {3}</{4}>)."
+}

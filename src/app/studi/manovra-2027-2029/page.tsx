@@ -59,7 +59,7 @@ export default async function ManovraStudyPage() {
     <main className={`shell ${styles.report}`}>
 
       <header className={styles.hero}>
-        <p className={styles.eyebrow}>Legge di bilancio 2027-2029 · {data.act.id} · dati al {day(data.observedAt)}</p>
+        <p className={styles.eyebrow}>Legge di bilancio 2027-2029 · {data.act.legge.id} · dati al {day(data.observedAt)}</p>
         <h1>{title}</h1>
         <p className={styles.dek}>
           Nel 2027 lo Stato prevede di spendere {mld(camera.speseFinali[0])} miliardi e di incassarne {mld(camera.entrateFinali[0])}. La differenza,

@@ -1,4 +1,5 @@
-{"<1/>{0} o più":"<1/>{0} or more",
+{
+"<1/>{0} o più":"<1/>{0} or more",
 "<1>Legge {0}/{1}</1>, art. {2} comma {3}":"<1>Law {0}/{1}</1>, art. {2} paragraph {3}",
 "<1>Legge {0}/{1}</1>, bilancio {2}, pubblicata in Gazzetta Ufficiale il {3}/{4}/{5}":"<1>Law {0}/{1}</1>, {2} budget, published in the Official Gazette on {3}/{4}/{5}",
 "<1>Legge {0}/{1}</1>, comma {2}":"<1>Law {0}/{1}</1>, paragraph {2}",
@@ -141,7 +142,7 @@
 "Spostano soldi":"Move money",
 "Stanno nell'articolo {0}":"Are in article {0}",
 "Su {a} richiami, {b} si limitano a citare la legge precedente, per esempio per dire quali regole seguire. Gli altri fanno una o più di queste cose. I grafici hanno la stessa scala, un anno per colonna.":"Out of {a} references, {b} merely cite the earlier law, for example to say which rules to follow. The others do one or more of these things. The charts share the same scale, one year per column.",
-"Testi controllati il {a}. La manovra {0} entrerà nel confronto quando sarà pubblicata in Gazzetta Ufficiale.":"Texts checked on {a}. The {0} budget package will enter the comparison when it is published in the Official Gazette.",
+"Testi controllati il {0}/{1}/{2}. La legge di bilancio {3}, in Gazzetta Ufficiale dal {4}, non è ancora nel confronto.":"Texts checked on {0}/{1}/{2}. The {3} Budget Law, published in the Official Gazette on {4}, is not yet included in the comparison.",
 "Testi su Normattiva: <1>legge {0}/{1}</1> e <2>legge {2}/{3}</2>, come pubblicate. Si aprono dal comma {4}: per gli altri scegli il gruppo di cento commi nell'indice.":"Texts on Normattiva: <1>Law {0}/{1}</1> and <2>Law {2}/{3}</2>, as published. They open at paragraph {4}: for the others, choose the group of a hundred paragraphs in the index.",
 "Testi su Normattiva: <{0}>legge {a}</{1}> e <{2}>legge {b}</{3}>, come pubblicate. Si aprono dal comma {4}: per gli altri scegli il gruppo di cento commi nell'indice.":"Texts on Normattiva: <{0}>law {a}</{1}> and <{2}>law {b}</{3}>, as published. They open at paragraph {4}: for the others choose the group of one hundred paragraphs in the index.",
 "Tetto alla spesa farmaceutica degli ospedali":"Ceiling on hospital pharmaceutical spending",
@@ -184,4 +185,5 @@
 "«è abrogato»":"“is repealed”",
 "«è incrementato», «è rifinanziato», con un importo in euro":"“is increased”, “is refinanced”, with an amount in euros",
 "«è prorogato», «è differito»":"“is extended”, “is deferred”",
-"È la garanzia dello Stato sui mutui per la prima casa, istituita nel {0}. Gli importi sono quelli aggiunti da ogni legge per il suo primo anno. La legge del {1} ne aggiunge altri {2} per il {3} e altrettanti per il {4}.":"It is the State guarantee on first-home mortgages, set up in {0}. The amounts are those added by each law for its first year. The law of {1} adds a further {2} for {3} and the same for {4}."}
+"È la garanzia dello Stato sui mutui per la prima casa, istituita nel {0}. Gli importi sono quelli aggiunti da ogni legge per il suo primo anno. La legge del {1} ne aggiunge altri {2} per il {3} e altrettanti per il {4}.":"It is the State guarantee on first-home mortgages, set up in {0}. The amounts are those added by each law for its first year. The law of {1} adds a further {2} for {3} and the same for {4}."
+}

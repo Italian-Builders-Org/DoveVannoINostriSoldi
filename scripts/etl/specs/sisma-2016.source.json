@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "holder": "Commissario straordinario per la ricostruzione post-sisma 2016 / Invitalia; proiezione OnData e ActionAid su open data ANAC, BDAP-MOP, OpenCUP",
+  "acquisitionDate": "2026-12-31",
+  "checkedAt": "2026-12-31",
+  "landingUrls": [
+    "https://sisma2016.gov.it/",
+    "https://github.com/ondata/liberiamoli-tutti/tree/main/dati_ricostruzione"
+  ],
+  "license": {
+    "status": "not-declared",
+    "note": "Dati commissariali pubblicati dal Commissario e da Invitalia; tabelle FOIA 23/07/2026 curate da OnData/ActionAid su BDNCP, BDAP-MOP e OpenCUP. Riuso con attribuzione alle fonti; non è una licenza unica su tutto il perimetro."
+  },
+  "assets": {
+    "foiaExcel": {
+      "path": "tests/fixtures/sisma-2016/2026-07-23_dati_final_2026_opere_private_e_pubbliche.xlsx",
+      "url": "https://github.com/ondata/liberiamoli-tutti/tree/main/dati_ricostruzione",
+      "bytes": 416770,
+      "sha256": "8c1d8641c0612db78cbe52c8236104fc170861dc5cac72cb4a5768e3fbcf3cf9"
+    },
+    "quadro": {
+      "path": "tests/fixtures/sisma-2016/cleaned/quadro_sintesi_fondi_sisma2016.csv",
+      "bytes": 4582,
+      "sha256": "fb4a381648f545f4ba7b8adb36f44c1b3cca017a59baf1ad512be7580c8505ae"
+    },
+    "privataRegione": {
+      "path": "tests/fixtures/sisma-2016/cleaned/privata_per_regione_2026.csv",
+      "bytes": 484,
+      "sha256": "3b10bcb6252d4cc722f5af7298e4d0901164bc1411937ac0d95e2e364703c128"
+    },
+    "privataComune": {
+      "path": "tests/fixtures/sisma-2016/cleaned/privata_per_comune_2026.csv",
+      "bytes": 37939,
+      "sha256": "c24bdcdb0bb61d6bd11259832e3ef820fb9e73860517a47b7c24380f9b7bf27c"
+    },
+    "pubblicaRegione": {
+      "path": "tests/fixtures/sisma-2016/cleaned/pubblica_per_regione_2026.csv",
+      "bytes": 305,
+      "sha256": "89afdb9ce54f5c931a4ed39ccacf8995c541c51ac8a731388da328ae2cf715e7"
+    },
+    "pubblicaFase": {
+      "path": "tests/fixtures/sisma-2016/cleaned/pubblica_per_fase_2026.csv",
+      "bytes": 795,
+      "sha256": "7f0910e915838347bdb3128185421bcd213d03071783752548fbba5a6cbbcf6c"
+    },
+    "pubblicaComune": {
+      "path": "tests/fixtures/sisma-2016/cleaned/pubblica_per_comune_2026.csv",
+      "bytes": 15885,
+      "sha256": "87ccbf5e0fa8e2564c3b747d73701310e1191898cd0b801bd93dc5a2a47e5180"
+    },
+    "pubblicaOpere": {
+      "path": "tests/fixtures/sisma-2016/cleaned/pubblica_opere_2026.csv",
+      "bytes": 1116681,
+      "sha256": "a58807c80a19c357bc86c1f48c008adf497d1a32763d31379236329b6327698c"
+    },
+    "gare": {
+      "path": "tests/fixtures/sisma-2016/cleaned/gare_anac_sisma2016.csv",
+      "bytes": 2473516,
+      "sha256": "6718988ef7821512b8178362f08572598e27608bf9c9f9a86d0289bcb419c997"
+    },
+    "pagamenti": {
+      "path": "tests/fixtures/sisma-2016/cleaned/pagamenti_cup_sisma2016.csv",
+      "bytes": 70736,
+      "sha256": "3ec58a0daa3fc385257a84ad51eb3009172c863fc5bf135e4055782b9cc7d36f"
+    },
+    "opencup": {
+      "path": "tests/fixtures/sisma-2016/ondata/opencup.csv",
+      "bytes": 2194167,
+      "sha256": "b4f5ebd9675aab7b1eaafa6728ce228a21aa7db9575bfdf2ca4588c9ba88d672"
+    },
+    "enti": {
+      "path": "tests/fixtures/sisma-2016/ondata/enti.csv",
+      "bytes": 57418,
+      "sha256": "4624c090dd540bea1436051f1e89e1877483f00f25e319761dbc1840dfee1e2b"
+    },
+    "cupCig": {
+      "path": "tests/fixtures/sisma-2016/ondata/cup_cig.csv",
+      "bytes": 1519844,
+      "sha256": "f9276e756ab4abf7985c13a8587491cd92d924c59d9f289b38dab73534953a6e"
+    },
+    "ordinanze": {
+      "path": "tests/fixtures/sisma-2016/ondata/ordinanze.csv",
+      "bytes": 190643,
+      "sha256": "0e34e95b5b3b9b9157d386e9b628c61e60396c63465dc5f8feb5239f882e1533"
+    }
+  },
+  "sourceUrls": {
+    "rapporto2026": "https://sisma2016.gov.it/wp-content/uploads/2026/06/INVITALIA_IMPAGINATO_290626.pdf",
+    "comunicato2026": "https://sisma2016.gov.it/wp-content/uploads/2026/08/Comunicato-stampa-24-agosto-2026-.pdf",
+    "foiaGithub": "https://github.com/ondata/liberiamoli-tutti/tree/main/dati_ricostruzione",
+    "cortePnc": "https://www.camera.it/temiap/2025/12/10/OCD177-8688.pdf",
+    "corteFsue": "https://www.corteconti.it/Download?id=ba08845e-dfd0-48d4-98cd-3becaf658bee",
+    "bdap": "https://bdap-opendata.rgs.mef.gov.it/",
+    "anac": "https://dati.anticorruzione.it/opendata",
+    "opencup": "https://opencup.gov.it/"
+  },
+  "studyArtifact": {
+    "path": "src/data/generated/sisma-2016-centro-italia.json",
+    "receiptPath": "src/data/generated/sisma-2016-centro-italia.receipt.json"
+  }
+}

@@ -5289,6 +5289,32 @@
       "sourceSpec": "scripts/etl/specs/bilancio-ue.source.json",
       "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato. Cartella della Commissione con SHA-256 nel source spec; per ogni anno e Paese le rubriche devono dare il totale, i Paesi la somma dell'Unione e le voci delle entrate il contributo nazionale; i valori dell'Italia 2021-2024 devono coincidere con la Corte dei conti; una cella senza cifra resta mancante; reader fail-closed che ricalcola le somme.",
       "publication": null
+    },
+    {
+      "id": "sisma-2016-centro-italia",
+      "owner": "Studio e corpus integrato Sisma 2016 Centro Italia: ricostruzione privata e pubblica, gare ANAC/BDAP, pagamenti SAL, OpenCUP, ordinanze",
+      "files": [
+        "src/data/generated/sisma-2016-centro-italia.json",
+        "src/data/generated/sisma-2016-centro-italia.receipt.json"
+      ],
+      "verificationMode": "curated-committed",
+      "offlineCheck": {
+        "command": "DVNS_OFFLINE_GUARD=1 PYTHONPATH=scripts/etl:scripts/ci python3 scripts/etl/sisma_2016.py --check-corpus --check-study",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_sisma_2016.py"
+      ],
+      "nodeTests": [
+        "tests/sisma-2016-centro-italia.test.mjs"
+      ],
+      "generator": {
+        "command": "DVNS_OFFLINE_GUARD=1 PYTHONPATH=scripts/etl:scripts/ci python3 scripts/etl/sisma_2016.py --publish-corpus --write-study",
+        "requiresNetworkInput": false
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/sisma-2016.source.json",
+      "trustModel": "Fixture FOIA e CSV puliti verificati per byte e SHA-256. Stati finanziari separati; gare deduplicate per CIG in lettura; pagamenti BDAP parziali dichiarati."
     }
   ]
 }

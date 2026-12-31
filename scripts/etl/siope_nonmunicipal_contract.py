@@ -8,8 +8,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 PROVENANCE = "src/data/generated/siope-nonmunicipal-provenance.json"
 DATASET_IDS = frozenset({"siope-inventario-enti", "siope-uscite-asl", "siope-uscite-province", "siope-uscite-regioni", "siope-uscite-citta-metropolitane"})
-# Reviewed corpus minus the five refreshable SIOPE projections (811150 rows).
-FIXED_ROWS = {"sourceRows": 20_219_076, "publicRows": 7_236_730, "catalogOnlyRows": 12_979_505, "derivedOnlyRows": 2_841}
+# Reviewed corpus minus the five refreshable SIOPE projections (811150 rows), incluso il blocco sisma 2016 (+33449 righe pubbliche).
+FIXED_ROWS = {"sourceRows": 20_252_525, "publicRows": 7_270_179, "catalogOnlyRows": 12_979_505, "derivedOnlyRows": 2_841}
 
 
 def load_manifest(path: Path | None = None) -> dict:

@@ -347,6 +347,7 @@ export const PRIMARY_NAV: readonly NavSection[] = [
       { href: "/studi/superbonus", label: "Superbonus regione per regione", group: "Conti dello Stato, imprese e sprechi" },
       { href: "/studi/societa-partecipate", label: "Consulenze e perdite delle società pubbliche", group: "Conti dello Stato, imprese e sprechi" },
       { href: "/studi/spesa-informatica", label: "Informatica pubblica: spesa e subappalti", group: "Conti dello Stato, imprese e sprechi" },
+      { href: "/studi/sisma-2016-centro-italia", label: "Sisma 2016 Centro Italia: fondi e ricostruzione", group: "Conti dello Stato, imprese e sprechi" },
       { href: "/studi/leggi-di-bilancio", label: "Dieci leggi di bilancio a confronto", group: "Leggi e istituzioni" },
       { href: "/studi/leggi-alla-prova", label: "Le leggi alla prova dei numeri", group: "Leggi e istituzioni" },
       { href: "/dvns-law", label: "DVNS Law", group: "Leggi e istituzioni" },

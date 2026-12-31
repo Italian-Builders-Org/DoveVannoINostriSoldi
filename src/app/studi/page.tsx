@@ -283,6 +283,16 @@ export default function StudiesPage() {
           cta: "Leggi lo studio",
         },
         {
+          id: "sisma-2016-centro-italia",
+          kind: "Studio",
+          topic: "Ricostruzione",
+          title: "Sisma 2016 Centro Italia: fondi e stato dei lavori",
+          href: "/studi/sisma-2016-centro-italia",
+          summary:
+            "Contributi alla ricostruzione privata, opere pubbliche per fase, gare CIG e pagamenti SAL sui fondi del terremoto 2016-2017 in Marche, Umbria, Lazio e Abruzzo.",
+          cta: "Leggi lo studio",
+        },
+        {
           id: "societa-partecipate",
           kind: "Studio",
           topic: "Società pubbliche",

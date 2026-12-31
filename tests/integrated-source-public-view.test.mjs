@@ -38,10 +38,10 @@ test("the aggregate release proof closes the fixed public contract", async () =>
   );
 });
 
-test("all 135 datasets remain visible and only catalog dispositions decide row access", async () => {
+test("all 148 datasets remain visible and only catalog dispositions decide row access", async () => {
   const overview = await view.getIntegratedDataOverview();
   assert.equal(overview.complete, true);
-  assert.equal(overview.datasets.length, 135);
+  assert.equal(overview.datasets.length, 148);
   assert.equal(overview.datasets.filter((dataset) => dataset.queryable).length, 113);
   assert.equal(overview.datasets.reduce((sum, dataset) => sum + dataset.sourceRows, 0), INTEGRATED_CORPUS_CONTRACT.sourceRows);
   assert.equal(overview.datasets.reduce((sum, dataset) => sum + dataset.publicRows, 0), INTEGRATED_CORPUS_CONTRACT.publicRows);

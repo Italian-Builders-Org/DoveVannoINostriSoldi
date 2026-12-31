@@ -68,14 +68,14 @@ export const INTEGRATED_CORPUS_CONTRACT = {
   regularFiles: 46_438,
   hardlinks: 4_860,
   symlinks: 5,
-  datasets: 135,
+  datasets: 148,
   sourceIdentities: 34_071,
   quarantinedSourceIdentities: 1_493,
-  sourceRows: 20_219_076 + siopeRows,
-  publicRows: 7_236_730 + siopeRows,
+  sourceRows: 20_252_525 + siopeRows,
+  publicRows: 7_270_179 + siopeRows,
   catalogOnlyRows: 12_979_505,
   derivedOnlyRows: 2_841,
-  sourceBytes: 3_805_440_265 + siopeBytes,
+  sourceBytes: 3_815_496_643 + siopeBytes,
 } as const;
 
 export const INTEGRATED_ROW_CHUNK_ROWS = 1_000;

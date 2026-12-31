@@ -1,0 +1,48 @@
+.figure {
+  margin: 1.5rem 0 2rem;
+}
+.bars {
+  display: grid;
+  gap: 0.75rem;
+}
+.barLabel {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.92rem;
+}
+.track {
+  height: 0.55rem;
+  background: var(--surface-2, #e8ecef);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.fill {
+  display: block;
+  height: 100%;
+  background: var(--accent, #1a5f7a);
+  border-radius: 999px;
+}
+.muted {
+  opacity: 0.55;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+.table th,
+.table td {
+  text-align: left;
+  padding: 0.45rem 0.35rem;
+  border-bottom: 1px solid var(--border, #dde3e8);
+}
+.datasetLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin: 1rem 0;
+}
+.datasetLinks a {
+  font-weight: 500;
+}

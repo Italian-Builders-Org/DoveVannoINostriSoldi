@@ -58,6 +58,7 @@ export const ENGLISH_PAGES: readonly string[] = [
   "/studi/rendite-inefficienze",
   "/studi/societa-partecipate",
   "/studi/spesa-informatica",
+  "/studi/sisma-2016-centro-italia",
   "/studi/superbonus",
   "/studi/tax-credit-film-natale",
   "/studi/tre-interventi-sprechi",

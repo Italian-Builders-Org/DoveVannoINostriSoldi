@@ -6,6 +6,7 @@
   "latestYear": 2025,
   "baseYear": 2023,
   "voteYears": [2022, 2024, 2025],
+  "voteSource": "https://elezionistorico.interno.gov.it/",
   "populationYear": 2024,
   "expectedComuni": 7896,
   "expectedReported": {

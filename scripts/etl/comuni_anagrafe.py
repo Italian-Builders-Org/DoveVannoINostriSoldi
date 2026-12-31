@@ -282,6 +282,7 @@ def compose(spec: dict[str, Any], geography: Sequence[Sequence[Any]], aliases: d
         "baseYear": base,
         "years": years,
         "voteYears": spec["voteYears"],
+        "voteSource": spec["voteSource"],
         "populationYear": spec["populationYear"],
         "comuni": {
             "columns": ["codiceIstat", "codiceFiscale", "comune", "regione", "abitanti", "fascia", "gestioneAssociata", "esito"],
@@ -417,7 +418,7 @@ def validate_committed(spec: dict[str, Any], payload: bytes) -> dict[str, Any]:
         spec["geography"]["sha256"], spec["opencivitas"]["indicators"]["sha256"]]
     if [source["sha256"] for source in data["sources"]] != locked_shas:
         raise AnagrafeError("le fonti dello snapshot non sono quelle del source lock")
-    for field in ("version", "observedAt", "latestYear", "baseYear", "voteYears", "populationYear"):
+    for field in ("version", "observedAt", "latestYear", "baseYear", "voteYears", "voteSource", "populationYear"):
         if data[field] != spec[field]:
             raise AnagrafeError(f"{field} diverso dal source lock")
     found = {str(row[0]): row[1] for row in data["totali"]["rows"]}

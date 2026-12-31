@@ -43,6 +43,7 @@ export type ComuniAnagrafeSnapshot = Readonly<{
   observedAt: string;
   years: readonly number[];
   voteYears: readonly number[];
+  voteSource: string;
   latestYear: number;
   baseYear: number;
   populationYear: number;
@@ -188,6 +189,7 @@ export function assertComuniAnagrafeSnapshot(payload: unknown): ComuniAnagrafeSn
     observedAt: data.observedAt as string,
     years,
     voteYears: data.voteYears as number[],
+    voteSource: data.voteSource as string,
     latestYear,
     baseYear,
     populationYear: data.populationYear as number,

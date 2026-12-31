@@ -173,7 +173,7 @@ class AssociatedTests(unittest.TestCase):
 
 
 class ComposeTests(unittest.TestCase):
-    SPEC = {"version": "t", "observedAt": "2026-12-31", "latestYear": 2025, "baseYear": 2023, "voteYears": [2025], "populationYear": 2024}
+    SPEC = {"version": "t", "observedAt": "2026-12-31", "latestYear": 2025, "baseYear": 2023, "voteYears": [2025], "voteSource": "https://example.org/", "populationYear": 2024}
     GEOGRAPHY = [geography_row(f"00100{i}", f"CF{i}", 1_000) for i in range(1, 8)]
 
     def year(self, year: int, spending: dict[int, tuple[str, str]]):

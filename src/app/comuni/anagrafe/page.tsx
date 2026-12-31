@@ -91,6 +91,7 @@ export default function AnagrafePage() {
             <li>La spesa per abitante non misura la produttività degli uffici.</li>
             <li>Carte d&apos;identità per Comune, addetti all&apos;anagrafe e pratiche per addetto: non pubblicati.</li>
             <li>Confrontabile: stipendi nel programma sia nel {year} sia nel {data.baseYear}, anno senza voto nazionale.</li>
+            <li>Voto nazionale: {data.voteYears.join(", ")} (<a href={data.voteSource} target="_blank" rel="noreferrer">Eligendo</a>).</li>
             <li>Popolazione ISTAT {data.populationYear} per tutti gli anni.</li>
             <li>Mediana dei confrontabili della stessa fascia, almeno cinque.</li>
             <li>Gestione associata: rilevazione OpenCivitas 2023, solo Regioni a statuto ordinario.</li>

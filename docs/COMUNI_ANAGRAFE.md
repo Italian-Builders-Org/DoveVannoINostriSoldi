@@ -10,6 +10,7 @@ Issue [#1045](https://github.com/Italian-Builders-Org/DoveVannoINostriSoldi/issu
 | ISTAT, elenco 2025 dei Comuni (popolazione 2024) | denominatore, unico per tutti gli anni |
 | ISTAT, ricodifica dei Comuni sardi | abbinamento dei codici |
 | [OpenCivitas 2023, amministrazione](https://www.opencivitas.it/portale/open-data) | etichetta "Gestione associata" (solo Regioni a statuto ordinario) |
+| [Eligendo, archivio storico](https://elezionistorico.interno.gov.it/) | anni di voto nazionale |
 
 URL, byte e SHA-256 sono in `scripts/etl/specs/comuni-anagrafe.source.json`.
 

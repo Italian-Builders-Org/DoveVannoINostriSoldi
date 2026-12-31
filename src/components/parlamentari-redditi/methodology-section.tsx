@@ -25,7 +25,7 @@ export function ParlamentariMethodologySection({ data }: { data: ParlamentariRed
           {y2026 && y2026.rn1Only > 0
             ? `: per le dichiarazioni 2026 succede in ${integer.format(y2026.rn1Only)} casi`
             : ""}
-          .
+          . Vale anche quando l&apos;imponibile letto dal documento è incompatibile con il complessivo.
         </p>
       </div>
       <ul className={`${styles.prose} ${styles.sources}`}>

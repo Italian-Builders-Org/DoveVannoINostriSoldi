@@ -58,6 +58,32 @@ try {
     assert.equal(new URL(page.url()).pathname, "/politici/europa");
   });
 
+  // React streams the loading screen and the finished page in the same HTML and
+  // swaps them up to 300 ms later: the two must never add up to two page titles.
+  for (const [name, url, loadingText] of [
+    ["atlas", atlasUrl, "Caricamento…"],
+    ["europa", europaUrl, "Caricamento eurodeputati…"],
+  ]) {
+    for (const width of [390, 1280]) {
+      await scenario(`${name}-single-h1-while-loading-${width}`, async (page) => {
+        await page.setViewport({ width, height: 844 });
+        await page.evaluateOnNewDocument(() => {
+          const seen = (window.__loadingState = { titles: [], announcement: null });
+          new MutationObserver(() => {
+            const titles = [...document.querySelectorAll("h1")].map((element) => element.textContent.trim());
+            if (titles.length > seen.titles.length) seen.titles = titles;
+            seen.announcement ??= document.querySelector('main [role="status"]')?.textContent.trim() || null;
+          }).observe(document, { childList: true, subtree: true, characterData: true });
+        });
+        await navigate(page, { url, label: name, timeoutMs: 45_000 });
+        await page.waitForFunction(() => !document.querySelector('div[hidden][id^="S:"]'));
+        const seen = await page.evaluate(() => window.__loadingState);
+        assert.equal(seen.titles.length, 1, `Più titoli h1 durante il caricamento: ${seen.titles.join(" | ")}`);
+        assert.equal(seen.announcement, loadingText, "Il caricamento non è annunciato come stato");
+      });
+    }
+  }
+
   await scenario("europa-scroll-and-chrome", async (page) => {
     await page.setViewport({ width: 1280, height: 800 });
     await navigate(page, { url: europaUrl, label: "Europa", readySelector: "#eurodeputati-italia", timeoutMs: 45_000 });
@@ -93,10 +119,9 @@ try {
     // Soft-nav to home via site brand/logo if present; otherwise go directly then assert chrome.
     const brand = await page.$('a[aria-label*="DoveVannoINostriSoldi"], a[href="/"], .site-logo, a.brand');
     if (brand) {
-      await Promise.all([
-        page.waitForNavigation({ waitUntil: "domcontentloaded" }),
-        brand.click(),
-      ]);
+      // The router's own history update can end waitForNavigation early: wait for the destination.
+      await brand.click();
+      await page.waitForFunction(() => location.pathname === "/", { timeout: 45_000 });
     } else {
       await page.goto(homeUrl, { waitUntil: "domcontentloaded", timeout: 45_000 });
     }

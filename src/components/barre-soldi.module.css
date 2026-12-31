@@ -1,0 +1,18 @@
+/* Amounts with the paid part inside. --pieno and --tenue come from the dossier page. */
+.legenda { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 16px 0 4px; padding: 0; font-size: var(--text-sm); }
+.legenda li { display: flex; align-items: center; gap: 8px; }
+.legenda i { width: 14px; height: 14px; background: var(--tenue); }
+.legenda i[data-pagato] { background: var(--pieno); }
+.soldi { list-style: none; margin: 16px 0; padding: 0; container-type: inline-size; }
+.soldi li { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr) 7.5rem; gap: 2px 20px; align-items: center; padding: 9px 0; line-height: 1.35; }
+.soldi :is(a, span) { font-weight: 500; }
+.soldi i { display: block; height: 18px; }
+.soldi b { display: block; height: 100%; min-width: 2px; background: var(--tenue); }
+.soldi s { display: block; height: 100%; background: var(--pieno); }
+.soldi strong { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.soldi small { grid-column: 2 / -1; font-size: var(--text-xs); color: var(--color-neutral-600); }
+@container (max-width: 640px) {
+  .soldi li { grid-template-columns: minmax(0, 1fr) auto; }
+  .soldi i { grid-column: 1 / -1; grid-row: 2; height: 14px; }
+  .soldi small { grid-column: 1 / -1; }
+}

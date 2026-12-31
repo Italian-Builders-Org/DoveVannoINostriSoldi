@@ -30,7 +30,7 @@ const FIGURES = [
   ["Versioni ricostruite", corpus.versions, "i testi in vigore nel tempo"],
   ["Articoli e commi distinti", corpus.nodes, "i commi sono i paragrafi numerati di un articolo"],
   ["Modifiche confrontate", corpus.diffs, "con le parole aggiunte e quelle tolte"],
-  ["Collegamenti tra leggi", corpus.links, "da chi modifica a chi viene modificato"],
+  ["Collegamenti trovati", corpus.links, "tra un atto e le leggi o sentenze che lo hanno toccato"],
 ] as const;
 
 const ANALOGY = [

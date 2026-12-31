@@ -18,7 +18,6 @@ export default async function PatrimonioPage() {
   return (
     <main className="shell page">
       <header className="page-intro">
-        <p className="eyebrow">Patrimonio pubblico · MEF</p>
         <h1>Fabbricati pubblici fermi</h1>
         <p>
           Fabbricati posseduti da Comuni ed enti per l’edilizia residenziale pubblica che l’ente dichiara non

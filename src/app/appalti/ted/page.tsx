@@ -32,7 +32,6 @@ export default async function TedPage({ searchParams }: { searchParams: Promise<
   return (
     <main className={`shell page ${styles.page}`}>
       <div className="page-intro">
-        <p className={styles.eyebrow}>Supplemento alla Gazzetta ufficiale dell’Unione europea</p>
         <h1>Avvisi TED con committenti in Italia</h1>
         <p>Bandi, risultati e altri avvisi pubblicati dal 1 al 31 agosto 2026, con almeno un committente che dichiara il paese Italia.</p>
       </div>

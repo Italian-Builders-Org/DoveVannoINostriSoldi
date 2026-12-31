@@ -155,7 +155,6 @@ export default async function AdeImmobiliItalia2026Page({
   return (
     <main className={`shell page ${styles.page}`}>
       <header className={styles.intro}>
-        <p className={styles.eyebrow}>Agenzia delle Entrate · volume 2026</p>
         <h1>Gli immobili in Italia</h1>
         <p className={styles.lede}>
           Nel 2024 l’IMU ha portato circa <strong>{imu2024} miliardi di euro</strong> di gettito

@@ -229,9 +229,6 @@ export default async function OperePage({
     <main className={`shell page ${styles.page}`}>
       <header className={styles.hero}>
         <div>
-          <p className={styles.eyebrow}>
-            OpenBDAP · Monitoraggio Opere Pubbliche (MOP)
-          </p>
           <h1>Costo previsto e costo effettivo delle opere pubbliche</h1>
           <p>
             Per le opere in corso lo scostamento è provvisorio. La fonte MOP non indica la regione.

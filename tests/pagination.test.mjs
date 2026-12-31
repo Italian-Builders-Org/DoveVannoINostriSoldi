@@ -84,7 +84,6 @@ test("every paginated public view uses the one shared control", async () => {
   const pages = [
     "../src/app/dati/[dataset]/page.tsx",
     "../src/app/fonti/catalogo/page.tsx",
-    "../src/app/spese/consulenze/page.tsx",
     "../src/app/spese/territoriale/page.tsx",
     "../src/app/territori/confronto/page.tsx",
   ];

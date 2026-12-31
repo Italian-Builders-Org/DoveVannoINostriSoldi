@@ -418,6 +418,19 @@ export const sourceCatalog: PublicSource[] = [
     joinKeys: ["regione", "mese", "gestione fondi", "ramo di attività"],
   },
   {
+    slug: "rna-aiuti-stato",
+    name: "Registro Nazionale degli Aiuti di Stato",
+    owner: "Ministero delle Imprese e del Made in Italy",
+    area: "Aiuti di Stato alle imprese",
+    cadence: "Settimanale alla fonte; il nostro snapshot si aggiorna a mano",
+    coverage:
+      "Aiuti concessi da dicembre 2016, per anno, Regione, ente, misura, settore, dimensione e procedura, più le 50 società con gli importi più alti; l'ultimo mese è parziale",
+    format: "XML mensili in ZIP · snapshot JSON verificato",
+    url: "https://www.incentivitalia.gov.it/open-data/aiuti",
+    note: "Sono aiuti concessi, non pagati. Elemento di aiuto e importo nominale sono misure diverse e non si sommano. Le garanzie sono prestiti coperti dallo Stato, non soldi versati, e restano separate. Mancano gli aiuti ad agricoltura e pesca, che hanno registri propri. Pubblichiamo i nomi delle società più grandi, mai quelli delle persone fisiche. Licenza CC BY 4.0.",
+    joinKeys: ["anno", "Regione", "ente concedente", "codice della misura (CAR)"],
+  },
+  {
     slug: "aifa-spesa-consumi",
     name: "AIFA · spesa e consumo farmaci per ATC",
     owner: "AIFA — Agenzia Italiana del Farmaco",
@@ -758,10 +771,10 @@ export const sourceCatalog: PublicSource[] = [
     owner: "Presidenza del Consiglio dei ministri",
     area: "Palazzo Chigi",
     cadence: "Annuale, secondo approvazione e pubblicazione istituzionale",
-    coverage: "Rendiconto finanziario PCM 2024, 572 righe e 13 missioni",
-    format: "XLSX · snapshot JSON verificato",
-    url: "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/ContoFinanziario/2024/index.html",
-    note: "Impegni, pagamenti in conto competenza e pagamenti in conto residui restano separati. Il workbook è della sola PCM e non viene sommato ai Ministeri o al Parlamento. La pagina non dichiara una licenza per il file.",
+    coverage: "Rendiconti 2014-2025 e previsione 2026-2028 per capitolo, personale, affitti e incarichi",
+    format: "XLSX, XLS e PDF · snapshot JSON verificato",
+    url: "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/ContoFinanziario/2025/index.html",
+    note: "Impegni, pagamenti in conto competenza e pagamenti in conto residui restano separati. I conti sono della sola Presidenza del Consiglio e non vengono sommati ai Ministeri o al Parlamento. La pagina non dichiara una licenza per il file.",
   },
 ];
 

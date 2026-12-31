@@ -5,7 +5,7 @@ import "./helpers/register-ts-alias.mjs";
 const { OPENCIVITAS_2019_FUNCTIONS } = await import("../src/lib/data/opencivitas-2019-functions.ts");
 const { queryPublicDataset } = await import("../src/lib/mcp/datasets.ts");
 const { registeredDatasetCatalog } = await import("../src/lib/mcp/catalog.ts");
-const { mcpDatasetQuerySchema } = await import("../src/lib/mcp/query-schema.ts");
+const { mcpQuerySchema } = await import("../src/lib/mcp/query-schema.ts");
 
 const ROUTES = {
   istruzione: await import("../src/app/api/spese/opencivitas-2019-istruzione/route.ts"),
@@ -36,7 +36,7 @@ for (const [key, route] of Object.entries(ROUTES)) {
     assert.ok(catalogEntry, `manca ${descriptor.datasetId} nel catalogo MCP`);
     assert.equal(catalogEntry.sources[0].period, "2019");
     assert.equal(catalogEntry.sources[0].publishedAt, "2023-05-30");
-    assert.equal(mcpDatasetQuerySchema.parse(catalogEntry.exampleQuery).dataset, descriptor.datasetId);
+    assert.equal(mcpQuerySchema.parse(catalogEntry.exampleQuery).dataset, descriptor.datasetId);
     assert.equal((await queryPublicDataset(catalogEntry.exampleQuery)).referenceYear, 2019);
 
     const response = route.GET(new NextRequest(`${base}?regione=Lazio&limit=2&offset=2&anno=2019`));

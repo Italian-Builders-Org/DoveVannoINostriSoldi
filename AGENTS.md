@@ -151,3 +151,12 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
   tutti i dati del lavoro, non solo quelli mostrati dalla pagina. Prima della
   consegna verifica il caricamento con una query (righe, periodo, provenienza)
   e riportane l'esito; un lavoro con dati solo nel repository non è concluso.
+
+## Dati nell'MCP
+
+- Ogni dato pubblicato deve essere leggibile dall'MCP. Un file nel registro
+  `scripts/ci/generated-artifacts.json` compare da solo in `dati_sito`; una tabella letta
+  dal database va aggiunta a `src/lib/site-data/sources.ts`. Il controllo è
+  `tests/site-data-catalog.test.mjs`: non aggiungere eccezioni per farlo passare.
+- Prima della consegna interroga il codice nuovo con `query_dataset` e confronta i numeri
+  con la pagina.

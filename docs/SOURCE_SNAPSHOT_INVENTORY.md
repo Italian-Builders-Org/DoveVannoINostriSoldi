@@ -22,11 +22,11 @@ workflow scrive su `main`.
 
 ## Riepilogo
 
-- Artefatti nel registro: 178
+- Artefatti nel registro: 190
 - PR automatica: 11 (data bot, branch `automation/data/*`, PR)
 - solo rilevamento: 3 (controlla l'upstream, non pubblica)
 - invalidazione cache: 3 (invalida tag, non tocca gli snapshot)
-- manuale: 161 (PR umana dopo revisione)
+- manuale: 173 (PR umana dopo revisione)
 
 ## Rollback per modo
 
@@ -43,12 +43,14 @@ La revisione e il merge restano umani.
 
 | Artefatto | Periodo nello snapshot | Osservazione | URL ufficiale | Controllo DVNS | Workflow | Modo | Validazione |
 |---|---|---|---|---|---|---|---|
+| `siope-chunk-index` | non dichiarato nello snapshot | non dichiarato | non dichiarato nel registro | nessuno | nessuno | manuale | `node scripts/ci/siope-chunk-index.mjs` |
 | `medical-device-spending-index` | non dichiarato nello snapshot | non dichiarato | non dichiarato nel registro | nessuno | nessuno | manuale | `python3 scripts/etl/medical_device_spending_index.py --check` |
 | `source-health-snapshots` | non dichiarato nello snapshot | non dichiarato | non dichiarato nel registro | nessuno | nessuno | manuale | `node --experimental-strip-types scripts/ci/source-health-snapshots.mjs` |
 | `anac-procurement-peers` | 2025 | non dichiarato | non dichiarato nel registro | nessuno | nessuno | manuale | `python3 scripts/etl/anac_procurement_peers.py --check` |
 | `anac-procurement-cpv` | 2025 | non dichiarato | non dichiarato nel registro | nessuno | nessuno | manuale | `python3 scripts/etl/anac_procurement_cpv.py --check` |
 | `pnrr-projects-index` | 2026-06-13 | non dichiarato | https://www.italiadomani.gov.it/content/sogei-ng/it/it/catalogo-open-data/Progetti_del_PNRR.html | nessuno | nessuno | manuale | `python3 scripts/etl/pnrr_projects.py --check` |
 | `pnrr-project-payments` | 2026-06-13 | non dichiarato | https://www.italiadomani.gov.it/content/sogei-ng/it/it/catalogo-open-data/pagamenti-dei-progetti-del-pnrr.html | nessuno | nessuno | manuale | `python3 scripts/etl/pnrr_payments.py --check` |
+| `pnrr-sintesi` | 2026-06-13 | non dichiarato | https://www.italiadomani.gov.it/content/sogei-ng/it/it/catalogo-open-data/pagamenti-dei-progetti-del-pnrr.html | nessuno | nessuno | manuale | `python3 scripts/etl/pnrr_sintesi.py --check` |
 | `anac-awardees-coverage` | 2026-01-23 | 2026-08-30T18:30:00Z | https://dati.anticorruzione.it/opendata/dataset/aggiudicatari | nessuno | nessuno | manuale | `python3 scripts/etl/anac_awardees_coverage.py --check` |
 | `anac-operator-awards-index` | non dichiarato nello snapshot | 2026-09-08T10:30:00Z | non dichiarato nel registro | nessuno | nessuno | manuale | `python3 scripts/etl/anac_operator_awards_index.py --check` |
 | `anac-operator-browse` | non dichiarato nello snapshot | non dichiarato | non dichiarato nel registro | nessuno | nessuno | manuale | `node --experimental-strip-types scripts/etl/anac-operator-browse.mjs --check` |
@@ -57,7 +59,7 @@ La revisione e il merge restano umani.
 | `anac-entity-procurement-coverage` | 2026-11-03T14:08:05Z | 2026-08-30T21:30:00Z | https://dati.anticorruzione.it/opendata/dataset/stazioni-appaltanti | nessuno | nessuno | manuale | `python3 scripts/etl/anac_entity_procurement_coverage.py --check` |
 | `anac-entity-procurement-page` | non dichiarato nello snapshot | 2026-08-31T14:49:08Z | non dichiarato nel registro | nessuno | nessuno | manuale | `python3 scripts/etl/anac_entity_procurement_page.py --check` |
 | `anac-entity-operator-refs` | non dichiarato nello snapshot | 2026-12-02T22:00:00Z | non dichiarato nel registro | nessuno | nessuno | manuale | `python3 scripts/etl/anac_entity_operator_refs.py --check` |
-| `consulenti-pubblici` | 2026 | 2026-10-07T08:33:39Z | https://consulentipubblici.dfp.gov.it/progetto | `37 */6 * * *` | `.github/workflows/consulenti-refresh.yml` | PR automatica | `bash scripts/etl/consulenti_pubblici_check.sh` |
+| `consulenti-pubblici` | 2026 | 2026-12-29T16:30:05Z | https://consulentipubblici.dfp.gov.it/progetto | `37 */6 * * *` | `.github/workflows/consulenti-refresh.yml` | PR automatica | `bash scripts/etl/consulenti_pubblici_check.sh` |
 | `cpt-regional-fiscal` | non dichiarato nello snapshot | non dichiarato | non dichiarato nel registro | nessuno | nessuno | manuale | suite ETL |
 | `indire-pnrr-assignments` | aggiornamento aprile 2026 | 2026-08-23 | non dichiarato nel registro | nessuno | nessuno | manuale | `python scripts/etl/indire_pnrr_assignments.py --validate-committed` |
 | `inps-civil-invalidity` | non dichiarato nello snapshot | 2026-08-20T22:30:00+02:00 | non dichiarato nel registro | nessuno | nessuno | manuale | test Node |
@@ -107,7 +109,9 @@ La revisione e il merge restano umani.
 | `opencivitas-2021` | 2021 | 2026-09-05T07:41:53Z | non dichiarato nel registro | nessuno | nessuno | manuale | `python scripts/etl/opencivitas_2021_snapshot.py --check` |
 | `opencoesione` | 2026-04-30 | 2026-08-20T08:51:13+00:00 | https://opencoesione.gov.it/it/api/aggregati/ | `17 */6 * * *` | `.github/workflows/opencoesione-refresh.yml` | PR automatica | `python scripts/etl/opencoesione_snapshot.py --check` |
 | `parliament` | non dichiarato nello snapshot | 2026-09-26T19:15:00.000Z | non dichiarato nel registro | `37 */6 * * *` | `.github/workflows/parliament-sources.yml` | solo rilevamento | `python scripts/etl/parliament_sources.py --check` |
-| `pcm-financial-2024` | 2024 | 2026-08-22T16:54:00Z | non dichiarato nel registro | nessuno | nessuno | manuale | `python scripts/etl/pcm_financial_account.py --check` |
+| `palazzo-chigi` | non dichiarato nello snapshot | non dichiarato | non dichiarato nel registro | nessuno | nessuno | manuale | test Node |
+| `sanita` | non dichiarato nello snapshot | non dichiarato | non dichiarato nel registro | nessuno | nessuno | manuale | test Node |
+| `sanita-servizi` | non dichiarato nello snapshot | non dichiarato | non dichiarato nel registro | nessuno | nessuno | manuale | test Node |
 | `pnrr-childcare` | 2026-06-13 | 2026-08-21T12:15:00Z | https://www.italiadomani.gov.it/content/sogei-ng/it/it/catalogo-open-data.html | `37 5 * * 1` | `.github/workflows/pnrr-childcare-refresh.yml` | solo rilevamento | `python scripts/etl/pnrr_childcare_snapshot.py --check` |
 | `masaf-logistica-mercati` | 2022-2026 | non dichiarato | https://www.masaf.gov.it/flex/cm/pages/ServeBLOB.php/L/IT/IDPagina/19279 | nessuno | nessuno | manuale | `python3 scripts/etl/masaf_logistica_mercati_snapshot.py --check` |
 | `mop-comparable-browse` | 2026-09-04 | 2026-09-09T10:35:39Z | https://bdap-opendata.rgs.mef.gov.it/content/progetti-opere-pubbliche-mop-totale | nessuno | nessuno | manuale | `python3 scripts/etl/mop_comparable_browse.py --check` |
@@ -154,6 +158,7 @@ La revisione e il merge restano umani.
 | `eurostat-arope-2015-2025` | 2015-2025 | 2026-09-21 | https://ec.europa.eu/eurostat/databrowser/view/ilc_peps01n/default/table?lang=en | nessuno | nessuno | manuale | `python3 scripts/etl/eurostat_arope.py --check` |
 | `istat-epea-2016-2022` | 2016-2022 | 2026-09-04 | https://esploradati.istat.it/databrowser/ | nessuno | nessuno | manuale | `python3 scripts/etl/istat_epea_snapshot.py --check` |
 | `inps-naspi-2018-2022` | 2018-2022 | 2026-09-04 | https://opendata.inps.it/opendata | nessuno | nessuno | manuale | `python3 scripts/etl/inps_naspi_snapshot.py --check` |
+| `rna-aiuti-stato` | 2016-12-2026-12 | 2026-12-26 | https://www.incentivitalia.gov.it/open-data/aiuti | nessuno | nessuno | manuale | `python3 scripts/etl/rna_aiuti_stato_snapshot.py --check` |
 | `inps-assegno-unico-2022-2024` | 2022-2024 | 2026-09-14 | https://opendata.inps.it/opendata | nessuno | nessuno | manuale | `python3 scripts/etl/inps_assegno_unico_snapshot.py --check` |
 | `inps-integrazioni-salariali-2023` | 2023-2023 | 2026-09-15 | https://opendata.inps.it/opendata | nessuno | nessuno | manuale | `python3 scripts/etl/inps_integrazioni_salariali_snapshot.py --check` |
 | `inps-cig-fondi-solidarieta-2023-2024` | 2023-2024 | 2026-09-15 | https://opendata.inps.it/opendata | nessuno | nessuno | manuale | `python3 scripts/etl/inps_cig_fondi_solidarieta_snapshot.py --check` |
@@ -204,6 +209,8 @@ La revisione e il merge restano umani.
 | `ade-cinque-per-mille-source` | non dichiarato nello snapshot | non dichiarato | non dichiarato nel registro | nessuno | nessuno | manuale | `python3 scripts/etl/ade_cinque_per_mille.py --check` |
 | `ade-immobili-italia-2026` | 2023 | non dichiarato | https://www.agenziaentrate.gov.it/portale/gli-immobili-in-italia-2026 | nessuno | nessuno | manuale | `python3 scripts/etl/ade_immobili_italia_2026.py --check` |
 | `comuni-map` | non dichiarato nello snapshot | non dichiarato | non dichiarato nel registro | nessuno | nessuno | manuale | `node --experimental-strip-types --import ./scripts/ci/node-test-setup.mjs --test tests/comuni-map.test.mjs` |
+| `ritardi-treni` | 2020-01-11-2026-07-26 | non dichiarato | non dichiarato nel registro | nessuno | nessuno | manuale | `node --experimental-strip-types --import ./scripts/ci/node-test-setup.mjs --test tests/ritardi-treni.test.mjs` |
+| `ritardi-treni-base` | non dichiarato nello snapshot | non dichiarato | non dichiarato nel registro | nessuno | nessuno | manuale | `node --experimental-strip-types --import ./scripts/ci/node-test-setup.mjs --test tests/ritardi-treni.test.mjs` |
 | `comuni-map-flows` | non dichiarato nello snapshot | 2026-12-19 | non dichiarato nel registro | nessuno | nessuno | manuale | `node --experimental-strip-types --import ./scripts/ci/node-test-setup.mjs --test tests/comuni-map.test.mjs` |
 | `ex-ilva-stabilimento` | non dichiarato nello snapshot | non dichiarato | https://github.com/LeandroLP23/ilva-timeline | nessuno | nessuno | manuale | `python3 scripts/etl/ex_ilva_stabilimento.py --check` |
 | `ex-ilva-ambiente` | non dichiarato nello snapshot | 2026-11-30 | non dichiarato nel registro | nessuno | nessuno | manuale | `python3 scripts/etl/ex_ilva_ambiente.py --check` |
@@ -215,12 +222,17 @@ La revisione e il merge restano umani.
 | `leggi` | non dichiarato nello snapshot | non dichiarato | non dichiarato nel registro | nessuno | nessuno | manuale | `python3 -m unittest tests.etl.test_leggi_receipt` |
 | `bilancio-stato` | non dichiarato nello snapshot | 2026-12-06 | non dichiarato nel registro | nessuno | nessuno | manuale | `python3 scripts/etl/bilancio_stato.py --check` |
 | `studentati-pnrr` | non dichiarato nello snapshot | non dichiarato | non dichiarato nel registro | nessuno | nessuno | manuale | `python3 -m unittest tests.etl.test_studentati_pnrr_receipt` |
+| `manovra-2027-popolazione` | non dichiarato nello snapshot | non dichiarato | non dichiarato nel registro | nessuno | nessuno | manuale | `python3 scripts/etl/manovra_popolazione.py --check` |
+| `spesa-informatica` | non dichiarato nello snapshot | non dichiarato | non dichiarato nel registro | nessuno | nessuno | manuale | test Node |
+| `leggi-di-bilancio` | non dichiarato nello snapshot | non dichiarato | non dichiarato nel registro | nessuno | nessuno | manuale | test Node |
 | `capodanno-piazza-2025` | non dichiarato nello snapshot | non dichiarato | non dichiarato nel registro | nessuno | nessuno | manuale | test Node |
 | `simulatori-superbollo` | non dichiarato nello snapshot | non dichiarato | non dichiarato nel registro | nessuno | nessuno | manuale | `python3 -m unittest tests.etl.test_simulatori_superbollo_receipt` |
 | `comuni-riscossione` | non dichiarato nello snapshot | non dichiarato | non dichiarato nel registro | nessuno | nessuno | manuale | `python3 -m unittest tests.etl.test_comuni_riscossione_receipt` |
 | `simulatori-spesa-alternativa` | non dichiarato nello snapshot | non dichiarato | non dichiarato nel registro | nessuno | nessuno | manuale | `python3 -m unittest tests.etl.test_simulatori_spesa_alternativa_receipt` |
 | `appalti-senza-gara` | non dichiarato nello snapshot | non dichiarato | non dichiarato nel registro | nessuno | nessuno | manuale | `python3 -m unittest tests.etl.test_appalti_senza_gara_receipt` |
 | `comuni-consumo-suolo` | non dichiarato nello snapshot | non dichiarato | https://www.istat.it/statistica-sperimentale/aggiornamento-degli-indicatori-del-sistema-informativo-a-misura-di-comune/ | nessuno | nessuno | manuale | `python3 -m unittest tests.etl.test_comuni_consumo_suolo_receipt` |
+| `tribunali` | non dichiarato nello snapshot | non dichiarato | non dichiarato nel registro | nessuno | nessuno | manuale | `python3 -m unittest tests.etl.test_tribunali_receipt` |
+| `bilancio-ue` | non dichiarato nello snapshot | non dichiarato | non dichiarato nel registro | nessuno | nessuno | manuale | `python3 -m unittest tests.etl.test_bilancio_ue_receipt` |
 
 ## Prossimo passo
 

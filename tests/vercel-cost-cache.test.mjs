@@ -5,7 +5,6 @@ import test from "node:test";
 /** Snapshot pages must ISR instead of force-dynamic: every hit was Fluid Active CPU. */
 const ISR_PAGES = [
   ["src/app/spese/sanita/storico/page.tsx", "21_600"],
-  ["src/app/stato/legislature/page.tsx", "21_600"],
   ["src/app/fonti/stato/page.tsx", "300"],
   ["src/app/snapshot-pages/comuni/confronta/page.tsx", "21_600"],
   ["src/app/snapshot-pages/comuni/confronta/[codice]/page.tsx", "21_600"],

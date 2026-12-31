@@ -7,6 +7,7 @@ import styles from "@/app/studi/manovra-2027-2029/studio.module.css";
 import type { Manovra2027Snapshot } from "@/lib/manovra-2027";
 import { loadManovra2027, Manovra2027UnavailableError } from "@/lib/manovra-2027-store";
 import { MANOVRA_2027_PAGINE, MANOVRA_2027_PATH } from "@/lib/manovra-pagine";
+import { loadPopolazione } from "@/lib/manovra-pro-capite-store";
 import { ITALY_REGION_NAMES } from "@/lib/manovra-regioni";
 import { biennio, cambiamenti, CATEGORIA_LABELS, categoria, cento, confronto2026, missione, mld, nomeImposta, programma, raggruppa, segno, spesaFinale, type Categoria } from "@/lib/manovra-triennio";
 
@@ -82,7 +83,7 @@ export default async function Manovra2027Page() {
     <main className={`shell ${styles.report}`}>
       <nav className={styles.breadcrumb} aria-label="Percorso"><Link href="/manovra" prefetch={false}>Manovra</Link> <span aria-hidden="true">/</span> <span>2027</span></nav>
       <header className={styles.hero}>
-        <p className={styles.eyebrow}>Legge di bilancio 2027-2029 · {data.act.id}</p>
+        <p className={styles.eyebrow}>Legge di bilancio 2027-2029 · {data.act.legge.id}</p>
         <h1>{title}</h1>
         <p className={styles.dek}>La manovra decide quanto lo Stato spende e incassa nei prossimi tre anni. Qui trovi il quadro completo, una parte alla volta. Da ognuna puoi aprire l&apos;analisi con tutti i numeri.</p>
         <Stato data={data} />
@@ -134,7 +135,7 @@ export default async function Manovra2027Page() {
       <section className={styles.section} id="contributi" aria-labelledby="contributi-title">
         <h2 id="contributi-title">I {data.beneficiari.length} contributi, Regione per Regione</h2>
         <p className={styles.prose}>Feste, chiese, campi sportivi, strade. Tocca una Regione per vedere quanto riceve, poi apri la mappa dei Comuni per leggere ogni contributo.</p>
-        <FondoMap regioni={regions} />
+        <FondoMap regioni={regions} anno={loadPopolazione().anno} />
         <h3>Per che cosa</h3>
         <ul className={styles.etichette}>{purposes.map((g) => <li key={g.key}><Link href={`/manovra/2027/contributi?categoria=${g.key}#elenco`} prefetch={false}>{CATEGORIA_LABELS[g.key as Categoria]} <strong>{euroBreve(g.cent / 100)}</strong></Link></li>)}</ul>
         <p className={styles.links}><Link className="btn btn-primary" href="/manovra/2027/contributi" prefetch={false}>Apri la mappa dei Comuni</Link></p>
@@ -159,7 +160,7 @@ export default async function Manovra2027Page() {
 
       <section className={styles.section} id="fonti" aria-labelledby="fonti-title">
         <h2 id="fonti-title">Fonti</h2>
-        <p className={styles.note}>Gli importi sono stanziamenti di competenza: quanto lo Stato può impegnare, non quanto ha già pagato. Quando il Senato avrà votato aggiorneremo i numeri con la legge pubblicata in Gazzetta Ufficiale.</p>
+        <p className={styles.note}>Gli importi sono stanziamenti di competenza: quanto lo Stato può impegnare, non quanto ha già pagato. I numeri vengono dal testo votato dalla Camera e dal Senato, gli stessi della legge pubblicata in Gazzetta Ufficiale.</p>
         <ul className={styles.sources}>{data.sources.map((s) => <li key={s.id}><a href={s.url} target="_blank" rel="noreferrer">{s.label}</a></li>)}</ul>
       </section>
     </main>

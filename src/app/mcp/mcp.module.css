@@ -145,3 +145,17 @@
   .serviceLinks { flex-direction: column; }
   .serviceLinks a { width: 100%; }
 }
+
+.example {
+  margin: var(--space-3) 0;
+  padding: 12px 14px;
+  overflow-x: auto;
+  border: 1px solid var(--color-neutral-300);
+  background: var(--color-neutral-100);
+}
+.siteData summary { min-height: 44px; padding: 10px 0; font-weight: 600; cursor: pointer; }
+.siteData ul { max-height: 480px; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.siteData li { padding: 9px 0; border-top: 1px solid var(--color-divider); }
+.siteData code,
+.siteData span { display: block; overflow-wrap: anywhere; }
+.siteData span { margin-top: 3px; font-size: var(--text-sm); color: var(--color-neutral-700); }

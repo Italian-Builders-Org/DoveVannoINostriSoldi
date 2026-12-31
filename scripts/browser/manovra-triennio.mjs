@@ -11,6 +11,12 @@ const LIST = "/manovra/2027/contributi";
 // Festivals with a known Comune, from the same payload the page reads.
 const payload = JSON.parse(await readFile(new URL("../../src/data/generated/manovra-2027-2029.json", import.meta.url), "utf8"));
 const FESTE = payload.beneficiari.filter((b) => b.categoria === "feste" && b.istat).length;
+const residents = JSON.parse(await readFile(new URL("../../src/data/generated/manovra-2027-popolazione.json", import.meta.url), "utf8"));
+const euro2 = (value) => `${new Intl.NumberFormat("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: "always" }).format(value)} €`;
+/** Municipal ranking per resident, computed here from the payload: [name, euro per resident, residents]. */
+const PRO_CAPITE = Object.entries(Object.groupBy(payload.beneficiari.filter((b) => b.istat), (b) => b.istat))
+  .map(([code, rows]) => [payload.punti[code].nome, rows.reduce((a, b) => a + (b.cent[0] ?? 0) + (b.cent[1] ?? 0), 0) / 100 / residents.comuni[code], residents.comuni[code]])
+  .sort((a, b) => b[1] - a[1]);
 const baseUrl = defaultBaseUrl();
 await waitForServer(baseUrl, { readyPath: STUDY });
 const browser = await launchBrowser();
@@ -85,7 +91,23 @@ const ANALISI = {
     assert.match(await page.$eval("[aria-label^='Tasso di disoccupazione']", (d) => d.getAttribute("aria-label")), /2026 5,7%, 2027 5,6%, 2029 5,5%$/u);
     assert.equal(await page.$$eval("#amministrazione tbody tr", (r) => r.length), 10);
   },
-  bonus: async (page) => assert.equal(await page.$$eval("main tbody tr", (r) => r.length), payload.bonus.length),
+  bonus: async (page) => {
+    assert.equal(await page.$$eval("#persone tbody tr, #imprese tbody tr", (r) => r.length), payload.bonus.length);
+    // Total first; the switch, by keyboard, changes ranking and tables together and keeps the order.
+    const seen = () => page.$$eval("#costo li", (l) => l.filter((x) => x.offsetParent).map((x) => [x.querySelector("span").textContent, x.querySelector("strong").textContent]));
+    const cost = "#persone tbody tr td[data-label='Costa']";
+    const totals = await seen();
+    assert.match(await page.$eval(cost, (c) => c.innerText), /1\.645 mln nel 2027/u);
+    await page.focus("main .segmented button:nth-child(2)");
+    await page.keyboard.press("Enter");
+    await page.waitForFunction((s) => document.querySelector(s).innerText.includes("27,91 € nel 2027"), {}, cost);
+    assert.doesNotMatch(await page.$eval(cost, (c) => c.innerText), /1\.645/u);
+    const each = await seen();
+    assert.deepEqual(each.map((x) => x[0]), totals.map((x) => x[0]));
+    // Rebuilt here: over 75, 1,645 million on the residents of Italy.
+    assert.equal(each.find((x) => x[0] === "Salute over 75")[1], euro2(1_645_000_000 / residents.italia));
+    assert.equal(await page.$$eval("#territorio tbody tr", (t) => t.length), 4);
+  },
   finanziamenti: async (page) => {
     assert.equal(await page.$$eval("#nominati li", (l) => l.length), 22);
     assert.match(await page.$eval("#fondo h2", (h) => h.textContent), /798 contributi in 10 ordini/u);
@@ -103,7 +125,7 @@ try {
       label: `manovra triennio ${where}`, pathname: STUDY, width, suite: "manovra-triennio", expectedFailure,
       validate: async (page) => {
         assert.equal(await page.$eval("main h1", (h) => h.textContent), "La manovra 2027-2029, tema per tema");
-        assert.match(await page.$eval("main aside", (a) => a.textContent), /Non è ancora legge/u);
+        assert.match(await page.$eval("main aside", (a) => a.textContent), /La manovra è legge.*30 dicembre 2026, n\. 242.*in vigore dal 1 gennaio 2027/u);
         await assertIndex(page);
         for (const id of ["sanita", "pensioni", "scuola", "difesa", "investimenti", "debito", "territori"]) assert.ok(await page.$(`section#${id}`), `${where}: manca ${id}`);
         // The scheme left out: the three votes on screen are those of the Chamber's list, and every amendment opens its own text.
@@ -123,7 +145,7 @@ try {
     await runScenario(browser, {
       label: `manovra panoramica ${where}`, pathname: HUB, width, suite: "manovra-triennio", expectedFailure,
       validate: async (page) => {
-        assert.match(await page.$eval("main aside", (a) => a.textContent), /Non è ancora legge/u);
+        assert.match(await page.$eval("main aside", (a) => a.textContent), /La manovra è legge.*30 dicembre 2026, n\. 242.*in vigore dal 1 gennaio 2027/u);
         await assertIndex(page);
         const pages = await page.$$eval("#pagine a", (l) => l.map((a) => a.getAttribute("href")));
         for (const name of [...Object.keys(ANALISI), "contributi", "testo-governo"]) assert.ok(pages.includes(`${HUB}/${name}`), `${where}: manca ${name}`);
@@ -167,7 +189,7 @@ try {
         const total = "[data-map-total]", panel = "[data-map-panel]", region = "[data-contributi-map] select", map = "[data-contributi-map] figure > svg";
         const shows = (selector, text) => page.waitForFunction((s, t) => document.querySelector(s).textContent.includes(t), {}, selector, text);
         await shows(total, "per 765 contributi in 478 Comuni");
-        const chips = await page.$$("[data-contributi-map] [role='group'] button");
+        const chips = await page.$$("[data-contributi-map] [role='group'][aria-label='Per che cosa'] button");
         assert.equal(chips.length, 14);
         // Keyboard: only festivals, then a Region that has none, then Lombardy.
         await chips[1].focus();
@@ -186,12 +208,37 @@ try {
         await page.mouse.click(orune.x, orune.y);
         await shows(`${panel} h3`, "Orune");
         await assertLayout(page, `${where} mappa`);
+        // Per resident: the ranking is the one computed above, small Comuni are flagged, the class filter leaves them out.
+        const rank = "[data-contributi-map] ol button";
+        const ranking = () => page.$$eval(rank, (l) => l.map((b) => [b.querySelector("span").firstChild.textContent, b.querySelector("strong").textContent]));
+        await page.focus("[data-contributi-map] .segmented button:nth-child(2)");
+        await page.keyboard.press("Enter");
+        await shows(rank, PRO_CAPITE[0][0]);
+        assert.deepEqual(await ranking(), PRO_CAPITE.slice(0, 8).map(([name, value]) => [name, euro2(value)]));
+        await page.click(rank);
+        await page.waitForSelector("[data-piccolo]");
+        await page.select("[data-classe]", "3");
+        const middle = PRO_CAPITE.filter(([, , n]) => n >= 5000 && n < 20_000);
+        await shows(rank, middle[0][0]);
+        assert.deepEqual(await ranking(), middle.slice(0, 8).map(([name, value]) => [name, euro2(value)]));
+        assert.equal(await page.$("[data-piccolo]"), null);
+        await assertLayout(page, `${where} mappa per abitante`);
+        // The Regions have their own switch.
+        await page.click("#regioni .segmented button:nth-child(2)");
+        const first = await page.$$eval("#regioni li", (l) => l.find((x) => x.offsetParent).textContent);
+        assert.match(first, /^Calabria4,79 €/u);
         await page.type("#elenco input[name='q']", "mantova trame");
         await Promise.all([page.waitForNavigation({ waitUntil: "domcontentloaded" }), page.keyboard.press("Enter")]);
         assert.equal(await page.$$eval("main tbody tr", (r) => r.length), 1);
         assert.match(await page.$eval("main tbody tr", (r) => r.textContent), /Comune di Mantova.*400\.000 €.*400\.000 €/u);
         assert.match(await page.$eval("meta[name='robots']", (m) => m.content), /noindex/u);
         await assertLayout(page, `${where} filtro`);
+        // Ordered per resident the small place comes first, the rows without a Comune last.
+        await page.goto(list("?ordine=abitante"), { waitUntil: "domcontentloaded" });
+        assert.match(await page.$eval("main tbody tr", (r) => r.textContent), /Forni di Sopra.*3\.307,61 €907 abitanti/u);
+        assert.match(await page.$eval("nav[aria-label='Pagine'] a", (a) => a.href), /ordine=abitante&pagina=2/u);
+        await page.goto(list("?ordine=abitante&pagina=16"), { waitUntil: "domcontentloaded" });
+        assert.match(await page.$eval("main tbody tr:last-child", (r) => r.textContent), /senza Comune/u);
         await page.goto(list("?pagina=999"), { waitUntil: "domcontentloaded" });
         assert.match(await page.$eval("nav[aria-label='Pagine']", (n) => n.textContent), /Pagina 16 di 16/u);
         assert.equal(await page.$$eval("main tbody tr", (r) => r.length), 48);
@@ -200,18 +247,8 @@ try {
         await assertLayout(page, `${where} vuoto`);
       },
     });
-    await runScenario(browser, {
-      label: `home novità ${where}`, pathname: "/", width, suite: "manovra-triennio", expectedFailure,
-      validate: async (page) => {
-        const links = await page.$$eval("[data-home-updates] a", (a) => a.map((x) => x.getAttribute("href")));
-        assert.equal(links.length, 3);
-        assert.ok(links.includes(HUB), `la panoramica manca dalle novità: ${links.join(", ")}`);
-        await page.focus(`[data-home-updates] a[href='${HUB}']`);
-        await Promise.all([page.waitForFunction((p) => location.pathname === p, {}, HUB), page.keyboard.press("Enter")]);
-      },
-    });
   }
-  console.log("PASS manovra triennio: panoramica, analisi, studio, mappa dei contributi e novità in home a 390, 768 e 1280 px");
+  console.log("PASS manovra triennio: panoramica, analisi, studio e mappa dei contributi a 390, 768 e 1280 px");
 } finally {
   await closeBrowser(browser);
 }

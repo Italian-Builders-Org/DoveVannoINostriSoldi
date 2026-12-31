@@ -1,20 +1,22 @@
 import Link from "next/link";
-import { DatasetInsightPanel } from "@/components/dataset-insight-panel";
+import dossier from "@/components/dossier/dossier.module.css";
+import { Indice, Sezione } from "@/components/dossier/parti";
 import { JsonLd } from "@/components/json-ld";
+import { SezioneGrafica } from "@/components/tema";
 import { integer } from "@/lib/format";
 import {
   amountColumnKeys,
   formatIntegratedAmountCell,
 } from "@/lib/integrated-dataset-insight-core";
 import {
-  getIntegratedDataOverview,
   selectIntegratedDataset,
   type IntegratedDatasetResult,
 } from "@/lib/integrated-public-view";
-import { isInsightCapable, loadDatasetInsights } from "@/lib/integrated-dataset-insights";
 import type { EditorialDatasetPreview, EditorialTopic } from "@/lib/integrated-editorial";
 import { editorialSectionHub } from "@/lib/editorial-page-metadata";
 import { breadcrumbStructuredData } from "@/lib/page-metadata";
+import { sintesiTema } from "@/lib/temi";
+import { testoPulito } from "@/lib/temi/base";
 import { isTechnicalTableColumn, tableColumnLabel } from "@/lib/integrated-table-presentation";
 import styles from "./editorial-topic-page.module.css";
 
@@ -40,7 +42,7 @@ function cellValue(value: string | null, amount: boolean): string {
     const formatted = formatIntegratedAmountCell(value);
     if (formatted !== null) return formatted;
   }
-  return value;
+  return testoPulito(value);
 }
 
 function sourceDate(value: string): string {
@@ -49,44 +51,17 @@ function sourceDate(value: string): string {
   );
 }
 
-function datasetContext(
-  result: IntegratedDatasetResult,
-  configured: EditorialDatasetPreview,
-): string {
-  if (!result.dataset.queryable && configured.catalogBoundary) {
-    return configured.catalogBoundary;
-  }
-  return result.dataset.caveats[0] ?? result.dataset.publicationNote;
-}
-
 export default async function EditorialTopicPage({ topic }: { topic: EditorialTopic }) {
-  const overview = await getIntegratedDataOverview();
-  const results = await Promise.all(
-    topic.datasets.map((dataset) =>
-      selectIntegratedDataset({ datasetId: dataset.id, limit: 3 }),
-    ),
-  );
-  const insightSource = results.find(
-    (result) =>
-      result.dataset.queryable &&
-      isInsightCapable(result.dataset.headers, true, result.dataset.id) &&
-      result.dataset.publicRows > 0,
-  );
-  const insights = insightSource
-    ? await loadDatasetInsights(insightSource.dataset.id)
-    : null;
-  const sourceRows = results.reduce((sum, result) => sum + result.dataset.sourceRows, 0);
-  const publicRows = results.reduce((sum, result) => sum + result.dataset.publicRows, 0);
-  const sourceLinkedRows = results.reduce(
-    (sum, result) => sum + result.dataset.rowsWithPublicSource,
-    0,
-  );
-
-  const hub = editorialSectionHub(topic.section);
   const topicPath = `/${topic.section}/${topic.slug}` as const;
+  const [sintesi, results] = await Promise.all([
+    sintesiTema(`${topic.section}/${topic.slug}`),
+    Promise.all(topic.datasets.map((dataset) => selectIntegratedDataset({ datasetId: dataset.id, limit: 3 }))),
+  ]);
+  const hub = editorialSectionHub(topic.section);
+  const cercabile = results.findIndex((result) => result.dataset.queryable && result.dataset.publicRows > 0);
 
   return (
-    <main className={`shell page ${styles.page}`}>
+    <main className={`shell page ${dossier.pagina}`}>
       <JsonLd
         data={breadcrumbStructuredData([
           { name: "Home", path: "/" },
@@ -94,198 +69,99 @@ export default async function EditorialTopicPage({ topic }: { topic: EditorialTo
           { name: topic.title, path: topicPath },
         ])}
       />
-      <header className={styles.intro}>
-        <div>
-          <h1>{topic.title}</h1>
-          <p>{topic.introduction}</p>
-        </div>
-        <div className={styles.metric} aria-label={`${topic.primaryMetric} ${topic.primaryLabel}`}>
-          <strong>{topic.primaryMetric}</strong>
-          <span>{topic.primaryLabel}</span>
-          <small>{topic.status}</small>
-        </div>
+      <header className="page-intro">
+        <h1>{topic.title}</h1>
+        <p>{topic.introduction}</p>
       </header>
+      <dl className="stat-strip">
+        {sintesi.cifre.map((cifra) => (
+          <div key={cifra.nome}>
+            <dt>{cifra.nome}</dt>
+            <dd>{cifra.valore}</dd>
+            {cifra.nota && <span className="stat-note">{cifra.nota}</span>}
+          </div>
+        ))}
+      </dl>
+      <Indice voci={[...sintesi.sezioni.map((s) => [s.id, s.breve] as const), ["dati", "Dati e fonti"]]} />
 
-      {insights?.capable && insights.topRecipients.length > 0 ? (
-        <DatasetInsightPanel insights={insights} />
-      ) : null}
+      {sintesi.sezioni.map((sezione) => <SezioneGrafica key={sezione.id} sezione={sezione} />)}
 
       {topic.featuredExploration ? (
-        <section className={styles.featuredExploration} aria-labelledby="explorazione-in-evidenza">
-          <h2 id="explorazione-in-evidenza">{topic.featuredExploration.title}</h2>
+        <Sezione id="approfondire" titolo={topic.featuredExploration.title}>
           <p>{topic.featuredExploration.description}</p>
-          <p><Link className="link-arrow" href={topic.featuredExploration.href}>Apri l&apos;esplorazione</Link></p>
-        </section>
+          <p><Link href={topic.featuredExploration.href} prefetch={false}>Apri la ricerca</Link></p>
+        </Sezione>
       ) : null}
 
-      <section className="stat-strip" aria-label={`Copertura di ${topic.title}`}>
-        <div>
-          <span className="stat-label">Dataset</span>
-          <span className="stat-value">{integer(results.length)}</span>
-        </div>
-        <div>
-          <span className="stat-label">Righe consultabili</span>
-          <span className="stat-value">{integer(publicRows)}</span>
-        </div>
-        <div>
-          <span className="stat-label">Righe sorgente</span>
-          <span className="stat-value">{integer(sourceRows)}</span>
-        </div>
-        <div>
-          <span className="stat-label">Con fonte puntuale</span>
-          <span className="stat-value">{integer(sourceLinkedRows)}</span>
-        </div>
-      </section>
-
-      <section className={styles.findings} aria-labelledby="risultati-documentati">
-        <h2 id="risultati-documentati">In sintesi</h2>
-        <dl>
-          {topic.facts.map((fact) => (
-            <div key={`${fact.value}-${fact.label}`}>
-              <dt>{fact.label}</dt>
-              <dd>
-                <strong>{fact.value}</strong>
-                <span>{fact.note}</span>
-              </dd>
+      <Sezione id="dati" titolo="Dati e fonti">
+        {cercabile >= 0 && (
+          <form action={`/dati/${results[cercabile].dataset.id}`} method="get" role="search" className={styles.cerca}>
+            <label htmlFor="cerca-righe">Cerca in {integer(results[cercabile].dataset.publicRows)} righe: un ente, un nome, un oggetto</label>
+            <div>
+              <input className="input" id="cerca-righe" name="q" type="search" maxLength={200} required />
+              <button className="btn btn-primary" type="submit">Cerca</button>
             </div>
-          ))}
-        </dl>
-      </section>
-
-      <details className={styles.limitsDetails}>
-        <summary>Che cosa non dimostra da solo</summary>
-        <ul>
-          {topic.readingNotes.map((note) => <li key={note}>{note}</li>)}
-        </ul>
-      </details>
-
-      <section className={styles.records} aria-labelledby="anteprima-record">
-        <div className={styles.sectionHeading}>
-          <div>
-            <h2 id="anteprima-record">Anteprima dei dati</h2>
-          </div>
-          <Link className="btn btn-ghost link-arrow" href="/dati">Tutti i dataset</Link>
-        </div>
-
+          </form>
+        )}
+        <details className={styles.limitsDetails}>
+          <summary>Che cosa non dimostra da solo</summary>
+          <ul>
+            {topic.readingNotes.map((note) => <li key={note}>{note}</li>)}
+          </ul>
+        </details>
+        <h3>Anteprima dei dati</h3>
         {results.map((result, index) => {
           const configured = topic.datasets[index];
           const columns = previewColumns(result, configured.columns);
-          const amounts = amountColumnKeys(
-            columns.map((column) => column.key),
-            result.rows,
-          );
+          const amounts = amountColumnKeys(columns.map((column) => column.key), result.rows);
+          const { sourceMetadata } = result.dataset;
           return (
-            <details className={styles.dataset} key={result.dataset.id} open={index === 0}>
+            <details className={styles.dataset} key={result.dataset.id}>
               <summary>
                 <span>
                   <strong>{configured.label}</strong>
-                  <small>
-                    {integer(result.dataset.sourceRows)} righe sorgente · {result.dataset.publicationNote}
-                  </small>
-                </span>
-                <span className={result.dataset.queryable ? "tag tag-accent" : "tag tag-neutral"}>
-                  {result.dataset.queryable ? "Interrogabile" : "Catalogato"}
+                  <small>{integer(result.dataset.sourceRows)} {result.dataset.sourceRows === 1 ? "riga" : "righe"}{result.dataset.queryable ? "" : ", non ancora pubblicate"}</small>
                 </span>
               </summary>
               <div className={styles.datasetBody}>
-                <p>{datasetContext(result, configured)}</p>
+                {!result.dataset.queryable && configured.catalogBoundary ? <p>{configured.catalogBoundary}</p> : null}
                 <dl className={styles.datasetMetadata}>
-                  <div>
-                    <dt>Titolare</dt>
-                    <dd>{result.dataset.sourceMetadata.holder}</dd>
-                  </div>
-                  <div>
-                    <dt>Periodo del dato</dt>
-                    <dd>{result.dataset.sourceMetadata.referencePeriod ?? "Non disponibile"}</dd>
-                  </div>
-                  <div>
-                    <dt>Ultimo controllo</dt>
-                    <dd>
-                      <time dateTime={result.dataset.sourceMetadata.checkedAt}>
-                        {sourceDate(result.dataset.sourceMetadata.checkedAt)}
-                      </time>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Frequenza attesa</dt>
-                    <dd>{result.dataset.sourceMetadata.updateFrequency ?? "Non disponibile"}</dd>
-                  </div>
+                  <div><dt>Chi pubblica</dt><dd>{sourceMetadata.holder}</dd></div>
+                  <div><dt>Periodo</dt><dd>{sourceMetadata.referencePeriod ?? "Non indicato"}</dd></div>
+                  <div><dt>Ultimo controllo</dt><dd><time dateTime={sourceMetadata.checkedAt}>{sourceDate(sourceMetadata.checkedAt)}</time></dd></div>
                 </dl>
                 {result.rows.length > 0 && columns.length > 0 ? (
-                  <div
-                    className={`table-scroll ${styles.tableWrap}`}
-                    role="region"
-                    aria-label={`Prime ${integer(result.rows.length)} righe di ${configured.label}`}
-                    tabIndex={0}
-                  >
+                  <div className={`table-scroll ${styles.tableWrap}`} role="region" aria-label={`Prime righe: ${configured.label}`} tabIndex={0}>
                     <table className="table">
-                      <caption className={styles.visuallyHidden}>
-                        Prime {integer(result.rows.length)} righe di {configured.label}
-                      </caption>
                       <thead>
                         <tr>
-                          {columns.map((column) => (
-                            <th
-                              scope="col"
-                              key={column.key}
-                              className={amounts.has(column.key) ? "num" : undefined}
-                            >
-                              {column.label}
-                            </th>
-                          ))}
+                          {columns.map((column) => <th scope="col" key={column.key} className={amounts.has(column.key) ? "num" : undefined}>{column.label}</th>)}
                           <th scope="col">Fonte</th>
                         </tr>
                       </thead>
                       <tbody>
-                        {result.rows.map((row) => (
-                          <tr key={row.id}>
-                            {columns.map((column) => (
-                              <td key={column.key} className={amounts.has(column.key) ? "num" : undefined}>
-                                {cellValue(row.cells[column.key], amounts.has(column.key))}
-                              </td>
-                            ))}
-                            <td>
-                              {row.sourceUrls[0] ? (
-                                <a href={row.sourceUrls[0]} target="_blank" rel="noreferrer">Apri fonte</a>
-                              ) : result.dataset.sourceMetadata.canonicalUrls[0] ? (
-                                <a
-                                  href={result.dataset.sourceMetadata.canonicalUrls[0]}
-                                  target="_blank"
-                                  rel="noreferrer"
-                                >
-                                  Fonte del dataset
-                                </a>
-                              ) : (
-                                <span>URL non disponibile</span>
-                              )}
-                            </td>
-                          </tr>
-                        ))}
+                        {result.rows.map((row) => {
+                          const fonte = row.sourceUrls[0] ?? sourceMetadata.canonicalUrls[0];
+                          return (
+                            <tr key={row.id}>
+                              {columns.map((column) => <td key={column.key} className={amounts.has(column.key) ? "num" : undefined}>{cellValue(row.cells[column.key], amounts.has(column.key))}</td>)}
+                              <td>{fonte ? <a href={fonte} target="_blank" rel="noreferrer">Apri fonte</a> : "URL non disponibile"}</td>
+                            </tr>
+                          );
+                        })}
                       </tbody>
                     </table>
                   </div>
-                ) : (
-                  <p className={styles.empty}>
-                    Questo dataset non contiene righe pubbliche consultabili.
-                  </p>
-                )}
-                <Link className="btn btn-ghost link-arrow" href={`/dati/${result.dataset.id}`}>
-                  {result.dataset.queryable
-                    ? "Consulta i dati"
-                    : "Fonte e copertura"}
-                </Link>
+                ) : null}
+                <p><Link prefetch={false} href={`/dati/${result.dataset.id}`}>{result.dataset.queryable ? "Vedi tutte le righe" : "Fonte e copertura"}</Link></p>
               </div>
             </details>
           );
         })}
-      </section>
-
-      <footer className={styles.provenance}>
-        <p>
-          Snapshot integrato: {new Intl.DateTimeFormat("it-IT", { dateStyle: "long" }).format(new Date(overview.generatedAt))}.
+        <p className={dossier.nota}>
+          I dati vengono dai siti e dai file pubblicati dagli enti. <Link href="/fonti/copertura" prefetch={false}>Come li abbiamo raccolti</Link>.
         </p>
-        <Link href="/fonti/copertura">Verifica copertura e provenienza</Link>
-      </footer>
+      </Sezione>
     </main>
   );
 }

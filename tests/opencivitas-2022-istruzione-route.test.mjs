@@ -20,8 +20,8 @@ test("FC80ISTRUZ API and MCP share pagination, provenance and region alias behav
   const descriptor = registeredDatasetCatalog.find((item) => item.id === "opencivitas_istruzione_2022");
   assert.equal(descriptor.sources[0].period, "2022");
   assert.equal(descriptor.sources[0].publishedAt, "2025-06-16");
-  const { mcpDatasetQuerySchema } = await import("../src/lib/mcp/query-schema.ts");
-  assert.equal(mcpDatasetQuerySchema.parse(descriptor.exampleQuery).dataset, descriptor.id);
+  const { mcpQuerySchema } = await import("../src/lib/mcp/query-schema.ts");
+  assert.equal(mcpQuerySchema.parse(descriptor.exampleQuery).dataset, descriptor.id);
   assert.equal((await queryPublicDataset(descriptor.exampleQuery)).referenceYear, 2022);
   const response = GET(new NextRequest(`${base}?regione=Lazio&limit=2&offset=2&anno=2022`));
   assert.equal(response.status, 200);

@@ -16,7 +16,7 @@ test("health history reconciles every year with the canonical GF07 source and ho
     const selected = getHealthPublicSpendingView(point.year).selected;
     const home = buildHomeItalyFunnel(point.year).pa.slices.find((row) => row.id === "GF07");
     assert.equal(home.amountEuro, selected.amountCents / 100);
-    assert.equal(home.href, `/spese/sanita?anno=${point.year}`);
+    assert.equal(home.href, "/spese/sanita");
   }
   assert.equal(view.history[0].amountCents, 11526100000000);
   assert.equal(view.selected.amountCents, 14607500000000);

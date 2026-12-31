@@ -4,12 +4,10 @@ import test from "node:test";
 
 const designSystem = fs.readFileSync(new URL("../src/app/design-system.css", import.meta.url), "utf8");
 const palette = fs.readFileSync(new URL("../src/lib/chart-category-colors.ts", import.meta.url), "utf8");
-const pcm = fs.readFileSync(new URL("../src/app/palazzo-chigi/pcm-mission-treemap.tsx", import.meta.url), "utf8");
 const ministries = fs.readFileSync(new URL("../src/app/ministeri/ministry-commitment-treemap.tsx", import.meta.url), "utf8");
 const ministryPage = fs.readFileSync(new URL("../src/app/ministeri/page.tsx", import.meta.url), "utf8");
 const regions = fs.readFileSync(new URL("../src/app/regioni/region-title-treemap.tsx", import.meta.url), "utf8");
 const regionPage = fs.readFileSync(new URL("../src/app/regioni/page.tsx", import.meta.url), "utf8");
-const pcmPage = fs.readFileSync(new URL("../src/app/palazzo-chigi/page.tsx", import.meta.url), "utf8");
 
 const tokenNames = ["blue", "teal", "purple", "amber", "green", "slate"];
 
@@ -37,7 +35,7 @@ test("institutional categorical tokens provide six non-red AA families", () => {
 });
 
 test("additive treemaps use the categorical palette and keep value plus share in text", () => {
-  for (const [name, component] of [["PCM", pcm], ["Ministeri", ministries], ["Regioni", regions]]) {
+  for (const [name, component] of [["Ministeri", ministries], ["Regioni", regions]]) {
     assert.match(component, /institutionalCategoryColor\(node\.index\)/, `${name}: categorical fill missing`);
     assert.doesNotMatch(component, /fill="var\(--color-accent\)"|fillOpacity|treemapTile/, `${name}: old red fill remains`);
     assert.match(component, /exactEuro\.format[\s\S]*percentage\.format\(point\.share/, `${name}: value and share are not paired`);
@@ -45,8 +43,6 @@ test("additive treemaps use the categorical palette and keep value plus share in
 });
 
 test("each additive view states its denominator and exposes an exact table equivalent", () => {
-  assert.match(pcm, /del pagato di Palazzo Chigi/);
-  assert.match(pcmPage, /Quota del pagato/);
   assert.match(ministries, /del totale dei 15 ministeri/);
   assert.match(ministryPage, /<th scope="col">Quota<\/th>/);
   assert.match(ministryPage, /percentage\.format\(ministry\.commitmentsCpCents \/ totals\.commitmentsCpCents\)/);

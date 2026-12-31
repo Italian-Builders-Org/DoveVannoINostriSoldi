@@ -2,19 +2,6 @@
   padding-block: var(--space-6) 0;
 }
 
-.breadcrumb {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 36px;
-  color: var(--color-neutral-600);
-  font-size: var(--text-xs);
-}
-
-.breadcrumb a:hover {
-  color: var(--color-accent-700);
-}
-
 .header {
   display: grid;
   grid-template-columns: minmax(0, 1.25fr) minmax(320px, .75fr);

@@ -27,7 +27,6 @@ function Unavailable() {
   return (
     <main className="shell page">
       <div className="page-intro">
-        <p className="eyebrow">Controlli · Corte dei conti</p>
         <h1>Archivio delle delibere</h1>
         <p>Dati temporaneamente non disponibili: senza le tabelle verificate non mostriamo elenchi né totali.</p>
       </div>
@@ -55,7 +54,6 @@ export default async function CorteDeiContiArchivePage({ searchParams }: PagePro
   return (
     <main className={`shell ${styles.report}`}>
       <header className={styles.hero}>
-        <p className={styles.eyebrow}>Controlli · Corte dei conti</p>
         <h1>Delibere su equilibrio, disavanzo e sanità degli enti locali</h1>
         <p className={styles.dek}>
           Delibere sui bilanci di enti locali ed enti sanitari (sigle PRSE, PRSP e PRSS) depositate tra il 2020 e il 2026 dalle Sezioni regionali di controllo. Ogni scheda

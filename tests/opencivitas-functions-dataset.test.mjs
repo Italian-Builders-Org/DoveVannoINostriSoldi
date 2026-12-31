@@ -4,8 +4,8 @@ import "./helpers/register-ts-alias.mjs";
 
 const releases = await import("../src/lib/data/opencivitas-function-releases.ts");
 const { queryPublicDataset } = await import("../src/lib/mcp/datasets.ts");
-const { datasetCatalog, datasetDescriptorForQuery, registeredDatasetCatalog } = await import("../src/lib/mcp/catalog.ts");
-const { datasetQuerySchema, mcpDatasetQuerySchema } = await import("../src/lib/mcp/query-schema.ts");
+const { datasetCatalog, datasetDescriptorForQuery, registeredDatasetCatalog, resolveDatasetQuery } = await import("../src/lib/mcp/catalog.ts");
+const { datasetQuerySchema } = await import("../src/lib/mcp/query-schema.ts");
 const dataset = "opencivitas_funzioni";
 const { OPENCIVITAS_FUNCTION_YEARS: years, OPENCIVITAS_FUNCTION_SECTORS: sectors, OPENCIVITAS_FUNCTION_ALIAS_IDS: aliases } = releases;
 
@@ -17,7 +17,8 @@ test("one advertised dataset replaces the 24 per-release ids, which stay queryab
     assert.equal(advertised.has(id), false, `${id} è ancora pubblicizzato`);
     assert.equal(registeredDatasetCatalog.find((item) => item.id === id)?.integration, "alias", id);
     assert.equal(datasetQuerySchema.safeParse({ dataset: id, region: "Lazio" }).success, false, `${id} arriva ancora all'assistente`);
-    assert.equal(mcpDatasetQuerySchema.safeParse({ dataset: id, region: "Lazio" }).success, true, `${id} non è più interrogabile`);
+    // Without the alias the MCP server would read the old id as a code of dati_sito.
+    assert.equal(resolveDatasetQuery({ dataset: id, region: "Lazio" }).dataset, id, `${id} non è più interrogabile`);
   }
   // Total services are another measure: they keep their own datasets.
   for (const id of ["opencivitas_fabbisogni", "opencivitas_fabbisogni_2018", "opencivitas_fabbisogni_2021"]) assert.ok(advertised.has(id));

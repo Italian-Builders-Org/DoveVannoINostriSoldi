@@ -1,10 +1,21 @@
 // State budget snapshot (src/data/generated/bilancio-stato.json) end to end at 390, 768 and 1280 px.
 // It has no page of its own: revenue since 2011 extends section 01 of /studi/bilancio-stato-2025,
 // the 2015-2024 missions are a static section of /stato that must stay readable when OpenBDAP is down.
+// The annual accounts of /stato and /stato/legislature are checked against the same snapshots.
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { closeBrowser, defaultBaseUrl, launchBrowser, runScenario, waitForServer } from "./harness.mjs";
 
 const baseUrl = defaultBaseUrl();
+const readSnapshot = async (name) => JSON.parse(await readFile(new URL(`../../src/data/generated/${name}`, import.meta.url), "utf8"));
+const BUDGET = await readSnapshot("bilancio-stato.json");
+const annual = await readSnapshot("rgs-state-payments-2025.json");
+const ACCOUNT = {
+  year: annual.year,
+  cents: annual.totalPaidCents,
+  administrations: annual.administrations.length,
+  missions: new Set(annual.administrations.flatMap((a) => a.missions.map((m) => m.code))).size,
+};
 const report = "/studi/bilancio-stato-2025";
 await waitForServer(baseUrl, { readyPath: report });
 const browser = await launchBrowser();
@@ -115,6 +126,45 @@ try {
         await assertCommon(page, block, `rapporto ${width}`);
         await page.evaluate(() => document.querySelectorAll("[data-state-revenue] details").forEach((d) => { d.open = true; }));
         await assertLayout(page, `rapporto ${width}`);
+      },
+    });
+
+    await runScenario(browser, {
+      suite: "bilancio-stato",
+      label: `Stato, conti ${ACCOUNT.year} ${width}px`,
+      pathname: `/stato?anno=${ACCOUNT.year}`,
+      width,
+      expectedFailure,
+      async validate(page) {
+        // The annual accounts are the same live or from the stored copy: amounts must match the snapshot.
+        const total = Number(await page.$eval("[data-totale]", (el) => el.dataset.totale));
+        assert.ok(Math.abs(total * 100 - ACCOUNT.cents) < 100, `totale ${total}`);
+        assert.equal(await page.$$eval("#ministeri li a", (as) => as.length), ACCOUNT.administrations);
+        // Debt is stated in the text and left out of the bars.
+        assert.equal(await page.$$eval("#missioni li", (lis) => lis.length), ACCOUNT.missions - 1);
+        assert.doesNotMatch(await text(page, "#missioni ol"), /Debito pubblico/u);
+        assert.equal(await page.$("#mesi"), null, "i mesi non si mescolano ai conti annuali");
+        assert.equal(await page.$eval('nav[aria-label="Periodo dei pagamenti"] [aria-current]', (a) => a.textContent), `Conti definitivi ${ACCOUNT.year}`);
+        assert.ok(await page.$$eval('nav[aria-label="Periodo dei pagamenti"] a', (as) => as.every((a) => a.getBoundingClientRect().height >= 44)));
+        assert.doesNotMatch(await text(page, "main"), /MINISTERO|HTML|JSON|non disponibile/u);
+        await assertLayout(page, `stato conti ${width}`);
+      },
+    });
+
+    await runScenario(browser, {
+      suite: "bilancio-stato",
+      label: `Legislature ${width}px`,
+      pathname: "/stato/legislature",
+      width,
+      expectedFailure,
+      async validate(page) {
+        const { series } = BUDGET.spesa;
+        const paid = series.years.map((_, i) => (series.primaria.pagamentiCompetenza[i] + series.primaria.pagamentiResidui[i]).toLocaleString("it-IT", { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
+        assert.deepEqual(await page.$$eval("#anni [role=img] small", (els) => els.map((el) => el.textContent)), paid);
+        assert.equal(await page.$$eval("#anni [data-voto]", (els) => els.length), 2);
+        assert.deepEqual(await page.$$eval("[data-legislatura]", (els) => els.map((el) => el.dataset.legislatura)), ["XVII", "XVIII"]);
+        assert.equal(await page.$$eval("#tabella tbody tr", (trs) => trs.length), series.years.length + 1);
+        await assertLayout(page, `legislature ${width}`);
       },
     });
 

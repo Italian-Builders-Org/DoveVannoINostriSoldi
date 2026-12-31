@@ -20,8 +20,8 @@ test("FC70TERRVIAB API and MCP share pagination, provenance and region alias beh
   const descriptor = registeredDatasetCatalog.find((item) => item.id === "opencivitas_viabilita_2021");
   assert.equal(descriptor.sources[0].period, "2021");
   assert.equal(descriptor.sources[0].publishedAt, "2024-05-30");
-  const { mcpDatasetQuerySchema } = await import("../src/lib/mcp/query-schema.ts");
-  assert.equal(mcpDatasetQuerySchema.parse(descriptor.exampleQuery).dataset, descriptor.id);
+  const { mcpQuerySchema } = await import("../src/lib/mcp/query-schema.ts");
+  assert.equal(mcpQuerySchema.parse(descriptor.exampleQuery).dataset, descriptor.id);
   assert.equal((await queryPublicDataset(descriptor.exampleQuery)).referenceYear, 2021);
   const response = GET(new NextRequest(`${base}?regione=Lazio&limit=2&offset=2&anno=2021`));
   assert.equal(response.status, 200);

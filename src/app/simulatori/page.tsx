@@ -21,7 +21,7 @@ const MISURE = [
     href: "/simulatori/superbollo",
     icon: "simulators",
     title: "Superbollo auto",
-    period: "Sconto 2027 in discussione alla Camera",
+    period: "Con lo sconto 2027 della legge di bilancio",
     description: "Quanto paga la tua auto, quanto costerebbe abolirlo e quante auto in più servirebbero per ripagarlo.",
   },
   {

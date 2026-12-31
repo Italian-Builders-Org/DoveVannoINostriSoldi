@@ -4,8 +4,7 @@ import { consulentiSnapshot } from "@/lib/consulenti-snapshot";
 import { openCivitasSnapshot } from "@/lib/opencivitas-snapshot";
 import { parliamentSnapshot } from "@/lib/parliament-snapshot";
 import parliamentManifest from "@/data/generated/parliament-source-manifest.json";
-import pcmMetadata from "@/data/generated/pcm-financial-2024.meta.json";
-import pcmData from "@/data/generated/pcm-financial-2024.data.json";
+import palazzoChigi from "@/data/generated/palazzo-chigi.json";
 import { anacCigSnapshot } from "@/lib/anac-cig-snapshot";
 import { inpsCivilInvaliditySnapshot } from "@/lib/inps-invalidity-snapshot";
 import { cptRegionalFiscalSnapshot } from "@/lib/cpt-regional-fiscal-snapshot";
@@ -23,6 +22,7 @@ import {
   inpsCigFondiSolidarietaData,
   inpsCigFondiSolidarietaMetadata,
 } from "@/lib/inps-cig-fondi-solidarieta-snapshot";
+import { rnaAiutiStatoData, rnaAiutiStatoMetadata } from "@/lib/rna-aiuti-stato-snapshot";
 import {
   inlVigilanzaData,
   inlVigilanzaMetadata,
@@ -312,10 +312,10 @@ function snapshotManagedPcm(): SourceHealth {
   return {
     ...baseHealth("pcm"),
     reachability: "not-probed",
-    freshness: freshnessFor("pcm", pcmMetadata.source.publishedAt),
+    freshness: freshnessFor("pcm", palazzoChigi.fonti[0].approvato ?? null),
     latencyMs: null,
-    detail: `Rendiconto PCM ${pcmData.referenceYear} · workbook XLSX verificato e ${pcmData.coverage.sourceRows} righe riconciliate.`,
-    recordCount: pcmData.coverage.sourceRows,
+    detail: `Rendiconti ${palazzoChigi.anni[0]}-${palazzoChigi.anni.at(-1)} e previsione 2026-2028: ${palazzoChigi.righe.capitoliAnno} righe di spesa riconciliate con le entrate.`,
+    recordCount: palazzoChigi.righe.capitoliAnno,
   };
 }
 
@@ -486,6 +486,21 @@ function snapshotManagedInpsCigFondiSolidarieta(): SourceHealth {
     latencyMs: null,
     detail: `Snapshot ETL attivo · CIG Fondi di Solidarietà ${inpsCigFondiSolidarietaData.period.from}-${inpsCigFondiSolidarietaData.period.to} · ${inpsCigFondiSolidarietaData.coverage.observedRows.toLocaleString("it-IT")} righe · ore autorizzate, non euro · ${artifact.bytes.toLocaleString("it-IT")} byte.`,
     recordCount: inpsCigFondiSolidarietaData.coverage.observedRows,
+  };
+}
+
+function snapshotManagedRnaAiutiStato(): SourceHealth {
+  const { files, months, aids } = rnaAiutiStatoData.coverage;
+  const { from, lastGrantDate } = rnaAiutiStatoData.period;
+  const it = (value: number) => value.toLocaleString("it-IT");
+  return {
+    ...baseHealth("rna-aiuti-stato"),
+    reachability: "not-probed",
+    // The source publishes its own date: freshness follows it, not the day of our download.
+    freshness: freshnessFor("rna-aiuti-stato", rnaAiutiStatoMetadata.source.publicationDate),
+    latencyMs: null,
+    detail: `Snapshot aggiornato a mano · aiuti di Stato concessi da ${from} al ${lastGrantDate} · ${files} file e ${months} mesi, ${it(aids)} aiuti · tabelle uguali ai totali nazionali · ${it(rnaAiutiStatoMetadata.integrity.dataArtifact.bytes)} byte.`,
+    recordCount: aids,
   };
 }
 
@@ -862,6 +877,7 @@ const SNAPSHOT_ADAPTERS: Partial<Record<SourceId, () => SourceHealth>> = {
   "inps-assegno-unico": snapshotManagedInpsAssegnoUnico,
   "inps-integrazioni-salariali": snapshotManagedInpsIntegrazioniSalariali,
   "inps-cig-fondi-solidarieta": snapshotManagedInpsCigFondiSolidarieta,
+  "rna-aiuti-stato": snapshotManagedRnaAiutiStato,
   "inl-vigilanza": snapshotManagedInlVigilanza,
   "aifa-spesa-consumi": snapshotManagedAifaSpesaConsumi,
   "mef-irpef-dettaglio": snapshotManagedMefIrpefDettaglio,

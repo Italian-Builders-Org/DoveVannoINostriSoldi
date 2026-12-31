@@ -66,7 +66,7 @@ function DatasetCard({
   const related = relatedReadingForDataset(dataset);
   const evidence = INTEGRATED_EVIDENCE_LABELS[dataset.evidenceLabel];
   const undeclaredReuse = dataset.licenseStatus === "not-declared";
-  const numbersBadge = insightCapabilityBadge(dataset.headers, dataset.queryable);
+  const numbersBadge = insightCapabilityBadge(dataset.headers, dataset.queryable, dataset.id);
   return (
     <li className={styles.datasetCard}>
       <div className={styles.cardTopline}>
@@ -193,9 +193,6 @@ export default async function IntegratedDataPage({
   return (
     <main className={`shell page ${styles.page}`}>
       <div className="page-intro">
-        <p className={styles.eyebrow}>
-          {view === "priorita" ? "Da controllare" : view === "ambito" ? "Per ambito" : "Registro completo"}
-        </p>
         <h1>Catalogo dei dati</h1>
         <p>
           {view === "priorita"

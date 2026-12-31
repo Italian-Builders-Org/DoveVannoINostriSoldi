@@ -15,7 +15,7 @@ async function inspectMedicalDevices(page) {
   assert.equal(await page.$eval("h1", (heading) => heading.textContent), "Spesa per dispositivi medici");
   const text = await page.$eval("main", (main) => main.innerText);
   assert.match(text, /PROFEMUR PRESERVE/);
-  assert.match(text, /Aggregati della spesa rilevata/i);
+  assert.match(text, /Chi spende e per che cosa/i);
   assert.match(text, /Non sono prezzi unitari né pagamenti al fabbricante/i);
   assert.ok(await page.$('main a[href="/spese/sanita/dispositivi/1/1175175"]'));
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), true);
@@ -58,11 +58,8 @@ async function inspectMedicalDevices(page) {
 async function inspectEmptyMedicalDevices(page) {
   assert.equal(await page.$eval("h1", (heading) => heading.textContent), "Spesa per dispositivi medici");
   const mainText = await page.$eval("main", (main) => main.innerText);
-  const annualRows = await page.$$eval('section[aria-labelledby="andamento-title"] tbody tr', (rows) =>
-    rows.map((row) => [...row.querySelectorAll("th, td")].map((cell) => cell.textContent.trim()))
-  );
-  assert.deepEqual(annualRows.map(([year]) => year), ["2018", "2019", "2020", "2021"]);
-  assert.match(annualRows[2][1], /^5\.054\.732\.845,13\s*€$/);
+  const history = await page.$eval("#andamento [role=img]", (chart) => chart.getAttribute("aria-label"));
+  assert.match(history, /2018 [^,]+,\d \S+, 2019 [^,]+,\d \S+, 2020 5,1 miliardi, 2021 /);
   assert.doesNotMatch(mainText, /La ricerca parte solo dopo aver inserito un termine/i);
   assert.equal(await page.$eval('section[aria-labelledby="ricerca-title"] button[type="submit"]', (button) => button.classList.contains("btn-primary")), true);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), true);

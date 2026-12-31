@@ -14,10 +14,12 @@ import {
   loadIntegratedDatasetChunk,
   loadIntegratedSourceBundle,
 } from "@/lib/integrated-sources";
-import { pcmFinancialMetadata, pcmFinancialSnapshot } from "@/lib/pcm-financial-snapshot";
+import { contoAnno } from "@/lib/palazzo-chigi";
+import { loadPalazzoChigi } from "@/lib/palazzo-chigi-store";
 import { rgsMinistriesMetadata, rgsMinistriesSnapshot } from "@/lib/rgs-ministries-snapshot";
 
 export const SPORT_MISSION_LABEL = "Giovani e sport";
+export const SPORT_PROGRAM_LABEL = "Attivita' ricreative e sport";
 export const SPORT_PCM_MISSION_CODE = "30";
 export const SPORT_RGS_MISSION_CODE = "030";
 
@@ -41,7 +43,7 @@ export const SPORT_FOCUS_ENTITIES = [
     sourceUrl:
       "https://www.de.mef.gov.it/it/attivita_istituzionali/partecipazioni/elenco_partecipazioni/",
     role:
-      "Società partecipata al 100% dal MEF. Nella piattaforma compare tra le partecipate statali in focus; qui non pubblichiamo i suoi bilanci di esercizio.",
+      "Società dello Stato che distribuisce i fondi alle federazioni e promuove l'attività sportiva.",
     atNameHints: ["sport e salute"] as const,
   },
   {
@@ -54,7 +56,7 @@ export const SPORT_FOCUS_ENTITIES = [
     sourceUrl:
       "https://www.de.mef.gov.it/it/attivita_istituzionali/partecipazioni/elenco_partecipazioni/",
     role:
-      "Società per le infrastrutture dei Giochi invernali Milano Cortina 2026. La quota MEF è un fatto di partecipazione, non un totale di spesa dell'evento.",
+      "Società che realizza le opere per i Giochi invernali di Milano Cortina 2026.",
     atNameHints: ["simico", "milano cortina"] as const,
   },
   {
@@ -67,7 +69,7 @@ export const SPORT_FOCUS_ENTITIES = [
     sourceUrl:
       "https://www.de.mef.gov.it/it/attivita_istituzionali/partecipazioni/elenco_partecipazioni/",
     role:
-      "Istituto di credito sportivo e culturale con partecipazione MEF. Utile per capire gli attori, non per sommare finanziamenti alle missioni di bilancio.",
+      "Banca pubblica che presta denaro per impianti sportivi e progetti culturali.",
     atNameHints: ["icsc", "credito sportivo"] as const,
   },
 ] as const;
@@ -79,42 +81,42 @@ export const SPORT_FOCUS_ENTITIES = [
 export const SPORT_FOCUS_CHAPTERS = [
   {
     number: "1897",
-    shortLabel: "Trasferimento a Sport e Salute S.p.A.",
+    shortLabel: "Sport e Salute S.p.A.",
     kind: "ente",
   },
   {
     number: "8014",
-    shortLabel: "Commissario infrastrutture / Paralimpici Milano Cortina",
+    shortLabel: "Giochi paralimpici di Milano Cortina 2026",
     kind: "evento",
   },
   {
     number: "2001",
-    shortLabel: "Commissario logistica Milano Cortina 2026",
+    shortLabel: "Logistica dei Giochi di Milano Cortina 2026",
     kind: "evento",
   },
   {
     number: "8011",
-    shortLabel: "Commissario Giochi del Mediterraneo Taranto 2026",
+    shortLabel: "Giochi del Mediterraneo di Taranto 2026",
     kind: "evento",
   },
   {
     number: "7457",
-    shortLabel: "Fondo Sport e Periferie (assegnato alla PCM)",
+    shortLabel: "Fondo Sport e periferie",
     kind: "fondo",
   },
   {
     number: "7469",
-    shortLabel: "Credito Sportivo · Fondo italiano per lo sport",
+    shortLabel: "Fondo italiano per lo sport, al Credito Sportivo",
     kind: "fondo",
   },
   {
     number: "1896",
-    shortLabel: "Finanziamento CONI",
+    shortLabel: "CONI",
     kind: "ente",
   },
   {
     number: "2132",
-    shortLabel: "Comitato Italiano Paralimpico",
+    shortLabel: "Comitato italiano paralimpico",
     kind: "ente",
   },
 ] as const;
@@ -143,6 +145,13 @@ export type SportChapterPoint = Readonly<{
   sourceUrl: string | null;
 }>;
 
+export type SportProgramChapter = Readonly<{
+  number: string;
+  chapterLabel: string;
+  paid2025Eur: number | null;
+  forecast2026Eur: number | null;
+}>;
+
 export type SportEntityAtLinks = Readonly<{
   hubUrl: string | null;
   bandiUrl: string | null;
@@ -165,7 +174,9 @@ export type SportProcurementSummary = Readonly<{
   totalEur: number;
   maxSingleEur: number | null;
   sourceTitle: string;
-  caveats: readonly string[];
+  /** First and last month of the published lists, "YYYY-MM". */
+  from: string;
+  to: string;
 }>;
 
 export type SportPublicSpendingView = Readonly<{
@@ -187,6 +198,7 @@ export type SportPublicSpendingView = Readonly<{
     missionLabel: string;
     commitmentsCents: number;
     paymentsCents: number;
+    series: readonly Readonly<{ year: number; paymentsCents: number }>[];
     sourceTitle: string;
     sourceUrl: string;
     acquiredAt: string;
@@ -211,12 +223,13 @@ export type SportPublicSpendingView = Readonly<{
     programs2026Forecast: readonly SportProgramPoint[];
     programs2025Paid: readonly SportProgramPoint[];
     focus: readonly SportChapterPoint[];
-    caveats: readonly string[];
+    /** Every chapter of the sport programme in the 2025 account or in the 2026 budget. */
+    sport: readonly SportProgramChapter[];
+    forecastUrl: string;
+    accountUrl: string;
   }>;
   entities: readonly SportEntityCard[];
   procurement: SportProcurementSummary | null;
-  outOfScope: readonly string[];
-  readingNotes: readonly string[];
 }>;
 
 function requireMissionAllocations(
@@ -321,6 +334,34 @@ function buildFocusChapters(rows: readonly IntegratedPublicRow[]): SportChapterP
   });
 }
 
+function buildSportChapters(
+  forecast: readonly IntegratedPublicRow[],
+  paid: readonly IntegratedPublicRow[],
+): SportProgramChapter[] {
+  const chapters = new Map<string, SportProgramChapter>();
+  for (const [rows, column, field] of [
+    [paid, "pagato", "paid2025Eur"],
+    [forecast, "previsioni_definitive_cp", "forecast2026Eur"],
+  ] as const) {
+    for (const row of rows) {
+      if (cell(row, "programma") !== SPORT_PROGRAM_LABEL) continue;
+      const number = cell(row, "numero_capitolo");
+      const previous = chapters.get(number) ?? {
+        number, chapterLabel: "", paid2025Eur: null, forecast2026Eur: null,
+      };
+      if (previous[field] !== null) throw new Error(`Capitolo sport ${number} ripetuto`);
+      // The most recent wording wins: the 2026 budget is read last.
+      chapters.set(number, { ...previous, chapterLabel: cell(row, "capitolo"), [field]: parseEuro(cell(row, column)) });
+    }
+  }
+  return [...chapters.values()].sort(
+    (left, right) =>
+      (right.paid2025Eur ?? 0) - (left.paid2025Eur ?? 0) ||
+      (right.forecast2026Eur ?? 0) - (left.forecast2026Eur ?? 0) ||
+      left.number.localeCompare(right.number),
+  );
+}
+
 function matchAtRow(
   entity: SportFocusEntity,
   rows: readonly IntegratedPublicRow[],
@@ -351,7 +392,6 @@ function buildEntityCards(atRows: readonly IntegratedPublicRow[]): SportEntityCa
 
 function buildSportESaluteProcurement(
   title: string,
-  caveats: readonly string[],
   rows: readonly IntegratedPublicRow[],
 ): SportProcurementSummary {
   const relevant = rows.filter((row) => cell(row, "ipa").toLowerCase() === "csspa");
@@ -371,6 +411,8 @@ function buildSportESaluteProcurement(
     if (previous === null && amount !== null) byCig.set(cig, amount);
   }
 
+  const months = relevant.map((row) => cell(row, "data")).filter((month) => /^\d{4}-\d{2}$/.test(month)).sort();
+  if (months.length === 0) throw new Error("Affidamenti Sport e Salute senza date");
   const amounts = [...byCig.values()].filter((value): value is number => value !== null);
   return {
     entityId: "sport-e-salute",
@@ -381,10 +423,8 @@ function buildSportESaluteProcurement(
     totalEur: amounts.reduce((sum, value) => sum + value, 0),
     maxSingleEur: amounts.length > 0 ? Math.max(...amounts) : null,
     sourceTitle: title,
-    caveats: [
-      ...caveats,
-      "Somma sui soli CIG unici con importo presente; non è il bilancio di Sport e Salute né il totale appalti ANAC.",
-    ],
+    from: months[0]!,
+    to: months.at(-1)!,
   };
 }
 
@@ -415,11 +455,15 @@ async function buildSportPublicSpendingViewUncached(): Promise<SportPublicSpendi
       ? (deltaEur! / previous.enactedEur) * 100
       : null;
 
-  const pcmMission = pcmFinancialSnapshot.missions.find(
+  const pcm = loadPalazzoChigi();
+  const pcmSource = pcm.fonti.find((fonte) => fonte.id === "rendiconto");
+  // Same year as the ministries' account shown beside it.
+  const pcmYear = contoAnno(pcm, rgsMinistriesSnapshot.referenceYear);
+  const pcmMission = pcmYear?.missions.find(
     (mission) => mission.code === SPORT_PCM_MISSION_CODE,
   );
-  if (!pcmMission) {
-    throw new Error("Missione PCM 30 Giovani e sport assente dallo snapshot");
+  if (!pcmYear || !pcmMission || !pcmSource) {
+    throw new Error("Missione PCM 30 Giovani e sport assente dal rendiconto");
   }
 
   const mef = rgsMinistriesSnapshot.ministries.find((ministry) => ministry.code === "02");
@@ -453,9 +497,6 @@ async function buildSportPublicSpendingViewUncached(): Promise<SportPublicSpendi
   }
 
   const administrationLabel = cell(missionRows[0]!, "amministrazione");
-  const sanitizedCapitoliCaveats = capitoli.caveats.map((caveat) =>
-    caveat.replaceAll("\u2014", "-").replaceAll("\u2013", "-"),
-  );
 
   return {
     missionLabel: SPORT_MISSION_LABEL,
@@ -471,14 +512,18 @@ async function buildSportPublicSpendingViewUncached(): Promise<SportPublicSpendi
       deltaPct,
     },
     pcm: {
-      referenceYear: pcmFinancialSnapshot.referenceYear,
+      referenceYear: pcmYear.referenceYear,
       missionCode: pcmMission.code,
       missionLabel: pcmMission.label,
       commitmentsCents: pcmMission.commitmentsCents,
       paymentsCents: pcmMission.paymentsCents,
-      sourceTitle: pcmFinancialMetadata.source.owner,
-      sourceUrl: pcmFinancialMetadata.source.landingUrl,
-      acquiredAt: pcmFinancialMetadata.source.acquiredAt,
+      series: pcm.anni.flatMap((year) => {
+        const mission = contoAnno(pcm, year)?.missions.find((item) => item.code === SPORT_PCM_MISSION_CODE);
+        return mission ? [{ year, paymentsCents: mission.paymentsCents }] : [];
+      }),
+      sourceTitle: pcmSource.ente,
+      sourceUrl: pcmSource.url,
+      acquiredAt: pcm.aggiornato,
     },
     rgs: {
       referenceYear: rgsMinistriesSnapshot.referenceYear,
@@ -500,32 +545,11 @@ async function buildSportPublicSpendingViewUncached(): Promise<SportPublicSpendi
       programs2026Forecast: aggregatePrograms(rows2026Forecast, "previsioni_definitive_cp"),
       programs2025Paid: aggregatePrograms(rows2025Paid, "pagato"),
       focus: buildFocusChapters(missionRows),
-      caveats: [
-        ...sanitizedCapitoliCaveats,
-        "I capitoli sono unità contabili MEF: un trasferimento al commissario non è il bilancio completo dell'evento.",
-      ],
+      sport: buildSportChapters(rows2026Forecast, rows2025Paid),
+      forecastUrl: cell(rows2026Forecast[0]!, "fonte_url"),
+      accountUrl: cell(rows2025Paid[0]!, "fonte_url"),
     },
     entities: buildEntityCards(atFocus.rows),
-    procurement: buildSportESaluteProcurement(
-      procurement.title,
-          procurement.caveats.map((caveat) =>
-            caveat.replaceAll("\u2014", "-").replaceAll("\u2013", "-"),
-          ),
-      procurement.rows,
-    ),
-    outOfScope: [
-      "Totale unico della spesa sportiva italiana (missione, società e eventi non sono sommabili).",
-      "Riparti del Fondo unico L. 205/2017 scaricati da PDF o HTML non hashed.",
-      "Bilanci di esercizio di Sport e Salute, CONI o comitati organizzatori non ancora in snapshot.",
-      "Tracker completo delle opere CUP OpenCoesione / OpenBDAP per Taranto 2026 e Milano Cortina 2026.",
-      "Appalti ANAC nazionali di SIMICO e Credito Sportivo (qui solo AT / affidamenti Sport e Salute).",
-      "Stime di ricavi (biglietti, sponsor) o giudizi di spreco/efficienza.",
-    ],
-    readingNotes: [
-      "La Legge di Bilancio mostra lo stanziamento published (competenza A1), non i pagamenti.",
-      "Il dettaglio capitoli OpenBDAP distingue previsioni 2026 e pagamenti 2024-2025: non vanno sommati.",
-      "Il rendiconto PCM riguarda solo Palazzo Chigi; il rendiconto RGS ministeri riguarda le amministrazioni centrali nel perimetro del dataset.",
-      "Le società partecipate descrivono controllo e quote; gli affidamenti AT di Sport e Salute sono un pezzo di procurement, non la spesa missione.",
-    ],
+    procurement: buildSportESaluteProcurement(procurement.title, procurement.rows),
   };
 }

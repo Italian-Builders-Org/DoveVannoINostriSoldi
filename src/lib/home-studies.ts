@@ -21,6 +21,38 @@ export type HomeStudy = Readonly<{
 
 export const HOME_STUDIES: readonly HomeStudy[] = [
   {
+    id: "spesa-informatica",
+    href: "/studi/spesa-informatica",
+    kind: "Studio",
+    topic: "Digitale",
+    title: "Quanto spende la PA in informatica",
+    preview: { source: "live", target: { kind: "element", selector: "main figure" } },
+  },
+  {
+    id: "leggi-di-bilancio",
+    href: "/studi/leggi-di-bilancio",
+    kind: "Studio",
+    topic: "Bilancio",
+    title: "Dieci leggi di bilancio a confronto",
+    preview: { source: "live", target: { kind: "element", selector: "main figure" } },
+  },
+  {
+    id: "comuni-consumo-suolo",
+    href: "/comuni/consumo-suolo",
+    kind: "Studio",
+    topic: "Suolo",
+    title: "Meno abitanti, più suolo consumato",
+    preview: { source: "live", target: { kind: "element", selector: "main figure[class*='mapFigure'] svg" } },
+  },
+  {
+    id: "appalti-senza-gara",
+    href: "/appalti/senza-gara",
+    kind: "Studio",
+    topic: "Appalti",
+    title: "Appalti senza gara: dove sono e chi li affida",
+    preview: { source: "live", target: { kind: "element", selector: "main figure[class*='mapFigure'] svg" } },
+  },
+  {
     id: "manovra-2027-2029",
     href: "/studi/manovra-2027-2029",
     kind: "Studio",

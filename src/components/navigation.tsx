@@ -6,6 +6,7 @@ import { IntentLink } from "@/components/intent-link";
 import { BrandMark } from "@/components/brand-mark";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { LanguageToggle } from "@/components/language-toggle";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { HeaderSearch } from "@/components/header-search";
 import { ReportProblemButton } from "@/components/report-problem/report-problem-button";
@@ -362,6 +363,7 @@ function NavigationContent({ pathname, currentSearch }: NavigationLocation) {
               <span>Newsletter</span>
             </a>
             <ThemeToggle />
+            <LanguageToggle />
           </div>
         </div>
       </header>

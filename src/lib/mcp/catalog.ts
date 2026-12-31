@@ -55,6 +55,7 @@ export const DATASET_IDS = [
   "salute_dispositivi_medici",
   "openbdap_spesa_legislature",
   "openbdap_legge_bilancio_storico",
+  "manovra_2027",
   "opencivitas_funzioni",
   "opencivitas_polizia_2021",
   "opencivitas_sociale_asili_2021",
@@ -122,6 +123,7 @@ export const DATASET_IDS = [
   "inps_assegno_unico",
   "inps_integrazioni_salariali",
   "inps_cig_fondi_solidarieta",
+  "rna_aiuti_stato",
   "inl_vigilanza",
   "aifa_farmaci_spesa",
   "mef_irpef_dettaglio",
@@ -144,6 +146,7 @@ export const DATASET_IDS = [
   "debito_pubblico_italiano",
   "registro_fonti",
   "spesa_pa_dettaglio",
+  "dati_sito",
   "company_active_enterprises",
   "company_workforce",
   "company_production_value_bands",
@@ -300,6 +303,7 @@ const exampleQueries = {
   },
   openbdap_spesa_legislature: { dataset: "openbdap_spesa_legislature" },
   openbdap_legge_bilancio_storico: { dataset: "openbdap_legge_bilancio_storico", years: 6 },
+  manovra_2027: { dataset: "manovra_2027", table: "contributi", region: "Lazio", limit: 20 },
   opencivitas_funzioni: { dataset: "opencivitas_funzioni", year: 2022, sector: "rifiuti", region: "LAZIO", limit: 20 },
   opencivitas_polizia_2021: { dataset: "opencivitas_polizia_2021", region: "LAZIO", year: 2021, limit: 20 },
   opencivitas_sociale_asili_2021: { dataset: "opencivitas_sociale_asili_2021", region: "LAZIO", year: 2021, limit: 20 },
@@ -387,6 +391,7 @@ const exampleQueries = {
     region: "Lombardia",
     code: "FIS",
   },
+  rna_aiuti_stato: { dataset: "rna_aiuti_stato", table: "region", code: "lazio" },
   inl_vigilanza: {
     dataset: "inl_vigilanza",
     year: 2025,
@@ -433,6 +438,7 @@ const exampleQueries = {
     code: "consulenze-legali",
     limit: 20,
   },
+  dati_sito: { dataset: "dati_sito", query: "superbonus" },
   company_active_enterprises: {
     dataset: "company_active_enterprises",
     period: "2026-09-30",
@@ -775,7 +781,34 @@ const datasetDescriptors: DatasetDescriptorInput[] = [
         },
       ],
     },
+  },  {
+    id: "manovra_2027",
+    title: "Manovra 2027-2029",
+    // The chat planner sees only this line: it needs the table names to choose one.
+    summary: "Manovra 2027, legge 242/2026. table: missioni, entrate, misure, tasse, bonus, voci, previsioni, contributi.",
+    sourceIds: [],
+    customSources: [
+      { id: "camera-manovra-2027-testo", name: "Bilancio 2027-2029: testo A.C. 3174-bis-A/R, nota di variazioni, dossier e ordini del giorno; legge 242/2026", owner: "Camera dei deputati", url: "https://www.camera.it/leg19/126?leg=19&idDocumento=3174-bis", cadence: "a ogni passaggio parlamentare", dataAsOf: "2026-12-22" },
+      { id: "rgs-bilancio-in-breve-2026", name: "Bilancio in breve 2026-2028, tavole", owner: "Ragioneria Generale dello Stato", url: "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/bilancio_di_previsione/bilancio_in_breve/2026/Tavole_NB_2026_2028-per-pubblicazione.xlsx", cadence: "annuale" },
+    ],
+    freshness: "snapshot",
+    publicationCadence: "a ogni passaggio parlamentare",
+    filters: ["table", "code", "family", "region", "query", "limit", "offset"],
+    caveat: "Legge 30 dicembre 2026, n. 242: importi e pagine vengono dal testo votato dalla Camera e dal Senato, uguale negli importi alla legge in Gazzetta Ufficiale. Sono stanziamenti, non pagamenti. Tabelle diverse non si sommano.",
+    publicMetadata: {
+      period: ["2027, 2028 e 2029, con il 2026 a confronto dove c'è. previsioni parte dal 2025."],
+      units: ["Il campo unita lo dice per ogni tabella: euro interi, oppure milioni per misure e previsioni. null: il testo non indica l'importo, non è uno zero."],
+      coverage: "Bilancio dello Stato, tranne previsioni, che riguarda tutta la pubblica amministrazione. testoGoverno è il disegno di legge di ottobre, prima delle modifiche della Camera.",
+      queryNotes: [
+        "table: riepilogo (predefinita), missioni, categorie, entrate, misure, tasse, bonus, voci, previsioni, straordinari, contributi, ordini oppure opzione-donna. Un filtro che la tabella non usa dà errore.",
+        "missioni: code da 1 a 34 apre i programmi di una missione, il codice di un programma (per esempio 3.6) le sue azioni.",
+        "family: in misure il tema (entrate, sanita, pensioni, scuola, difesa, investimenti, territori); in tasse meno, piu, regole o tolte; in bonus persone o imprese; in voci nominati o insolite; in contributi la categoria, per esempio feste o strade.",
+        "contributi: region è la Regione, code il codice ISTAT del Comune, query cerca in beneficiario, scopo e Comune. Usa limit e offset; offsetSuccessivo è null quando le righe sono finite.",
+      ],
+      references: [{ label: "La manovra 2027 su DoveVannoINostriSoldi", url: "https://www.dovevannoinostrisoldi.com/manovra/2027" }],
+    },
   },
+
   { id: "opencivitas_fabbisogni", title: "Fabbisogni e servizi comunali", summary: "Spesa storica, spesa standard e livelli dei servizi dei Comuni coperti da OpenCivitas.", sourceIds: ["opencivitas"], freshness: "snapshot", filters: ["year", "region", "code", "limit", "offset"], caveat: "La differenza dalla spesa standard non è una misura automatica di spreco." },
   { id: "opencivitas_fabbisogni_2021", title: "Fabbisogni e servizi comunali 2021 (FC70TOT)", summary: "Spesa storica, spesa standard e livelli dei servizi dei Comuni RSO, annualità 2021, famiglia FC70TOT.", sourceIds: ["opencivitas"], freshness: "snapshot", filters: ["year", "region", "code", "limit", "offset"], caveat: "Contratto distinto da FC80TOT 2022: non sommare né confrontare in silenzio le due annualità. La differenza dalla spesa standard non è spreco. RSS fuori perimetro." },
   {
@@ -1594,6 +1627,30 @@ const datasetDescriptors: DatasetDescriptorInput[] = [
   { id: "inps_assegno_unico", title: "INPS · Assegno Unico", summary: "Assegno Unico 2022-2024 per provincia: nuclei e figli (AUU a domanda, esclusi RdC). Filtri table, year, province e region opzionali.", sourceIds: ["inps-assegno-unico"], freshness: "snapshot", filters: ["table", "year", "province", "region"], caveat: "Non è la popolazione totale AUU: esclusi i beneficiari RdC. Importi erogati in millesimi di euro. Nuclei, figli e mesi sono nature distinte e non si sommano. Nel package nuclei numero_figli non è documentato come conteggio di figli distinti. Licenza cc-by, distinta da NASpI IODL 2.0. Nessuna lettura di adeguatezza o merito." },
   { id: "inps_integrazioni_salariali", title: "INPS · CIG 2023", summary: "Lavoratori, domande e mensilità per regione/mese/tipo. Filtri table, year, period, region e code (tipo intervento).", sourceIds: ["inps-integrazioni-salariali"], freshness: "snapshot", filters: ["table", "year", "period", "region", "code"], caveat: "Conteggi, non euro. Nature distinte; copertura chiavi non identica. Distinto da NASpI/AUU. Licenza cc-by." },
   { id: "inps_cig_fondi_solidarieta", title: "INPS · CIG Fondi Solidarietà", summary: "Ore autorizzate 2023–2024 per regione/mese/gestione/ramo. Filtri year, period, region, code (gestione) e sector.", sourceIds: ["inps-cig-fondi-solidarieta"], freshness: "snapshot", filters: ["year", "period", "region", "code", "sector"], caveat: "Ore, non euro né lavoratori. Distinto da integrazioni salariali/NASpI/AUU. Licenza cc-by." },
+  {
+    id: "rna_aiuti_stato",
+    title: "Aiuti di Stato",
+    // The chat planner sees only this line: it needs the table names to choose one.
+    summary: "Aiuti concessi, non pagati, 2016-2026. table: region, body, measure, sector, size, company (prime 50 società).",
+    sourceIds: ["rna-aiuti-stato"],
+    freshness: "snapshot",
+    publicationCadence: "manuale",
+    filters: ["table", "year", "code", "family"],
+    caveat: "Aiuti concessi, non pagati. Elemento di aiuto e importo nominale non si sommano. Le garanzie sono prestiti coperti dallo Stato, non soldi versati.",
+    publicMetadata: {
+      period: ["Da dicembre 2016, per data di concessione; l'ultimo mese è parziale."],
+      units: ["Importi in centesimi di euro. components conta le componenti; aids conta gli aiuti, garanzie comprese, ed è null dove un aiuto può stare in più righe. Nessuno dei due conta le imprese."],
+      coverage: "Aggregati e le 50 società con gli importi più alti. Le persone fisiche non hanno mai un nome. Mancano gli aiuti ad agricoltura e pesca.",
+      queryNotes: [
+        "table: total (predefinita), region, body, measure, sector, size, procedure oppure company. Tabelle diverse sono tagli dello stesso totale e non si sommano.",
+        "code: id pubblicato in items per la tabella scelta. family: forma dell'aiuto, per esempio sovvenzione oppure garanzia-quadro-temporaneo.",
+        "table company restituisce in companies le 50 società più grandi su tutto il periodo, senza garanzie, e non accetta altri filtri. Le società dello stesso gruppo restano separate.",
+        "table total senza family restituisce anche frameworks: aiuti concessi con le regole europee per COVID, Ucraina e Medio Oriente, senza garanzie e già compresi nei totali.",
+        "Nelle voci di measure, body è solo l'ente che usa la misura più spesso: bodies dice quanti sono. largestAidCents è l'aiuto singolo più grande, senza garanzie.",
+      ],
+      references: [],
+    },
+  },
   { id: "inl_vigilanza", title: "INL · vigilanza 2025", summary: "Ispezioni, esiti e recuperi INL 2025 per territorio/settore. Filtri table, year, territory e sector.", sourceIds: ["inl-vigilanza"], freshness: "snapshot", filters: ["table", "year", "territory", "sector"], caveat: "Tasso su controlli mirati, non stima economia. Recuperi ≠ tax gap/VAT/NOE. CC BY 3.0 IT." },
   { id: "aifa_farmaci_spesa", title: "AIFA · spesa e consumo farmaci per ATC", summary: "Spesa e confezioni 2022–2025 per regione (codice ISTAT), classe di rimborsabilità e ATC di II livello, sui canali tracciabilità e convenzionata. Filtri year, region (codice ISTAT), code (ATC II) e band (classe).", sourceIds: ["aifa-spesa-consumi"], freshness: "snapshot", filters: ["year", "region", "code", "band"], caveat: "Tracciabilità (sell-in alle strutture pubbliche, lordo IVA) e convenzionata (farmacie, prezzo al pubblico) sono canali distinti e non vanno sommati. Importi al lordo dei payback: non è spesa netta del SSN e non si somma al Conto economico SSN, a SIOPE sanità o a COFOG GF07. Canale assente resta null, mai zero; i valori negativi della tracciabilità sono resi e note di credito. Le confezioni non sono dosi (DDD). Licenza CC BY 4.0 del catalogo Open Data AIFA." },
   { id: "mef_iva", title: "MEF · dichiarazioni IVA per regione e attività", summary: "Principali grandezze IVA dichiarate: dichiarazioni 2024-2025, anni di imposta 2023-2024. Richiede year (anno di dichiarazione) e breakdown (regione oppure attivita).", sourceIds: ["mef-iva"], freshness: "snapshot", filters: ["year", "breakdown", "limit", "offset"], caveat: "Importi dichiarati, non gettito riscosso o spesa pubblica. Ammontari e medie in centesimi di euro, frequenze e contribuenti in unità: non si sommano. I totali ufficiali non si sommano alle righe di dettaglio né fra i due tagli. Celle oscurate e mancanti restano distinte dagli zeri. Le classificazioni delle attività cambiano fra i due anni e non costituiscono una serie omogenea." },
@@ -1739,9 +1796,20 @@ const datasetDescriptors: DatasetDescriptorInput[] = [
       `Accesso uniforme ai ${INTEGRATED_CORPUS_CONTRACT.datasets} dataset integrati su affidamenti, fornitori, incarichi, consulenze, personale, spese operative, trasparenza, benchmark, contesto demografico ISTAT A misura di Comune, sedi scolastiche statali MIM e avvisi TED con committenti in Italia.`,
     sourceIds: [],
     freshness: "snapshot",
-    filters: ["code", "query", "limit", "cursor", "offset"],
+    filters: ["code", "table", "query", "limit", "cursor", "offset"],
     caveat:
-      "code è l’identificativo restituito dal catalogo /dati. cursor continua una scansione limitata ed è legato a dataset, rilascio e ricerca; offset resta compatibile soltanto senza ricerca testuale. Importi mancanti e zero restano distinti; segnali, confronti e documenti mancanti non dimostrano automaticamente spreco o illecito.",
+      "code è l’identificativo restituito dal catalogo /dati o dall’elenco di dati_sito; code=indice mostra quell’elenco e table vale per i codici di dati_sito. cursor continua una scansione limitata ed è legato a dataset, rilascio e ricerca; offset resta compatibile soltanto senza ricerca testuale. Importi mancanti e zero restano distinti; segnali, confronti e documenti mancanti non dimostrano automaticamente spreco o illecito.",
+  },
+  {
+    id: "dati_sito",
+    title: "Tutti i dati del sito",
+    summary:
+      "Elenco e lettura di ogni gruppo di dati pubblicato: studi, simulatori, mappa dei Comuni, appalti per ente, fornitori, incarichi, redditi dei parlamentari, Corte dei conti e serie storiche. I dati nuovi compaiono qui appena sono online.",
+    sourceIds: [],
+    freshness: "snapshot",
+    filters: ["code", "table", "query", "limit", "offset"],
+    caveat:
+      "Senza code restituisce l’elenco dei codici e query cerca nei titoli. Con code restituisce il documento e le sue tabelle; con table le righe. nextOffset indica la pagina successiva. Se una riga dell’elenco indica dataset, usa quel dataset per filtri dedicati. Fonte, periodo, unità e limiti stanno nel documento e in contesto: riportali. I dati personali non pubblicabili sono sostituiti da [oscurato].",
   },
   {
     id: "company_active_enterprises",
@@ -1814,7 +1882,8 @@ function openCivitasFunctionsDescriptor(): DatasetDescriptorInput {
   const sectors = OPENCIVITAS_FUNCTION_SECTORS.join(", ");
   return {
     id: OPENCIVITAS_FUNCTIONS_DATASET_ID,
-    title: `Fabbisogni comunali per funzione (${years})`,
+    // Often the only line the assistant planner sees: it must name the functions.
+    title: `Fabbisogni comunali per funzione: istruzione, polizia, viabilità, rifiuti, sociale e asili, amministrazione (${years})`,
     // The assistant planner reads only the start of the summary: the sector values come first.
     summary: `Spesa storica e standard dei Comuni RSO; sector: ${sectors}. Livelli dei servizi; year e sector obbligatori.`,
     sourceIds: ["opencivitas"],
@@ -1843,8 +1912,8 @@ function openCivitasFunctionsDescriptor(): DatasetDescriptorInput {
 }
 
 export const registeredDatasetCatalog: DatasetDescriptor[] = [
-  openCivitasFunctionsDescriptor(),
   ...datasetDescriptors,
+  openCivitasFunctionsDescriptor(),
 ].map((dataset) => {
   const { customSources, ...descriptor } = dataset;
   return {
@@ -1877,9 +1946,6 @@ export const ACTIVE_DATASET_IDS = datasetCatalog.map(
 export const queryableDatasetCatalog = registeredDatasetCatalog.filter(
   (dataset) => dataset.integration !== "configured",
 );
-export const QUERYABLE_DATASET_IDS = queryableDatasetCatalog.map(
-  (dataset) => dataset.id,
-) as [DatasetId, ...DatasetId[]];
 
 /** What a query actually reads: for the single OpenCivitas dataset, the selected release. */
 export function datasetDescriptorForQuery(query: DatasetQuery): DatasetDescriptor | undefined {
@@ -1887,6 +1953,14 @@ export function datasetDescriptorForQuery(query: DatasetQuery): DatasetDescripto
     ? resolveOpenCivitasFunctionRelease(query)
     : query.dataset;
   return registeredDatasetCatalog.find((dataset) => dataset.id === id);
+}
+
+const queryableDatasetIds: ReadonlySet<string> = new Set(queryableDatasetCatalog.map((dataset) => dataset.id));
+/** A name that is not a dataset may be the code of a published group of data. */
+export function resolveDatasetQuery(query: Omit<DatasetQuery, "dataset"> & { dataset: string }): DatasetQuery {
+  if (queryableDatasetIds.has(query.dataset)) return query as DatasetQuery;
+  if (query.code !== undefined) throw new Error(`Dataset non supportato o non disponibile: ${query.dataset}. Usa un id di list_datasets oppure dataset=dati_sito con code.`);
+  return { ...query, dataset: "dati_sito", code: query.dataset };
 }
 
 const businessDatasetIdSet = new Set<string>(BUSINESS_DATASET_IDS);

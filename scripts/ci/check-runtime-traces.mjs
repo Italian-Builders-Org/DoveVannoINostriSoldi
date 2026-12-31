@@ -2,6 +2,8 @@ import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
+import { registryEntries } from "../../src/lib/site-data/files.ts";
+
 const ENTITY = "src/data/generated/anac-entity-procurement-page";
 const CPV = "src/data/generated/anac-procurement-cpv";
 const OPERATOR = "src/data/generated/anac-operator-awards-index";
@@ -37,7 +39,6 @@ const SOURCE_METADATA_ROUTES = new Set([
 const HISTORY_ROUTES = new Set([
   "spese/sanita/storico/page.js.nft.json",
   "api/spese/sanita/storico/route.js.nft.json",
-  "stato/legislature/page.js.nft.json",
   "api/spese/stato/legislature/route.js.nft.json",
 ]);
 const CHILDCARE_NONCONSUMER_ROUTES = new Set([
@@ -182,7 +183,7 @@ export function deriveSnapshotTraceRequirements(root = process.cwd()) {
     if (snaps.size > 0) moduleSnapshots.set(file, [...snaps]);
   }
 
-  const routeFiles = walk(appRoot).filter((file) => /\/(?:page|route|sitemap)\.(?:ts|tsx)$/.test(file));
+  const routeFiles = walk(appRoot).filter((file) => /[\\/](?:page|route|sitemap)\.(?:ts|tsx)$/.test(file));
   const derived = new Map();
   for (const routeFile of routeFiles) {
     const visited = new Set();
@@ -317,7 +318,15 @@ export function checkRuntimeTraces(root = process.cwd()) {
   const municipalityProfileRoot = "src/data/generated/municipality-profile";
   const municipalityProfileFiles = [..."0123456789abcdef"].map((bucket) => `${municipalityProfileRoot}/${bucket}.json.gz`);
   const municipalityProfileRoutes = ["enti/[codice]/page.js.nft.json", "api/enti/[codice]/route.js.nft.json"];
+  // The registry decides what the MCP reads: the same files must be packaged.
+  const siteDocuments = registryEntries(json("scripts/ci/generated-artifacts.json").artifacts)
+    .filter((entry) => entry.kind !== "directory").flatMap((entry) => [entry.path, ...(entry.meta ? [entry.meta] : [])]);
   const requirements = new Map([
+    ["api/dati-sito/documenti/[code]/route.js.nft.json", ["scripts/ci/generated-artifacts.json", "src/data/generated/rgs-conto-annuale-occupazione-ente-index/summary.json", ...siteDocuments]],
+    ["api/dati-sito/archivi/[code]/route.js.nft.json", [
+      ...entityFiles, ...cpvFiles, ...operatorRefsFiles, ...operatorDetailFiles,
+      "src/data/generated/investigative-explorer-incarichi.relations.json", "src/data/generated/investigative-explorer-incarichi.search-index.json",
+    ]],
     ["enti/[codice]/page.js.nft.json", [...entityFiles, ...cpvFiles, ...occupationEntiFiles, ...municipalityProfileFiles]],
     [municipalityProfileRoutes[1], municipalityProfileFiles],
     ["personale-pa/conto-annuale/page.js.nft.json", occupationHubFiles],
@@ -366,7 +375,7 @@ export function checkRuntimeTraces(root = process.cwd()) {
     ["istat-bes-innovazione-2004-2023.data.json", ["api/territori/bes-innovazione/route", "api/assistant/chat/route", "api/mcp/route"]],
     ["istat-poverta-soglia-assoluta-2005-2024.data.json", ["api/territori/poverta-soglia-assoluta/route", "api/assistant/chat/route", "api/mcp/route"]],
     ["istat-poverta-soglia-relativa-2014-2024.data.json", ["api/territori/poverta-soglia-relativa/route", "api/assistant/chat/route", "api/mcp/route"]],
-    ["istat-poverta-regioni-2014-2024.data.json", ["api/territori/poverta-regioni/route", "api/assistant/chat/route", "api/mcp/route"]],
+    ["istat-poverta-regioni-2014-2024.data.json", ["api/territori/poverta-regioni/route", "api/assistant/chat/route", "api/mcp/route", "poverta/page"]],
     ["eurostat-arope-2015-2025.data.json", ["api/spese/arope/route", "api/assistant/chat/route", "api/mcp/route", "poverta/page"]],
     ["integrated/rows/eurostat-disuguaglianza-redditi.part-00000.jsonl.gz", ["disuguaglianza/page", "dati/[dataset]/page", "api/dati/[dataset]/route"]],
     ["integrated/rows/ade-immobili-utilizzo-provincia-2023.part-00000.jsonl.gz", ["dati/[dataset]/page", "api/dati/[dataset]/route"]],
@@ -395,8 +404,11 @@ export function checkRuntimeTraces(root = process.cwd()) {
     ["inps-assegno-unico-2022-2024.data.json", ["fonti/page", "api/famiglia/assegno-unico/route", "api/assistant/chat/route", "api/mcp/route"]],
     ["inps-integrazioni-salariali-2023.data.json", ["fonti/page", "api/lavoro/integrazioni-salariali/route", "api/assistant/chat/route", "api/mcp/route"]],
     ["inps-cig-fondi-solidarieta-2023-2024.data.json", ["fonti/page", "api/lavoro/cig-fondi-solidarieta/route", "api/assistant/chat/route", "api/mcp/route"]],
+    ["rna-aiuti-stato.data.json", ["fonti/page", "imprese/aiuti-di-stato/page", "api/imprese/aiuti-di-stato/route", "api/assistant/chat/route", "api/mcp/route"]],
     ["inl-vigilanza-2025.data.json", ["fonti/page", "api/lavoro/vigilanza-inl/route", "api/assistant/chat/route", "api/mcp/route"]],
     ["aifa-spesa-consumi-2022-2025.data.json", ["fonti/page", "api/spese/sanita/farmaci/route", "api/assistant/chat/route", "api/mcp/route"]],
+    ["manovra-2027-2029.receipt.json", ["api/assistant/chat/route", "api/mcp/route"]],
+    ["manovra-2027-riepilogo.receipt.json", ["api/assistant/chat/route", "api/mcp/route"]],
     ["government-scorecard-page.json", ["governi/confronta/page", "api/governi/dati/route", "api/governi/dati/[download]/route", "esplora/serie/page"]],
   ]) {
     for (const route of routes) {
@@ -445,8 +457,8 @@ export function checkRuntimeTraces(root = process.cwd()) {
     const entityRoute = route.startsWith("enti/") || route.startsWith("api/enti/")
       || route.startsWith("comuni/") || route.startsWith("snapshot-pages/comuni/");
     const forbidden = route.startsWith("appalti/operatori/") ? [ENTITY, CPV] : [];
-    if (!municipalityProfileRoutes.includes(route)) forbidden.push(municipalityProfileRoot);
-    if (!["appalti/operatori/[ref]/page.js.nft.json", "snapshot-pages/operatori/[ref]/page.js.nft.json"].includes(route)) forbidden.push(history);
+    if (!municipalityProfileRoutes.includes(route) && route !== "api/dati-sito/documenti/[code]/route.js.nft.json") forbidden.push(municipalityProfileRoot);
+    if (!["appalti/operatori/[ref]/page.js.nft.json", "snapshot-pages/operatori/[ref]/page.js.nft.json", "api/dati-sito/archivi/[code]/route.js.nft.json"].includes(route)) forbidden.push(history);
     if (["comuni/page.js.nft.json", "snapshot-pages/comuni/[codice]/page.js.nft.json"].includes(route)) {
       forbidden.push("src/data/generated/integrated/rows", "data/source-ledger");
     }
@@ -495,7 +507,12 @@ export function checkRuntimeTraces(root = process.cwd()) {
     if (route === "enti/[codice]/page.js.nft.json") {
       forbiddenFilePrefixes.push(occupationShardsPrefix, occupationSummaryFile, occupationSearchFile);
     }
-    results.push({ route, ...checkTrace(root, manifest, requirements.get(route), forbidden, forbiddenFilePrefixes) });
+    const result = { route, ...checkTrace(root, manifest, requirements.get(route), forbidden, forbiddenFilePrefixes) };
+    // New data grows this route by itself: stop before the hosting limit of 250 MB does.
+    if (route === "api/dati-sito/documenti/[code]/route.js.nft.json" && result.bytes > 200 * 1024 * 1024) {
+      throw new Error(`${route}: ${(result.bytes / 1024 / 1024).toFixed(0)} MiB. Mark the largest artifacts "only" in the registry or give them a reader in site-data/archives.ts.`);
+    }
+    results.push(result);
     requirements.delete(route);
   }
   if (requirements.size) throw new Error(`Missing runtime traces: ${[...requirements.keys()].join(", ")}`);

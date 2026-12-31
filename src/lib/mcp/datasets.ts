@@ -86,6 +86,39 @@ async function rejectUnsupportedFilters(query: DatasetQuery) {
   }
 }
 
+/**
+ * One door for every published table: the integrated corpus and the files of the
+ * single pages have different readers, but a caller only needs the code. Clients
+ * that remember an older list of datasets reach new data through either name.
+ */
+async function publishedData(query: Omit<DatasetQuery, "dataset">, limit: number, first: "corpus" | "site", signal?: AbortSignal): Promise<unknown> {
+  const [{ CorpusCodeNotFoundError, queryIntegratedMcpDataset }, { SiteCodeNotFoundError, SiteDataUnavailableError, querySiteDataset, siteCode }] = await Promise.all([
+    import("@/lib/mcp/integrated-dataset"), import("@/lib/mcp/site-dataset"),
+  ]);
+  const { code, table, query: text, offset, cursor } = query;
+  const site = () => querySiteDataset({ code, table, query: text, limit: query.limit, offset }, signal);
+  const corpus = (id: string) => queryIntegratedMcpDataset({ code: id, query: text, limit, offset, cursor }, signal);
+  if (first === "corpus" && table === undefined && code !== "indice") {
+    try {
+      return await corpus(code!);
+    } catch (error) {
+      if (!(error instanceof CorpusCodeNotFoundError) || cursor !== undefined) throw error;
+      return site().catch((failure: unknown) => { throw failure instanceof SiteDataUnavailableError ? error : failure; });
+    }
+  }
+  try {
+    return await site();
+  } catch (error) {
+    if (!(error instanceof SiteCodeNotFoundError) || table !== undefined || !code) throw error;
+    try {
+      return await corpus(siteCode(code));
+    } catch (missing) {
+      // The site's own message also suggests the closest codes.
+      throw missing instanceof CorpusCodeNotFoundError ? error : missing;
+    }
+  }
+}
+
 function rejectAmbiguousFilters(query: DatasetQuery) {
   if (query.dataset === "ipa_enti" && query.code !== undefined && query.query !== undefined) {
     throw new Error("Per ipa_enti usa code oppure query, non entrambi.");
@@ -256,6 +289,10 @@ export async function queryPublicDataset(
       }, options.signal));
     }
     case "salute_dispositivi_medici": {
+      if (process.env.VERCEL === "1") {
+        const { queryMedicalDevicesApi } = await import("@/lib/mcp/medical-devices");
+        return jsonSafe(await queryMedicalDevicesApi(query, options.signal));
+      }
       const {
         aggregateMedicalDeviceSpending,
         getMedicalDeviceProfile,
@@ -1050,6 +1087,23 @@ export async function queryPublicDataset(
         ...queryInpsNaspi({ table: query.table, measure: query.measure, year: query.year, territory: query.territory }),
       });
     }
+    case "manovra_2027": {
+      const [{ queryManovra2027 }, { loadManovraTriennio }] = await Promise.all([import("@/lib/manovra-mcp"), import("@/lib/manovra-triennio-store")]);
+      const { table, code, family, region, query: text, limit: rows, offset: from } = query;
+      // Only the forecasts need the second snapshot, from the Government's text.
+      const [data, quadro] = await Promise.all([
+        loadManovraTriennio(),
+        table === "previsioni" ? import("@/lib/manovra-2027-store").then((store) => store.loadManovra2027()) : undefined,
+      ]);
+      return jsonSafe({ dataset: query.dataset, ...queryManovra2027(data, { table, code, family, region, query: text, limit: rows, offset: from }, quadro) });
+    }
+    case "rna_aiuti_stato": {
+      const { queryRnaAiutiStato } = await import("@/lib/rna-aiuti-stato-snapshot");
+      return jsonSafe({
+        dataset: query.dataset,
+        ...queryRnaAiutiStato({ table: query.table, year: query.year, key: query.code, form: query.family }),
+      });
+    }
     case "inps_assegno_unico": {
       const { queryInpsAssegnoUnico } = await import("@/lib/inps-assegno-unico-snapshot");
       return jsonSafe({
@@ -1436,11 +1490,10 @@ export async function queryPublicDataset(
     }
     case "spesa_pa_dettaglio": {
       const code = requireText(query.code, "code");
-      const { queryIntegratedMcpDataset } = await import("@/lib/mcp/integrated-dataset");
-      return jsonSafe(await queryIntegratedMcpDataset({
-        code, query: query.query, limit, offset: query.offset, cursor: query.cursor,
-      }, options.signal));
+      return jsonSafe(await publishedData({ ...query, code }, limit, "corpus", options.signal));
     }
+    case "dati_sito":
+      return jsonSafe(await publishedData(query, limit, "site", options.signal));
     case "company_active_enterprises":
     case "company_workforce":
     case "company_production_value_bands": {

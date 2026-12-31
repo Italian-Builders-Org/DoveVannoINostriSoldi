@@ -54,13 +54,6 @@ export default async function LeggeDiBilancioPage({
 
   return (
     <main className={`shell page ${styles.page}`}>
-      <nav className={styles.breadcrumb} aria-label="Percorso">
-        <Link href="/">Home</Link>
-        <span>→</span>
-        <Link href="/spese">Soldi</Link>
-        <span>→</span>
-        <span>Legge di Bilancio</span>
-      </nav>
 
       <header className="page-intro">
         <h1>E se la Legge di Bilancio la scrivessi tu?</h1>

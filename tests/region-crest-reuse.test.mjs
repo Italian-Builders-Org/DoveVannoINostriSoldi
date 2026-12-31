@@ -14,11 +14,10 @@ async function source(path) {
 }
 
 test("regional tables reuse the shared crest component only with source-backed codes", async () => {
-  const [business, fiscal, irpef, invalidity] = await Promise.all([
+  const [business, fiscal, irpef] = await Promise.all([
     source("src/app/imprese/page.tsx"),
     source("src/app/territori/fisco/page.tsx"),
     source("src/app/territori/irpef/page.tsx"),
-    source("src/app/spese/invalidita/page.tsx"),
   ]);
 
   assert.match(business, /RegionCrest/);
@@ -35,9 +34,6 @@ test("regional tables reuse the shared crest component only with source-backed c
   assert.match(irpef, /regionCode=\{record\.territory\.code\}/);
   assert.match(irpef, /RegionCrestAttribution/);
 
-  assert.match(invalidity, /istatCodeOfRegion\(region\.region\)/);
-  assert.match(invalidity, /regionCode=\{regionCode\}/);
-  assert.match(invalidity, /RegionCrestAttribution/);
 });
 
 test("all reused source-backed region codes resolve to the 20-entry crest manifest", async () => {

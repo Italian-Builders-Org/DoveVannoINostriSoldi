@@ -3,6 +3,7 @@
 import { useMemo, useRef, useState, type PointerEvent } from "react";
 
 import { ITALY_REGIONS_VIEWBOX, italyRegionGeometry } from "@/data/generated/italy-regions";
+import { CLASSI, COMUNE_PICCOLO, euroAbitante } from "@/lib/manovra-pro-capite";
 import type { Categoria, DatiMappa } from "@/lib/manovra-triennio";
 
 import styles from "./contributi-map.module.css";
@@ -23,17 +24,22 @@ const FRAMES = new Map<string, { x: number; y: number; width: number }>(italyReg
 }));
 const ITALY = { x: 0, y: 0, width: FULL_W };
 
-/** Area grows with the money: the radius follows the square root. */
-const radius = (value: number) => 2.2 + Math.sqrt(value / 1e6) * 9.5;
-const LEGEND = [50_000, 500_000, 2_000_000];
+type Misura = "totale" | "abitante";
+/** Area grows with the value: the radius follows the square root. One million euro, or 600 euro per resident, have the same circle. */
+const FULL: Record<Misura, number> = { totale: 1e6, abitante: 600 };
+const LEGEND: Record<Misura, readonly number[]> = { totale: [50_000, 500_000, 2_000_000], abitante: [10, 100, 1000] };
+const radiusOf = (misura: Misura) => (value: number) => 2.2 + Math.sqrt(value / FULL[misura]) * 9.5;
+const abitanti = (n: number) => `${N0.format(n)} abitanti`;
 const NEAR = 22;
 
-type Props = Readonly<{ dati: DatiMappa; categorie: readonly { id: Categoria; label: string }[]; regioni: readonly { code: string; name: string }[]; elenco: string; pdf: string }>;
+type Props = Readonly<{ dati: DatiMappa; categorie: readonly { id: Categoria; label: string }[]; regioni: readonly { code: string; name: string }[]; elenco: string; pdf: string; anno: number }>;
 
 /** Every contribution on the Comune that receives it. Hover or tap a circle, or use the list beside the map. */
-export function ContributiMap({ dati, categorie, regioni, elenco, pdf }: Props) {
+export function ContributiMap({ dati, categorie, regioni, elenco, pdf, anno }: Props) {
   const [categoria, setCategoria] = useState<Categoria | "">("");
   const [regione, setRegione] = useState("");
+  const [misura, setMisura] = useState<Misura>("totale");
+  const [classe, setClasse] = useState("");
   const [scelto, setScelto] = useState<number | null>(null);
   const [vicino, setVicino] = useState<number | null>(null);
   const svg = useRef<SVGSVGElement>(null);
@@ -41,16 +47,23 @@ export function ContributiMap({ dati, categorie, regioni, elenco, pdf }: Props) 
 
   const luoghi = useMemo(() => {
     const totals = new Map<number, { i: number; euro: number; righe: number }>();
+    const range = CLASSI.find((c) => c.id === classe);
     for (const [i, cat, value] of dati.righe) {
+      const residents = dati.luoghi[i].abitanti;
+      if (range && (residents < range.min || residents >= range.max)) continue;
       if ((categoria && cat !== categoria) || (regione && dati.luoghi[i].regione !== regione)) continue;
       const t = totals.get(i) ?? { i, euro: 0, righe: 0 };
       t.euro += value;
       t.righe += 1;
       totals.set(i, t);
     }
-    return [...totals.values()].sort((a, b) => b.euro - a.euro || a.i - b.i);
-  }, [dati, categoria, regione]);
-  const total = luoghi.reduce((a, l) => ({ euro: a.euro + l.euro, righe: a.righe + l.righe }), { euro: 0, righe: 0 });
+    return [...totals.values()]
+      .map((t) => ({ ...t, valore: misura === "abitante" ? t.euro / dati.luoghi[t.i].abitanti : t.euro }))
+      .sort((a, b) => b.valore - a.valore || a.i - b.i);
+  }, [dati, categoria, regione, classe, misura]);
+  const radius = radiusOf(misura);
+  const testo = misura === "abitante" ? euroAbitante : euro;
+  const total = luoghi.reduce((a, l) => ({ euro: a.euro + l.euro, righe: a.righe + l.righe, abitanti: a.abitanti + dati.luoghi[l.i].abitanti }), { euro: 0, righe: 0, abitanti: 0 });
   const frame = FRAMES.get(regione) ?? ITALY;
   const zoom = frame.width / FULL_W;
   // A chosen place that the new filter leaves empty gives way to the first of the list.
@@ -69,7 +82,7 @@ export function ContributiMap({ dati, categorie, regioni, elenco, pdf }: Props) 
     for (const l of luoghi) {
       const p = dati.luoghi[l.i];
       const d = Math.hypot(cx + (p.x - mid.x) * scale - event.clientX, cy + (p.y - mid.y) * scale - event.clientY);
-      const reach = d - Math.min(radius(l.euro) * zoom * scale, 12) * 0.5;
+      const reach = d - Math.min(radius(l.valore) * zoom * scale, 12) * 0.5;
       if (reach < distance) { distance = reach; best = l.i; }
     }
     return best;
@@ -86,8 +99,15 @@ export function ContributiMap({ dati, categorie, regioni, elenco, pdf }: Props) 
         {categorie.map((c) => <button key={c.id} type="button" aria-pressed={categoria === c.id} onClick={() => setCategoria(c.id)}>{c.label}</button>)}
       </div>
       <div className={styles.bar}>
+        <div>
+          <div className="segmented" role="group" aria-label="Come leggere gli importi">
+            <button type="button" aria-pressed={misura === "totale"} onClick={() => setMisura("totale")}>Totale (€)</button>
+            <button type="button" aria-pressed={misura === "abitante"} onClick={() => setMisura("abitante")}>Per abitante (€/ab.)</button>
+          </div>
+        </div>
         <label>Zoom su<select className="input" value={regione} onChange={(e) => setRegione(e.target.value)}><option value="">Tutta Italia</option>{regioni.map((r) => <option key={r.code} value={r.code}>{r.name}</option>)}</select></label>
-        <p aria-live="polite" data-map-total><strong>{euro(total.euro)}</strong> per {contributi(total.righe)} in {N0.format(luoghi.length)} {luoghi.length === 1 ? "Comune" : "Comuni"}, 2027 e 2028</p>
+        <label>Abitanti del Comune<select className="input" value={classe} onChange={(e) => setClasse(e.target.value)} data-classe><option value="">Tutti</option>{CLASSI.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}</select></label>
+        <p aria-live="polite" data-map-total><strong>{euro(total.euro)}</strong> per {contributi(total.righe)} in {N0.format(luoghi.length)} {luoghi.length === 1 ? "Comune" : "Comuni"}, 2027 e 2028{misura === "abitante" && total.abitanti > 0 && <>. In media <strong>{euroAbitante(total.euro / total.abitanti)}</strong> per abitante</>}</p>
       </div>
       <div className={styles.grid}>
         <figure className={styles.figure}>
@@ -98,16 +118,16 @@ export function ContributiMap({ dati, categorie, regioni, elenco, pdf }: Props) 
             onClick={(e) => { const i = nearest(e as unknown as PointerEvent<SVGSVGElement>); if (i !== null) choose(i); }}
           >
             {italyRegionGeometry.map(({ code, path }) => <path key={code} d={path} className={styles.region} data-off={(regione && code !== regione) || undefined} />)}
-            {luoghi.map((l) => <circle key={l.i} cx={dati.luoghi[l.i].x} cy={dati.luoghi[l.i].y} r={radius(l.euro) * zoom} className={styles.dot} />)}
-            {[attivo, segnalato].map((l, n) => l && <circle key={n ? "near" : "on"} cx={dati.luoghi[l.i].x} cy={dati.luoghi[l.i].y} r={radius(l.euro) * zoom} className={n ? styles.near : styles.on} />)}
+            {luoghi.map((l) => <circle key={l.i} cx={dati.luoghi[l.i].x} cy={dati.luoghi[l.i].y} r={radius(l.valore) * zoom} className={styles.dot} />)}
+            {[attivo, segnalato].map((l, n) => l && <circle key={n ? "near" : "on"} cx={dati.luoghi[l.i].x} cy={dati.luoghi[l.i].y} r={radius(l.valore) * zoom} className={n ? styles.near : styles.on} />)}
           </svg>
           {segnalato && (
             <p className={styles.tip} style={{ left: `${((dati.luoghi[segnalato.i].x - frame.x) / frame.width) * 100}%`, top: `${((dati.luoghi[segnalato.i].y - frame.y) / ((frame.width * FULL_H) / FULL_W)) * 100}%` }} data-side={dati.luoghi[segnalato.i].x > frame.x + frame.width / 2 ? "left" : "right"}>
-              <strong>{dati.luoghi[segnalato.i].nome}</strong>{euro(segnalato.euro)}
+              <strong>{dati.luoghi[segnalato.i].nome}</strong>{testo(segnalato.valore)}{misura === "abitante" && <span>{abitanti(dati.luoghi[segnalato.i].abitanti)}</span>}
             </p>
           )}
           <figcaption className={styles.legend}>
-            {LEGEND.map((v) => <span key={v}><svg width={radius(v) * 2 + 2} height={radius(v) * 2 + 2} aria-hidden="true"><circle cx="50%" cy="50%" r={radius(v)} className={styles.dot} /></svg>{v >= 1e6 ? `${v / 1e6} mln €` : `${N0.format(v)} €`}</span>)}
+            {LEGEND[misura].map((v) => <span key={v}><svg width={radius(v) * 2 + 2} height={radius(v) * 2 + 2} aria-hidden="true"><circle cx="50%" cy="50%" r={radius(v)} className={styles.dot} /></svg>{v >= 1e6 ? `${v / 1e6} mln €` : `${N0.format(v)} €`}</span>)}{misura === "abitante" && <span>per abitante, 2027 e 2028 insieme</span>}
           </figcaption>
         </figure>
         <div className={styles.side}>
@@ -116,6 +136,8 @@ export function ContributiMap({ dati, categorie, regioni, elenco, pdf }: Props) 
               <>
                 <h3>{dati.luoghi[attivo.i].nome} <small>({dati.luoghi[attivo.i].provincia})</small></h3>
                 <p><strong>{euro(attivo.euro)}</strong> per {contributi(attivo.righe)}</p>
+                <p className={styles.capite} data-pro-capite><strong>{euroAbitante(attivo.euro / dati.luoghi[attivo.i].abitanti)}</strong> per abitante ({abitanti(dati.luoghi[attivo.i].abitanti)})</p>
+                {dati.luoghi[attivo.i].abitanti < COMUNE_PICCOLO && <p className={styles.piccolo} data-piccolo>Ha meno di {N0.format(COMUNE_PICCOLO)} abitanti: basta un contributo per avere una media alta.</p>}
                 <ul>
                   {righe.slice(0, 5).map(([, cat, value, nome, scopo, pagina], n) => (
                     <li key={n}>
@@ -128,15 +150,16 @@ export function ContributiMap({ dati, categorie, regioni, elenco, pdf }: Props) 
               </>
             ) : <p>Nessun contributo di questo tipo in questa Regione. Prova un’altra scelta.</p>}
           </div>
-          <h3 className={styles.rankTitle}>Dove ne arrivano di più</h3>
+          <h3 className={styles.rankTitle}>{misura === "abitante" ? "Dove ne arrivano di più per abitante" : "Dove ne arrivano di più"}</h3>
           <ol className={styles.rank}>
             {luoghi.slice(0, 8).map((l) => (
-              <li key={l.i}><button type="button" aria-pressed={l.i === attivo?.i} onClick={() => setScelto(l.i)}><span>{dati.luoghi[l.i].nome}</span><strong>{euro(l.euro)}</strong></button></li>
+              <li key={l.i}><button type="button" aria-pressed={l.i === attivo?.i} onClick={() => setScelto(l.i)}><span>{dati.luoghi[l.i].nome}{misura === "abitante" && <small>{abitanti(dati.luoghi[l.i].abitanti)}</small>}</span><strong>{testo(l.valore)}</strong></button></li>
             ))}
           </ol>
         </div>
       </div>
       <p className={styles.note}>Ogni cerchio è un Comune. Per associazioni, parrocchie e società sportive il punto è la loro sede: per questo Roma e Milano raccolgono anche progetti di altre città. Restano fuori {contributi(dati.fuori.righe)} per {euro(dati.fuori.euro)}: ministeri, enti nazionali e atti che non indicano il Comune.</p>
+      <p className={styles.note}>Per abitante vuol dire importo diviso per i residenti del Comune (ISTAT, {anno}). È una media per confrontare Comuni di grandezza diversa, non quello che riceve ogni persona.</p>
     </div>
   );
 }

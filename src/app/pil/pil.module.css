@@ -1,103 +1,40 @@
-.links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem 1.25rem;
-  margin: 1rem 0 0;
+.livelli { display: flex; gap: 10px; height: 260px; margin-top: 24px; }
+.livelli span { display: flex; flex: 1; flex-direction: column; justify-content: flex-end; min-width: 0; text-align: center; }
+.livelli b { display: block; flex: none; background: var(--tenue); }
+.livelli span:last-child b { background: var(--pieno); }
+.livelli small, .crescita small { font-size: var(--text-md); font-weight: 600; font-variant-numeric: tabular-nums; }
+.livelli em, .crescita em { height: 1.6em; padding-top: 4px; border-top: 1px solid var(--color-neutral-500); font-style: normal; font-size: var(--text-sm); white-space: nowrap; }
+.crescita { display: flex; gap: 10px; margin-top: 16px; }
+.crescita[data-cifre] { padding-top: 24px; }
+.crescita > span { flex: 1; min-width: 0; text-align: center; }
+.crescita i { position: relative; display: block; height: 260px; }
+.crescita[data-cifre][data-cali] i { margin-bottom: 26px; }
+.crescita b { position: absolute; inset-inline: 0; min-height: 1px; background: var(--pieno); }
+.crescita b[data-segno="meno"] { background: var(--series-2); }
+.crescita u { position: absolute; inset-inline: -5px; border-top: 1px solid var(--color-neutral-500); }
+.crescita small { position: absolute; font-style: normal; inset-inline: -6px; }
+.crescita em { display: block; border: 0; }
+.crescita > span:hover b { background: var(--color-text); }
+.lunga .crescita, .paesi .crescita { gap: 3px; }
+.crescita[data-cifre] em { height: auto; margin-inline: -6px; line-height: 1.4; white-space: pre; }
+.lunga .crescita em, .paesi .crescita em { display: flex; justify-content: flex-start; font-size: var(--text-xs); }
+.lunga .crescita u, .paesi .crescita u { inset-inline: -2px; }
+.paesi { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; margin-top: 20px; }
+.paesi figure { margin: 0; min-width: 0; }
+.paesi figcaption { display: flex; justify-content: space-between; font-weight: 600; }
+.paesi strong { font-size: var(--text-xl); }
+.paesi i { height: 150px; }
+.paesi [data-paese]:not([data-paese="IT"]) b[data-segno="piu"] { background: var(--tenue); }
+.lunga .crescita > span:nth-last-child(-n + 3) em, .paesi .crescita > span:nth-last-child(-n + 3) em { justify-content: flex-end; }
+@media (max-width: 900px) {
+  .paesi { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 }
-
-.hero {
-  display: grid;
-  gap: 1.25rem;
-}
-
-.heroRate {
-  display: block;
-  font-size: clamp(2.5rem, 6vw, 4rem);
-  line-height: 1;
-  letter-spacing: -0.04em;
-  margin: 0.35rem 0;
-}
-
-.heroLabel {
-  margin: 0;
-  max-width: 28rem;
-  color: var(--muted, #5b6472);
-}
-
-.heroMetrics {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
-  gap: 1rem;
-  margin: 0;
-}
-
-.heroMetrics dt {
-  font-size: var(--text-md);
-  color: var(--muted, #5b6472);
-}
-
-.heroMetrics dd {
-  margin: 0.2rem 0;
-  font-size: var(--text-2xl);
-  font-weight: 600;
-}
-
-.heroMetrics small {
-  color: var(--muted, #5b6472);
-}
-
-.sourceLine,
-.lead,
-.note {
-  color: var(--muted, #5b6472);
-}
-
-.bars {
-  list-style: none;
-  margin: 1rem 0 0;
-  padding: 0;
-  display: grid;
-  gap: 0.55rem;
-}
-
-.bars li {
-  display: grid;
-  grid-template-columns: 5.5rem 1fr auto;
-  gap: 0.75rem;
-  align-items: center;
-}
-
-.bar {
-  display: block;
-  height: 0.65rem;
-  border-radius: 0;
-  background: var(--accent, #0f6a4d);
-  min-width: 0.35rem;
-}
-
-.components,
-.peerList,
-.caveats {
-  margin: 1rem 0 0;
-  padding-left: 1.1rem;
-}
-
-.components li,
-.peerList li {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.35rem 0;
-  border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent);
-}
-
-.peerList li[data-italy="true"] strong {
-  font-weight: 600;
-}
-
-@media (min-width: 900px) {
-  .hero {
-    grid-template-columns: 1.2fr 1fr;
-    align-items: end;
-  }
+@media (max-width: 620px) {
+  .livelli, .crescita { gap: 4px; }
+  .livelli, .crescita i { height: 200px; }
+  .livelli :is(small, em), .crescita :is(small, em) { font-size: var(--text-xs); letter-spacing: -.05em; }
+  .livelli small { white-space: nowrap; letter-spacing: -.08em; }
+  .lunga .crescita > span:nth-child(8n + 5) em { display: none; }
+  .lunga .crescita { gap: 1px; }
+  .paesi i { height: 110px; }
 }

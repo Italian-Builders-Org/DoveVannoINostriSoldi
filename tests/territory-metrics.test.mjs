@@ -98,10 +98,9 @@ test("fiscal per-square-kilometre values keep null instead of becoming zero", as
 
 test("fiscal copy and accessibility labels follow the selected measure", async () => {
   const page = await readFile(new URL("../src/app/territori/fisco/page.tsx", import.meta.url), "utf8");
-  assert.match(page, /La vista è ordinata per saldo \{measureLabel\}/);
-  assert.match(page, /aria-label=\{`Territori ordinati per saldo \$\{measureLabel\}`\}/);
-  assert.match(page, /ordinati per saldo \$\{measureLabel\}/);
-  assert.doesNotMatch(page, /saldo pro capite/);
+  assert.match(page, /aria-label=\{`Territori ordinati per differenza \$\{measureLabel\}`\}/);
+  assert.match(page, /titolo=\{`Entrate e spese \$\{measureLabel\}`\}/);
+  assert.match(page, /\{NOTE\[measure\]\}/);
 });
 
 test("territory national per-square-kilometre KPI declares its regionalized perimeter", async () => {

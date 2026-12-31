@@ -1,5 +1,9 @@
 import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
+import { BarreSoldi, Legenda } from "@/components/barre-soldi";
+import dossier from "@/components/dossier/dossier.module.css";
+import { importo } from "@/components/dossier/formato";
+import { BarreCifre } from "@/components/grafici-cifre";
 import { CohesionHistoryChart } from "@/components/charts/cohesion-history-chart";
 import { compactEuro, exactEuro, integer, longDate, percent } from "@/lib/format";
 import {
@@ -46,11 +50,11 @@ function DimensionTable({
         <thead>
           <tr>
             <th scope="col">{heading}</th>
-            <th scope="col" className="num">Costo pubblico</th>
-            <th scope="col" className="num">Quota totale</th>
-            <th scope="col" className="num">Pagamenti</th>
-            <th scope="col" className="num">Pagato/costo</th>
-            <th scope="col" className="num">Media/progetto</th>
+            <th scope="col" className="num">Costo previsto</th>
+            <th scope="col" className="num">Quota del totale</th>
+            <th scope="col" className="num">Pagato</th>
+            <th scope="col" className="num">Pagato sul costo</th>
+            <th scope="col" className="num">Media per progetto</th>
             <th scope="col" className="num">Progetti</th>
             <th scope="col">Fonte</th>
           </tr>
@@ -91,6 +95,33 @@ function DimensionTable({
   );
 }
 
+function DimensionSection({ title, items, label }: {
+  title: string;
+  items: OpenCoesioneDimensionMetrics[];
+  label: "tema" | "natura";
+}) {
+  return (
+    <section>
+      <h2>{title}</h2>
+      <Legenda resto="Previsto, ancora da pagare" />
+      <BarreSoldi
+        etichetta={`Costo previsto e pagato per ${label}`}
+        voci={items.map((item) => ({
+          id: item.slug,
+          nome: item.label === "Non disponibile" ? "Non indicato dalla fonte" : item.label,
+          finanziato: item.publicCostCents,
+          pagato: item.paymentsCents,
+          nota: `${integer(item.projects)} progetti`,
+        }))}
+      />
+      <details className="data-details">
+        <summary>Tutti i valori per {label}</summary>
+        <DimensionTable items={items} label={label} />
+      </details>
+    </section>
+  );
+}
+
 /** A signed euro delta, so "we reconciled and it matched" is visible as 0 €. */
 function reconciliationLabel(cents: number): string {
   if (cents === 0) return "0 €";
@@ -109,7 +140,6 @@ export default function CohesionPage() {
   const statuses = snapshot.statuses
     .map((item) => deriveOpenCoesioneDimension(item, snapshot.totals.publicCostCents))
     .sort((left, right) => right.projects - left.projects);
-  const maxStatusProjects = Math.max(...statuses.map((status) => status.projects), 0);
 
   const themesByShare = [...themes]
     .map((theme) => ({
@@ -122,7 +152,7 @@ export default function CohesionPage() {
      where the numbers actually move. */
 
   return (
-    <main className="shell page">
+    <main className={`shell page ${dossier.pagina}`}>
       <div className="page-intro">
         <h1>Fondi e progetti finanziati</h1>
         <p>
@@ -134,7 +164,7 @@ export default function CohesionPage() {
 
       <div className="stat-strip stat-overview">
         <div>
-          <span className="stat-label">Impegni registrati</span>
+          <span className="stat-label">Costo previsto</span>
           <span className="stat-value">{compactEuro(euros(snapshot.totals.publicCostCents))}</span>
           <span className="stat-note">
             di cui {compactEuro(euros(snapshot.totals.cohesionPublicCostCents))} da fondi di
@@ -142,7 +172,7 @@ export default function CohesionPage() {
           </span>
         </div>
         <div>
-          <span className="stat-label">Pagamenti registrati</span>
+          <span className="stat-label">Già pagati</span>
           <span className="stat-value">{compactEuro(euros(snapshot.totals.paymentsCents))}</span>
           <span className="stat-note">
             di cui {compactEuro(euros(snapshot.totals.cohesionPaymentsCents))} da fondi di coesione
@@ -160,7 +190,7 @@ export default function CohesionPage() {
             )}
             {percent(ratio)}
           </span>
-          <span className="stat-note">rapporto tra importi</span>
+          <span className="stat-note">non è l’avanzamento dei lavori</span>
         </div>
         <div>
           <span className="stat-label">Progetti seguiti</span>
@@ -192,66 +222,50 @@ export default function CohesionPage() {
           <span>Logistica mercati · MASAF</span>
           <h2>Mercati agroalimentari all&apos;ingrosso</h2>
           <p>
-            Linea Mercati del PNRR M2C1I2.01: graduatoria ufficiale, agevolazioni richieste e concesse,
-            CUP da decreto e avanzamento ReGiS quando documentati.
+            I progetti del PNRR per rinnovare i mercati: graduatoria ufficiale, contributi chiesti e concessi,
+            e a che punto sono.
           </p>
         </div>
         <div className={styles.traceAction}>
           <strong>36 progetti</strong>
-          <span>perimetro graduatoria consolidata</span>
+          <span>nella graduatoria definitiva</span>
           <Link className="btn btn-primary link-arrow" href="/coesione/logistica-mercati">Apri logistica mercati</Link>
           <Link className="btn btn-secondary link-arrow" href="/opere">Opere pubbliche</Link>
         </div>
       </section>
 
       <div className={`${styles.tables} ${styles.dimensionTables}`}>
-        <section className="panel">
-          <h2 className="panel-title">Dove vanno questi soldi · per tema</h2>
-          <DimensionTable items={themes} label="tema" />
-        </section>
-
-        <section className="panel">
-          <h2 className="panel-title">Come vengono spesi · per natura</h2>
-          <DimensionTable items={natures} label="natura" />
-        </section>
+        <DimensionSection title="Dove vanno questi soldi" items={themes} label="tema" />
+        <DimensionSection title="Come vengono spesi" items={natures} label="natura" />
       </div>
 
       <section className="panel">
         <h2 className="panel-title">A che punto sono i progetti</h2>
-        <ul className={styles.statusList}>
-          {statuses.map((status) => (
-            <li key={status.slug}>
-              <span>{status.label}</span>
-              <i aria-hidden="true">
-                <b
-                  style={{
-                    width:
-                      maxStatusProjects > 0
-                        ? `${(status.projects / maxStatusProjects) * 100}%`
-                        : "0%",
-                  }}
-                />
-              </i>
-              <b>
-                {integer(status.projects)} · {compactEuro(euros(status.publicCostCents))} ·{" "}
-                {percent(status.paymentCostRatio * 100)} pagato/costo
-              </b>
-            </li>
-          ))}
-        </ul>
+        <BarreCifre
+          larghe
+          etichetta="Numero di progetti per stato"
+          righe={statuses.map((status) => ({
+            id: status.slug,
+            nome: status.label,
+            valore: status.projects,
+            cifra: integer(status.projects),
+            nota: `${importo(status.publicCostCents)}, pagati al ${percent(status.paymentCostRatio * 100)}`,
+          }))}
+        />
         <p className={styles.note}>
-          Le barre confrontano il numero di progetti; gli importi sono il costo pubblico previsto.
+          Le barre contano i progetti. Accanto, il costo previsto e quanta parte risulta pagata: può superare il 100% quando un
+          progetto è costato più del previsto.
         </p>
       </section>
 
       <div className={`${styles.tables} ${styles.historyTables}`}>
         <section className="panel">
-          <h2 className="panel-title">Serie storica</h2>
+          <h2 className="panel-title">Anno per anno</h2>
           <CohesionHistoryChart data={snapshot.annualSeries} />
         </section>
 
         <section className="panel">
-          <h2 className="panel-title">Quanto è già stato pagato · per tema</h2>
+          <h2 className="panel-title">Quale tema ha pagato di più, in proporzione</h2>
           <ul className={styles.shareList}>
             {themesByShare.map((theme) => (
               <li key={theme.slug}>
@@ -264,7 +278,7 @@ export default function CohesionPage() {
             ))}
           </ul>
           <p className={styles.note}>
-            I rapporti finanziari differiscono fra categorie e richiedono contesto progettuale.
+            Un tema con molti cantieri lunghi paga più tardi: la quota non dice se i lavori vanno bene o male.
           </p>
         </section>
       </div>

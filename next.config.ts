@@ -1,4 +1,9 @@
+import { readFileSync } from "node:fs";
+
 import type { NextConfig } from "next";
+
+// @ts-expect-error TS5097: Node reads this file directly in the tests and needs the extension.
+import { siteDataRuntimeFiles, type RegistryArtifact } from "./src/lib/site-data/files.ts";
 
 const integratedSourceRuntimeFilesWithoutRows = [
   "data/source-ledger/release-proof.json",
@@ -177,6 +182,11 @@ const entityProcurementRuntimeFiles = [
   "src/data/generated/anac-operator-awards-index/meta.json",
 ];
 
+// Every published file the MCP may be asked for, from the same registry CI checks.
+const siteDocumentRuntimeFiles = siteDataRuntimeFiles(
+  (JSON.parse(readFileSync(new URL("./scripts/ci/generated-artifacts.json", import.meta.url), "utf8")) as { artifacts: RegistryArtifact[] }).artifacts,
+);
+
 const istatBesLavoroRuntimeFiles = [
   "src/data/generated/istat-bes-lavoro-2008-2024.data.json",
   "scripts/etl/specs/istat-bes-lavoro-2008-2024.source.json",
@@ -299,6 +309,7 @@ const integrazioniSalarialiRuntimeFiles = [
 const cigFondiSolidarietaRuntimeFiles = [
   "src/data/generated/inps-cig-fondi-solidarieta-2023-2024.data.json",
 ];
+const rnaAiutiStatoRuntimeFiles = ["src/data/generated/rna-aiuti-stato.data.json"];
 const inlVigilanzaRuntimeFiles = [
   "src/data/generated/inl-vigilanza-2025.data.json",
 ];
@@ -390,6 +401,12 @@ const istatRegionsRuntimeFiles = ["src/data/generated/istat-regions-2024.data.js
 const masafLogisticaRuntimeFiles = ["src/data/generated/masaf-logistica-mercati.data.json"];
 const indirePnrrAssignmentsRuntimeFiles = ["src/data/generated/indire-pnrr-assignments.json"];
 const luminarieNataleRuntimeFiles = ["src/content/studies/luminarie-natale-2025.json"];
+const manovra2027RuntimeFiles = ["src/data/generated/manovra-2027-popolazione.json", "src/data/generated/manovra-2027-2029.receipt.json"];
+const manovraMcpRuntimeFiles = ["src/data/generated/manovra-2027-2029.receipt.json", "src/data/generated/manovra-2027-riepilogo.receipt.json"];
+const sanitaRuntimeFiles = ["src/data/generated/sanita.json", "src/data/generated/sanita-servizi.json", "src/data/generated/trento-bolzano.json"];
+const palazzoChigiRuntimeFiles = ["src/data/generated/palazzo-chigi.json", "src/data/generated/palazzo-chigi-capitoli.json"];
+const spesaInformaticaRuntimeFiles = ["src/data/generated/spesa-informatica.json"];
+const leggiDiBilancioRuntimeFiles = ["src/data/generated/leggi-di-bilancio.json"];
 const capodannoPiazzaRuntimeFiles = ["src/data/generated/capodanno-piazza-2025.json"];
 const documentiDeclassificatiRuntimeFiles = ["src/data/generated/documenti-declassificati.json"];
 const adeImmobiliEditorialRuntimeFiles = ["src/data/editorial-snapshots/ade-immobili.json"];
@@ -548,6 +565,14 @@ const nextConfig: NextConfig = {
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
       {
+        source: "/i18n/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      {
+        source: "/mappe/treni/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      {
         source: "/:path*",
         headers: [
           {
@@ -573,6 +598,7 @@ const nextConfig: NextConfig = {
     // contains:true also matches descendants. !(/**) keeps each hub exact;
     // the procurement, structure and cached procurement routes do not read childcare.
     "/api/esplora": explorerRuntimeExcludes,
+    "/api/dati-sito/archivi/*": explorerRuntimeExcludes,
     "/api/pnrr/asili": childcareRuntimeExcludes,
     "/coesione": childcareRuntimeExcludes,
     "/coesione/asili": childcareRuntimeExcludes,
@@ -665,6 +691,17 @@ const nextConfig: NextConfig = {
       "scripts/etl/specs/anac-operator-awards-index.source.json",
       "scripts/etl/specs/anac-cig-2007-2025.source.json",
     ],
+    "/api/dati-sito/documenti/*": [...siteDocumentRuntimeFiles, ...occupationSummaryRuntimeFiles],
+    "/api/dati-sito/archivi/*": [
+      ...entityProcurementRuntimeFiles,
+      ...explorerRuntimeFiles,
+      archiveBuild ? "src/data/generated/anac-operator-history/manifest.json" : "src/data/generated/anac-operator-history/*",
+      "scripts/etl/specs/anac-operator-awards-index.source.json",
+      "scripts/etl/specs/anac-cig-2007-2025.source.json",
+      "public/mappe/comuni/**/*.json.gz",
+      "public/mappe/treni/**/*.json.gz",
+      "public/mappe/mobilita/explorer/cities/*.json.gz",
+    ],
     "/opere": [
       "src/data/generated/mop-comparable-browse.meta.json",
       "src/data/generated/mop-comparable-browse.data.jsonl.gz",
@@ -707,8 +744,9 @@ const nextConfig: NextConfig = {
     "/app/edilizia!(/**)": istatPermessiCostruireRuntimeFiles,
     "/app/entrate!(/**)": [...siopeMunicipalRuntimeFiles, ...siopeReceiptsRuntimeFiles],
     "/app/incarichi/territori!(/**)": consulentiRegionaliRuntimeFiles,
-    "/app/istruzione/universita-ricerca!(/**)": budgetLawRuntimeFiles,
+    "/app/istruzione/universita-ricerca!(/**)": [...budgetLawRuntimeFiles, ...rgsTerritorialRuntimeFiles],
     "/app/manovra!(/**)": budgetLawRuntimeFiles,
+    "/app/manovra/2027{,/**}": manovra2027RuntimeFiles,
     "/app/ministeri!(/**)": rgsMinistriesRuntimeFiles,
     "/app/parlamento!(/**)": parliamentRuntimeFiles,
     "/app/parlamento/indennita!(/**)": [
@@ -725,27 +763,36 @@ const nextConfig: NextConfig = {
     "/app/spese/famiglie!(/**)": assegnoUnicoRuntimeFiles,
     "/app/spese/legge-di-bilancio!(/**)": budgetLawRuntimeFiles,
     "/app/spese/luminarie-natale!(/**)": luminarieNataleRuntimeFiles,
+    "/app/studi/spesa-informatica!(/**)": spesaInformaticaRuntimeFiles,
+    "/app/studi/leggi-di-bilancio!(/**)": leggiDiBilancioRuntimeFiles,
     "/app/spese/capodanno-piazza!(/**)": capodannoPiazzaRuntimeFiles,
     "/app/spese/panoramica!(/**)": [
       ...eurostatCofogRuntimeFiles,
       ...budgetLawRuntimeFiles,
       ...siopeMunicipalSummaryRuntimeFiles,
     ],
-    "/app/spese/sanita!(/**)": [...eurostatCofogRuntimeFiles, ...ssnCceRuntimeFiles],
+    "/app/spese/sanita!(/**)": [...eurostatCofogRuntimeFiles, ...ssnCceRuntimeFiles, ...sanitaRuntimeFiles],
+    "/app/api/sanita/quadro!(/**)": sanitaRuntimeFiles,
+    "/app/api/sanita/ospedali!(/**)": sanitaRuntimeFiles,
+    "/app/palazzo-chigi!(/**)": palazzoChigiRuntimeFiles,
+    "/app/api/palazzo-chigi!(/**)": palazzoChigiRuntimeFiles,
+    "/app/api/palazzo-chigi/capitoli!(/**)": palazzoChigiRuntimeFiles,
     "/app/spese/servizi-generali!(/**)": [...eurostatCofogRuntimeFiles, ...publicDebtRuntimeFiles],
     "/app/spese/sicurezza!(/**)": eurostatCofogRuntimeFiles,
-    "/app/spese/sport!(/**)": [...budgetLawRuntimeFiles, ...rgsMinistriesRuntimeFiles],
+    "/app/spese/sport!(/**)": [...budgetLawRuntimeFiles, ...rgsMinistriesRuntimeFiles, ...palazzoChigiRuntimeFiles],
     "/app/spese/territoriale!(/**)": rgsTerritorialRuntimeFiles,
     "/app/studi/bilancio-stato-2025!(/**)": eurostatCofogRuntimeFiles,
     "/app/territori!(/**)": siopeMunicipalRuntimeFiles,
     "/app/territori/confronto!(/**)": [...municipalityGeographyRuntimeFiles, ...openCivitas2022RuntimeFiles],
     "/app/territori/fisco!(/**)": cptRegionalFiscalRuntimeFiles,
+    "/app/territori/griglia!(/**)": municipalityGeographyRuntimeFiles,
     "/app/territori/irpef!(/**)": mefIrpefRuntimeFiles,
     "/api/lavoro/naspi": naspiRuntimeFiles,
     "/api/famiglia/assegno-unico": assegnoUnicoRuntimeFiles,
     "/api/lavoro/integrazioni-salariali": integrazioniSalarialiRuntimeFiles,
     "/api/lavoro/cig-fondi-solidarieta": cigFondiSolidarietaRuntimeFiles,
     "/api/lavoro/vigilanza-inl": inlVigilanzaRuntimeFiles,
+    "/api/imprese/aiuti-di-stato": rnaAiutiStatoRuntimeFiles,
     "/api/spese/sanita/farmaci": aifaSpesaConsumiRuntimeFiles,
     "/app/governi!(/**)": governmentScorecardPageRuntimeFiles,
     "/app/governi/\\[id\\]!(/**)": governmentScorecardPageRuntimeFiles,
@@ -755,6 +802,7 @@ const nextConfig: NextConfig = {
     "/api/governi/dati/\\[download\\]": governmentScorecardPageRuntimeFiles,
     "/esplora/serie": [...governmentScorecardPageRuntimeFiles, ...eurostatCofogRuntimeFiles],
     "/app/fonti!(/**)": [
+      ...rnaAiutiStatoRuntimeFiles,
       ...eurostatAropeRuntimeFiles,
       ...istatPovertaRegioniRuntimeFiles,
       ...istatPovertaSogliaAssolutaRuntimeFiles,
@@ -855,7 +903,9 @@ const nextConfig: NextConfig = {
     "/app/politici!(/**)": politiciRuntimeFiles,
     "/app/politici/foto/\\[id\\]!(/**)": politiciRuntimeFiles,
     "/politici/europa": ["src/data/generated/politici-eurodeputati-it.json"],
-    "/imprese": [...companyAtlasRuntimeFiles, ...istatTurnoverRuntimeFiles],
+    // Exact match: the aid page and its API must not inherit the 6 MB company atlas.
+    "/app/imprese!(/**)": [...companyAtlasRuntimeFiles, ...istatTurnoverRuntimeFiles],
+    "/app/imprese/aiuti-di-stato!(/**)": rnaAiutiStatoRuntimeFiles,
     "/app/istruzione!(/**)": educationAtlasRuntimeFiles,
 
     // Hub reads summary/search via static imports; do not use a parent include here
@@ -969,6 +1019,7 @@ const nextConfig: NextConfig = {
       ...adeImmobiliEditorialRuntimeFiles,
     ],
     "/poverta": [
+      ...istatPovertaRegioniRuntimeFiles,
       ...istatPovertaSogliaAssolutaRuntimeFiles,
       ...istatPovertaSogliaRelativaRuntimeFiles,
       ...eurostatAropeRuntimeFiles,
@@ -996,6 +1047,7 @@ const nextConfig: NextConfig = {
       ...assegnoUnicoRuntimeFiles,
       ...integrazioniSalarialiRuntimeFiles,
       ...cigFondiSolidarietaRuntimeFiles,
+      ...rnaAiutiStatoRuntimeFiles,
       ...inlVigilanzaRuntimeFiles,
       ...aifaSpesaConsumiRuntimeFiles,
       ...pensionsRuntimeFiles,
@@ -1017,6 +1069,7 @@ const nextConfig: NextConfig = {
       ...mcpMigratedSnapshotRuntimeFiles,
     ],
     "/api/assistant/chat": [
+      ...manovraMcpRuntimeFiles,
       ...istatBesLavoroRuntimeFiles,
       ...euVatGapItalyRuntimeFiles,
       ...istatBesRelazioniRuntimeFiles,
@@ -1035,6 +1088,7 @@ const nextConfig: NextConfig = {
       ...assegnoUnicoRuntimeFiles,
       ...integrazioniSalarialiRuntimeFiles,
       ...cigFondiSolidarietaRuntimeFiles,
+      ...rnaAiutiStatoRuntimeFiles,
       ...inlVigilanzaRuntimeFiles,
       ...aifaSpesaConsumiRuntimeFiles,
       ...pensionsRuntimeFiles,
@@ -1056,6 +1110,7 @@ const nextConfig: NextConfig = {
       ...mcpMigratedSnapshotRuntimeFiles,
     ],
     "/api/mcp": [
+      ...manovraMcpRuntimeFiles,
       ...integratedSourceRuntimeFilesWithoutRows,
       ...operatorCatalogRuntimeFiles,
       ...istatBesLavoroRuntimeFiles,
@@ -1076,6 +1131,7 @@ const nextConfig: NextConfig = {
       ...assegnoUnicoRuntimeFiles,
       ...integrazioniSalarialiRuntimeFiles,
       ...cigFondiSolidarietaRuntimeFiles,
+      ...rnaAiutiStatoRuntimeFiles,
       ...inlVigilanzaRuntimeFiles,
       ...aifaSpesaConsumiRuntimeFiles,
       ...pensionsRuntimeFiles,

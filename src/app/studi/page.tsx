@@ -273,6 +273,16 @@ export default function StudiesPage() {
           cta: "Leggi lo studio",
         },
         {
+          id: "spesa-informatica",
+          kind: "Studio",
+          topic: "Informatica pubblica",
+          title: "Quanto spende la PA in informatica e quanto subappalta",
+          href: "/studi/spesa-informatica",
+          summary:
+            "Pagamenti 2019-2026 di Regioni, sanità, Comuni e università per software, licenze e computer. Come comprano, quali imprese vincono di più, gli importi impossibili nei dati ANAC e la quota di contratti con un subappalto.",
+          cta: "Leggi lo studio",
+        },
+        {
           id: "societa-partecipate",
           kind: "Studio",
           topic: "Società pubbliche",
@@ -297,7 +307,7 @@ export default function StudiesPage() {
           title: "Exit tax: quanto vale tassare chi porta la residenza all'estero",
           href: "/studi/exit-tax",
           summary:
-            "Cosa prevede la manovra 2027, chi riguarda, la stima del Governo rifatta passo per passo, scenari dichiarati come ipotesi e il confronto con Francia, Germania, Spagna, Stati Uniti e Norvegia.",
+            "L'imposta proposta dal Governo a ottobre e quella, più ristretta, della legge di bilancio 2027: la stima del Governo rifatta passo per passo, scenari dichiarati come ipotesi e il confronto con Francia, Germania, Spagna, Stati Uniti e Norvegia.",
           cta: "Leggi lo studio",
         },
         {
@@ -357,6 +367,16 @@ export default function StudiesPage() {
       title: "Leggi e istituzioni",
       lead: "Quanto costano e come funzionano leggi, Parlamento e giustizia.",
       entries: [
+        {
+          id: "leggi-di-bilancio",
+          kind: "Studio",
+          topic: "Legge di bilancio",
+          title: "Dieci leggi di bilancio: quanto ognuna riscrive le precedenti",
+          href: "/studi/leggi-di-bilancio",
+          summary:
+            "Le leggi di bilancio dal 2017 al 2026 lette comma per comma: chi richiama chi, quali commi modificano, prorogano o rifinanziano le vecchie manovre e quali misure tornano ogni anno.",
+          cta: "Leggi lo studio",
+        },
         {
           id: "leggi-alla-prova",
           kind: "Studio",

@@ -2,7 +2,7 @@
 
 Questo documento descrive il rilascio pubblico completo del corpus integrato.
 La prova canonica è `data/source-ledger/release-proof.json`: collega ricevuta
-degli elementi, catalogo delle identità di fonte e 135 ricevute dataset.
+degli elementi, catalogo delle identità di fonte e 150 ricevute dataset.
 
 ## Contratto chiuso
 
@@ -11,13 +11,13 @@ degli elementi, catalogo delle identità di fonte e 135 ricevute dataset.
 | Elementi inventariati | 51.303 | 46.438 file regolari + 4.860 hard link + 5 link simbolici |
 | Identità di fonte | 34.071 | 32.578 pubblicate + 1.493 in quarantena |
 | Occorrenze di fonte | 262.618 | tutte associate a una delle 34.071 identità |
-| Dataset correnti | 135 | 113 interrogabili + 19 `catalog-only` + 3 `derived-only` |
-| Righe sorgente | 21.030.226 | 8.047.880 pubbliche + 12.979.505 `catalog-only` + 2.841 `derived-only` |
-| Byte delle sorgenti selezionate | 4.005.441.533 | somma dei byte impegnati nelle 135 ricevute |
+| Dataset correnti | 150 | 128 interrogabili + 19 `catalog-only` + 3 `derived-only` |
+| Righe sorgente | 21.084.211 | 8.101.865 pubbliche + 12.979.505 `catalog-only` + 2.841 `derived-only` |
+| Byte delle sorgenti selezionate | 4.023.303.999 | somma dei byte impegnati nelle 150 ricevute |
 
 La quarantena del catalogo non elimina l'identità: conserva ID opaco,
 classificazione, occorrenze e motivo, ma non il valore privato o non sicuro.
-Le 8.047.880 righe della proiezione pubblica restano invece interrogabili anche
+Le 8.101.865 righe della proiezione pubblica restano invece interrogabili anche
 quando la risorsa dichiara `licenseStatus: not-declared`; questo stato è un
 caveat di riuso, non un filtro di pubblicazione. Quattro insiemi Consip, che
 totalizzano 1.032.426 unità sorgente, hanno licenza verificata CC BY 4.0;
@@ -110,12 +110,12 @@ fornisce comunque un percorso di provenienza verificabile.
 
 | ID | Titolo | Dominio | Righe/unità | Pubbliche | Fonti | Stato | Evidenza | Licenza |
 | --- | --- | --- | ---: | ---: | ---: | --- | --- | --- |
-| `affidamenti-diretti` | Affidamenti diretti | procurement | 6.506 | 6.506 | 6.501 | rows | documented-fact | not-declared |
-| `affitti-immobili` | Affitti e immobili | operations | 1.172 | 1.172 | 1.169 | rows | documented-fact | not-declared |
 | `ade-cinque-per-mille-territori-2024` | 5 per mille AF 2024 · territorio degli enti | public-revenue | 22 | 22 | 22 | rows | documented-fact | verified-open-cad-art52-cc-by-4.0 |
 | `ade-immobili-prelievo-2015-2024` | AdE · prelievo fiscale sugli immobili 2015-2024 | public-revenue | 180 | 180 | 180 | rows | documented-fact | verified-open-cc-by-3.0-it |
-| `ade-immobili-utilizzo-provincia-2023` | AdE · utilizzo immobiliare per provincia 2023 | territory | 16.632 | 16.632 | 16.632 | rows | documented-fact | verified-open-cc-by-3.0-it |
 | `ade-immobili-tabelle-2026` | AdE · tabelle «Immobili in Italia 2026» (API) | territory | 3.033 | 3.033 | 3.033 | rows | documented-fact | verified-open-cc-by-3.0-it |
+| `ade-immobili-utilizzo-provincia-2023` | AdE · utilizzo immobiliare per provincia 2023 | territory | 16.632 | 16.632 | 16.632 | rows | documented-fact | verified-open-cc-by-3.0-it |
+| `affidamenti-diretti` | Affidamenti diretti | procurement | 6.506 | 6.506 | 6.501 | rows | documented-fact | not-declared |
+| `affitti-immobili` | Affitti e immobili | operations | 1.172 | 1.172 | 1.169 | rows | documented-fact | not-declared |
 | `arera-entrate-2024-2025` | ARERA · entrate e contributi 2024-2025 | public-revenue | 54 | 54 | 54 | rows | documented-fact | verified-open-cc-by-sa-4.0 |
 | `arera-spese-2024-2025` | ARERA · spese per titolo 2024-2025 | operations | 6 | 6 | 6 | rows | documented-fact | verified-open-cc-by-sa-4.0 |
 | `auto-welfare` | Auto e welfare | operations | 153 | 153 | 128 | rows | documented-fact | not-declared |
@@ -167,9 +167,9 @@ fornisce comunque un percorso di provenienza verificabile.
 | `istat-misura-comune-dipendenza-anziani` | A misura di Comune · Indice di dipendenza anziani | demography | 7.896 | 7.896 | 0 | rows | documented-fact | not-declared |
 | `istat-misura-comune-dipendenza-strutturale` | A misura di Comune · Indice di dipendenza strutturale | demography | 7.896 | 7.896 | 0 | rows | documented-fact | not-declared |
 | `istat-misura-comune-vecchiaia` | A misura di Comune · Indice di vecchiaia | demography | 7.896 | 7.896 | 0 | rows | documented-fact | not-declared |
+| `mef-patrimonio-adempimento-2023` | MEF · adempimento 2023 del censimento immobili · Comuni ed enti ERP | entities | 7.977 | 7.977 | 7.977 | rows | documented-fact | verified-open-cc-by-4.0 |
 | `mef-patrimonio-beni-2023` | MEF · patrimonio immobiliare dei Comuni e degli enti ERP · beni per stato d'uso 2023 | entities | 140.712 | 140.712 | 140.712 | rows | documented-fact | verified-open-cc-by-4.0 |
 | `mef-patrimonio-contratti-2023` | MEF · beni di Comuni ed enti ERP dati a terzi · contratti e canoni dichiarati 2023 | entities | 21.034 | 21.034 | 21.034 | rows | documented-fact | verified-open-cc-by-4.0 |
-| `mef-patrimonio-adempimento-2023` | MEF · adempimento 2023 del censimento immobili · Comuni ed enti ERP | entities | 7.977 | 7.977 | 7.977 | rows | documented-fact | verified-open-cc-by-4.0 |
 | `mef-patrimonio-fabbricati-fermi-2023` | MEF · fabbricati fermi per Comune del censimento immobili 2023 · Comuni ed enti ERP | entities | 25.235 | 25.235 | 25.235 | rows | documented-fact | verified-open-cc-by-4.0 |
 | `mim-scuole-statali-comuni` | Scuole statali · sedi per Comune | education | 6.648 | 6.648 | 0 | rows | documented-fact | verified-open-iodl-2.0 |
 | `missioni` | Capitoli per missioni e trasferte | operations | 618 | 618 | 618 | rows | documented-fact | not-declared |
@@ -189,6 +189,7 @@ fornisce comunque un percorso di provenienza verificabile.
 | `partecipate-statali-perimetro` | Partecipate statali: perimetro arricchito | participations | 28 | 0 | 28 | derived-only | documented-fact | not-declared |
 | `parti-atti` | Soggetti negli atti | evidence | 159.493 | 159.493 | 159.493 | rows | documented-fact | not-declared |
 | `personale` | Personale degli enti | personnel | 247 | 247 | 245 | rows | documented-fact | not-declared |
+| `pnrr-progetti` | PNRR · catalogo nazionale dei progetti · 13 giugno 2026 | cohesion | 291.398 | 291.398 | 291.398 | rows | documented-fact | verified-open-cc-by-4.0 |
 | `problemi-trasparenza` | Documenti e sezioni non reperiti | transparency | 291 | 291 | 287 | rows | missing-data | not-declared |
 | `procurement-affidamenti-c1-extra` | Affidamenti diretti C1 supplementari | procurement | 185 | 185 | 185 | rows | documented-fact | not-declared |
 | `procurement-atti-mimit` | Atti di acquisto MIMIT | procurement | 5.789 | 5.789 | 5.789 | rows | documented-fact | not-declared |
@@ -197,28 +198,6 @@ fornisce comunque un percorso di provenienza verificabile.
 | `procurement-indici-mimit` | Indice laterale bandi MIMIT | procurement | 2.794 | 0 | 2.794 | catalog-only | documented-fact | not-declared |
 | `procurement-mimit-dork` | Atti MIMIT supplementari | procurement | 27 | 27 | 27 | rows | documented-fact | not-declared |
 | `procurement-partecipate` | Affidamenti delle partecipate | procurement | 11.115 | 11.115 | 11.115 | rows | documented-fact | not-declared |
-| `rgs-spesa-statale-regionalizzata-2014` | RGS · spesa statale regionalizzata 2014 | state-accounts | 20.168 | 20.168 | 20.168 | rows | documented-fact | not-declared |
-| `rgs-spesa-statale-regionalizzata-2015` | RGS · spesa statale regionalizzata 2015 | state-accounts | 20.356 | 20.356 | 20.356 | rows | documented-fact | not-declared |
-| `rgs-spesa-statale-regionalizzata-2016` | RGS · spesa statale regionalizzata 2016 | state-accounts | 20.428 | 20.428 | 20.428 | rows | documented-fact | not-declared |
-| `rgs-spesa-statale-regionalizzata-2017` | RGS · spesa statale regionalizzata 2017 | state-accounts | 18.816 | 18.816 | 18.816 | rows | documented-fact | not-declared |
-| `rgs-spesa-statale-regionalizzata-2018` | RGS · spesa statale regionalizzata 2018 | state-accounts | 18.328 | 18.328 | 18.328 | rows | documented-fact | not-declared |
-| `rgs-spesa-statale-regionalizzata-2019` | RGS · spesa statale regionalizzata 2019 | state-accounts | 18.708 | 18.708 | 18.708 | rows | documented-fact | not-declared |
-| `rimborsi-spese` | Rimborsi spese | operations | 21 | 21 | 21 | rows | documented-fact | not-declared |
-| `rimborsi-spese-buchi` | Rimborsi spese: copertura mancante | transparency | 14 | 14 | 11 | rows | missing-data | not-declared |
-| `rinnovi-proroghe` | Rinnovi e proroghe | procurement | 440 | 440 | 440 | rows | needs-explanation | not-declared |
-| `salute-classificazione-cnd` | Dispositivi medici · classificazione CND · 2026-09-01 | health | 11.115 | 11.115 | 0 | rows | documented-fact | verified-open-iodl-2.0 |
-| `salute-dispositivi-bdrdm` | Dispositivi medici · anagrafica BD/RDM · 2026-09-14 | health | 2.416.708 | 2.416.708 | 0 | rows | documented-fact | verified-open-iodl-2.0 |
-| `salute-spesa-dispositivi-2018` | Dispositivi medici · spesa rilevata per azienda sanitaria · 2018 | health | 718.808 | 718.808 | 0 | rows | documented-fact | verified-open-iodl-2.0 |
-| `salute-spesa-dispositivi-2019` | Dispositivi medici · spesa rilevata per azienda sanitaria · 2019 | health | 768.233 | 768.233 | 0 | rows | documented-fact | verified-open-iodl-2.0 |
-| `salute-spesa-dispositivi-2020` | Dispositivi medici · spesa rilevata per azienda sanitaria · 2020 | health | 787.845 | 787.845 | 0 | rows | documented-fact | verified-open-iodl-2.0 |
-| `salute-spesa-dispositivi-2021` | Dispositivi medici · spesa rilevata per azienda sanitaria · 2021 | health | 846.878 | 846.878 | 0 | rows | documented-fact | verified-open-iodl-2.0 |
-| `segnalazioni` | Segnali da verificare | evidence | 168 | 168 | 168 | rows | needs-explanation | not-declared |
-| `segnalazioni-card` | Righe preparatorie per schede | evidence | 2.812 | 0 | 2.812 | derived-only | needs-explanation | not-declared |
-| `segnalazioni-parti` | Soggetti collegati alle segnalazioni | evidence | 164 | 164 | 0 | rows | needs-explanation | not-declared |
-| `staff-funzioni` | Staff per funzione | personnel | 69 | 69 | 69 | rows | documented-fact | not-declared |
-| `trasparenza-parchi-l38` | Trasparenza dei parchi nazionali | transparency | 300 | 300 | 258 | source-index | documented-fact | not-declared |
-| `url-morti` | URL non raggiungibili | transparency | 98 | 98 | 98 | rows | missing-data | not-declared |
-| `pnrr-progetti` | PNRR · catalogo nazionale dei progetti · 13 giugno 2026 | cohesion | 291.398 | 291.398 | 291.398 | rows | documented-fact | verified-open-cc-by-4.0 |
 | `rgs-conto-annuale-costo-2020` | Conto Annuale · costo del lavoro PA · 2020 | personnel | 244.566 | 244.566 | 244.566 | rows | documented-fact | verified-open-cc-by-4.0 |
 | `rgs-conto-annuale-occupazione-ente-2010-2024` | Conto Annuale · occupazione per istituzione · 2010-2024 | personnel | 153.121 | 153.121 | 153.121 | rows | documented-fact | verified-open-cc-by-3.0 |
 | `rgs-conto-annuale-occupazione-tipologia-2010-2024` | Conto Annuale · occupazione per tipo di istituzione · 2010-2024 | personnel | 575 | 575 | 575 | rows | documented-fact | verified-open-cc-by-3.0 |
@@ -229,27 +208,58 @@ fornisce comunque un percorso di provenienza verificabile.
 | `rgs-spesa-statale-regionalizzata-2011` | RGS · spesa statale regionalizzata 2011 | state-accounts | 20.712 | 20.712 | 20.712 | rows | documented-fact | not-declared |
 | `rgs-spesa-statale-regionalizzata-2012` | RGS · spesa statale regionalizzata 2012 | state-accounts | 20.248 | 20.248 | 20.248 | rows | documented-fact | not-declared |
 | `rgs-spesa-statale-regionalizzata-2013` | RGS · spesa statale regionalizzata 2013 | state-accounts | 20.392 | 20.392 | 20.392 | rows | documented-fact | not-declared |
+| `rgs-spesa-statale-regionalizzata-2014` | RGS · spesa statale regionalizzata 2014 | state-accounts | 20.168 | 20.168 | 20.168 | rows | documented-fact | not-declared |
+| `rgs-spesa-statale-regionalizzata-2015` | RGS · spesa statale regionalizzata 2015 | state-accounts | 20.356 | 20.356 | 20.356 | rows | documented-fact | not-declared |
+| `rgs-spesa-statale-regionalizzata-2016` | RGS · spesa statale regionalizzata 2016 | state-accounts | 20.428 | 20.428 | 20.428 | rows | documented-fact | not-declared |
+| `rgs-spesa-statale-regionalizzata-2017` | RGS · spesa statale regionalizzata 2017 | state-accounts | 18.816 | 18.816 | 18.816 | rows | documented-fact | not-declared |
+| `rgs-spesa-statale-regionalizzata-2018` | RGS · spesa statale regionalizzata 2018 | state-accounts | 18.328 | 18.328 | 18.328 | rows | documented-fact | not-declared |
+| `rgs-spesa-statale-regionalizzata-2019` | RGS · spesa statale regionalizzata 2019 | state-accounts | 18.708 | 18.708 | 18.708 | rows | documented-fact | not-declared |
 | `rgs-spesa-statale-regionalizzata-2020` | RGS · spesa statale regionalizzata 2020 | state-accounts | 19.356 | 19.356 | 19.356 | rows | documented-fact | not-declared |
 | `rgs-spesa-statale-regionalizzata-2021` | RGS · spesa statale regionalizzata 2021 | state-accounts | 19.872 | 19.872 | 19.872 | rows | documented-fact | not-declared |
 | `rgs-spesa-statale-regionalizzata-2022` | RGS · spesa statale regionalizzata 2022 | state-accounts | 20.260 | 20.260 | 20.260 | rows | documented-fact | not-declared |
 | `rgs-spesa-statale-regionalizzata-consolidata` | RGS · spesa statale regionalizzata consolidata 2008-2023 | state-accounts | 1.664 | 1.664 | 1.664 | rows | documented-fact | not-declared |
 | `rgs-spesa-statale-regionalizzata-enti` | RGS · spesa regionalizzata degli enti 2008-2023 | state-accounts | 1.664 | 1.664 | 1.664 | rows | documented-fact | not-declared |
 | `rgs-spesa-statale-regionalizzata-fondi` | RGS · spesa regionalizzata attraverso i fondi 2008-2023 | state-accounts | 1.664 | 1.664 | 1.664 | rows | documented-fact | not-declared |
-| `ted-avvisi-italia-2026-08` | Avvisi TED · committenti in Italia · agosto 2026 | procurement | 2.825 | 2.825 | 2.825 | rows | documented-fact | verified-open-eu-reuse |
-| `ted-bandi-aperti-italia-2026-10` | Bandi TED aperti · committenti in Italia · ottobre 2026 | procurement | 1.707 | 1.707 | 1.707 | rows | documented-fact | verified-open-eu-reuse |
-| `vincitori` | Aggregati fornitori e settori | procurement | 682 | 682 | 0 | rows | documented-fact | not-declared |
-| `vincitori-cig` | Vincitori collegati ai CIG | procurement | 120 | 120 | 119 | rows | documented-fact | not-declared |
+| `rimborsi-spese` | Rimborsi spese | operations | 21 | 21 | 21 | rows | documented-fact | not-declared |
+| `rimborsi-spese-buchi` | Rimborsi spese: copertura mancante | transparency | 14 | 14 | 11 | rows | missing-data | not-declared |
+| `rinnovi-proroghe` | Rinnovi e proroghe | procurement | 440 | 440 | 440 | rows | needs-explanation | not-declared |
+| `salute-classificazione-cnd` | Dispositivi medici · classificazione CND · 2026-09-01 | health | 11.115 | 11.115 | 0 | rows | documented-fact | verified-open-iodl-2.0 |
+| `salute-dispositivi-bdrdm` | Dispositivi medici · anagrafica BD/RDM · 2026-09-14 | health | 2.416.708 | 2.416.708 | 0 | rows | documented-fact | verified-open-iodl-2.0 |
 | `salute-posti-letto-2023` | Posti letto per Regione e disciplina · 2023 | health | 1.019 | 1.019 | 0 | rows | documented-fact | verified-open-iodl-2.0 |
+| `salute-spesa-dispositivi-2018` | Dispositivi medici · spesa rilevata per azienda sanitaria · 2018 | health | 718.808 | 718.808 | 0 | rows | documented-fact | verified-open-iodl-2.0 |
+| `salute-spesa-dispositivi-2019` | Dispositivi medici · spesa rilevata per azienda sanitaria · 2019 | health | 768.233 | 768.233 | 0 | rows | documented-fact | verified-open-iodl-2.0 |
+| `salute-spesa-dispositivi-2020` | Dispositivi medici · spesa rilevata per azienda sanitaria · 2020 | health | 787.845 | 787.845 | 0 | rows | documented-fact | verified-open-iodl-2.0 |
+| `salute-spesa-dispositivi-2021` | Dispositivi medici · spesa rilevata per azienda sanitaria · 2021 | health | 846.878 | 846.878 | 0 | rows | documented-fact | verified-open-iodl-2.0 |
+| `segnalazioni` | Segnali da verificare | evidence | 168 | 168 | 168 | rows | needs-explanation | not-declared |
+| `segnalazioni-card` | Righe preparatorie per schede | evidence | 2.812 | 0 | 2.812 | derived-only | needs-explanation | not-declared |
+| `segnalazioni-parti` | Soggetti collegati alle segnalazioni | evidence | 164 | 164 | 0 | rows | needs-explanation | not-declared |
 | `siope-inventario-enti` | SIOPE: inventario enti | public-spending | 201 | 201 | 0 | rows | documented-fact | not-declared |
 | `siope-uscite-asl` | SIOPE: pagamenti delle ASL | public-spending | 334.479 | 334.479 | 0 | rows | documented-fact | not-declared |
 | `siope-uscite-citta-metropolitane` | SIOPE: pagamenti delle Città metropolitane | public-spending | 56.188 | 56.188 | 0 | rows | documented-fact | not-declared |
 | `siope-uscite-province` | SIOPE: pagamenti delle Province | public-spending | 270.194 | 270.194 | 0 | rows | documented-fact | not-declared |
 | `siope-uscite-regioni` | SIOPE: pagamenti delle Regioni | public-spending | 150.088 | 150.088 | 0 | rows | documented-fact | not-declared |
-
-Il bulk OpenCUP contiene 11.942.784 record CSV reali. Il conteggio grezzo di
-11.991.275 linee fisiche di dati è più alto di 48.491 perché alcuni campi
-quotati contengono newline: quelle linee aggiuntive appartengono a record già
-contati e non rappresentano altri progetti.
+| `sisma-2016-cup-cig` | Sisma 2016 · collegamenti CUP–CIG | procurement | 14.204 | 14.204 | 14.204 | rows | documented-fact | not-declared |
+| `sisma-2016-enti-attuatori` | Sisma 2016 · anagrafica enti attuatori (IPA) | public-spending | 357 | 357 | 357 | rows | documented-fact | not-declared |
+| `sisma-2016-gare` | Sisma 2016 · gare e aggiudicazioni BDAP-MOP / ANAC (2016-2026) | procurement | 8.163 | 8.163 | 8.163 | rows | documented-fact | not-declared |
+| `sisma-2016-opencup` | Sisma 2016 · schede OpenCUP collegate | public-spending | 3.458 | 3.458 | 3.458 | rows | documented-fact | not-declared |
+| `sisma-2016-ordinanze` | Sisma 2016 · ordinanze e atti commissariali (catalogo) | public-spending | 416 | 416 | 416 | rows | documented-fact | not-declared |
+| `sisma-2016-pagamenti-cup` | Sisma 2016 · pagamenti SAL BDAP-MOP per CUP (2017-2026) | public-spending | 2.371 | 2.371 | 2.371 | rows | documented-fact | not-declared |
+| `sisma-2016-pnrr-cratere` | Sisma 2016 · progetti PNRR/ReGiS localizzati nei comuni del cratere | public-spending | 16.994 | 16.994 | 16.994 | rows | documented-fact | verified-open-cc-by-4.0 |
+| `sisma-2016-privata-comune` | Sisma 2016 · ricostruzione privata per comune (31/05/2026) | public-spending | 429 | 429 | 429 | rows | documented-fact | not-declared |
+| `sisma-2016-privata-regione` | Sisma 2016 · ricostruzione privata per regione (31/05/2026) | public-spending | 4 | 4 | 4 | rows | documented-fact | not-declared |
+| `sisma-2016-pubblica-comune` | Sisma 2016 · ricostruzione pubblica per comune (30/04/2026) | public-spending | 350 | 350 | 350 | rows | documented-fact | not-declared |
+| `sisma-2016-pubblica-fase` | Sisma 2016 · opere pubbliche per fase FA (30/04/2026) | public-spending | 13 | 13 | 13 | rows | documented-fact | not-declared |
+| `sisma-2016-pubblica-opere` | Sisma 2016 · elenco opere pubbliche (30/04/2026) | public-spending | 3.667 | 3.667 | 3.667 | rows | documented-fact | not-declared |
+| `sisma-2016-pubblica-regione` | Sisma 2016 · ricostruzione pubblica per regione (30/04/2026) | public-spending | 4 | 4 | 4 | rows | documented-fact | not-declared |
+| `sisma-2016-quadro-fondi` | Sisma 2016 · quadro sintesi per canale di finanziamento | public-spending | 13 | 13 | 13 | rows | documented-fact | not-declared |
+| `sisma-2016-riscontro-actionaid` | Sisma 2016 · riscontro ActionAid/OpenCoesione su opere pubbliche (30/04/2025) | public-spending | 3.542 | 3.542 | 3.542 | rows | documented-fact | not-declared |
+| `staff-funzioni` | Staff per funzione | personnel | 69 | 69 | 69 | rows | documented-fact | not-declared |
+| `ted-avvisi-italia-2026-08` | Avvisi TED · committenti in Italia · agosto 2026 | procurement | 2.825 | 2.825 | 2.825 | rows | documented-fact | verified-open-eu-reuse |
+| `ted-bandi-aperti-italia-2026-10` | Bandi TED aperti · committenti in Italia · ottobre 2026 | procurement | 1.707 | 1.707 | 1.707 | rows | documented-fact | verified-open-eu-reuse |
+| `trasparenza-parchi-l38` | Trasparenza dei parchi nazionali | transparency | 300 | 300 | 258 | source-index | documented-fact | not-declared |
+| `url-morti` | URL non raggiungibili | transparency | 98 | 98 | 98 | rows | missing-data | not-declared |
+| `vincitori` | Aggregati fornitori e settori | procurement | 682 | 682 | 0 | rows | documented-fact | not-declared |
+| `vincitori-cig` | Vincitori collegati ai CIG | procurement | 120 | 120 | 119 | rows | documented-fact | not-declared |
 
 ## Redazioni e fedeltà
 
@@ -276,7 +286,7 @@ prima del calcolo dell'hash pubblico della riga.
 - `/appalti/dettaglio`, `/incarichi/dettaglio`, `/spese/operative` e
   `/trasparenza`: pagine-hub di espansione con tutti i percorsi del dominio e
   registro tecnico espandibile;
-- 21 pagine tematiche sotto `/appalti`, `/incarichi`, `/spese`, `/controlli`,
+- 22 pagine tematiche sotto `/appalti`, `/incarichi`, `/spese`, `/controlli`,
   `/confronti` e `/trasparenza`: risultati, confini probatori, prime righe e
   collegamento al dataset completo;
 - anteprime di superficie, fra cui quella di `/partecipazioni`, che mantiene

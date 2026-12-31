@@ -41,9 +41,9 @@ const REGIONE_LABEL: Record<string, string> = {
 
 const MACRO_LABEL: Record<string, string> = {
   non_avviati: "Non avviati (FA_0)",
-  pre_lavori: "Fasi amministrative e progettazione (FA_1–FA_6)",
+  pre_lavori: "Fasi amministrative e progettazione (FA_1-FA_6)",
   in_corso: "Lavori in corso (FA_7)",
-  conclusi: "Conclusi o in collaudo (FA_8–FA_9)",
+  conclusi: "Conclusi o in collaudo (FA_8-FA_9)",
   rinunce: "Rinunce / revoche (FA_10)",
 };
 
@@ -54,7 +54,7 @@ const DATASET_LINKS: { id: string; label: string }[] = [
   { id: "sisma-2016-gare", label: "Gare e aggiudicazioni (CIG)" },
   { id: "sisma-2016-pagamenti-cup", label: "Pagamenti SAL per CUP" },
   { id: "sisma-2016-opencup", label: "Schede OpenCUP" },
-  { id: "sisma-2016-cup-cig", label: "Collegamenti CUP–CIG" },
+  { id: "sisma-2016-cup-cig", label: "Collegamenti CUP-CIG" },
   { id: "sisma-2016-ordinanze", label: "Ordinanze commissariali" },
 ];
 
@@ -89,10 +89,10 @@ export default function Sisma2016StudioPage() {
         <table className={styles.table}>
           <thead>
             <tr>
-              <th>Canale</th>
-              <th>Stato</th>
-              <th>Importo</th>
-              <th>Aggiornamento</th>
+              <th scope="col">Canale</th>
+              <th scope="col">Stato</th>
+              <th scope="col">Importo</th>
+              <th scope="col">Aggiornamento</th>
             </tr>
           </thead>
           <tbody>
@@ -114,10 +114,10 @@ export default function Sisma2016StudioPage() {
         <table className={styles.table}>
           <thead>
             <tr>
-              <th>Regione</th>
-              <th>RCR approvate</th>
-              <th>Concesso</th>
-              <th>Liquidato CDP</th>
+              <th scope="col">Regione</th>
+              <th scope="col">RCR approvate</th>
+              <th scope="col">Concesso</th>
+              <th scope="col">Liquidato CDP</th>
             </tr>
           </thead>
           <tbody>

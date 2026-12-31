@@ -957,6 +957,46 @@ export const EDITORIAL_TOPICS: readonly EditorialTopic[] = [
       },
     ],
   },
+  {
+    section: "spese",
+    slug: "sisma-2016-cratere",
+    title: "Sisma 2016 nel cratere centrale",
+    description:
+      "Ricostruzione privata e pubblica, gare, pagamenti, schede CUP e slice PNRR sui comuni del perimetro commissariale: stati finanziari separati e fonti verificate.",
+    introduction:
+      "I terremoti del 2016-2017 hanno lasciato dati su richieste, concessi, opere pubbliche per fase, gare ANAC e pagamenti BDAP. Qui compaiono i quindici dataset integrati, collegati allo studio con quadro e limiti.",
+    status: "Fatto documentato",
+    primaryMetric: "53.985",
+    primaryLabel: "righe pubblicate sul sisma 2016",
+    hubSummary: "Privata, pubblica, gare, pagamenti e collegamenti CUP nel cratere.",
+    readingNotes: [
+      "Stanziato, programmato, concesso, aggiudicato e liquidato misurano fasi diverse: non sommarli in un unico totale.",
+      "Le gare vanno deduplicate per CIG prima di sommare importi aggiudicati.",
+      "Il dataset PNRR cratere è una localizzazione su comuni commissariali, non pagamenti ReGiS né liquidazioni sisma.",
+    ],
+    datasets: [
+      { id: "sisma-2016-quadro-fondi", label: "Quadro fondi per canale" },
+      { id: "sisma-2016-privata-regione", label: "Privata per regione" },
+      { id: "sisma-2016-privata-comune", label: "Privata per comune" },
+      { id: "sisma-2016-pubblica-regione", label: "Pubblica per regione" },
+      { id: "sisma-2016-pubblica-fase", label: "Opere pubbliche per fase" },
+      { id: "sisma-2016-pubblica-comune", label: "Pubblica per comune" },
+      { id: "sisma-2016-pubblica-opere", label: "Elenco opere pubbliche" },
+      { id: "sisma-2016-gare", label: "Gare e aggiudicazioni" },
+      { id: "sisma-2016-pagamenti-cup", label: "Pagamenti SAL per CUP" },
+      { id: "sisma-2016-opencup", label: "Schede OpenCUP" },
+      { id: "sisma-2016-enti-attuatori", label: "Enti attuatori" },
+      { id: "sisma-2016-cup-cig", label: "Collegamenti CUP-CIG" },
+      { id: "sisma-2016-ordinanze", label: "Ordinanze commissariali" },
+      { id: "sisma-2016-riscontro-actionaid", label: "Riscontro ActionAid/OpenCoesione" },
+      { id: "sisma-2016-pnrr-cratere", label: "Progetti PNRR nei comuni del cratere" },
+    ],
+    featuredExploration: {
+      href: "/studi/sisma-2016-centro-italia",
+      title: "Studio Sisma 2016 Centro Italia",
+      description: "Quadro per canale, regioni, macrofasi delle opere e dataset collegati.",
+    },
+  },
 ] as const;
 
 export const EDITORIAL_SURFACE_PREVIEWS: readonly EditorialSurfacePreview[] = [

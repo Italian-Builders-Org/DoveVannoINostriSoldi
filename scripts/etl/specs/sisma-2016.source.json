@@ -25,8 +25,8 @@
     },
     "privataRegione": {
       "path": "tests/fixtures/sisma-2016/cleaned/privata_per_regione_2026.csv",
-      "bytes": 484,
-      "sha256": "3b10bcb6252d4cc722f5af7298e4d0901164bc1411937ac0d95e2e364703c128"
+      "bytes": 479,
+      "sha256": "00dbcfb20b86ee2039735668d4a676a5e50e074f6bf6b03968dcf070ea0b3618"
     },
     "privataComune": {
       "path": "tests/fixtures/sisma-2016/cleaned/privata_per_comune_2026.csv",
@@ -35,18 +35,18 @@
     },
     "pubblicaRegione": {
       "path": "tests/fixtures/sisma-2016/cleaned/pubblica_per_regione_2026.csv",
-      "bytes": 305,
-      "sha256": "89afdb9ce54f5c931a4ed39ccacf8995c541c51ac8a731388da328ae2cf715e7"
+      "bytes": 300,
+      "sha256": "15a51f88c099b76a9b7de6ca4fbcf264abdf746279daebfcf0739df6d884b669"
     },
     "pubblicaFase": {
       "path": "tests/fixtures/sisma-2016/cleaned/pubblica_per_fase_2026.csv",
-      "bytes": 795,
-      "sha256": "7f0910e915838347bdb3128185421bcd213d03071783752548fbba5a6cbbcf6c"
+      "bytes": 781,
+      "sha256": "de0e3a6211f63926d42fca4294ea20f8d3db674e0fb69d881fdcd2735b20f002"
     },
     "pubblicaComune": {
       "path": "tests/fixtures/sisma-2016/cleaned/pubblica_per_comune_2026.csv",
-      "bytes": 15885,
-      "sha256": "87ccbf5e0fa8e2564c3b747d73701310e1191898cd0b801bd93dc5a2a47e5180"
+      "bytes": 15534,
+      "sha256": "3ee7ab63ad3c0ae79d298649433e65627ed563f7413f67661b2d16e5da0bd3c2"
     },
     "pubblicaOpere": {
       "path": "tests/fixtures/sisma-2016/cleaned/pubblica_opere_2026.csv",

@@ -5,7 +5,7 @@ Questa è la mappa iniziale delle fonti. Il criterio è semplice: prima fonti is
 ## Registro integrato row-level
 
 Oltre alle pipeline istituzionali descritte sotto, il repository contiene un
-rilascio integrato di dataset curati. I conteggi aggiornati (oggi 135 dataset,
+rilascio integrato di dataset curati. I conteggi aggiornati (oggi 150 dataset,
 21.030.226 righe sorgente, 8.047.880 righe pubbliche, 51.303 elementi
 inventariati e 34.071 identità di fonte) e le equazioni di chiusura sono nel
 [registro integrato](INTEGRATED_SOURCE_LEDGER.md), che resta la fonte da

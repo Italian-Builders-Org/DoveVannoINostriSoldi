@@ -9,19 +9,19 @@
   display: flex;
   justify-content: space-between;
   gap: 1rem;
-  font-size: 0.92rem;
+  font-size: var(--text-md);
 }
 .track {
   height: 0.55rem;
   background: var(--surface-2, #e8ecef);
-  border-radius: 999px;
+  border-radius: var(--radius-action);
   overflow: hidden;
 }
 .fill {
   display: block;
   height: 100%;
   background: var(--accent, #1a5f7a);
-  border-radius: 999px;
+  border-radius: var(--radius-action);
 }
 .muted {
   opacity: 0.55;
@@ -29,7 +29,7 @@
 .table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.92rem;
+  font-size: var(--text-md);
 }
 .table th,
 .table td {

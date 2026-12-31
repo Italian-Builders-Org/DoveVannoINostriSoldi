@@ -5302,7 +5302,7 @@
       ],
       "verificationMode": "curated-committed",
       "offlineCheck": {
-        "command": "DVNS_OFFLINE_GUARD=1 PYTHONPATH=scripts/etl:scripts/ci python3 scripts/etl/sisma_2016.py --check-corpus --check-study",
+        "command": "bash scripts/etl/sisma_2016_check.sh --check-corpus --check-study",
         "coveredBy": "standalone"
       },
       "reconciliationTests": [
@@ -5312,7 +5312,7 @@
         "tests/sisma-2016-centro-italia.test.mjs"
       ],
       "generator": {
-        "command": "DVNS_OFFLINE_GUARD=1 PYTHONPATH=scripts/etl:scripts/ci python3 scripts/etl/sisma_2016.py --publish-corpus --write-study",
+        "command": "bash scripts/etl/sisma_2016_check.sh --publish-corpus --write-study",
         "requiresNetworkInput": false
       },
       "refreshWorkflow": null,

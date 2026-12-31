@@ -40,7 +40,7 @@ class SupabaseExportTests(unittest.TestCase):
 
     def test_catalog_retains_all_publication_states_without_importing_rows(self):
         catalog = load_catalog(self.root)
-        self.assertEqual(len(catalog["datasets"]), 135)
+        self.assertEqual(len(catalog["datasets"]), 150)
         self.assertIn("catalog-only", {d["publication"] for d in catalog["datasets"]})
         sql = catalog_sql(self.root, "a" * 40)
         self.assertNotIn("INSERT INTO dvns_corpus.rows", sql)

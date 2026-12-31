@@ -190,6 +190,7 @@ export const PUBLIC_INDEXABLE_PATHS = [
   "/spese/auto-welfare",
   "/spese/rimborsi",
   "/spese/capitoli-progetti",
+  "/spese/sisma-2016-cratere",
   "/trasparenza/documenti-mancanti",
   "/controlli/corte-dei-conti",
   "/trasparenza/perimetro-enti",

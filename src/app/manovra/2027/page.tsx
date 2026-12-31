@@ -83,7 +83,7 @@ export default async function Manovra2027Page() {
     <main className={`shell ${styles.report}`}>
       <nav className={styles.breadcrumb} aria-label="Percorso"><Link href="/manovra" prefetch={false}>Manovra</Link> <span aria-hidden="true">/</span> <span>2027</span></nav>
       <header className={styles.hero}>
-        <p className={styles.eyebrow}>Legge di bilancio 2027-2029 · {data.act.id}</p>
+        <p className={styles.eyebrow}>Legge di bilancio 2027-2029 · {data.act.legge.id}</p>
         <h1>{title}</h1>
         <p className={styles.dek}>La manovra decide quanto lo Stato spende e incassa nei prossimi tre anni. Qui trovi il quadro completo, una parte alla volta. Da ognuna puoi aprire l&apos;analisi con tutti i numeri.</p>
         <Stato data={data} />
@@ -160,7 +160,7 @@ export default async function Manovra2027Page() {
 
       <section className={styles.section} id="fonti" aria-labelledby="fonti-title">
         <h2 id="fonti-title">Fonti</h2>
-        <p className={styles.note}>Gli importi sono stanziamenti di competenza: quanto lo Stato può impegnare, non quanto ha già pagato. I numeri vengono dal testo votato dalla Camera e approvato senza modifiche dal Senato.</p>
+        <p className={styles.note}>Gli importi sono stanziamenti di competenza: quanto lo Stato può impegnare, non quanto ha già pagato. I numeri vengono dal testo votato dalla Camera e dal Senato, gli stessi della legge pubblicata in Gazzetta Ufficiale.</p>
         <ul className={styles.sources}>{data.sources.map((s) => <li key={s.id}><a href={s.url} target="_blank" rel="noreferrer">{s.label}</a></li>)}</ul>
       </section>
     </main>

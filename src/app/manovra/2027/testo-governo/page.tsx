@@ -7,6 +7,7 @@ import type { ArticleCount } from "@/lib/manovra-emendamenti";
 import { EmendamentiSnapshotUnavailableError, loadEmendamentiView } from "@/lib/manovra-emendamenti-store";
 import { PUBLIC_SITE_URL } from "@/lib/site";
 
+import { carica } from "../parti";
 import { Diverge, MacroChart, MissionsExplorer, MultiYearExplorer } from "./manovra-2027-explorer";
 import styles from "./manovra-2027.module.css";
 
@@ -70,6 +71,7 @@ export default async function Manovra2027Page() {
     if (error instanceof Manovra2027UnavailableError) return <Unavailable />;
     throw error;
   }
+  const legge = await carica();
   const s = data.series;
   const referenced = new Set([...data.misure, ...data.pluriennali].map((m) => articleOf(m.ref)).filter((a): a is number => a !== null));
   const amendments = await loadAmendmentLinks(referenced);
@@ -127,7 +129,7 @@ export default async function Manovra2027Page() {
           dal 2027 al 2029 e i Ministeri. Ogni numero viene dai dossier del Servizio Studi della Camera e porta la pagina da cui è preso.
         </p>
         <p className={styles.callout}>
-          <strong>La Camera ha cambiato il testo il 22 dicembre 2026.</strong> I numeri aggiornati sono nella pagina{" "}
+          <strong>La legge approvata è diversa da questo testo.</strong> La Camera lo ha cambiato il 22 dicembre 2026. I numeri della legge sono nella pagina{" "}
           <Link href="/manovra/2027" prefetch={false}>Manovra 2027</Link>.
         </p>
         <dl className={styles.stats}>
@@ -139,17 +141,18 @@ export default async function Manovra2027Page() {
       </header>
 
       <section className={styles.section} aria-labelledby="iter">
-        <p className={styles.eyebrow}>A che punto è</p>
-        <h2 id="iter">L&apos;iter: Camera, Senato, approvazione entro il 31 dicembre</h2>
-        <ol className={styles.iter} data-iter>
-          {data.iter.map((step) => (
-            <li key={step.id} data-status={step.status}>
-              <strong>{step.status === "done" ? "Fatto" : step.status === "current" ? "In corso" : "Prossimo"}</strong>
-              <span>{step.label}</span>
-              <span className={styles.note}>{step.date ? day(step.date) : "data da fissare"}</span>
-            </li>
-          ))}
-        </ol>
+        <p className={styles.eyebrow}>L&apos;iter</p>
+        <h2 id="iter">Dal testo del Governo alla legge</h2>
+        {legge && (
+          <ol className={styles.iter} data-iter>
+            {legge.iter.map((step) => (
+              <li key={step.label} data-status={step.date ? "done" : "next"}>
+                <strong>{step.date ? day(step.date) : "Da fare"}</strong>
+                <span>{step.label}</span>
+              </li>
+            ))}
+          </ol>
+        )}
         <p className={styles.note}>
           Fonte: <a href={data.act.url} target="_blank" rel="noreferrer">scheda dell&apos;atto {data.act.id} sul sito della Camera</a>. In Commissione sono state presentate
           migliaia di proposte di modifica: le trovi tutte, con firmatari e articoli, nella pagina <Link href="/parlamento/emendamenti">emendamenti alla manovra</Link>.

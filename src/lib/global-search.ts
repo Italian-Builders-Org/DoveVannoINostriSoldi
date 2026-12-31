@@ -206,6 +206,7 @@ const ROUTE_ALIASES: Readonly<Record<string, readonly string[]>> = {
   "/spese/territoriale": ["territorio", "regioni", "spesa statale"],
   "/spese/operative": ["costi operativi", "funzionamento"],
   "/stato": ["amministrazioni centrali", "ministeri", "stato"],
+  "/unione-europea": ["unione europea", "bilancio europeo", "bilancio ue", "contributo italia ue", "quanto versiamo all'europa", "quanto riceviamo dall'europa", "saldo netto", "contributore netto", "fondi europei", "next generation eu", "risorse proprie", "tassa sulla plastica"],
   "/debito": ["debito", "debito pubblico", "maastricht", "interessi"],
   "/stato/legislature": ["elezioni", "governi", "confronto legislatura"],
   "/territori": ["territorio", "regioni", "comuni", "geografia"],

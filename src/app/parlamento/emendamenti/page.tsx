@@ -175,6 +175,9 @@ export default async function ManovraEmendamentiPage({ searchParams }: { searchP
           problemi di copertura, {integer.format(totals.byReason.estraneita_materia)} perché estranee alla materia della
           legge di bilancio.
         </p>
+        <p>
+          La manovra è legge dal 30 dicembre 2026: che cosa contiene è nella pagina <Link href="/manovra/2027">Manovra 2027</Link>.
+        </p>
         <p className={styles.newBanner}>
           <strong>Nuovo:</strong> dove finirebbero i soldi chiesti per un singolo Comune, regione per regione e partito per
           partito. <a href="#mappa-soldi">Vai alla mappa ↓</a>

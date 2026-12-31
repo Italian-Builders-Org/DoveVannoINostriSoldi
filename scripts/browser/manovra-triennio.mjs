@@ -125,7 +125,7 @@ try {
       label: `manovra triennio ${where}`, pathname: STUDY, width, suite: "manovra-triennio", expectedFailure,
       validate: async (page) => {
         assert.equal(await page.$eval("main h1", (h) => h.textContent), "La manovra 2027-2029, tema per tema");
-        assert.match(await page.$eval("main aside", (a) => a.textContent), /Non è ancora legge/u);
+        assert.match(await page.$eval("main aside", (a) => a.textContent), /La manovra è legge.*30 dicembre 2026, n\. 242.*in vigore dal 1 gennaio 2027/u);
         await assertIndex(page);
         for (const id of ["sanita", "pensioni", "scuola", "difesa", "investimenti", "debito", "territori"]) assert.ok(await page.$(`section#${id}`), `${where}: manca ${id}`);
         // The scheme left out: the three votes on screen are those of the Chamber's list, and every amendment opens its own text.
@@ -145,7 +145,7 @@ try {
     await runScenario(browser, {
       label: `manovra panoramica ${where}`, pathname: HUB, width, suite: "manovra-triennio", expectedFailure,
       validate: async (page) => {
-        assert.match(await page.$eval("main aside", (a) => a.textContent), /Non è ancora legge/u);
+        assert.match(await page.$eval("main aside", (a) => a.textContent), /La manovra è legge.*30 dicembre 2026, n\. 242.*in vigore dal 1 gennaio 2027/u);
         await assertIndex(page);
         const pages = await page.$$eval("#pagine a", (l) => l.map((a) => a.getAttribute("href")));
         for (const name of [...Object.keys(ANALISI), "contributi", "testo-governo"]) assert.ok(pages.includes(`${HUB}/${name}`), `${where}: manca ${name}`);
@@ -247,18 +247,8 @@ try {
         await assertLayout(page, `${where} vuoto`);
       },
     });
-    await runScenario(browser, {
-      label: `home novità ${where}`, pathname: "/", width, suite: "manovra-triennio", expectedFailure,
-      validate: async (page) => {
-        const links = await page.$$eval("[data-home-updates] a", (a) => a.map((x) => x.getAttribute("href")));
-        assert.equal(links.length, 3);
-        assert.ok(links.includes(HUB), `la panoramica manca dalle novità: ${links.join(", ")}`);
-        await page.focus(`[data-home-updates] a[href='${HUB}']`);
-        await Promise.all([page.waitForFunction((p) => location.pathname === p, {}, HUB), page.keyboard.press("Enter")]);
-      },
-    });
   }
-  console.log("PASS manovra triennio: panoramica, analisi, studio, mappa dei contributi e novità in home a 390, 768 e 1280 px");
+  console.log("PASS manovra triennio: panoramica, analisi, studio e mappa dei contributi a 390, 768 e 1280 px");
 } finally {
   await closeBrowser(browser);
 }

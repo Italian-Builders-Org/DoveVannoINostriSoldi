@@ -31,12 +31,13 @@ export const PRIMARY_NAV: readonly NavSection[] = [
     href: "/spese",
     label: "Soldi",
     icon: "money",
-    aliases: ["/stato", "/entrate", "/manovra", "/debito"],
+    aliases: ["/stato", "/entrate", "/manovra", "/debito", "/unione-europea"],
     // Subgroups answer one question each: how much overall, in the Comuni, by
     // sector, for welfare, to run the PA, in the central State.
     children: [
       { href: "/spese/panoramica", label: "Spesa pubblica", group: "Il quadro" },
       { href: "/debito", label: "Debito pubblico", group: "Il quadro" },
+      { href: "/unione-europea", label: "Italia e Unione europea", group: "Il quadro" },
       { href: "/spese", label: "Pagamenti comunali", group: "Comuni" },
       { href: "/entrate", label: "Incassi comunali", group: "Comuni" },
       {

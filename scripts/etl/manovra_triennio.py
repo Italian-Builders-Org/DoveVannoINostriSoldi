@@ -60,6 +60,8 @@ def add(rows: list[list[int]]) -> list[int]:
 # The bill prints the Government's text on the left and the approved one on the
 # right: the paragraphs are read from the right column only (points, A4 page).
 RIGHT_COLUMN = ["-l", "400", "-x", "292", "-y", "88", "-W", "303", "-H", "740"]
+# The Official Gazette prints the articles on two columns, up to the first tables.
+GAZETTE_COLUMNS = [["-l", "248", "-x", x, "-y", "68", "-W", width, "-H", "690"] for x, width in (("60", "239"), ("299", "240"))]
 
 
 def extract(entry: dict[str, Any], options: list[str] | None = None) -> list[str]:
@@ -72,9 +74,15 @@ def extract(entry: dict[str, Any], options: list[str] | None = None) -> list[str
 def read_documents(spec: dict[str, Any]) -> dict[str, list[str]]:
     """The extraction is the slow step (596 and 1,000 pages): one process per document."""
     with ThreadPoolExecutor(3) as pool:
-        jobs = {key: pool.submit(extract, entry) for key, entry in spec["artefacts"].items() if entry["path"].endswith(".pdf")}
+        jobs = {key: pool.submit(extract, entry) for key, entry in spec["artefacts"].items() if entry["path"].endswith(".pdf") and key != "legge"}
         jobs["articolato"] = pool.submit(extract, spec["artefacts"]["testo"], RIGHT_COLUMN)
-        return {key: job.result() for key, job in jobs.items()}
+        columns = [pool.submit(extract, spec["artefacts"]["legge"], options) for options in GAZETTE_COLUMNS]
+        return {key: job.result() for key, job in jobs.items()} | {"legge": due_colonne(*(c.result() for c in columns))}
+
+
+def due_colonne(left: list[str], right: list[str]) -> list[str]:
+    """Reading order of a page printed on two columns."""
+    return [column for page in zip(left, right, strict=True) for column in page]
 
 
 # ── Tables of the budget ──────────────────────────────────────────────────
@@ -405,6 +413,17 @@ def commi_index(pages: list[str]) -> dict[str, dict[str, Any]]:
     return found
 
 
+def check_legge(law: dict[str, dict[str, Any]], expected: int, cited: dict[str, list[str]]) -> None:
+    """The final edit of the act rewrites words and moves a few paragraphs: every cited one must keep its number and its amounts."""
+    if len(law) != expected:
+        raise ManovraError(f"legge pubblicata: {len(law)} commi letti")
+    amounts = lambda text: set(re.findall(r"(?<![\d.,])(?:\d{1,3}(?:\.\d{3})+|\d[\d,]*(?= (?:milion|miliard)))", squash(text)))
+    for number, quotes in cited.items():
+        missing = amounts(" ; ".join(quotes)) - amounts(law[number]["text"])
+        if missing:
+            raise ManovraError(f"legge pubblicata, comma {number}: {sorted(missing)} assente")
+
+
 def flat(text: str) -> str:
     return re.sub(r"[\s\-]+", "", text)
 
@@ -689,6 +708,14 @@ def build(spec: dict[str, Any], documents: dict[str, list[str]]) -> dict[str, An
     opzione_donna = read_opzione_donna(spec["opzioneDonna"], commi, documents)
     for number, fund in spec["fondi"].items():
         check_quotes(commi[number]["text"], [fund["quote"]], f"comma {number}")
+
+    cited: dict[str, list[str]] = {number: [fund["quote"]] for number, fund in spec["fondi"].items()}
+    for measure in spec["misure"]:
+        cited.setdefault(measure["comma"], []).extend(measure["quotes"])
+    for item in [*spec["curiosita"], *spec["bonus"], *spec["nominati"], *spec["fisco"]]:
+        for number, quotes in item["fonti"].items():
+            cited.setdefault(number, []).extend(quotes)
+    check_legge(commi_index(documents["legge"]), len(commi), cited)
 
     with (ROOT / spec["transcription"]).open(encoding="utf-8", newline="") as handle:
         beneficiari = read_beneficiari(list(csv.DictReader(handle)), documents["ordini"])

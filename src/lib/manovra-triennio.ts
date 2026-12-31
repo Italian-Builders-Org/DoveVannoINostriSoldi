@@ -51,7 +51,7 @@ export type Anno2026 = {
 };
 export type ManovraTriennio = {
   schemaVersion: 1; datasetId: "manovra-2027-2029"; version: string; observedAt: string;
-  act: { id: string; title: string; url: string; commi: number; senato: string };
+  act: { id: string; title: string; url: string; commi: number; senato: string; legge: { id: string; gazzetta: string; pubblicata: string; inVigore: string; url: string } };
   iter: { date: string | null; label: string }[];
   totali: { camera: Totali; governo: Totali };
   missioni: Missione[];

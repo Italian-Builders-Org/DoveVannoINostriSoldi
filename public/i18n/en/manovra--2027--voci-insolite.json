@@ -1,4 +1,5 @@
-{"<1>Agheiro Srl ICC</1> (CA)<2>Realizzazione di un’app culturale sui cibi naturali sardi · <3>p. {0}</3></2>":"<1>Agheiro Srl ICC</1> (CA)<2>Development of a cultural app on Sardinian natural foods · <3>p. {0}</3></2>",
+{
+"<1>Agheiro Srl ICC</1> (CA)<2>Realizzazione di un’app culturale sui cibi naturali sardi · <3>p. {0}</3></2>":"<1>Agheiro Srl ICC</1> (CA)<2>Development of a cultural app on Sardinian natural foods · <3>p. {0}</3></2>",
 "<1>Associazione Gambettola Eventi</1> (FC)<2>Contributo per la promozione del Carnevale della Romagna · <3>p. {0}</3></2>":"<1>Associazione Gambettola Eventi</1> (FC)<2>Grant to promote the Romagna Carnival · <3>p. {0}</3></2>",
 "<1>Associazione Italiana Amici del Presepio ETS</1> (FC)<2>Contributo per la realizzazione e valorizzazione del Presepio · <3>p. {0}</3></2>":"<1>Associazione Italiana Amici del Presepio ETS</1> (FC)<2>Grant for creating and promoting the Nativity scene · <3>p. {0}</3></2>",
 "<1>Associazione Ornitologica Apuana</1> (MS)<2>Contributo all’organizzazione di mostre, esposizioni e manifestazioni ornitologiche di rilievo nazionale, finalizzate alla conoscenza e alla valorizzazione dell’avifauna · <3>p. {0}</3></2>":"<1>Associazione Ornitologica Apuana</1> (MS)<2>Grant towards organising ornithological shows, exhibitions and events of national importance, aimed at raising knowledge and appreciation of birdlife · <3>p. {0}</3></2>",
@@ -56,8 +57,10 @@
 "Le spese più insolite della legge di bilancio {0} e degli ordini del giorno dei deputati: importo, a che cosa servono, comma e pagina dell’atto.":"The most unusual spending in the {0} Budget Law and in the deputies’ agenda motions: amount, what it is for, paragraph and page of the document.",
 "Le tv dal {0}° posto in giù":"TV channels from position {0} downwards",
 "Le voci più insolite della manovra {0}":"The most unusual items in the {0} budget package",
+"Legge {0}, n. {1}, Gazzetta Ufficiale n. {2}, supplemento ordinario n. {3}/L":"Law no. {1} of {0}, Official Gazette no. {2}, ordinary supplement no. {3}/L",
 "L’Avvocatura dello Stato può destinare ogni anno fino a {0} a convegni, eventi, incontri istituzionali e spese di rappresentanza.":"The State Legal Advisory Service may allocate up to {0} a year to conferences, events, institutional meetings and official entertainment expenses.",
 "L’Italia presiede il Consiglio dell’Unione europea nel primo semestre {0}. Organizzarlo costa {1} nel {2} e {3} nel {4}. Indennità e {5} assunti a tempo si pagano a parte.":"Italy holds the presidency of the Council of the European Union in the first half of {0}. Organising it costs {1} in {2} and {3} in {4}. Allowances and {5} fixed-term hires are paid separately.",
+"Manovra {0} · legge {1}, n. {2}":"{0} Budget · Law no. {2} of {1}",
 "Nella stessa legge l’ente riceve anche un contributo: {0} nel {1}, {2} nel {3} e {4} ogni anno dal {5}. Il comma non dice per che cosa.":"In the same law the body also receives a grant: {0} in {1}, {2} in {3} and {4} every year from {5}. The paragraph does not say what for.",
 "Quanto costa gestire un bonus":"What it costs to run a bonus",
 "Riguarda chi ha perso guadagni per le misure contro l’influenza aviaria, in alcune zone individuate da un decreto.":"Concerns those who lost earnings because of the measures against avian influenza, in certain areas identified by a decree.",
@@ -78,4 +81,5 @@
 "Vedi quali sono":"See which they are",
 "{0} contributi non dicono per che cosa":"{0} grants do not say what they are for",
 "{0} l’anno":"{0} a year",
-"È la dotazione dell’intero fondo nazionale, che deve pagare anche un piano e un osservatorio.":"This is the endowment of the whole national fund, which must also pay for a plan and an observatory."}
+"È la dotazione dell’intero fondo nazionale, che deve pagare anche un piano e un osservatorio.":"This is the endowment of the whole national fund, which must also pay for a plan and an observatory."
+}

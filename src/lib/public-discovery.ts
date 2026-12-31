@@ -87,6 +87,7 @@ export const PUBLIC_INDEXABLE_PATHS = [
   "/metodologia",
   "/ministeri",
   "/tribunali",
+  "/unione-europea",
   "/opere",
   "/palazzo-chigi",
   "/parlamento",

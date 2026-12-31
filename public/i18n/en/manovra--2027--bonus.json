@@ -1,4 +1,5 @@
-{", dall'allegato {0} della legge":", from annex {0} of the law",
+{
+", dall'allegato {0} della legge":", from annex {0} of the law",
 ", in totale e per abitante":", in total and per resident",
 ", solo il totale dello Stato":", only the State total",
 "<{0}>Dove va la spesa</{1}>, solo il totale dello Stato":"<{0}>Where the spending goes</{1}>, State total only",
@@ -67,8 +68,10 @@
 "Lavoratori privati che firmano nel {0} o nel {1} il primo contratto stabile. Vale fino a {2} di reddito":"Private-sector workers who sign their first permanent contract in {0} or {1}. Applies up to {2} of income",
 "Lavoratrici con due o più figli. Con due figli il reddito da lavoro non può superare {0}. Dura fino ai {1} anni del secondo figlio, o ai {2} del più piccolo se i figli sono più di due":"Working women with two or more children. With two children, earned income cannot exceed {0}. It lasts until the second child is {1}, or the youngest is {2} if there are more than two children",
 "Le cifre sono quelle scritte nella legge. Dove il comma non indica il valore o il costo lo segnaliamo, senza stimarlo.":"The figures are those written in the law. Where the paragraph does not state the value or the cost we say so, without estimating it.",
+"Legge {0}, n. {1}, Gazzetta Ufficiale n. {2}, supplemento ordinario n. {3}/L":"Law no. {1} of {0}, Official Gazette no. {2}, ordinary supplement no. {3}/L",
 "Mamme che lavorano":"Working mothers",
 "Mancano {a} bonus: il comma non scrive il costo, oppure i soldi partono dopo il {0}. L'ordine è lo stesso nelle due viste, perché tutti i bonus sono divisi per gli stessi abitanti.":"{a} bonuses are missing: the paragraph does not state the cost, or the money starts after {0}. The order is the same in both views, because all the bonuses are divided by the same number of residents.",
+"Manovra {0} · legge {1}, n. {2}":"{0} Budget · Law no. {2} of {1}",
 "Mappa della panoramica":"Overview map",
 "Mezzi per persone con disabilità":"Vehicles for people with disabilities",
 "Mezzi per persone con disabilità: {0}":"Vehicles for people with disabilities: {0}",
@@ -136,4 +139,5 @@
 "{0}, una volta sola":"{0}, one time only",
 "{a} bonus e aiuti, dagli over {0} agli allevatori di tacchini. Per ognuno trovi chi lo può avere, quanto vale e quanto lo Stato mette da parte.":"{a} bonuses and benefits, from over-{0}s to turkey farmers. For each you find who can get it, how much it is worth and how much the State sets aside.",
 "{a}, pagina {b} del testo":"{a}, page {b} of the text",
-"{a}{b} mln €":"{a}€{b} m"}
+"{a}{b} mln €":"{a}€{b} m"
+}

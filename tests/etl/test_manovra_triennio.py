@@ -260,5 +260,24 @@ class NamedItems(unittest.TestCase):
             m.is_segnalato(self.TABLED, {"da": 2, "a": 9}, "51.02")
 
 
+class PublishedLaw(unittest.TestCase):
+    """The site cites the Chamber's paragraphs: the law in the Official Gazette must carry the same amounts under the same numbers."""
+
+    law = {"1": {"page": 1, "text": "1. È autorizzata la spesa di euro 2.100.000 per l’anno 2027."}, "2": {"page": 1, "text": "2. Il fondo è di 5 milioni di euro."}}
+
+    def test_same_amounts_with_other_words_are_accepted(self) -> None:
+        m.check_legge(self.law, 2, {"1": ["2.100.000 euro per l’anno 2027"], "2": ["pari a 5 milioni di euro"]})
+
+    def test_a_changed_amount_or_a_moved_paragraph_stops_the_build(self) -> None:
+        for cited in ({"1": ["2.200.000 euro"]}, {"2": ["2.100.000 euro"]}, {"2": ["15 milioni"]}):
+            with self.assertRaises(m.ManovraError):
+                m.check_legge(self.law, 2, cited)
+        with self.assertRaises(m.ManovraError):
+            m.check_legge(self.law, 3, {})
+
+    def test_the_two_columns_are_read_in_order(self) -> None:
+        self.assertEqual(m.due_colonne(["a", "c"], ["b", "d"]), ["a", "b", "c", "d"])
+
+
 if __name__ == "__main__":
     unittest.main()

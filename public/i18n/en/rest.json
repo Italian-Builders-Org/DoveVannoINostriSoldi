@@ -1,4 +1,5 @@
-{"'Adriano Olivetti'":"'Adriano Olivetti'",
+{
+"'Adriano Olivetti'":"'Adriano Olivetti'",
 "'Giulio Natta'":"'Giulio Natta'",
 "(ODbL)":"(ODbL)",
 "(max-width: 760px) 132px, 400px":"(max-width: 760px) 132px, 400px",
@@ -1252,4 +1253,5 @@
 "«Pronunce specifiche» sugli stessi enti locali. Ogni Sezione sceglie tra PRSE e PRSP con criteri propri: le due sigle non indicano due tipi di problema.":"“Specific rulings” on the same local authorities. Each chamber chooses between PRSE and PRSP by its own criteria: the two codes do not indicate two types of problem.",
 "· anno selezionato":"· selected year",
 "· asse da {a} mld €, non da zero":"· axis starting at €{a} bn, not at zero",
-"È una variazione dello stock: non equivale al saldo fra sole aperture e chiusure nel periodo.":"It is a change in the stock: it is not the same as the balance between openings and closures alone in the period."}
+"È una variazione dello stock: non equivale al saldo fra sole aperture e chiusure nel periodo.":"It is a change in the stock: it is not the same as the balance between openings and closures alone in the period."
+}

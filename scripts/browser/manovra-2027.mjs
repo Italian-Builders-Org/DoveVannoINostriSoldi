@@ -70,8 +70,8 @@ try {
         for (const id of ["iter", "quadro", "saldi", "entrate", "missioni", "misure", "anni", "ministeri", "metodo"]) {
           assert.ok(await page.$(`section h2#${id}`), `${where}: manca la sezione ${id}`);
         }
-        // Exactly one phase in progress in the iter.
-        assert.equal(await page.$$eval("[data-iter] li[data-status='current']", (l) => l.length), 1);
+        // The bill became law: every step of the iter has its date.
+        assert.deepEqual(await page.$$eval("[data-iter] li", (l) => l.map((x) => x.dataset.status)), Array(7).fill("done"));
 
         // The flow rebuilds its total from the four rows shown.
         const flow = await page.$$eval("[data-flow] > div strong", (s) => s.map((x) => x.textContent));

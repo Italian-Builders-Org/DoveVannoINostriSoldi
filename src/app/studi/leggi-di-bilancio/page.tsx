@@ -278,7 +278,7 @@ export default function LeggiDiBilancioPage() {
           <li><a href="https://www.normattiva.it/" target="_blank" rel="noreferrer">Normattiva</a>, testi delle leggi in formato Akoma Ntoso, Istituto Poligrafico e Zecca dello Stato e Presidenza del Consiglio dei ministri</li>
           {data.leggi.map((l) => <li key={l.anno}><a href={normattiva(l, 1, true)} target="_blank" rel="noreferrer">Legge {l.legge}</a>, bilancio {l.anno}, pubblicata in Gazzetta Ufficiale il {date(l.gazzetta)}</li>)}
         </ul>
-        <p className={base.note}>Testi controllati il {date(data.controllato)}. La manovra 2027 entrerà nel confronto quando sarà pubblicata in Gazzetta Ufficiale.</p>
+        <p className={base.note}>Testi controllati il {date(data.controllato)}. La legge di bilancio 2027, in Gazzetta Ufficiale dal 30 dicembre 2026, non è ancora nel confronto.</p>
         <p className={base.links}>
           <Link href="/manovra/2027">La manovra 2027 in una pagina</Link>
           <Link href="/dvns-law">Quali leggi citano quali leggi: DVNS Law</Link>

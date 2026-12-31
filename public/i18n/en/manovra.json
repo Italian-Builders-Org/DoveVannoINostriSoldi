@@ -1,4 +1,5 @@
-{"+{0}% vs legge {1}":"+{0}% vs {1} law",
+{
+"+{0}% vs legge {1}":"+{0}% vs {1} law",
 "Altre entrate":"Other revenue",
 "Altre entrate legend icon":"Other revenue legend icon",
 "Anno dentro la legge scelta":"Year within the chosen law",
@@ -71,6 +72,7 @@
 "Investimenti e opere: infrastrutture, edifici, macchinari, partecipazioni.":"Investment and works: infrastructure, buildings, machinery, shareholdings.",
 "Istruzione scolastica":"School education",
 "L'Italia in Europa e nel mondo":"Italy in Europe and the world",
+"La legge di bilancio {0}-{1} è in Gazzetta Ufficiale dal {2}: la trovi nella pagina <1>Manovra {3}</1>. Qui entrerà quando la Ragioneria pubblicherà il «Bilancio in Breve» {4}-{5} con le tavole confrontabili. Fino ad allora il {6} che vedi sotto è il secondo anno della legge {7}-{8}, non la nuova manovra.":"The {0}-{1} Budget Law was published in the Official Gazette on {2}: you will find it on the <1>{3} Budget</1> page. It will appear here once the State General Accounting Department publishes the {4}-{5} “Budget in Brief” with comparable tables. Until then, the {6} shown below is the second year of the {7}-{8} law, not the new budget.",
 "La manovra discussa a fine {0} (disegno di legge di bilancio {1}-{2}) è già sul sito RGS come «Bilancio finanziario», ma non esiste ancora il «Bilancio in Breve» {3}-{4} con le tavole XLSX confrontabili. Finché non esce, qui non compare come «Legge {5}»: il {6} che vedi sotto è il {7}° anno della legge già approvata {8}-{9}, non la nuova manovra.":"The budget package debated at the end of {0} (budget bill {1}-{2}) is already on the RGS website as the “Bilancio finanziario” (financial budget), but the {3}-{4} “Bilancio in Breve” (budget in brief) with comparable XLSX tables does not yet exist. Until it is out, it does not appear here as “{5} Law”: the {6} you see below is year {7} of the law already passed for {8}-{9}, not the new budget package.",
 "Le edizioni RGS {0}–{1} restano in archivio soprattutto come PDF: le tavole XLSX confrontabili del Quadro {2}.{3} partono dal {4}. La Tav. A.{5}, quando presente, riporta anche missioni storiche (milioni di euro).":"The {0}–{1} RGS editions remain in the archive mostly as PDFs: comparable XLSX tables of Table {2}.{3} start from {4}. Table A.{5}, where present, also shows historical missions (millions of euros).",
 "Le {0} spese più grandi dello Stato nel {a}":"The State’s {0} largest spending items in {a}",
@@ -219,4 +221,5 @@
 "{a} · edizione {b} · natura {c} · unità {d}":"{a} · edition {b} · nature {c} · unit {d}",
 "{a}° anno":"Year {a}",
 "· primo":"· first",
-"È la prima edizione della serie confrontabile.":"This is the first edition in the comparable series."}
+"È la prima edizione della serie confrontabile.":"This is the first edition in the comparable series."
+}

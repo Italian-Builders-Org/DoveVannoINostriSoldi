@@ -614,6 +614,28 @@
       "trustModel": "The --validate-committed flag validates the committed snapshot offline without network access."
     },
     {
+      "id": "accesso-civico-procedure",
+      "owner": "Procedure di accesso civico generalizzato",
+      "files": [
+        "src/data/generated/accesso-civico-procedure.json"
+      ],
+      "verificationMode": "curated-committed",
+      "offlineCheck": {
+        "command": null,
+        "coveredBy": "node-tests"
+      },
+      "reconciliationTests": [],
+      "nodeTests": [
+        "tests/accesso-civico.test.mjs"
+      ],
+      "generator": {
+        "command": null,
+        "requiresNetworkInput": false
+      },
+      "refreshWorkflow": null,
+      "trustModel": "Curated by hand from the official page of each administration, with source URL and verification date per entry. Validated by Node contract tests; entities not listed are shown as not verified."
+    },
+    {
       "id": "inps-civil-invalidity",
       "mcp": { "dataset": "inps_invalidita_civile" },
       "owner": "INPS civil invalidity",

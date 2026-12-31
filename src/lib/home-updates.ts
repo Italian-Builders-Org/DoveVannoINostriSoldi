@@ -23,6 +23,14 @@ export const HOME_UPDATES_MAX = 3;
 
 export const HOME_UPDATES: readonly HomeUpdate[] = [
   {
+    id: "unione-europea",
+    date: "2026-12-31",
+    href: "/unione-europea",
+    kind: "Dati",
+    title: "Quanto diamo all'Europa e quanto riceviamo",
+    summary: "Versamenti, fondi ricevuti e saldo dell'Italia dal 2000 al 2025, con il confronto fra tutti i Paesi dell'Unione.",
+  },
+  {
     id: "tribunali",
     date: "2026-12-29",
     href: "/tribunali",
@@ -37,13 +45,5 @@ export const HOME_UPDATES: readonly HomeUpdate[] = [
     kind: "Mappa",
     title: "I ritardi dei treni, stazione per stazione",
     summary: "Arrivi in ritardo, minuti persi e fermate soppresse in 2.250 stazioni, mese per mese dal 2020 a luglio 2026.",
-  },
-  {
-    id: "spesa-informatica",
-    date: "2026-12-28",
-    href: "/studi/spesa-informatica",
-    kind: "Studio",
-    title: "Quanto spende la PA in informatica",
-    summary: "Regioni, sanità, Comuni e università pagano il doppio del 2019. Da chi comprano e quanto si subappalta.",
   },
 ];

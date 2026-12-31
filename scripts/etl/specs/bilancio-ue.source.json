@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "datasetId": "bilancio-ue",
+  "version": "2026.1",
+  "observedAt": "2026-12-31",
+  "years": [2000, 2025],
+  "population": "scripts/etl/specs/bilancio-ue.popolazione.csv",
+  "populationSource": {
+    "label": "Popolazione al 1° gennaio (demo_pjan)",
+    "url": "https://ec.europa.eu/eurostat/databrowser/view/demo_pjan/default/table",
+    "period": "dal 2000 al 2025, aggiornamento del 10 dicembre 2026"
+  },
+  "licence": "https://commission.europa.eu/legal-notice_en",
+  "files": {
+    "commissione": {
+      "path": ".cache/bilancio-ue/eu_budget_spending_and_revenue_2000-2025.xlsx",
+      "url": "https://commission.europa.eu/document/download/9f334bee-d097-4b68-8f93-2225eabeb631_en?filename=eu_budget_spending_and_revenue_2000-2025.xlsx",
+      "page": "https://commission.europa.eu/strategy-and-policy/eu-budget/long-term-eu-budget/2021-2027/spending-and-revenue_en",
+      "label": "Spese ed entrate del bilancio europeo, per Paese",
+      "period": "dal 2000 al 2025, pubblicato il 29 settembre 2026",
+      "bytes": 1136438,
+      "sha256": "c885ac6d2ab968dd0ecdbbd354cf5b43cda1139898e7bbda8b3c9e431c6d9852"
+    }
+  },
+  "crossCheck": {
+    "label": "Corte dei conti, delibera 2/2026: saldi dell'Italia con e senza Next Generation EU",
+    "url": "https://www.corteconti.it/Download?id=61067e66-e65c-4211-bf62-15f19a9bd402",
+    "period": "dal 2021 al 2024, tabella 7",
+    "rows": {
+      "2021": { "rientri": 16746, "contribuzione": 19972, "saldo": -3226.39, "saldoConNgeu": 6972 },
+      "2022": { "rientri": 14593, "contribuzione": 19520, "saldo": -4927.15, "saldoConNgeu": 17487 },
+      "2023": { "rientri": 12804, "contribuzione": 18602, "saldo": -5798.45, "saldoConNgeu": 11149 },
+      "2024": { "rientri": 13269, "contribuzione": 17989, "saldo": -4720.47, "saldoConNgeu": 4668 }
+    }
+  }
+}

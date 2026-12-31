@@ -90,6 +90,14 @@
       "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
     },
     {
+      "path": "src/data/generated/bilancio-ue.json",
+      "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
+    },
+    {
+      "path": "src/data/generated/europe-countries.ts",
+      "reason": "Static TypeScript reference table drawn from Natural Earth by scripts/maps/generate_europe_countries.mjs. Validated by tests/unione-europea.test.mjs."
+    },
+    {
       "path": "src/data/generated/simulatori-spesa-alternativa.json",
       "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
     },
@@ -5253,6 +5261,33 @@
       "refreshWorkflow": null,
       "sourceSpec": "scripts/etl/specs/tribunali.source.json",
       "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato. Tre cartelle del Ministero con SHA-256 nel source spec; giorni e cause aperte ricalcolati per ufficio e per l'Italia devono coincidere con le tavole degli indicatori del Ministero; i mesi mancanti dei flussi sono contati e mai trattati come zero; reader fail-closed che ricalcola le somme.",
+      "publication": null
+    },
+    {
+      "id": "bilancio-ue",
+      "owner": "Conti fra i Paesi e il bilancio dell'Unione europea (/unione-europea): contributo nazionale, soldi ricevuti per programma, saldo e sovvenzioni Next Generation EU di ogni Stato, 2000-2025, Commissione europea. Licenza CC BY 4.0",
+      "files": [
+        "src/data/generated/bilancio-ue.receipt.json"
+      ],
+      "verificationMode": "online-refresh",
+      "offlineCheck": {
+        "command": "python3 -m unittest tests.etl.test_bilancio_ue_receipt",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_bilancio_ue.py",
+        "tests/etl/test_bilancio_ue_receipt.py"
+      ],
+      "nodeTests": [
+        "tests/unione-europea.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/bilancio_ue.py --fetch --write --code-sha SHA",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/bilancio-ue.source.json",
+      "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato. Cartella della Commissione con SHA-256 nel source spec; per ogni anno e Paese le rubriche devono dare il totale, i Paesi la somma dell'Unione e le voci delle entrate il contributo nazionale; i valori dell'Italia 2021-2024 devono coincidere con la Corte dei conti; una cella senza cifra resta mancante; reader fail-closed che ricalcola le somme.",
       "publication": null
     }
   ]

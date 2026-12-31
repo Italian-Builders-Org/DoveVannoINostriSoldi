@@ -1813,6 +1813,23 @@ con `--check`.
   26 affidamenti la partita IVA del fornitore al posto dell'importo. Sono elencati nello snapshot
   e non entrano in nessuna somma.
 
+### Commissione europea · bilancio dell'Unione, per Paese
+
+- **Fonte:** [EU spending and revenue 2000-2025](https://commission.europa.eu/strategy-and-policy/eu-budget/long-term-eu-budget/2021-2027/spending-and-revenue_en),
+  una cartella con un foglio per anno, bloccata per byte e SHA-256 in `scripts/etl/specs/bilancio-ue.source.json`.
+  Popolazione al 1° gennaio: Eurostat `demo_pjan`, in `scripts/etl/specs/bilancio-ue.popolazione.csv`.
+- **Condizioni:** riuso con citazione della fonte, [CC BY 4.0](https://commission.europa.eu/legal-notice_en).
+- **Snapshot:** `src/data/generated/bilancio-ue.json` in `dvns_snapshots`, con ricevuta versionata; prodotto
+  da `scripts/etl/bilancio_ue.py`. Contiene i conti di ogni Paese e tutte le righe di ogni foglio.
+  I confini vengono da Natural Earth, pubblico dominio (`scripts/maps/generate_europe_countries.mjs`).
+- **Pagina:** `/unione-europea`.
+- **Che cosa misura:** «versato» è il contributo nazionale della Commissione, senza i dazi, che sono in una
+  colonna a parte. «Saldo» è ricevuto meno versato. Le sovvenzioni di Next Generation EU sono separate e
+  mancano prima del 2021; i prestiti non sono nella fonte.
+- **Controlli:** in ogni anno le rubriche danno il totale di ogni Paese, i Paesi il totale dell'Unione, le voci
+  delle entrate il contributo nazionale. I valori dell'Italia 2021-2024 coincidono con la tabella 7 della
+  delibera 2/2026 della Corte dei conti, che però somma i dazi al contributo.
+
 ### Ministero della Giustizia · tempi dei tribunali
 
 - **Fonte:** [DG Statistica del Ministero della Giustizia](https://datiestatistiche.giustizia.it/), tre

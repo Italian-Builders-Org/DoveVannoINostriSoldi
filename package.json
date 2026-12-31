@@ -53,6 +53,7 @@
     "test:browser:aiuti-di-stato": "node scripts/browser/aiuti-di-stato.mjs",
     "test:browser:comuni-consumo-suolo": "node scripts/browser/comuni-consumo-suolo.mjs",
     "test:browser:tribunali": "node scripts/browser/tribunali.mjs",
+    "test:browser:unione-europea": "node scripts/browser/unione-europea.mjs",
     "test:browser:appalti-senza-gara": "node scripts/browser/appalti-senza-gara.mjs",
     "test:browser:assistant-free": "node scripts/browser/assistant-free.mjs",
     "test:browser:assistant": "node scripts/browser/assistant-chat.mjs",

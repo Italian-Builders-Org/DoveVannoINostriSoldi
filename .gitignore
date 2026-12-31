@@ -89,4 +89,5 @@ __pycache__/
 /src/data/generated/appalti-senza-gara.json
 /src/data/generated/comuni-consumo-suolo.json
 /src/data/generated/tribunali.json
+/src/data/generated/bilancio-ue.json
 /src/data/generated/simulatori-spesa-alternativa.json

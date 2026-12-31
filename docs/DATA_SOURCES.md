@@ -148,7 +148,7 @@ serie ferma il build invece di essere interpolato.
 
 ## Manovra 2027-2029 dopo la Camera · Camera dei deputati
 
-`/manovra/2027`, le sue pagine di analisi e `/studi/manovra-2027-2029` leggono sei PDF della Camera e le tavole del Bilancio in breve
+`/manovra/2027`, le sue pagine di analisi e `/studi/manovra-2027-2029` leggono sei PDF della Camera, la legge 242/2026 in Gazzetta Ufficiale e le tavole del Bilancio in breve
 2026-2028 della Ragioneria generale, bloccati per SHA-256 in `scripts/etl/specs/manovra-2027-2029.source.json`: testo A.C. 3174-bis-A/R,
 Nota di variazioni, disegno di legge del Governo, Allegato A della seduta 766, dossier di sintesi e dossier sul DPFP.
 `/manovra/2027/previsioni` aggiunge crescita, deficit e debito dal riepilogo del testo del Governo (`/manovra/2027/testo-governo`).

@@ -1,0 +1,12 @@
+/* Colori usati da BarreSoldi. */
+.pagina { --pieno: var(--chart-data-primary); --tenue: color-mix(in srgb, var(--chart-data-primary) 35%, var(--color-surface)); }
+.hero h1 { max-width: 24ch; }
+.num { text-align: right !important; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cifre { grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); margin-block: 1.6rem 2rem; }
+.parole { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: .9rem 2rem; margin: 1.4rem 0 2rem; font-size: var(--text-sm); }
+.parole dt { font-weight: 600; }
+.parole dd { margin: .15rem 0 0; line-height: 1.5; }
+.elenco { max-width: 78ch; padding-left: 1.2rem; display: grid; gap: .6rem; }
+.gruppi { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 0 2rem; }
+.gruppi ul { list-style: none; margin: 0; padding: 0; }
+.gruppi a { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--text-sm); }

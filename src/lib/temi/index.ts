@@ -24,6 +24,7 @@ export const TEMI: Readonly<Record<string, (righe: Righe, quante: Quante) => Pro
   "spese/auto-welfare": altri.autoWelfare,
   "spese/rimborsi": altri.rimborsi,
   "spese/capitoli-progetti": altri.capitoli,
+  "spese/sisma-2016-cratere": altri.sisma2016Cratere,
   "trasparenza/documenti-mancanti": altri.documentiMancanti,
   "trasparenza/perimetro-enti": altri.perimetroEnti,
   "controlli/segnalazioni": altri.segnalazioni,

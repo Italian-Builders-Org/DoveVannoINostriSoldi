@@ -42,16 +42,21 @@ function fail(message: string): never {
   throw new Error(`sisma-2016-centro-italia: ${message}`);
 }
 
-function cents(value: unknown, label: string): number {
-  if (typeof value !== "number" || !Number.isInteger(value) || value < 0) fail(`${label}: importo non valido`);
-  return value;
-}
-
 export function assertSisma2016Snapshot(payload: unknown): Sisma2016Snapshot {
   if (!payload || typeof payload !== "object" || Array.isArray(payload)) fail("payload mancante");
   const root = payload as Record<string, unknown>;
   if (root.id !== "sisma-2016-centro-italia" || root.schemaVersion !== 1) fail("id o versione non riconosciuti");
   if (!Array.isArray(root.quadro) || root.quadro.length === 0) fail("quadro fondi vuoto");
+  for (const row of root.quadro) {
+    const entry = row as Record<string, unknown>;
+    if (
+      typeof entry.importoCents !== "number" ||
+      !Number.isInteger(entry.importoCents) ||
+      entry.importoCents < 0
+    ) {
+      fail("quadro: importo non valido");
+    }
+  }
   if (!Array.isArray(root.privataRegioni) || root.privataRegioni.length !== 4) fail("regioni private incomplete");
   const gare = root.gare as Record<string, unknown>;
   if (typeof gare?.cigUnici !== "number" || gare.cigUnici < 7000) fail("conteggio CIG inatteso");

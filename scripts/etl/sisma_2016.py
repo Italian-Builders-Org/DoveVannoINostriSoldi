@@ -291,7 +291,7 @@ def dataset_defs(spec: dict) -> list[dict[str, Any]]:
             "domain": "public-spending",
             "relativePath": "sisma-2016-pnrr-cratere.psv",
             "authority": "official-primary",
-            "licenseStatus": "CC-BY-4.0",
+            "licenseStatus": "verified-open-cc-by-4.0",
             "caveats": [
                 "Selezione da catalogo nazionale Italia Domani (rilascio 13/06/2026 già nel corpus DVNS): include tutti i progetti con localizzazione in uno dei comuni ISTAT del perimetro commissariale, non solo NextAppennino o PNC.",
                 "Finanziamento PNRR e totale non sono pagamenti ReGiS né liquidazioni sisma: non sommare con importi commissariali.",

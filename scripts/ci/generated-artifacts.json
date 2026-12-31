@@ -106,6 +106,10 @@
       "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
     },
     {
+      "path": "src/data/generated/sisma-2016-centro-italia.receipt.json",
+      "reason": "Receipt nello source spec; lo snapshot JSON dello studio è l'unico codice MCP."
+    },
+    {
       "path": "src/data/generated/tax-credit-natale.json",
       "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
     },
@@ -5294,8 +5298,7 @@
       "id": "sisma-2016-centro-italia",
       "owner": "Studio e corpus integrato Sisma 2016 Centro Italia: ricostruzione privata e pubblica, gare ANAC/BDAP, pagamenti SAL, OpenCUP, ordinanze",
       "files": [
-        "src/data/generated/sisma-2016-centro-italia.json",
-        "src/data/generated/sisma-2016-centro-italia.receipt.json"
+        "src/data/generated/sisma-2016-centro-italia.json"
       ],
       "verificationMode": "curated-committed",
       "offlineCheck": {

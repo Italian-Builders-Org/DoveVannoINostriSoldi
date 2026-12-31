@@ -8751,7 +8751,7 @@
       "dataKind": "delimited",
       "delimiter": "pipe",
       "authority": "official-primary",
-      "licenseStatus": "CC-BY-4.0",
+      "licenseStatus": "verified-open-cc-by-4.0",
       "publication": "rows",
       "evidenceLabel": "documented-fact",
       "sourceFields": [

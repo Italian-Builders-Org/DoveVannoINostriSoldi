@@ -9,7 +9,7 @@
   ],
   "license": {
     "status": "not-declared",
-    "note": "Dati commissariali pubblicati dal Commissario e da Invitalia; tabelle FOIA 23/07/2026 curate da OnData/ActionAid su BDNCP, BDAP-MOP e OpenCUP. Riuso con attribuzione alle fonti; non è una licenza unica su tutto il perimetro."
+    "note": "Dati commissariali pubblicati dal Commissario e da Invitalia; tabelle FOIA 23/07/2026 curate da OnData/ActionAid su BDNCP, BDAP-MOP e OpenCUP. Riuso con attribuzione alle fonti; non è una licenza unica su tutto il perimetro. Gli estratti in aperti/ vengono dagli open data di ANAC, OpenCoesione, Registro nazionale aiuti e Protezione Civile, dalle ordinanze NextAppennino e dalla Corte dei conti; persone fisiche, ditte individuali e studi sono senza nome né codice fiscale."
   },
   "assets": {
     "foiaExcel": {
@@ -20,8 +20,8 @@
     },
     "quadro": {
       "path": "tests/fixtures/sisma-2016/cleaned/quadro_sintesi_fondi_sisma2016.csv",
-      "bytes": 4582,
-      "sha256": "fb4a381648f545f4ba7b8adb36f44c1b3cca017a59baf1ad512be7580c8505ae"
+      "bytes": 4776,
+      "sha256": "3e1b6272281bb92fadaf98f64e16837d77af4c68ba402b1ece8dbed5021c62af"
     },
     "privataRegione": {
       "path": "tests/fixtures/sisma-2016/cleaned/privata_per_regione_2026.csv",
@@ -55,8 +55,8 @@
     },
     "gare": {
       "path": "tests/fixtures/sisma-2016/cleaned/gare_anac_sisma2016.csv",
-      "bytes": 2473516,
-      "sha256": "6718988ef7821512b8178362f08572598e27608bf9c9f9a86d0289bcb419c997"
+      "bytes": 2499372,
+      "sha256": "549ea8d3dd283d57fdce0bc002d02c99de3a57a86a4eb4ed1f435639cb2eabbe"
     },
     "pagamenti": {
       "path": "tests/fixtures/sisma-2016/cleaned/pagamenti_cup_sisma2016.csv",
@@ -70,8 +70,8 @@
     },
     "enti": {
       "path": "tests/fixtures/sisma-2016/ondata/enti.csv",
-      "bytes": 57418,
-      "sha256": "4624c090dd540bea1436051f1e89e1877483f00f25e319761dbc1840dfee1e2b"
+      "bytes": 22352,
+      "sha256": "71a07d1e124fa49679088d376efdee6075f0b0deea55c390c0a7cceeb8c5ebd8"
     },
     "cupCig": {
       "path": "tests/fixtures/sisma-2016/ondata/cup_cig.csv",
@@ -94,6 +94,91 @@
       "bytes": 6095551,
       "sha256": "f036059ada9f04a4b38363db197976ca4d9e7a26600544eac79aad6d86722a8c",
       "url": "https://www.italiadomani.gov.it/content/dam/sogei-ng/opendata/PNRR_Progetti.csv"
+    },
+    "anacCig": {
+      "path": "tests/fixtures/sisma-2016/aperti/anac_cig.csv.gz",
+      "bytes": 959556,
+      "sha256": "dfa61c0f73a0ce5681380ba8ae75dcbfa578aeebee77a8884c0120a7839fac87"
+    },
+    "anacCupCig": {
+      "path": "tests/fixtures/sisma-2016/aperti/anac_cup_cig.csv.gz",
+      "bytes": 133764,
+      "sha256": "2529e15fc11b1014332ed0e9c192026345b6828dafe4f0cf266b4602c0275c4f"
+    },
+    "anacAggiudicazioni": {
+      "path": "tests/fixtures/sisma-2016/aperti/anac_aggiudicazioni.csv.gz",
+      "bytes": 104562,
+      "sha256": "e1cce42fb152620ec8b2ad8e1ecfe492560b9eb9b4e9a6279cdbbfb84acaf178"
+    },
+    "anacAggiudicatari": {
+      "path": "tests/fixtures/sisma-2016/aperti/anac_aggiudicatari.csv.gz",
+      "bytes": 122887,
+      "sha256": "7bf9a31c2fcf8b3d22e46037a53b63f600cbeb8935f7e8aaf2d94cd9e5fa6e37"
+    },
+    "anacSubappalti": {
+      "path": "tests/fixtures/sisma-2016/aperti/anac_subappalti.csv.gz",
+      "bytes": 47930,
+      "sha256": "27fd244d54a8223d4b7a1dcfc0aab85294c71aae85ae9287c9e757367012a70f"
+    },
+    "anacVarianti": {
+      "path": "tests/fixtures/sisma-2016/aperti/anac_varianti.csv.gz",
+      "bytes": 21829,
+      "sha256": "98d54b0c4b7ce01e83aa2cb4cac054a12e9fa874d8a91ea67b620934132bb42c"
+    },
+    "anacSospensioni": {
+      "path": "tests/fixtures/sisma-2016/aperti/anac_sospensioni.csv.gz",
+      "bytes": 8758,
+      "sha256": "5b0c5fd042f7c717d1a9318d7fccad7113d969f88400eaf4576bb6783ae13856"
+    },
+    "anacAvvio": {
+      "path": "tests/fixtures/sisma-2016/aperti/anac_avvio.csv.gz",
+      "bytes": 40431,
+      "sha256": "d7638f0f2edbf012c5e2b7a4ef42c3d2ee5759292f0d573a2dcf761a73bb55b3"
+    },
+    "anacFine": {
+      "path": "tests/fixtures/sisma-2016/aperti/anac_fine.csv.gz",
+      "bytes": 12318,
+      "sha256": "8c039f017476f5eaeef03818fe1f86e442980f8c38c98285e3a0ecf8ff2bd677"
+    },
+    "anacCollaudo": {
+      "path": "tests/fixtures/sisma-2016/aperti/anac_collaudo.csv.gz",
+      "bytes": 6506,
+      "sha256": "0e3b25108a2ae97e091e5444a559ff6d938fff9ec7005374aae4434ca8cdf2ff"
+    },
+    "anacSal": {
+      "path": "tests/fixtures/sisma-2016/aperti/anac_sal.csv.gz",
+      "bytes": 24644,
+      "sha256": "e31b5570df75819605167e4815550b434c50d08ac379a0c0af33f6b9e715bc15"
+    },
+    "anacFonti": {
+      "path": "tests/fixtures/sisma-2016/aperti/anac_fonti.csv.gz",
+      "bytes": 35649,
+      "sha256": "67bf216aa7fa9967e797bd660ff33a2fb1fc44cc848d964682c296fdafe1aee4"
+    },
+    "opencoesione": {
+      "path": "tests/fixtures/sisma-2016/aperti/opencoesione.csv.gz",
+      "bytes": 86783,
+      "sha256": "78868c6eb189346f463e0bcda20198f36e83187870b1f7d90e9c220de5cbad60"
+    },
+    "nextappennino": {
+      "path": "tests/fixtures/sisma-2016/aperti/nextappennino.csv.gz",
+      "bytes": 32119,
+      "sha256": "a52e418cfc0dbee5666b429181f3ead8a3d8afbb692f1b7cd4945c7a7ebc7834"
+    },
+    "rnaMisure": {
+      "path": "tests/fixtures/sisma-2016/aperti/rna_misure.csv.gz",
+      "bytes": 9194,
+      "sha256": "aeeb243c5ff5d447b27ecf1334d7bb4bd92ef9f48692ee30e6e32ca15d140f2f"
+    },
+    "protezioneCivile": {
+      "path": "tests/fixtures/sisma-2016/aperti/protezione_civile.csv.gz",
+      "bytes": 5627,
+      "sha256": "8a9895111b8496e96d5988a91fdb9112e64a79a32fd2b1b14e56e2ca227b37b0"
+    },
+    "emergenzaLazio": {
+      "path": "tests/fixtures/sisma-2016/aperti/emergenza_lazio.csv.gz",
+      "bytes": 832,
+      "sha256": "36d7c1bc919e2e840ea47bedec8ef4ed03296796b3c29967dd1fa6fb416c6388"
     }
   },
   "sourceUrls": {
@@ -104,7 +189,12 @@
     "corteFsue": "https://www.corteconti.it/Download?id=ba08845e-dfd0-48d4-98cd-3becaf658bee",
     "bdap": "https://bdap-opendata.rgs.mef.gov.it/",
     "anac": "https://dati.anticorruzione.it/opendata",
-    "opencup": "https://opencup.gov.it/"
+    "opencup": "https://opencup.gov.it/",
+    "opencoesione": "https://opencoesione.gov.it/it/opendata/",
+    "nextappennino": "https://sisma2016.gov.it/provvedimenti-fondo-pnrr-area-sisma/",
+    "rna": "https://www.incentivitalia.gov.it/open-data/aiuti/",
+    "protezioneCivile": "https://www.protezionecivile.gov.it/static/7d41bb0f609af06b0eb05fb4c01649b3/trasferimenti-emergenze.xlsx",
+    "corteLazio": "https://www.corteconti.it"
   },
   "studyArtifact": {
     "path": "src/data/generated/sisma-2016-centro-italia.json",

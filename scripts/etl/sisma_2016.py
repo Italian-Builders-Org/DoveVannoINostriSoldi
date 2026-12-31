@@ -7,7 +7,8 @@ e dataset distinti. Non si inventano totali né si sommano fasi diverse.
 
 Uso:
   python3 scripts/etl/sisma_2016.py --print-corpus-plan   # statistiche per registrare il corpus
-  python3 scripts/etl/sisma_2016.py --publish-corpus      # dopo la registrazione nello spec integrato
+  python3 scripts/etl/sisma_2016.py --register-corpus     # allinea lo spec integrato
+  python3 scripts/etl/sisma_2016.py --publish-corpus
   python3 scripts/etl/sisma_2016.py --check-corpus
   python3 scripts/etl/sisma_2016.py --write-study
   python3 scripts/etl/sisma_2016.py --check-study
@@ -18,14 +19,14 @@ import argparse
 import csv
 import gzip
 import json
-import re
 import tempfile
-from collections import Counter, defaultdict
+
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
 
 import integrated_curated_datasets as corpus
+import sisma_2016_aperti as aperti
 from integrated_corpus_append import append_integrated_datasets
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -91,7 +92,6 @@ def psv(headers: list[str], body: list[list[str | None]]) -> bytes:
 def dataset_defs(spec: dict) -> list[dict[str, Any]]:
     urls = spec["sourceUrls"]
     foia = urls["foiaGithub"]
-    rapporto = urls["rapporto2026"]
     return [
         {
             "id": "sisma-2016-quadro-fondi",
@@ -102,11 +102,11 @@ def dataset_defs(spec: dict) -> list[dict[str, Any]]:
             "licenseStatus": "not-declared",
             "caveats": [
                 "Ogni riga è un canale e uno stato contabile distinto (richiesto, concesso, liquidato, programmato, finanziato, erogato, aggiudicato, pagato): non sommare righe diverse.",
-                "Importi in euro interi dalla tabella di sintesi verificata; non sono pagamenti unici né stock cumulativi comparabili tra canali.",
+                "Importi al centesimo dove la fonte li riporta, altrimenti arrotondati dalla fonte; non sono pagamenti unici né stock cumulativi comparabili tra canali.",
                 "Date di aggiornamento differiscono per canale (privata 31/05/2026, pubblica 30/04/2026, PNC 11/11/2025): il periodo in colonna è quello dichiarato dalla fonte.",
             ],
             "sourceFields": ["URL fonte"],
-            "project": lambda s: project_quadro(s, rapporto, foia),
+            "project": lambda s: project_quadro(s),
         },
         {
             "id": "sisma-2016-privata-regione",
@@ -171,7 +171,7 @@ def dataset_defs(spec: dict) -> list[dict[str, Any]]:
             "authority": "official-primary",
             "licenseStatus": "not-declared",
             "caveats": [
-                "345 comuni con opere pubbliche programmate. Importo programmato non è stanziamento di bilancio unico.",
+                "350 righe per 332 codici ISTAT di Comune: alcune righe riuniscono più Comuni o riportano il nome in due grafie. Importo programmato non è stanziamento di bilancio unico.",
             ],
             "sourceFields": ["URL fonte"],
             "project": lambda s: project_pubblica_comune(s, foia),
@@ -199,7 +199,8 @@ def dataset_defs(spec: dict) -> list[dict[str, Any]]:
             "licenseStatus": "not-declared",
             "caveats": [
                 "8163 righe gara su 7326 CIG unici e 1272 CUP: deduplicare sempre per CIG prima di sommare importi.",
-                "Base d'asta e importo aggiudicazione sono distinti. Accordi quadro Invitalia possono generare più CIG per un CUP.",
+                "Base d'asta e importo aggiudicazione sono distinti. I lotti di accordo quadro sono tetti di spesa: non si sommano ai contratti che ne derivano.",
+                "Persone fisiche, ditte individuali e studi professionali sono indicati senza nome né codice fiscale.",
                 "Copertura parziale del programmato commissariale: non tutte le opere hanno gara tracciata in BDAP-MOP.",
             ],
             "sourceFields": ["URL fonte"],
@@ -240,7 +241,7 @@ def dataset_defs(spec: dict) -> list[dict[str, Any]]:
             "authority": "official-primary",
             "licenseStatus": "not-declared",
             "caveats": [
-                "Raccordo codice fiscale / PIVA attuatore con codice IPA e PEC, da open data FOIA 2026.",
+                "Raccordo codice fiscale / PIVA attuatore con codice IPA, da open data FOIA 2026.",
             ],
             "sourceFields": ["URL fonte"],
             "project": lambda s: project_enti(s, foia),
@@ -273,10 +274,10 @@ def dataset_defs(spec: dict) -> list[dict[str, Any]]:
         },
         {
             "id": "sisma-2016-riscontro-actionaid",
-            "title": "Sisma 2016 · riscontro ActionAid/OpenCoesione su opere pubbliche (30/04/2025)",
+            "title": "Sisma 2016 · riscontro ActionAid sulle opere pubbliche (30/04/2025)",
             "domain": "public-spending",
             "relativePath": "sisma-2016-riscontro-actionaid.psv",
-            "authority": "official-primary",
+            "authority": "mixed-official-records",
             "licenseStatus": "not-declared",
             "caveats": [
                 "Tabella di riscontro curata da OnData/ActionAid su open data commissariali e schede CUP: la fase è al 30/04/2025, non alla data FOIA 2026.",
@@ -299,6 +300,7 @@ def dataset_defs(spec: dict) -> list[dict[str, Any]]:
             "sourceFields": ["URL progetti"],
             "project": lambda s: project_pnrr_cratere(s),
         },
+        *aperti.definizioni(spec),
     ]
 
 
@@ -316,11 +318,10 @@ QUADRO_HEADERS = [
 ]
 
 
-def project_quadro(spec: dict, rapporto: str, foia: str) -> bytes:
+def project_quadro(spec: dict) -> bytes:
     rows = read_csv(spec["assets"]["quadro"])
     body: list[list[str | None]] = []
     for row in rows:
-        url = foia if "OnData" in row["fonte"] or "FOIA" in row["fonte"] else rapporto
         body.append([
             clean(row["canale"]),
             clean(row["ambito"]),
@@ -331,7 +332,7 @@ def project_quadro(spec: dict, rapporto: str, foia: str) -> bytes:
             clean(row["dettaglio"]),
             clean(row["fonte"]),
             clean(row["data_aggiornamento"]),
-            url,
+            clean(row["url_fonte"]),
         ])
     return psv(QUADRO_HEADERS, body)
 
@@ -637,7 +638,6 @@ def project_enti(spec: dict, foia: str) -> bytes:
         "CF/P.IVA soggetto attuatore",
         "Codice IPA",
         "Denominazione IPA",
-        "PEC",
         "Fonte IPA",
         "URL fonte",
     ]
@@ -647,7 +647,6 @@ def project_enti(spec: dict, foia: str) -> bytes:
             clean(row["cf_piva_soggetto_attuatore"]),
             clean(row["cod_ipa"]),
             clean(row["denominazione_ipa"]),
-            clean(row["pec"]),
             clean(row["fonte_ipa"]),
             foia,
         ])
@@ -825,7 +824,7 @@ def metadata_overrides(spec: dict) -> dict[str, dict]:
             urls["opencup"],
         }),
     }
-    return {item["id"]: common for item in dataset_defs(spec)}
+    return {item["id"]: {**common, **item.get("metadata", {})} for item in dataset_defs(spec)}
 
 
 def build_study_snapshot(spec: dict, payloads: dict[str, bytes]) -> dict[str, Any]:
@@ -843,37 +842,31 @@ def build_study_snapshot(spec: dict, payloads: dict[str, bytes]) -> dict[str, An
     camerino_priv = next((r for r in read_csv(spec["assets"]["privataComune"]) if clean(r["comune"]).upper() == "CAMERINO"), None)
     camerino_pub = next((r for r in read_csv(spec["assets"]["pubblicaComune"]) if clean(r["comune"]).upper() == "CAMERINO"), None)
 
-    macro = defaultdict(lambda: {"interventi": 0, "importoCents": 0})
+    macro = {chiave: {"interventi": 0, "importoCents": 0} for chiave in ("non_avviati", "pre_lavori", "in_corso", "conclusi", "rinunce")}
     for row in pub_fase:
-        fase = row["Fase al 30/04/2026"]
-        cents = int(Decimal(row["Importo programmato (euro)"]) * 100)
-        macro_key = "altro"
-        if fase.startswith("FA_0"):
-            macro_key = "non_avviati"
-        elif re.match(r"FA_[1-6]", fase):
-            macro_key = "pre_lavori"
-        elif fase.startswith("FA_7"):
-            macro_key = "in_corso"
-        elif re.match(r"FA_[89]", fase):
-            macro_key = "conclusi"
-        elif fase.startswith("FA_10"):
-            macro_key = "rinunce"
-        macro[macro_key]["interventi"] += int(row["Interventi"])
-        macro[macro_key]["importoCents"] += cents
+        voce = macro[aperti.macrofase(row["Fase al 30/04/2026"])]
+        voce["interventi"] += int(row["Interventi"])
+        voce["importoCents"] += int(Decimal(row["Importo programmato (euro)"]) * 100)
+
+    gare_cig: dict[str, dict[str, str]] = {}
+    for row in gare_rows:
+        gare_cig.setdefault(row["CIG"], row)
 
     return {
         "id": "sisma-2016-centro-italia",
-        "schemaVersion": 1,
+        "schemaVersion": 2,
         "title": "Sisma 2016 Centro Italia: fondi e avanzamento ricostruzione",
         "updatedAt": "2026-12-31",
         "caveats": [
-            "Stanziato, programmato, richiesto, concesso, aggiudicato, liquidato ed erogato misurano fasi diverse: non si sommano in un unico totale di spesa.",
-            "OpenCoesione bulk, RNA ZFU sisma, varianti BDNCP e serie emergenza Protezione Civile 2016-2026 restano fuori finché le fonti non sono scaricabili in modo verificabile; vedi gap nel snapshot e docs/sisma-2016-rete.md.",
-            "Le gare vanno deduplicate per CIG prima di qualsiasi somma di importi aggiudicati.",
+            "Stanziato, programmato, richiesto, concesso, aggiudicato, liquidato ed erogato misurano fasi diverse dello stesso denaro: qui restano separati.",
+            "Ogni gara conta una volta sola, con il suo CIG. I lotti di accordo quadro sono tetti di spesa e restano separati dai contratti.",
         ],
         "quadro": [
             {
                 "canale": r["Canale"],
+                "dettaglio": r["Dettaglio"],
+                "fonte": r["Fonte"],
+                "url": r["URL fonte"],
                 "stato": r["Stato del dato"],
                 "importoCents": int(Decimal(r["Importo (euro)"]) * 100),
                 "dataAggiornamento": r["Data aggiornamento"],
@@ -896,7 +889,10 @@ def build_study_snapshot(spec: dict, payloads: dict[str, bytes]) -> dict[str, An
             "righe": len(gare_rows),
             "cigUnici": len(cigs),
             "cupConGara": len(cups_gare),
+            "baseAstaCents": sum(int(Decimal(r["Importo base d'asta (euro)"] or 0) * 100) for r in gare_cig.values()),
+            "conAggiudicazione": sum(1 for r in gare_cig.values() if Decimal(r["Importo aggiudicazione (euro)"] or 0) > 0),
         },
+        **aperti.studio(spec),
         "focusCamerino": {
             "privata": None
             if not camerino_priv
@@ -915,23 +911,33 @@ def build_study_snapshot(spec: dict, payloads: dict[str, bytes]) -> dict[str, An
         },
         "datasets": list(payloads.keys()),
         "gaps": [
-            "ANAC BDNCP open data (dettaglio contratto, varianti, date fine lavori): HTTP 403 Forbidden da questo ambiente su dati.anticorruzione.it (intero filesystem CIG/aggiudicazioni).",
-            "OpenCoesione progetti/CSV/API: HTTP 403 Forbidden su opencoesione.gov.it.",
-            "Italia Domani open data CSV/API live: HTTP 403 Forbidden; il dataset pnrr-cratere usa il rilascio 13/06/2026 già fissato nel corpus nazionale.",
-            "RNA Registro nazionale aiuti (ZFU sisma): incentivitalia.gov.it non raggiungibile in modo stabile (SSLError/timeout); nessun XML mensile acquisito in questo task.",
-            "Protezione Civile spesa emergenza 2016-2026: URL open data dedicato non trovato (404 sul path candidato).",
-            "Pagamenti effettivi per singola opera dalla contabilità speciale commissariale.",
+            "I pagamenti pubblicati riguardano 847 opere. La contabilità speciale del Commissario non è pubblicata opera per opera.",
+            "Le comunicazioni ad ANAC dipendono dalle stazioni appaltanti: date di fine lavori, collaudi e sospensioni mancano per gran parte dei contratti.",
+            "ANAC non pubblica la scheda di 609 CIG collegati alle opere, quasi tutti affidamenti diretti dal 2024 al 2026.",
+            "Le graduatorie NextAppennino delle ordinanze 45, 46, 55, 56 e 58 sono immagini e non sono comprese.",
+            "Per l'emergenza abitativa manca una serie nazionale: la spesa per voce è disponibile solo per il Lazio, dal 2016 al 2019.",
+            "Nei dati privati per Comune la fonte riporta per Montebuono un importo liquidato negativo: il valore è rimasto come nella fonte.",
         ],
         "sources": spec["sourceUrls"],
     }
+
+
+def register_corpus(spec: dict, payloads: dict[str, bytes]) -> None:
+    """Allinea lo spec del corpus a definizioni, byte e metadati di questo modulo."""
+    documento = json.loads(CORPUS_SPEC.read_text(encoding="utf-8"))
+    voci = {d["id"]: corpus_item_template(d, payloads[d["id"]]) for d in dataset_defs(spec)}
+    presenti = {d["id"] for d in documento["datasets"]}
+    documento["datasets"] = [voci.get(d["id"], d) for d in documento["datasets"]]
+    documento["datasets"] += [voce for codice, voce in voci.items() if codice not in presenti]
+    documento["sourceMetadata"]["overrides"].update(metadata_overrides(spec))
+    CORPUS_SPEC.write_text(json.dumps(documento, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 def publish_corpus(spec: dict, payloads: dict[str, bytes]) -> None:
     with tempfile.TemporaryDirectory() as directory:
         source_root = Path(directory)
         for dataset_id, payload in payloads.items():
-            rel = next(d["relativePath"] for d in dataset_defs(spec) if d["id"] == dataset_id)
-            (source_root / rel).write_bytes(payload)
+            (source_root / f"{dataset_id}.psv").write_bytes(payload)
         append_integrated_datasets(
             spec_path=CORPUS_SPEC,
             source_root=source_root,
@@ -997,6 +1003,7 @@ def check_study(spec: dict, snapshot: dict[str, Any]) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--print-corpus-plan", action="store_true")
+    parser.add_argument("--register-corpus", action="store_true")
     parser.add_argument("--publish-corpus", action="store_true")
     parser.add_argument("--check-corpus", action="store_true")
     parser.add_argument("--write-study", action="store_true")
@@ -1017,6 +1024,8 @@ def main() -> int:
         }
         print(json.dumps(plan, ensure_ascii=False, indent=2))
         return 0
+    if args.register_corpus:
+        register_corpus(spec, payloads)
     if args.publish_corpus:
         publish_corpus(spec, payloads)
     if args.check_corpus:

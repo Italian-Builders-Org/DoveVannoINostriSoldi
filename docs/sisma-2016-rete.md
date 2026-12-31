@@ -1,35 +1,20 @@
-# Sisma 2016 · acquisizioni di rete (31/12/2026)
+# Sisma 2016: stato delle fonti al 31 dicembre 2026
 
-Log delle prove da Cloud Agent sul branch `cursor/sisma-2016-data-foundation-0e96`.
-Header richieste: `User-Agent: DoveVannoINostriSoldi-ETL/1.0 (+https://www.dovevannoinostrisoldi.com)`.
+| Fonte | Data del dato | Stato |
+| --- | --- | --- |
+| Dati del Commissario, accesso civico di ActionAid e OnData | 30/04/2026 opere, 31/05/2026 ricostruzione privata | Nel corpus |
+| Riscontro 2025 ad ActionAid | 30/04/2025 | Nel corpus |
+| ANAC, Banca dati dei contratti pubblici | 03/12/2026 | Nel corpus: 13.505 CIG collegati alle opere |
+| OpenCoesione | 31/08/2026 | Nel corpus: progetti avviati dal 24/08/2016 |
+| Registro nazionale degli aiuti | luglio 2017 - dicembre 2026 | Nel corpus, aggregato per misura, regione e anno |
+| Graduatorie NextAppennino | 2023-2024 | Nel corpus, tranne le ordinanze 45, 46, 55, 56 e 58, pubblicate come immagini |
+| Protezione Civile, trasferimenti per le emergenze | 23/06/2026 | Nel corpus |
+| Corte dei conti, Sezione Lazio, delibera 129/2020 | 2016-2019 | Nel corpus, tabella 7 |
+| Italia Domani, progetti PNRR | 13/06/2026 | Nel corpus, Comuni del cratere |
 
-## Acquisiti e integrati nel corpus
+## Dati che non risultano pubblicati
 
-| Fonte | Esito | Artefatto |
-|-------|--------|-----------|
-| OnData / ActionAid `riscontro_action_aid.csv` (GitHub) | OK (HTTP 200) | Dataset `sisma-2016-riscontro-actionaid` (3.542 righe) |
-| Italia Domani PNRR Progetti 13/06/2026 | Live **403**; slice dal corpus DVNS già fissato | Dataset `sisma-2016-pnrr-cratere` (16.994 righe, comuni ISTAT commissariale) |
-
-Rigenerazione fixture PNRR: `python3 scripts/etl/sisma_2016_enrich.py --write-pnrr-cratere-fixture`.
-
-## Bloccati (errore esatto)
-
-| Fonte | URL provato | Errore |
-|-------|-------------|--------|
-| ANAC BDNCP CIG (filesystem CSV) | `https://dati.anticorruzione.it/opendata/download/dataset/cig/filesystem/cig_csv.zip` | `HTTPError 403: Forbidden` |
-| ANAC BDNCP Aggiudicazioni | `https://dati.anticorruzione.it/opendata/download/dataset/aggiudicazioni/filesystem/aggiudicazioni_csv.zip` | `HTTPError 403: Forbidden` |
-| OpenCoesione API | `https://opencoesione.gov.it/it/api/progetti/?limit=1` | `HTTPError 403: Forbidden` |
-| OpenCoesione export ZIP | `https://opencoesione.gov.it/it/opendata/dataset/progetti-2021/export/zip` | `HTTPError 403: Forbidden` |
-| Italia Domani PNRR CSV (live) | `https://www.italiadomani.gov.it/content/dam/sogei-ng/opendata/PNRR_Progetti.csv` | `HTTPError 403: Forbidden` |
-| RNA / Incentivi Italia open data | `https://www.incentivitalia.gov.it/open-data/` | `URLError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol` |
-| Protezione Civile (candidato) | `https://www.protezionecivile.gov.it/documents/dpc.open_data/ricostruzione_sisma.csv` | `HTTPError 404: Not Found` |
-
-Comando ripetibile: `python3 scripts/etl/sisma_2016_enrich.py --probe-sources`.
-
-## Ancora assente dopo questo task
-
-- Dettaglio contratti BDNCP per i 7.326 CIG sisma (varianti, aggiudicatari estesi, date fine lavori).
-- Progetti OpenCoesione filtrati sul cratere (138 codici ISTAT CIS / bulk nazionale).
-- Graduatorie NextAppennino / Fondo complementare a livello di singola proposta (oltre alla sintesi CdC nel quadro fondi).
-- Aiuti RNA nelle ZFU sisma.
-- Serie storica spesa emergenza Protezione Civile.
+- Pagamenti opera per opera dalla contabilità speciale del Commissario.
+- Schede ANAC di 609 CIG collegati alle opere.
+- Spesa per l'emergenza abitativa per voce in Marche, Umbria e Abruzzo.
+- Motivo per cui un'opera resta nella stessa fase.

@@ -2,7 +2,7 @@
 
 Questo documento descrive il rilascio pubblico completo del corpus integrato.
 La prova canonica è `data/source-ledger/release-proof.json`: collega ricevuta
-degli elementi, catalogo delle identità di fonte e 150 ricevute dataset.
+degli elementi, catalogo delle identità di fonte e 162 ricevute dataset.
 
 ## Contratto chiuso
 
@@ -11,13 +11,13 @@ degli elementi, catalogo delle identità di fonte e 150 ricevute dataset.
 | Elementi inventariati | 51.303 | 46.438 file regolari + 4.860 hard link + 5 link simbolici |
 | Identità di fonte | 34.071 | 32.578 pubblicate + 1.493 in quarantena |
 | Occorrenze di fonte | 262.618 | tutte associate a una delle 34.071 identità |
-| Dataset correnti | 150 | 128 interrogabili + 19 `catalog-only` + 3 `derived-only` |
-| Righe sorgente | 21.084.211 | 8.101.865 pubbliche + 12.979.505 `catalog-only` + 2.841 `derived-only` |
-| Byte delle sorgenti selezionate | 4.023.303.999 | somma dei byte impegnati nelle 150 ricevute |
+| Dataset correnti | 162 | 140 interrogabili + 19 `catalog-only` + 3 `derived-only` |
+| Righe sorgente | 21.113.337 | 8.130.991 pubbliche + 12.979.505 `catalog-only` + 2.841 `derived-only` |
+| Byte delle sorgenti selezionate | 4.033.501.190 | somma dei byte impegnati nelle 162 ricevute |
 
 La quarantena del catalogo non elimina l'identità: conserva ID opaco,
 classificazione, occorrenze e motivo, ma non il valore privato o non sicuro.
-Le 8.101.865 righe della proiezione pubblica restano invece interrogabili anche
+Le 8.130.991 righe della proiezione pubblica restano invece interrogabili anche
 quando la risorsa dichiara `licenseStatus: not-declared`; questo stato è un
 caveat di riuso, non un filtro di pubblicazione. Quattro insiemi Consip, che
 totalizzano 1.032.426 unità sorgente, hanno licenza verificata CC BY 4.0;
@@ -238,21 +238,33 @@ fornisce comunque un percorso di provenienza verificabile.
 | `siope-uscite-citta-metropolitane` | SIOPE: pagamenti delle Città metropolitane | public-spending | 56.188 | 56.188 | 0 | rows | documented-fact | not-declared |
 | `siope-uscite-province` | SIOPE: pagamenti delle Province | public-spending | 270.194 | 270.194 | 0 | rows | documented-fact | not-declared |
 | `siope-uscite-regioni` | SIOPE: pagamenti delle Regioni | public-spending | 150.088 | 150.088 | 0 | rows | documented-fact | not-declared |
+| `sisma-2016-aiuti-imprese` | Sisma 2016 · aiuti alle imprese nel Registro nazionale | public-spending | 361 | 361 | 361 | rows | documented-fact | not-declared |
+| `sisma-2016-avanzamento-opere` | Sisma 2016 · fase delle opere pubbliche, 2025 e 2026 a confronto | public-spending | 3.667 | 3.667 | 3.667 | rows | documented-fact | not-declared |
+| `sisma-2016-contratti` | Sisma 2016 · contratti ANAC, una riga per CIG (2016-2026) | procurement | 13.505 | 13.505 | 13.505 | rows | documented-fact | not-declared |
 | `sisma-2016-cup-cig` | Sisma 2016 · collegamenti CUP–CIG | procurement | 14.204 | 14.204 | 14.204 | rows | documented-fact | not-declared |
+| `sisma-2016-emergenza-lazio` | Sisma 2016 · spesa per l'emergenza nel Lazio (2016-2019) | public-spending | 17 | 17 | 17 | rows | documented-fact | not-declared |
 | `sisma-2016-enti-attuatori` | Sisma 2016 · anagrafica enti attuatori (IPA) | public-spending | 357 | 357 | 357 | rows | documented-fact | not-declared |
+| `sisma-2016-fonti-contratti` | Sisma 2016 · fonti di finanziamento dichiarate nei contratti | procurement | 2.580 | 2.580 | 2.580 | rows | documented-fact | not-declared |
 | `sisma-2016-gare` | Sisma 2016 · gare e aggiudicazioni BDAP-MOP / ANAC (2016-2026) | procurement | 8.163 | 8.163 | 8.163 | rows | documented-fact | not-declared |
+| `sisma-2016-nextappennino` | Sisma 2016 · NextAppennino, domande nelle graduatorie | public-spending | 2.123 | 2.123 | 2.123 | rows | documented-fact | not-declared |
+| `sisma-2016-opencoesione` | Sisma 2016 · progetti OpenCoesione nei Comuni del sisma | cohesion | 2.281 | 2.281 | 2.281 | rows | documented-fact | not-declared |
 | `sisma-2016-opencup` | Sisma 2016 · schede OpenCUP collegate | public-spending | 3.458 | 3.458 | 3.458 | rows | documented-fact | not-declared |
 | `sisma-2016-ordinanze` | Sisma 2016 · ordinanze e atti commissariali (catalogo) | public-spending | 416 | 416 | 416 | rows | documented-fact | not-declared |
 | `sisma-2016-pagamenti-cup` | Sisma 2016 · pagamenti SAL BDAP-MOP per CUP (2017-2026) | public-spending | 2.371 | 2.371 | 2.371 | rows | documented-fact | not-declared |
 | `sisma-2016-pnrr-cratere` | Sisma 2016 · progetti PNRR/ReGiS localizzati nei comuni del cratere | public-spending | 16.994 | 16.994 | 16.994 | rows | documented-fact | verified-open-cc-by-4.0 |
 | `sisma-2016-privata-comune` | Sisma 2016 · ricostruzione privata per comune (31/05/2026) | public-spending | 429 | 429 | 429 | rows | documented-fact | not-declared |
 | `sisma-2016-privata-regione` | Sisma 2016 · ricostruzione privata per regione (31/05/2026) | public-spending | 4 | 4 | 4 | rows | documented-fact | not-declared |
+| `sisma-2016-protezione-civile` | Sisma 2016 · trasferimenti della Protezione Civile (2017-2024) | public-spending | 276 | 276 | 276 | rows | documented-fact | not-declared |
 | `sisma-2016-pubblica-comune` | Sisma 2016 · ricostruzione pubblica per comune (30/04/2026) | public-spending | 350 | 350 | 350 | rows | documented-fact | not-declared |
 | `sisma-2016-pubblica-fase` | Sisma 2016 · opere pubbliche per fase FA (30/04/2026) | public-spending | 13 | 13 | 13 | rows | documented-fact | not-declared |
 | `sisma-2016-pubblica-opere` | Sisma 2016 · elenco opere pubbliche (30/04/2026) | public-spending | 3.667 | 3.667 | 3.667 | rows | documented-fact | not-declared |
 | `sisma-2016-pubblica-regione` | Sisma 2016 · ricostruzione pubblica per regione (30/04/2026) | public-spending | 4 | 4 | 4 | rows | documented-fact | not-declared |
-| `sisma-2016-quadro-fondi` | Sisma 2016 · quadro sintesi per canale di finanziamento | public-spending | 13 | 13 | 13 | rows | documented-fact | not-declared |
-| `sisma-2016-riscontro-actionaid` | Sisma 2016 · riscontro ActionAid/OpenCoesione su opere pubbliche (30/04/2025) | public-spending | 3.542 | 3.542 | 3.542 | rows | documented-fact | not-declared |
+| `sisma-2016-quadro-fondi` | Sisma 2016 · quadro sintesi per canale di finanziamento | public-spending | 14 | 14 | 14 | rows | documented-fact | not-declared |
+| `sisma-2016-riscontro-actionaid` | Sisma 2016 · riscontro ActionAid sulle opere pubbliche (30/04/2025) | public-spending | 3.542 | 3.542 | 3.542 | rows | documented-fact | not-declared |
+| `sisma-2016-sospensioni` | Sisma 2016 · sospensioni dei lavori e dei servizi | procurement | 837 | 837 | 837 | rows | documented-fact | not-declared |
+| `sisma-2016-stati-avanzamento` | Sisma 2016 · stati di avanzamento dei lavori (SAL) | procurement | 1.406 | 1.406 | 1.406 | rows | documented-fact | not-declared |
+| `sisma-2016-subappalti` | Sisma 2016 · subappalti autorizzati | procurement | 1.445 | 1.445 | 1.445 | rows | documented-fact | not-declared |
+| `sisma-2016-varianti` | Sisma 2016 · varianti ai contratti | procurement | 632 | 632 | 632 | rows | documented-fact | not-declared |
 | `staff-funzioni` | Staff per funzione | personnel | 69 | 69 | 69 | rows | documented-fact | not-declared |
 | `ted-avvisi-italia-2026-08` | Avvisi TED · committenti in Italia · agosto 2026 | procurement | 2.825 | 2.825 | 2.825 | rows | documented-fact | verified-open-eu-reuse |
 | `ted-bandi-aperti-italia-2026-10` | Bandi TED aperti · committenti in Italia · ottobre 2026 | procurement | 1.707 | 1.707 | 1.707 | rows | documented-fact | verified-open-eu-reuse |
@@ -260,6 +272,11 @@ fornisce comunque un percorso di provenienza verificabile.
 | `url-morti` | URL non raggiungibili | transparency | 98 | 98 | 98 | rows | missing-data | not-declared |
 | `vincitori` | Aggregati fornitori e settori | procurement | 682 | 682 | 0 | rows | documented-fact | not-declared |
 | `vincitori-cig` | Vincitori collegati ai CIG | procurement | 120 | 120 | 119 | rows | documented-fact | not-declared |
+
+Il bulk OpenCUP contiene 11.942.784 record CSV reali. Il conteggio grezzo di
+11.991.275 linee fisiche di dati è più alto di 48.491 perché alcuni campi
+quotati contengono newline: quelle linee aggiuntive appartengono a record già
+contati e non rappresentano altri progetti.
 
 ## Redazioni e fedeltà
 

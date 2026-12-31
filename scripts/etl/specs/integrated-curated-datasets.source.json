@@ -1186,6 +1186,138 @@
           "https://www.camera.it/temiap/2025/12/10/OCD177-8688.pdf",
           "https://www.corteconti.it/Download?id=ba08845e-dfd0-48d4-98cd-3becaf658bee"
         ]
+      },
+      "sisma-2016-contratti": {
+        "holder": "ANAC, Banca dati nazionale dei contratti pubblici",
+        "referencePeriod": "CIG 2016-2026 collegati ai CUP delle opere; aggiornamento ANAC del 3 dicembre 2026",
+        "publicationDate": "2026-07-23",
+        "acquisitionDate": "2026-12-31",
+        "checkedAt": "2026-12-31",
+        "updateFrequency": "Aggiornamenti commissariali e FOIA; snapshot DVNS 31/12/2026",
+        "canonicalUrls": [
+          "https://dati.anticorruzione.it/opendata"
+        ]
+      },
+      "sisma-2016-varianti": {
+        "holder": "ANAC, Banca dati nazionale dei contratti pubblici",
+        "referencePeriod": "CIG 2016-2026 collegati ai CUP delle opere; aggiornamento ANAC del 3 dicembre 2026",
+        "publicationDate": "2026-07-23",
+        "acquisitionDate": "2026-12-31",
+        "checkedAt": "2026-12-31",
+        "updateFrequency": "Aggiornamenti commissariali e FOIA; snapshot DVNS 31/12/2026",
+        "canonicalUrls": [
+          "https://dati.anticorruzione.it/opendata"
+        ]
+      },
+      "sisma-2016-sospensioni": {
+        "holder": "ANAC, Banca dati nazionale dei contratti pubblici",
+        "referencePeriod": "CIG 2016-2026 collegati ai CUP delle opere; aggiornamento ANAC del 3 dicembre 2026",
+        "publicationDate": "2026-07-23",
+        "acquisitionDate": "2026-12-31",
+        "checkedAt": "2026-12-31",
+        "updateFrequency": "Aggiornamenti commissariali e FOIA; snapshot DVNS 31/12/2026",
+        "canonicalUrls": [
+          "https://dati.anticorruzione.it/opendata"
+        ]
+      },
+      "sisma-2016-stati-avanzamento": {
+        "holder": "ANAC, Banca dati nazionale dei contratti pubblici",
+        "referencePeriod": "CIG 2016-2026 collegati ai CUP delle opere; aggiornamento ANAC del 3 dicembre 2026",
+        "publicationDate": "2026-07-23",
+        "acquisitionDate": "2026-12-31",
+        "checkedAt": "2026-12-31",
+        "updateFrequency": "Aggiornamenti commissariali e FOIA; snapshot DVNS 31/12/2026",
+        "canonicalUrls": [
+          "https://dati.anticorruzione.it/opendata"
+        ]
+      },
+      "sisma-2016-subappalti": {
+        "holder": "ANAC, Banca dati nazionale dei contratti pubblici",
+        "referencePeriod": "CIG 2016-2026 collegati ai CUP delle opere; aggiornamento ANAC del 3 dicembre 2026",
+        "publicationDate": "2026-07-23",
+        "acquisitionDate": "2026-12-31",
+        "checkedAt": "2026-12-31",
+        "updateFrequency": "Aggiornamenti commissariali e FOIA; snapshot DVNS 31/12/2026",
+        "canonicalUrls": [
+          "https://dati.anticorruzione.it/opendata"
+        ]
+      },
+      "sisma-2016-fonti-contratti": {
+        "holder": "ANAC, Banca dati nazionale dei contratti pubblici",
+        "referencePeriod": "CIG 2016-2026 collegati ai CUP delle opere; aggiornamento ANAC del 3 dicembre 2026",
+        "publicationDate": "2026-07-23",
+        "acquisitionDate": "2026-12-31",
+        "checkedAt": "2026-12-31",
+        "updateFrequency": "Aggiornamenti commissariali e FOIA; snapshot DVNS 31/12/2026",
+        "canonicalUrls": [
+          "https://dati.anticorruzione.it/opendata"
+        ]
+      },
+      "sisma-2016-avanzamento-opere": {
+        "holder": "Commissario straordinario sisma 2016; riscontro 2025 di ActionAid e OnData",
+        "referencePeriod": "Fasi al 30 aprile 2025 e al 30 aprile 2026",
+        "publicationDate": "2026-07-23",
+        "acquisitionDate": "2026-12-31",
+        "checkedAt": "2026-12-31",
+        "updateFrequency": "Aggiornamenti commissariali e FOIA; snapshot DVNS 31/12/2026",
+        "canonicalUrls": [
+          "https://github.com/ondata/liberiamoli-tutti/tree/main/dati_ricostruzione"
+        ]
+      },
+      "sisma-2016-opencoesione": {
+        "holder": "OpenCoesione, Dipartimento per le politiche di coesione",
+        "referencePeriod": "Progetti avviati dal 24 agosto 2016; dati al 31 agosto 2026",
+        "publicationDate": "2026-07-23",
+        "acquisitionDate": "2026-12-31",
+        "checkedAt": "2026-12-31",
+        "updateFrequency": "Aggiornamenti commissariali e FOIA; snapshot DVNS 31/12/2026",
+        "canonicalUrls": [
+          "https://opencoesione.gov.it/it/opendata/"
+        ]
+      },
+      "sisma-2016-nextappennino": {
+        "holder": "Commissario straordinario sisma 2016, ordinanze del Fondo complementare",
+        "referencePeriod": "Graduatorie 2023-2024",
+        "publicationDate": "2026-07-23",
+        "acquisitionDate": "2026-12-31",
+        "checkedAt": "2026-12-31",
+        "updateFrequency": "Aggiornamenti commissariali e FOIA; snapshot DVNS 31/12/2026",
+        "canonicalUrls": [
+          "https://sisma2016.gov.it/provvedimenti-fondo-pnrr-area-sisma/"
+        ]
+      },
+      "sisma-2016-aiuti-imprese": {
+        "holder": "Registro nazionale degli aiuti di Stato, Ministero delle Imprese",
+        "referencePeriod": "Concessioni da luglio 2017 a dicembre 2026",
+        "publicationDate": "2026-07-23",
+        "acquisitionDate": "2026-12-31",
+        "checkedAt": "2026-12-31",
+        "updateFrequency": "Aggiornamenti commissariali e FOIA; snapshot DVNS 31/12/2026",
+        "canonicalUrls": [
+          "https://www.incentivitalia.gov.it/open-data/aiuti/"
+        ]
+      },
+      "sisma-2016-protezione-civile": {
+        "holder": "Dipartimento della Protezione Civile",
+        "referencePeriod": "Trasferimenti 2017-2024; file aggiornato al 23 giugno 2026",
+        "publicationDate": "2026-07-23",
+        "acquisitionDate": "2026-12-31",
+        "checkedAt": "2026-12-31",
+        "updateFrequency": "Aggiornamenti commissariali e FOIA; snapshot DVNS 31/12/2026",
+        "canonicalUrls": [
+          "https://www.protezionecivile.gov.it/static/7d41bb0f609af06b0eb05fb4c01649b3/trasferimenti-emergenze.xlsx"
+        ]
+      },
+      "sisma-2016-emergenza-lazio": {
+        "holder": "Corte dei conti, Sezione di controllo per il Lazio",
+        "referencePeriod": "Spesa 2016-2019, delibera 129/2020/GEST",
+        "publicationDate": "2026-07-23",
+        "acquisitionDate": "2026-12-31",
+        "checkedAt": "2026-12-31",
+        "updateFrequency": "Aggiornamenti commissariali e FOIA; snapshot DVNS 31/12/2026",
+        "canonicalUrls": [
+          "https://www.corteconti.it"
+        ]
       }
     }
   },
@@ -7749,18 +7881,17 @@
       ],
       "privateFields": [],
       "caveats": [
-        "Raccordo codice fiscale / PIVA attuatore con codice IPA e PEC, da open data FOIA 2026."
+        "Raccordo codice fiscale / PIVA attuatore con codice IPA, da open data FOIA 2026."
       ],
       "expected": {
-        "bytes": 83493,
-        "sha256": "a1eaa7a5297ce1432cf3ba4c758007f73d2f3fe90b1e0632d2eef49423ceeb9d",
+        "bytes": 48066,
+        "sha256": "d77e146cc0e5fcf95b542eaac5cd33d4dfb08f8b5e2882d75b9d413d6509a0dc",
         "rows": 357,
-        "columns": 6,
+        "columns": 5,
         "headers": [
           "CF/P.IVA soggetto attuatore",
           "Codice IPA",
           "Denominazione IPA",
-          "PEC",
           "Fonte IPA",
           "URL fonte"
         ]
@@ -7783,12 +7914,13 @@
       "privateFields": [],
       "caveats": [
         "8163 righe gara su 7326 CIG unici e 1272 CUP: deduplicare sempre per CIG prima di sommare importi.",
-        "Base d'asta e importo aggiudicazione sono distinti. Accordi quadro Invitalia possono generare più CIG per un CUP.",
+        "Base d'asta e importo aggiudicazione sono distinti. I lotti di accordo quadro sono tetti di spesa: non si sommano ai contratti che ne derivano.",
+        "Persone fisiche, ditte individuali e studi professionali sono indicati senza nome né codice fiscale.",
         "Copertura parziale del programmato commissariale: non tutte le opere hanno gara tracciata in BDAP-MOP."
       ],
       "expected": {
-        "bytes": 3058405,
-        "sha256": "cc46e50f5cd321003cb0cb7b7bbca9f6b64cb444be91cc490ed185ee40781598",
+        "bytes": 3082355,
+        "sha256": "a1254bdb47e51239124b15b46035200a6c1bdfb3f07084a27c2d89db02c5049e",
         "rows": 8163,
         "columns": 11,
         "headers": [
@@ -8015,7 +8147,7 @@
       ],
       "privateFields": [],
       "caveats": [
-        "345 comuni con opere pubbliche programmate. Importo programmato non è stanziamento di bilancio unico."
+        "350 righe per 332 codici ISTAT di Comune: alcune righe riuniscono più Comuni o riportano il nome in due grafie. Importo programmato non è stanziamento di bilancio unico."
       ],
       "expected": {
         "bytes": 40769,
@@ -8169,13 +8301,13 @@
       "privateFields": [],
       "caveats": [
         "Ogni riga è un canale e uno stato contabile distinto (richiesto, concesso, liquidato, programmato, finanziato, erogato, aggiudicato, pagato): non sommare righe diverse.",
-        "Importi in euro interi dalla tabella di sintesi verificata; non sono pagamenti unici né stock cumulativi comparabili tra canali.",
+        "Importi al centesimo dove la fonte li riporta, altrimenti arrotondati dalla fonte; non sono pagamenti unici né stock cumulativi comparabili tra canali.",
         "Date di aggiornamento differiscono per canale (privata 31/05/2026, pubblica 30/04/2026, PNC 11/11/2025): il periodo in colonna è quello dichiarato dalla fonte."
       ],
       "expected": {
-        "bytes": 4620,
-        "sha256": "0327c40f861217d83a1613f5b75d438cdaedf84270bab7ccfe13e557b6e0b46b",
-        "rows": 13,
+        "bytes": 4735,
+        "sha256": "4d55d3fbd63ee29692f4a398437a8c6647a21326039536ebbdd845a671b7b355",
+        "rows": 14,
         "columns": 10,
         "headers": [
           "Canale",
@@ -8699,12 +8831,12 @@
     },
     {
       "id": "sisma-2016-riscontro-actionaid",
-      "title": "Sisma 2016 · riscontro ActionAid/OpenCoesione su opere pubbliche (30/04/2025)",
+      "title": "Sisma 2016 · riscontro ActionAid sulle opere pubbliche (30/04/2025)",
       "domain": "public-spending",
       "relativePath": "sisma-2016-riscontro-actionaid.psv",
       "dataKind": "delimited",
       "delimiter": "pipe",
-      "authority": "official-primary",
+      "authority": "mixed-official-records",
       "licenseStatus": "not-declared",
       "publication": "rows",
       "evidenceLabel": "documented-fact",
@@ -8780,6 +8912,512 @@
           "Stato Avanzamento Progetto",
           "Localizzazioni",
           "URL progetti"
+        ]
+      }
+    },
+    {
+      "id": "sisma-2016-contratti",
+      "title": "Sisma 2016 · contratti ANAC, una riga per CIG (2016-2026)",
+      "domain": "procurement",
+      "relativePath": "sisma-2016-contratti.psv",
+      "dataKind": "delimited",
+      "delimiter": "pipe",
+      "authority": "official-primary",
+      "licenseStatus": "not-declared",
+      "publication": "rows",
+      "evidenceLabel": "documented-fact",
+      "sourceFields": [
+        "URL fonte"
+      ],
+      "privateFields": [],
+      "caveats": [
+        "Una riga per CIG. L'importo aggiudicato è uno solo per CIG, anche con più aggiudicazioni; gli accordi quadro sono tetti e non vanno sommati ai contratti che ne derivano.",
+        "Per i CIG con «Nota di controllo» il valore è quello della fonte: importi non plausibili, doppi CIG e contratti trasferiti vanno esclusi dalle somme.",
+        "Gli eventi compaiono solo se la stazione appaltante li ha comunicati ad ANAC: un campo vuoto non dimostra che l'evento non ci sia stato.",
+        "Persone fisiche, ditte individuali e studi professionali sono conteggiati senza nome né codice fiscale.",
+        "I CIG sono quelli legati ai CUP delle opere: un CUP può coprire anche spese estranee al sisma. Per 609 CIG collegati ANAC non pubblica la scheda."
+      ],
+      "expected": {
+        "bytes": 6016019,
+        "sha256": "605361ea30236206fb13083a503fea43a9145f998462a063ee7207312a60f9fa",
+        "rows": 13505,
+        "columns": 38,
+        "headers": [
+          "CIG",
+          "CUP collegati",
+          "Data",
+          "Oggetto",
+          "Settore",
+          "Procedura",
+          "Tipo di contratto",
+          "Stazione appaltante",
+          "CF stazione appaltante",
+          "Codice ISTAT luogo",
+          "Importo del lotto (euro)",
+          "Esito",
+          "Data aggiudicazione",
+          "Importo aggiudicato (euro)",
+          "Ribasso (%)",
+          "Offerte ammesse",
+          "Imprese affidatarie",
+          "CF imprese affidatarie",
+          "Affidatari senza nome",
+          "Varianti",
+          "Sospensioni",
+          "Giorni di sospensione",
+          "Sospensioni senza ripresa",
+          "Subappalti autorizzati",
+          "Data stipula",
+          "Data inizio",
+          "Termine contrattuale",
+          "Data ultimazione",
+          "Giorni oltre il termine",
+          "Motivo chiusura anticipata",
+          "Data collaudo",
+          "Esito collaudo",
+          "Data ultimo SAL",
+          "Importo ultimo SAL (euro)",
+          "SAL in ritardo",
+          "PNRR o PNC",
+          "Nota di controllo",
+          "URL fonte"
+        ]
+      }
+    },
+    {
+      "id": "sisma-2016-varianti",
+      "title": "Sisma 2016 · varianti ai contratti",
+      "domain": "procurement",
+      "relativePath": "sisma-2016-varianti.psv",
+      "dataKind": "delimited",
+      "delimiter": "pipe",
+      "authority": "official-primary",
+      "licenseStatus": "not-declared",
+      "publication": "rows",
+      "evidenceLabel": "documented-fact",
+      "sourceFields": [
+        "URL fonte"
+      ],
+      "privateFields": [],
+      "caveats": [
+        "Gli eventi compaiono solo se la stazione appaltante li ha comunicati ad ANAC: un campo vuoto non dimostra che l'evento non ci sia stato.",
+        "Il motivo è la voce scelta dalla stazione appaltante; l'importo della variante non è pubblicato in questa tabella."
+      ],
+      "expected": {
+        "bytes": 110707,
+        "sha256": "b8988f48c399b448f14294c04f9c684a7358862d4bd845ffe9a40ec8a0b2b9d5",
+        "rows": 632,
+        "columns": 6,
+        "headers": [
+          "CIG",
+          "ID variante",
+          "Data approvazione",
+          "Motivo",
+          "Data atto aggiuntivo",
+          "URL fonte"
+        ]
+      }
+    },
+    {
+      "id": "sisma-2016-sospensioni",
+      "title": "Sisma 2016 · sospensioni dei lavori e dei servizi",
+      "domain": "procurement",
+      "relativePath": "sisma-2016-sospensioni.psv",
+      "dataKind": "delimited",
+      "delimiter": "pipe",
+      "authority": "official-primary",
+      "licenseStatus": "not-declared",
+      "publication": "rows",
+      "evidenceLabel": "documented-fact",
+      "sourceFields": [
+        "URL fonte"
+      ],
+      "privateFields": [],
+      "caveats": [
+        "Gli eventi compaiono solo se la stazione appaltante li ha comunicati ad ANAC: un campo vuoto non dimostra che l'evento non ci sia stato.",
+        "Senza data di ripresa la sospensione può essere ancora aperta oppure la ripresa può non essere stata comunicata."
+      ],
+      "expected": {
+        "bytes": 91519,
+        "sha256": "841789561467ef0e138d661dd8072e189ea4d63c3bed28ed2a2da994766a802d",
+        "rows": 837,
+        "columns": 7,
+        "headers": [
+          "CIG",
+          "Data sospensione",
+          "Data ripresa",
+          "Giorni",
+          "Motivo",
+          "Nota di controllo",
+          "URL fonte"
+        ]
+      }
+    },
+    {
+      "id": "sisma-2016-stati-avanzamento",
+      "title": "Sisma 2016 · stati di avanzamento dei lavori (SAL)",
+      "domain": "procurement",
+      "relativePath": "sisma-2016-stati-avanzamento.psv",
+      "dataKind": "delimited",
+      "delimiter": "pipe",
+      "authority": "official-primary",
+      "licenseStatus": "not-declared",
+      "publication": "rows",
+      "evidenceLabel": "documented-fact",
+      "sourceFields": [
+        "URL fonte"
+      ],
+      "privateFields": [],
+      "caveats": [
+        "Gli eventi compaiono solo se la stazione appaltante li ha comunicati ad ANAC: un campo vuoto non dimostra che l'evento non ci sia stato.",
+        "L'importo del SAL è di norma progressivo: i SAL dello stesso CIG non si sommano."
+      ],
+      "expected": {
+        "bytes": 140476,
+        "sha256": "63e71a1bb33e1523e9cdd61ab8c510a04572dca08035f935eddf8274a1cc03d3",
+        "rows": 1406,
+        "columns": 9,
+        "headers": [
+          "CIG",
+          "Numero SAL",
+          "Data SAL",
+          "Importo SAL (euro)",
+          "Avanzamento dichiarato",
+          "Giorni di scostamento",
+          "Data certificato di pagamento",
+          "Importo certificato (euro)",
+          "URL fonte"
+        ]
+      }
+    },
+    {
+      "id": "sisma-2016-subappalti",
+      "title": "Sisma 2016 · subappalti autorizzati",
+      "domain": "procurement",
+      "relativePath": "sisma-2016-subappalti.psv",
+      "dataKind": "delimited",
+      "delimiter": "pipe",
+      "authority": "official-primary",
+      "licenseStatus": "not-declared",
+      "publication": "rows",
+      "evidenceLabel": "documented-fact",
+      "sourceFields": [
+        "URL fonte"
+      ],
+      "privateFields": [],
+      "caveats": [
+        "Gli eventi compaiono solo se la stazione appaltante li ha comunicati ad ANAC: un campo vuoto non dimostra che l'evento non ci sia stato.",
+        "Persone fisiche, ditte individuali e studi professionali sono conteggiati senza nome né codice fiscale.",
+        "La fonte riporta una classe di importo, non l'importo del subappalto."
+      ],
+      "expected": {
+        "bytes": 362255,
+        "sha256": "fe3ed5e4af7ba2885bc289bf26752cf028eb7e23ad16cd2c99ed7e671a2f7a63",
+        "rows": 1445,
+        "columns": 10,
+        "headers": [
+          "CIG",
+          "ID subappalto",
+          "Data autorizzazione",
+          "Oggetto",
+          "Categoria",
+          "Classe di importo",
+          "Tipo di subappaltatore",
+          "Subappaltatore",
+          "CF subappaltatore",
+          "URL fonte"
+        ]
+      }
+    },
+    {
+      "id": "sisma-2016-fonti-contratti",
+      "title": "Sisma 2016 · fonti di finanziamento dichiarate nei contratti",
+      "domain": "procurement",
+      "relativePath": "sisma-2016-fonti-contratti.psv",
+      "dataKind": "delimited",
+      "delimiter": "pipe",
+      "authority": "official-primary",
+      "licenseStatus": "not-declared",
+      "publication": "rows",
+      "evidenceLabel": "documented-fact",
+      "sourceFields": [
+        "URL fonte"
+      ],
+      "privateFields": [],
+      "caveats": [
+        "Importi scritti dalle stazioni appaltanti: alcune righe superano il valore dell'intero programma. La tabella serve a leggere il singolo CIG e non per fare totali.",
+        "Gli eventi compaiono solo se la stazione appaltante li ha comunicati ad ANAC: un campo vuoto non dimostra che l'evento non ci sia stato."
+      ],
+      "expected": {
+        "bytes": 213008,
+        "sha256": "45488aa2de1f619cc83d95257f9ce4c3fa5d67b66a9542d479f20ea7ed28322e",
+        "rows": 2580,
+        "columns": 15,
+        "headers": [
+          "CIG",
+          "Fondi statali vincolati (euro)",
+          "Fondi regionali vincolati (euro)",
+          "Fondi locali vincolati (euro)",
+          "Altri fondi pubblici vincolati (euro)",
+          "Fondi europei vincolati (euro)",
+          "Bilancio della stazione appaltante (euro)",
+          "Bilancio dell'amministrazione competente (euro)",
+          "Fondi privati vincolati (euro)",
+          "Capitali privati (euro)",
+          "Mutuo (euro)",
+          "Sfruttamento economico del bene (euro)",
+          "Trasferimento di immobili (euro)",
+          "Altro (euro)",
+          "URL fonte"
+        ]
+      }
+    },
+    {
+      "id": "sisma-2016-avanzamento-opere",
+      "title": "Sisma 2016 · fase delle opere pubbliche, 2025 e 2026 a confronto",
+      "domain": "public-spending",
+      "relativePath": "sisma-2016-avanzamento-opere.psv",
+      "dataKind": "delimited",
+      "delimiter": "pipe",
+      "authority": "mixed-official-records",
+      "licenseStatus": "not-declared",
+      "publication": "rows",
+      "evidenceLabel": "documented-fact",
+      "sourceFields": [
+        "URL fonte"
+      ],
+      "privateFields": [],
+      "caveats": [
+        "Confronta la fase al 30/04/2025 (tabella ActionAid) con quella al 30/04/2026 (consegna FOIA) per gli identificativi presenti una sola volta in entrambe.",
+        "«Stessa fase» indica che la voce non è cambiata tra le due date: dentro una fase possono esserci attività in corso.",
+        "Il numero di CIG dipende dal CUP: senza CUP il collegamento non è possibile."
+      ],
+      "expected": {
+        "bytes": 1189196,
+        "sha256": "e091a6d0048a9566178ebcebf53dc842e264839ea4bf2852935f224f84fa403f",
+        "rows": 3667,
+        "columns": 15,
+        "headers": [
+          "ID intervento",
+          "CUP",
+          "Comune",
+          "Provincia",
+          "Regione",
+          "Codice ISTAT comune",
+          "Denominazione intervento",
+          "Soggetto attuatore",
+          "Importo programmato (euro)",
+          "Fase al 30/04/2025",
+          "Fase al 30/04/2026",
+          "Confronto",
+          "CIG collegati",
+          "CIG di lavori collegati",
+          "URL fonte"
+        ]
+      }
+    },
+    {
+      "id": "sisma-2016-opencoesione",
+      "title": "Sisma 2016 · progetti OpenCoesione nei Comuni del sisma",
+      "domain": "cohesion",
+      "relativePath": "sisma-2016-opencoesione.psv",
+      "dataKind": "delimited",
+      "delimiter": "pipe",
+      "authority": "official-primary",
+      "licenseStatus": "not-declared",
+      "publication": "rows",
+      "evidenceLabel": "documented-fact",
+      "sourceFields": [
+        "URL fonte",
+        "URL progetto"
+      ],
+      "privateFields": [],
+      "caveats": [
+        "Progetti avviati dal 24 agosto 2016, o senza data di inizio, che OpenCoesione segnala per il tema sisma o che lo citano. La selezione può comprendere progetti legati ad altri terremoti, come L'Aquila 2009.",
+        "Finanziamento, impegni e pagamenti sono tre fasi dello stesso progetto e non si sommano. Una parte può essere già compresa nelle opere del Commissario.",
+        "I titoli e i nomi che possono indicare una persona non sono riportati."
+      ],
+      "expected": {
+        "bytes": 1347510,
+        "sha256": "57eea40d5b4b5d9ae08dd5709cb9424a8df39ce16699a3cdcaaefff725360cff",
+        "rows": 2281,
+        "columns": 24,
+        "headers": [
+          "Codice locale",
+          "CUP",
+          "Titolo",
+          "Ciclo",
+          "Tema",
+          "Fonte",
+          "Programma",
+          "Natura",
+          "Regione",
+          "Provincia",
+          "Comune",
+          "Finanziamento pubblico (euro)",
+          "Costo coesione (euro)",
+          "Impegni (euro)",
+          "Pagamenti (euro)",
+          "Data inizio",
+          "Fine prevista",
+          "Fine effettiva",
+          "Stato",
+          "Programmatore",
+          "Attuatore",
+          "Data aggiornamento",
+          "URL progetto",
+          "URL fonte"
+        ]
+      }
+    },
+    {
+      "id": "sisma-2016-nextappennino",
+      "title": "Sisma 2016 · NextAppennino, domande nelle graduatorie",
+      "domain": "public-spending",
+      "relativePath": "sisma-2016-nextappennino.psv",
+      "dataKind": "delimited",
+      "delimiter": "pipe",
+      "authority": "official-primary",
+      "licenseStatus": "not-declared",
+      "publication": "rows",
+      "evidenceLabel": "documented-fact",
+      "sourceFields": [
+        "URL fonte",
+        "URL graduatoria"
+      ],
+      "privateFields": [],
+      "caveats": [
+        "Una riga per voce di graduatoria, senza il nome del richiedente. La stessa domanda può comparire in due allegati: la colonna «Domanda ripetuta» lo segnala.",
+        "Le graduatorie delle ordinanze 45, 46, 55, 56 e 58 sono immagini e mancano. Contributo richiesto, concedibile ed erogato sono valori diversi.",
+        "Il perimetro comprende anche il cratere del 2009."
+      ],
+      "expected": {
+        "bytes": 596205,
+        "sha256": "a87cd97c09527ba1a832ba155dd287f1410632c20419ee6ad504304e4bb023e0",
+        "rows": 2123,
+        "columns": 14,
+        "headers": [
+          "Riga",
+          "Misura",
+          "Ordinanza",
+          "Allegato",
+          "Regione",
+          "Cratere",
+          "Investimento richiesto (euro)",
+          "Contributo richiesto (euro)",
+          "Investimento ammesso (euro)",
+          "Contributo concedibile (euro)",
+          "Esito",
+          "Domanda ripetuta",
+          "URL graduatoria",
+          "URL fonte"
+        ]
+      }
+    },
+    {
+      "id": "sisma-2016-aiuti-imprese",
+      "title": "Sisma 2016 · aiuti alle imprese nel Registro nazionale",
+      "domain": "public-spending",
+      "relativePath": "sisma-2016-aiuti-imprese.psv",
+      "dataKind": "delimited",
+      "delimiter": "pipe",
+      "authority": "official-primary",
+      "licenseStatus": "not-declared",
+      "publication": "rows",
+      "evidenceLabel": "documented-fact",
+      "sourceFields": [
+        "URL fonte"
+      ],
+      "privateFields": [],
+      "caveats": [
+        "Totali per misura, anno di concessione e regione: i singoli beneficiari non sono riportati.",
+        "L'elemento di aiuto è il vantaggio stimato, l'importo nominale è il valore della misura: non si sommano. Alcune misure coincidono con contributi già presenti nella ricostruzione privata.",
+        "Alcune misure coprono anche il cratere 2009 o altre aree del Mezzogiorno."
+      ],
+      "expected": {
+        "bytes": 78234,
+        "sha256": "43ccfdf7a51a104f06b7b5be9affd5a908ded3626c5c58cfc6ef1bb141e6cae9",
+        "rows": 361,
+        "columns": 8,
+        "headers": [
+          "Misura",
+          "Anno",
+          "Regione",
+          "Tipo di misura",
+          "Aiuti concessi",
+          "Elemento di aiuto (euro)",
+          "Importo nominale (euro)",
+          "URL fonte"
+        ]
+      }
+    },
+    {
+      "id": "sisma-2016-protezione-civile",
+      "title": "Sisma 2016 · trasferimenti della Protezione Civile (2017-2024)",
+      "domain": "public-spending",
+      "relativePath": "sisma-2016-protezione-civile.psv",
+      "dataKind": "delimited",
+      "delimiter": "pipe",
+      "authority": "official-primary",
+      "licenseStatus": "not-declared",
+      "publication": "rows",
+      "evidenceLabel": "documented-fact",
+      "sourceFields": [
+        "URL fonte"
+      ],
+      "privateFields": [],
+      "caveats": [
+        "Somme trasferite agli enti per l'emergenza: non sono la spesa finale e possono comprendere risorse del Fondo di solidarietà europeo.",
+        "Il nome del beneficiario è quello della fonte e lo stesso ente può comparire con grafie diverse."
+      ],
+      "expected": {
+        "bytes": 61563,
+        "sha256": "3c9bf736ed0abd24e54a8796df2da0fe29e4f52227e939148f68083b5c0df64a",
+        "rows": 276,
+        "columns": 6,
+        "headers": [
+          "Stato di emergenza",
+          "Beneficiario",
+          "Atto",
+          "Importo trasferito (euro)",
+          "Data",
+          "URL fonte"
+        ]
+      }
+    },
+    {
+      "id": "sisma-2016-emergenza-lazio",
+      "title": "Sisma 2016 · spesa per l'emergenza nel Lazio (2016-2019)",
+      "domain": "public-spending",
+      "relativePath": "sisma-2016-emergenza-lazio.psv",
+      "dataKind": "delimited",
+      "delimiter": "pipe",
+      "authority": "official-primary",
+      "licenseStatus": "not-declared",
+      "publication": "rows",
+      "evidenceLabel": "documented-fact",
+      "sourceFields": [
+        "URL fonte"
+      ],
+      "privateFields": [],
+      "caveats": [
+        "Solo Lazio, dalla delibera 129/2020 della Corte dei conti. Le righe di subtotale e totale sono segnalate in nota e non si sommano alle altre.",
+        "Il totale della tabella (253.458.785,62 euro) comprende due volte il subtotale di 10.396.874,14 euro: la somma delle voci è 243.061.911,48 euro."
+      ],
+      "expected": {
+        "bytes": 1861,
+        "sha256": "0ca85f0dbf4a4faa5a29610598df92b63fee3e0bfb4054074afd47cfa171c7f9",
+        "rows": 17,
+        "columns": 8,
+        "headers": [
+          "Voce",
+          "Spesa 2016 (euro)",
+          "Spesa 2017 (euro)",
+          "Spesa 2018 (euro)",
+          "Spesa 2019 (euro)",
+          "Totale (euro)",
+          "Nota",
+          "URL fonte"
         ]
       }
     }

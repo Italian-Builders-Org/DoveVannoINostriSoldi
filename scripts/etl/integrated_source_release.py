@@ -41,10 +41,10 @@ EXPECTED_CORPUS = {
     "hardlink": 4_860,
     "symlink": 5,
 }
-EXPECTED_DATASETS = 150
+EXPECTED_DATASETS = 162
 EXPECTED_DATASET_ROWS = {
-    "sourceRows": 21_084_211,
-    "publicRows": 8_101_865,
+    "sourceRows": 21_113_337,
+    "publicRows": 8_130_991,
     "catalogOnlyRows": 12_979_505,
     "derivedOnlyRows": 2_841,
 }

@@ -289,7 +289,7 @@ export default function StudiesPage() {
           title: "Sisma 2016 Centro Italia: fondi e stato dei lavori",
           href: "/studi/sisma-2016-centro-italia",
           summary:
-            "Contributi alla ricostruzione privata, opere pubbliche per fase, gare CIG e pagamenti SAL sui fondi del terremoto 2016-2017 in Marche, Umbria, Lazio e Abruzzo.",
+            "Quanto è stato concesso e pagato per le case, a che punto sono le 3.667 opere pubbliche, quali contratti hanno varianti o sospensioni e che cosa manca nei dati.",
           cta: "Leggi lo studio",
         },
         {

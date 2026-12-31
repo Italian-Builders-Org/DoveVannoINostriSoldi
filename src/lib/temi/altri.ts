@@ -1,7 +1,7 @@
 import { euro, importo, numero, pct } from "@/components/dossier/formato";
 import { readableName } from "@/lib/readable-case";
 
-import { anno, barreConteggio, barreImporto, centesimi, fasce, maggiori, nomeEnte, oggetto, perAnno, perImporto, perRighe, presente, raggruppa, testoPulito, totale, type Celle, type Righe, type Sintesi, type Voce } from "@/lib/temi/base";
+import { anno, barreConteggio, barreImporto, conta, centesimi, fasce, maggiori, nomeEnte, oggetto, perAnno, perImporto, perRighe, presente, raggruppa, testoPulito, totale, type Celle, type Righe, type Sintesi, type Voce } from "@/lib/temi/base";
 
 const ente = (r: Celle) => nomeEnte(r.ente);
 /** One value for each code of the source, in words a reader knows. */
@@ -475,7 +475,14 @@ const SISMA_2016_DATASETS = [
   "sisma-2016-pubblica-fase",
   "sisma-2016-pubblica-comune",
   "sisma-2016-pubblica-opere",
+  "sisma-2016-avanzamento-opere",
+  "sisma-2016-contratti",
   "sisma-2016-gare",
+  "sisma-2016-varianti",
+  "sisma-2016-sospensioni",
+  "sisma-2016-stati-avanzamento",
+  "sisma-2016-subappalti",
+  "sisma-2016-fonti-contratti",
   "sisma-2016-pagamenti-cup",
   "sisma-2016-opencup",
   "sisma-2016-enti-attuatori",
@@ -483,68 +490,72 @@ const SISMA_2016_DATASETS = [
   "sisma-2016-ordinanze",
   "sisma-2016-riscontro-actionaid",
   "sisma-2016-pnrr-cratere",
+  "sisma-2016-opencoesione",
+  "sisma-2016-nextappennino",
+  "sisma-2016-aiuti-imprese",
+  "sisma-2016-protezione-civile",
+  "sisma-2016-emergenza-lazio",
 ] as const;
-
-const fasePubblicaSisma = (r: Celle) => testoPulito(r["Fase al 30/04/2026"] ?? "").replace(/^FA_\d+\s*-\s*/u, "");
-const voceCanaleSisma = (r: Celle) => `${testoPulito(r.Canale ?? "")}, ${testoPulito(r["Stato del dato"] ?? "")}`;
 
 type Quante = (datasetId: string) => Promise<number>;
 
+const fasePubblicaSisma = (r: Celle) => testoPulito(r["Fase al 30/04/2026"] ?? "").replace(/^FA_\d+\s*-\s*/u, "").replace(/Lavori$/u, "lavori").replace(/^Rup /u, "Responsabile ");
+const frase = (v: string) => v.charAt(0) + v.slice(1).toLowerCase().replace("piu'", "più");
+const accordoQuadro = (r: Celle) => /accordi quadro con pi/iu.test(r["Oggetto gara"] ?? "");
+
 export async function sisma2016Cratere(righe: Righe, quante: Quante): Promise<Sintesi> {
-  const [privataRegione, quadro, pubblicaFase, gare] = await Promise.all([
-    righe("sisma-2016-privata-regione"),
-    righe("sisma-2016-quadro-fondi"),
-    righe("sisma-2016-pubblica-fase"),
-    righe("sisma-2016-gare"),
-  ]);
+  const [privataRegione, quadro, pubblicaFase, gare] = await Promise.all(["privata-regione", "quadro-fondi", "pubblica-fase", "gare"].map((id) => righe(`sisma-2016-${id}`)));
   const righePubblicate = (await Promise.all(SISMA_2016_DATASETS.map((id) => quante(id)))).reduce((a, n) => a + n, 0);
-  const concessoPrivata = totale(privataRegione, "Importo concesso (euro)");
-  const gareConCig = gare.filter((r) => presente(r.CIG));
-  const gareConAggiudicazione = gare.filter((r) => (centesimi(r["Importo aggiudicazione (euro)"]) ?? 0) > 0);
-  const interventiPubblici = pubblicaFase.reduce((n, r) => {
-    const raw = (r.Interventi ?? "").trim();
-    return n + (/^\d+$/u.test(raw) ? Number(raw) : 0);
-  }, 0);
+  // Il file ripete la gara per ogni progetto collegato: un CIG vale una sola volta.
+  const perCig = [...new Map(gare.filter((r) => presente(r.CIG)).map((r) => [r.CIG, r])).values()];
+  const aggiudicate = perCig.filter((r) => (centesimi(r["Importo aggiudicazione (euro)"]) ?? 0) > 0);
+  const contratti = aggiudicate.filter((r) => !accordoQuadro(r)), tetti = aggiudicate.filter(accordoQuadro);
+  const interventi = pubblicaFase.reduce((n, r) => n + Number(r.Interventi ?? 0), 0);
+  const vedi = { href: "/studi/sisma-2016-centro-italia", nome: "Studio Sisma 2016 Centro Italia" };
 
   return {
     cifre: [
-      { nome: "Righe sul sisma 2016", valore: numero(righePubblicate), nota: "in quindici dataset integrati sul cratere" },
-      { nome: "Gare nel perimetro", valore: numero(gare.length), nota: `${numero(gareConCig.length)} con codice CIG` },
-      { nome: "Concesso ricostruzione privata", valore: importo(concessoPrivata.cents), nota: "tre regioni, fase concesso al 31 maggio 2026" },
-      { nome: "Interventi opere pubbliche", valore: numero(interventiPubblici), nota: "nelle macrofasi al 30 aprile 2026" },
+      { nome: "Righe sul sisma 2016", valore: numero(righePubblicate), nota: "in ventisette elenchi" },
+      { nome: "Gare tracciate", valore: numero(perCig.length), nota: "ogni codice CIG conta una volta" },
+      { nome: "Concesso per case e imprese", valore: importo(totale(privataRegione, "Importo concesso (euro)").cents), nota: "quattro regioni, al 31 maggio 2026" },
+      { nome: "Opere pubbliche", valore: numero(interventi), nota: "al 30 aprile 2026" },
     ],
     sezioni: [
       {
         id: "privata",
-        breve: "Privata",
-        titolo: "Ricostruzione privata per regione",
-        blocchi: [barreImporto(raggruppa(privataRegione, (r) => testoPulito(r.Regione ?? ""), "Importo concesso (euro)"), ["regione", "regioni"])],
-        nota: "Concesso e liquidato CDP sono fasi diverse: non si sommano tra loro né con la ricostruzione pubblica.",
+        breve: "Case e imprese",
+        titolo: "Contributi concessi per regione",
+        blocchi: [barreImporto(raggruppa(privataRegione, (r) => testoPulito(r.Regione ?? "").replace(/^(.)(.*)$/u, (_, a: string, b: string) => a + b.toLowerCase()), "Importo concesso (euro)"), ["regione", "regioni"])].map((b) => (b.tipo === "barre" ? { ...b, voci: b.voci.map(({ nome, valore, cifra }) => ({ nome, valore, cifra })) } : b)),
       },
       {
         id: "canali",
         breve: "Canali",
-        titolo: "Quadro fondi per canale e stato",
+        titolo: "Fondi per canale e fase contabile",
         blocchi: [{
-          tipo: "barre",
-          voci: perImporto(raggruppa(quadro, voceCanaleSisma, "Importo (euro)")).map((g) => ({ nome: g.nome, valore: g.cents, cifra: importo(g.cents) })),
+          tipo: "tabella",
+          titolo: "Fondi per canale e fase contabile",
+          colonne: [{ nome: "Canale" }, { nome: "Fase" }, { nome: "Importo", num: true }],
+          righe: quadro.map((r) => [testoPulito(r.Canale), testoPulito(r["Stato del dato"]), importo(centesimi(r["Importo (euro)"]) ?? 0)]),
         }],
-        nota: "Ogni barra è un canale e uno stato contabile della tabella di sintesi: non è un totale unico della ricostruzione.",
+        nota: "Ogni riga misura un momento diverso della spesa. Le righe non si sommano.",
       },
       {
         id: "pubblica",
         breve: "Opere pubbliche",
-        titolo: "Opere pubbliche per macrofase",
-        blocchi: [barreImporto(raggruppa(pubblicaFase, fasePubblicaSisma, "Importo programmato (euro)"), ["fase", "fasi"])],
-        nota: "L’importo programmato non è uno stanziamento unico né un pagamento.",
+        titolo: "Opere pubbliche per fase",
+        blocchi: [barreImporto(raggruppa(pubblicaFase, fasePubblicaSisma, "Importo programmato (euro)").map((g) => {
+          const opere = pubblicaFase.filter((r) => fasePubblicaSisma(r) === g.nome).reduce((n, r) => n + Number(r.Interventi ?? 0), 0);
+          return { ...g, righe: opere, conImporto: opere };
+        }), ["opera", "opere"])],
+        nota: "L’importo è il costo programmato delle opere.",
       },
       {
         id: "gare",
         breve: "Gare",
-        titolo: "Gare con importo di aggiudicazione",
-        blocchi: [barreImporto(raggruppa(gareConAggiudicazione, (r) => testoPulito(r["Tipo scelta contraente"] ?? "Tipo non indicato"), "Importo aggiudicazione (euro)"), ["gara", "gare"], 10)],
-        nota: "Prima di sommare importi aggiudicati occorre deduplicare per CIG.",
-        vedi: { href: "/studi/sisma-2016-centro-italia", nome: "Studio Sisma 2016 Centro Italia" },
+        titolo: "Importi aggiudicati per tipo di procedura",
+        blocchi: [barreImporto(raggruppa(contratti, (r) => presente(r["Tipo scelta contraente"]) ? frase(testoPulito(r["Tipo scelta contraente"])) : "Tipo non indicato", "Importo aggiudicazione (euro)"), ["gara", "gare"], 40)],
+        nota: `Fuori dal grafico ${conta(tetti.length, "lotto", "lotti")} di accordo quadro, con un valore massimo di ${importo(totale(tetti, "Importo aggiudicazione (euro)").cents)}.`,
+        vedi,
       },
     ],
   };

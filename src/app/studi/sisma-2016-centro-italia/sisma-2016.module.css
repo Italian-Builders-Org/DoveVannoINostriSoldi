@@ -1,48 +1,12 @@
-.figure {
-  margin: 1.5rem 0 2rem;
-}
-.bars {
-  display: grid;
-  gap: 0.75rem;
-}
-.barLabel {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  font-size: var(--text-md);
-}
-.track {
-  height: 0.55rem;
-  background: var(--surface-2, #e8ecef);
-  border-radius: var(--radius-action);
-  overflow: hidden;
-}
-.fill {
-  display: block;
-  height: 100%;
-  background: var(--accent, #1a5f7a);
-  border-radius: var(--radius-action);
-}
-.muted {
-  opacity: 0.55;
-}
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--text-md);
-}
-.table th,
-.table td {
-  text-align: left;
-  padding: 0.45rem 0.35rem;
-  border-bottom: 1px solid var(--border, #dde3e8);
-}
-.datasetLinks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1rem;
-  margin: 1rem 0;
-}
-.datasetLinks a {
-  font-weight: 500;
-}
+/* Colori usati da BarreSoldi. */
+.pagina { --pieno: var(--chart-data-primary); --tenue: color-mix(in srgb, var(--chart-data-primary) 35%, var(--color-surface)); }
+.hero h1 { max-width: 24ch; }
+.num { text-align: right !important; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cifre { grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); margin-block: 1.6rem 2rem; }
+.parole { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: .9rem 2rem; margin: 1.4rem 0 2rem; font-size: var(--text-sm); }
+.parole dt { font-weight: 600; }
+.parole dd { margin: .15rem 0 0; line-height: 1.5; }
+.elenco { max-width: 78ch; padding-left: 1.2rem; display: grid; gap: .6rem; }
+.gruppi { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 0 2rem; }
+.gruppi ul { list-style: none; margin: 0; padding: 0; }
+.gruppi a { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--text-sm); }

@@ -5296,7 +5296,7 @@
     },
     {
       "id": "sisma-2016-centro-italia",
-      "owner": "Studio e corpus integrato Sisma 2016 Centro Italia: ricostruzione privata e pubblica, gare ANAC/BDAP, pagamenti SAL, OpenCUP, ordinanze",
+      "owner": "Studio e corpus integrato Sisma 2016 Centro Italia: ricostruzione privata e pubblica, contratti ANAC con varianti, sospensioni e collaudi, avanzamento delle opere, fondi per emergenza e imprese",
       "files": [
         "src/data/generated/sisma-2016-centro-italia.json"
       ],
@@ -5312,12 +5312,12 @@
         "tests/sisma-2016-centro-italia.test.mjs"
       ],
       "generator": {
-        "command": "bash scripts/etl/sisma_2016_check.sh --publish-corpus --write-study",
+        "command": "bash scripts/etl/sisma_2016_check.sh --register-corpus --publish-corpus --write-study",
         "requiresNetworkInput": false
       },
       "refreshWorkflow": null,
       "sourceSpec": "scripts/etl/specs/sisma-2016.source.json",
-      "trustModel": "Fixture FOIA e CSV puliti verificati per byte e SHA-256. Stati finanziari separati; gare deduplicate per CIG in lettura; pagamenti BDAP parziali dichiarati."
+      "trustModel": "Fixture verificate per byte e SHA-256. Fasi contabili separate; un importo per CIG; accordi quadro, schede doppie e importi dubbi fuori dalle somme; fasi 2025 e 2026 confrontate solo su identificativi univoci; nessun nome o codice fiscale di persone. Reader che ricalcola i totali."
     }
   ]
 }

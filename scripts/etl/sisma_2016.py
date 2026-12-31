@@ -106,7 +106,7 @@ def dataset_defs(spec: dict) -> list[dict[str, Any]]:
                 "Date di aggiornamento differiscono per canale (privata 31/05/2026, pubblica 30/04/2026, PNC 11/11/2025): il periodo in colonna è quello dichiarato dalla fonte.",
             ],
             "sourceFields": ["URL fonte"],
-            "project": lambda s: project_quadro(s),
+            "project": project_quadro,
         },
         {
             "id": "sisma-2016-privata-regione",

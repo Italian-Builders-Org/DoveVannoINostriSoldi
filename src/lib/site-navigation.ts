@@ -72,6 +72,7 @@ export const PRIMARY_NAV: readonly NavSection[] = [
           { href: "/spese/missioni", label: "Missioni e trasferte" },
           { href: "/spese/rimborsi", label: "Rimborsi spese" },
           { href: "/spese/capitoli-progetti", label: "Capitoli contabili e progetti" },
+          { href: "/spese/sisma-2016-cratere", label: "Sisma 2016 nel cratere" },
         ],
       },
       { href: "/spese/consulenze", label: "Consulenze ministeriali", group: "Costi della PA" },

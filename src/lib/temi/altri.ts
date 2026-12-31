@@ -467,7 +467,89 @@ export async function corteDeiConti(righe: Righe): Promise<Sintesi> {
   };
 }
 
+const SISMA_2016_DATASETS = [
+  "sisma-2016-quadro-fondi",
+  "sisma-2016-privata-regione",
+  "sisma-2016-privata-comune",
+  "sisma-2016-pubblica-regione",
+  "sisma-2016-pubblica-fase",
+  "sisma-2016-pubblica-comune",
+  "sisma-2016-pubblica-opere",
+  "sisma-2016-gare",
+  "sisma-2016-pagamenti-cup",
+  "sisma-2016-opencup",
+  "sisma-2016-enti-attuatori",
+  "sisma-2016-cup-cig",
+  "sisma-2016-ordinanze",
+  "sisma-2016-riscontro-actionaid",
+  "sisma-2016-pnrr-cratere",
+] as const;
+
+const fasePubblicaSisma = (r: Celle) => testoPulito(r["Fase al 30/04/2026"] ?? "").replace(/^FA_\d+\s*-\s*/u, "");
+const voceCanaleSisma = (r: Celle) => `${testoPulito(r.Canale ?? "")}, ${testoPulito(r["Stato del dato"] ?? "")}`;
+
 type Quante = (datasetId: string) => Promise<number>;
+
+export async function sisma2016Cratere(righe: Righe, quante: Quante): Promise<Sintesi> {
+  const [privataRegione, quadro, pubblicaFase, gare] = await Promise.all([
+    righe("sisma-2016-privata-regione"),
+    righe("sisma-2016-quadro-fondi"),
+    righe("sisma-2016-pubblica-fase"),
+    righe("sisma-2016-gare"),
+  ]);
+  const righePubblicate = (await Promise.all(SISMA_2016_DATASETS.map((id) => quante(id)))).reduce((a, n) => a + n, 0);
+  const concessoPrivata = totale(privataRegione, "Importo concesso (euro)");
+  const gareConCig = gare.filter((r) => presente(r.CIG));
+  const gareConAggiudicazione = gare.filter((r) => (centesimi(r["Importo aggiudicazione (euro)"]) ?? 0) > 0);
+  const interventiPubblici = pubblicaFase.reduce((n, r) => {
+    const raw = (r.Interventi ?? "").trim();
+    return n + (/^\d+$/u.test(raw) ? Number(raw) : 0);
+  }, 0);
+
+  return {
+    cifre: [
+      { nome: "Righe sul sisma 2016", valore: numero(righePubblicate), nota: "in quindici dataset integrati sul cratere" },
+      { nome: "Gare nel perimetro", valore: numero(gare.length), nota: `${numero(gareConCig.length)} con codice CIG` },
+      { nome: "Concesso ricostruzione privata", valore: importo(concessoPrivata.cents), nota: "tre regioni, fase concesso al 31 maggio 2026" },
+      { nome: "Interventi opere pubbliche", valore: numero(interventiPubblici), nota: "nelle macrofasi al 30 aprile 2026" },
+    ],
+    sezioni: [
+      {
+        id: "privata",
+        breve: "Privata",
+        titolo: "Ricostruzione privata per regione",
+        blocchi: [barreImporto(raggruppa(privataRegione, (r) => testoPulito(r.Regione ?? ""), "Importo concesso (euro)"), ["regione", "regioni"])],
+        nota: "Concesso e liquidato CDP sono fasi diverse: non si sommano tra loro né con la ricostruzione pubblica.",
+      },
+      {
+        id: "canali",
+        breve: "Canali",
+        titolo: "Quadro fondi per canale e stato",
+        blocchi: [{
+          tipo: "barre",
+          voci: perImporto(raggruppa(quadro, voceCanaleSisma, "Importo (euro)")).map((g) => ({ nome: g.nome, valore: g.cents, cifra: importo(g.cents) })),
+        }],
+        nota: "Ogni barra è un canale e uno stato contabile della tabella di sintesi: non è un totale unico della ricostruzione.",
+      },
+      {
+        id: "pubblica",
+        breve: "Opere pubbliche",
+        titolo: "Opere pubbliche per macrofase",
+        blocchi: [barreImporto(raggruppa(pubblicaFase, fasePubblicaSisma, "Importo programmato (euro)"), ["fase", "fasi"])],
+        nota: "L’importo programmato non è uno stanziamento unico né un pagamento.",
+      },
+      {
+        id: "gare",
+        breve: "Gare",
+        titolo: "Gare con importo di aggiudicazione",
+        blocchi: [barreImporto(raggruppa(gareConAggiudicazione, (r) => testoPulito(r["Tipo scelta contraente"] ?? "Tipo non indicato"), "Importo aggiudicazione (euro)"), ["gara", "gare"], 10)],
+        nota: "Prima di sommare importi aggiudicati occorre deduplicare per CIG.",
+        vedi: { href: "/studi/sisma-2016-centro-italia", nome: "Studio Sisma 2016 Centro Italia" },
+      },
+    ],
+  };
+}
+
 const lotti = async (quante: Quante, voci: readonly (readonly [string, string])[]) => Promise.all(voci.map(async ([id, nome]) => { const n = await quante(id); return { nome, valore: n, cifra: numero(n) }; }));
 
 export async function casiDaVerificare(righe: Righe, quante: Quante): Promise<Sintesi> {

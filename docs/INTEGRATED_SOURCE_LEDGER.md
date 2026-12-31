@@ -12,12 +12,12 @@ degli elementi, catalogo delle identità di fonte e 162 ricevute dataset.
 | Identità di fonte | 34.071 | 32.578 pubblicate + 1.493 in quarantena |
 | Occorrenze di fonte | 262.618 | tutte associate a una delle 34.071 identità |
 | Dataset correnti | 162 | 140 interrogabili + 19 `catalog-only` + 3 `derived-only` |
-| Righe sorgente | 21.113.337 | 8.130.991 pubbliche + 12.979.505 `catalog-only` + 2.841 `derived-only` |
+| Righe sorgente | 21.113.342 | 8.130.996 pubbliche + 12.979.505 `catalog-only` + 2.841 `derived-only` |
 | Byte delle sorgenti selezionate | 4.033.501.190 | somma dei byte impegnati nelle 162 ricevute |
 
 La quarantena del catalogo non elimina l'identità: conserva ID opaco,
 classificazione, occorrenze e motivo, ma non il valore privato o non sicuro.
-Le 8.130.991 righe della proiezione pubblica restano invece interrogabili anche
+Le 8.130.996 righe della proiezione pubblica restano invece interrogabili anche
 quando la risorsa dichiara `licenseStatus: not-declared`; questo stato è un
 caveat di riuso, non un filtro di pubblicazione. Quattro insiemi Consip, che
 totalizzano 1.032.426 unità sorgente, hanno licenza verificata CC BY 4.0;

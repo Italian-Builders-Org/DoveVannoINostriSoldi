@@ -346,7 +346,7 @@ export default async function SuperbolloSimulatorePage() {
         <div>
           <dt>Previsto nel 2027</dt>
           <dd>{one.format(n("gettito_previsto_2027_mln"))} mln</dd>
-          <span>con le regole attuali</span>
+          <span>prima dello sconto</span>
         </div>
         <div>
           <dt>Costo dello sconto 2027</dt>
@@ -420,7 +420,7 @@ export default async function SuperbolloSimulatorePage() {
 
       <section className={styles.section} aria-labelledby="sconto">
         <h2 id="sconto">Lo sconto 2027: da dove vengono i {one.format(n("costo_emendamento_2027_mln"))} milioni</h2>
-        <p className={styles.note}>Emendamento alla legge di bilancio, non ancora approvato.</p>
+        <p className={styles.note}>È nella <a href="https://www.gazzettaufficiale.it/eli/id/2026/12/30/26G00262/sg" target="_blank" rel="noreferrer">legge di bilancio 2027</a>, comma 147, e vale solo per il 2027.</p>
         <ol className={styles.prose}>
           <li>
             Nel 2025 le auto tra 185 e 200 kW dovevano {one.format(perditaSuDovuto.valore)} milioni su{" "}

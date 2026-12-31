@@ -775,16 +775,16 @@ const datasetDescriptors: DatasetDescriptorInput[] = [
     id: "manovra_2027",
     title: "Manovra 2027-2029",
     // The chat planner sees only this line: it needs the table names to choose one.
-    summary: "Manovra 2027, testo della Camera. table: missioni, entrate, misure, tasse, bonus, voci, previsioni, contributi.",
+    summary: "Manovra 2027, legge 242/2026. table: missioni, entrate, misure, tasse, bonus, voci, previsioni, contributi.",
     sourceIds: [],
     customSources: [
-      { id: "camera-manovra-2027-testo", name: "Bilancio 2027-2029: testo A.C. 3174-bis-A/R, nota di variazioni, dossier e ordini del giorno", owner: "Camera dei deputati", url: "https://www.camera.it/leg19/126?leg=19&idDocumento=3174-bis", cadence: "a ogni passaggio parlamentare", dataAsOf: "2026-12-22" },
+      { id: "camera-manovra-2027-testo", name: "Bilancio 2027-2029: testo A.C. 3174-bis-A/R, nota di variazioni, dossier e ordini del giorno; legge 242/2026", owner: "Camera dei deputati", url: "https://www.camera.it/leg19/126?leg=19&idDocumento=3174-bis", cadence: "a ogni passaggio parlamentare", dataAsOf: "2026-12-22" },
       { id: "rgs-bilancio-in-breve-2026", name: "Bilancio in breve 2026-2028, tavole", owner: "Ragioneria Generale dello Stato", url: "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/bilancio_di_previsione/bilancio_in_breve/2026/Tavole_NB_2026_2028-per-pubblicazione.xlsx", cadence: "annuale" },
     ],
     freshness: "snapshot",
     publicationCadence: "a ogni passaggio parlamentare",
     filters: ["table", "code", "family", "region", "query", "limit", "offset"],
-    caveat: "Testo approvato dalla Camera il 22 dicembre 2026 e dal Senato, senza modifiche, il 29: il campo stato dice se è già in Gazzetta Ufficiale. Sono stanziamenti, non pagamenti. Tabelle diverse non si sommano.",
+    caveat: "Legge 30 dicembre 2026, n. 242: importi e pagine vengono dal testo votato dalla Camera e dal Senato, uguale negli importi alla legge in Gazzetta Ufficiale. Sono stanziamenti, non pagamenti. Tabelle diverse non si sommano.",
     publicMetadata: {
       period: ["2027, 2028 e 2029, con il 2026 a confronto dove c'è. previsioni parte dal 2025."],
       units: ["Il campo unita lo dice per ogni tabella: euro interi, oppure milioni per misure e previsioni. null: il testo non indica l'importo, non è uno zero."],

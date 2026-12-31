@@ -155,7 +155,7 @@ export default async function ManovraStudyPage() {
           <li>Gli importi sono stanziamenti di competenza: quanto lo Stato può impegnare, non quanto ha già pagato.</li>
           <li>Le tabelle delle misure riportano la cifra scritta nel comma. Non tutte sono soldi in più: alcune rifinanziano fondi che c&apos;erano già.</li>
           <li>Dove il comma non riporta un anno scriviamo «non previsto», non zero.</li>
-          <li>I numeri vengono dal testo votato dalla Camera il 22 dicembre 2026. Il Senato lo ha approvato senza modifiche il 29 dicembre.</li>
+          <li>I numeri e le pagine vengono dal testo votato dalla Camera il 22 dicembre 2026 e dal Senato il 29. La legge pubblicata in Gazzetta Ufficiale ha gli stessi importi, con qualche ritocco di forma.</li>
         </ul>
         <ul className={styles.sources}>
           {data.sources.map((s) => <li key={s.id}><a href={s.url} target="_blank" rel="noreferrer">{s.label}</a></li>)}

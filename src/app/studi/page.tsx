@@ -307,7 +307,7 @@ export default function StudiesPage() {
           title: "Exit tax: quanto vale tassare chi porta la residenza all'estero",
           href: "/studi/exit-tax",
           summary:
-            "Cosa prevede la manovra 2027, chi riguarda, la stima del Governo rifatta passo per passo, scenari dichiarati come ipotesi e il confronto con Francia, Germania, Spagna, Stati Uniti e Norvegia.",
+            "L'imposta proposta dal Governo a ottobre e quella, più ristretta, della legge di bilancio 2027: la stima del Governo rifatta passo per passo, scenari dichiarati come ipotesi e il confronto con Francia, Germania, Spagna, Stati Uniti e Norvegia.",
           cta: "Leggi lo studio",
         },
         {

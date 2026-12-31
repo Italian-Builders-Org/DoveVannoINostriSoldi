@@ -212,7 +212,7 @@ export function SiRipaga({ parametri }: { parametri: SimulatoriParametro[] }) {
           che il superbollo risparmiato nei primi {integer.format(n("periodo_detenzione_anni"))} anni rappresenta sul prezzo
           dell&apos;auto.
           {misura === "sconto_185_200" &&
-            " Lo sconto vale un anno solo: chi compra risparmia una volta, poi paga come oggi."}
+            " Lo sconto vale un anno solo: chi compra risparmia una volta, poi paga con le regole ordinarie."}
         </p>
       </div>
     </div>

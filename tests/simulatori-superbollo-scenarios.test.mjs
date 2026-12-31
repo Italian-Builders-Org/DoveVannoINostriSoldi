@@ -112,7 +112,7 @@ test("cosaCambia: ogni scenario spiega oggi, con la misura, durata e costo", asy
   const { cosaCambia } = await import("../src/lib/simulatori/superbollo-scenarios.ts");
   for (const p of SCENARIO_PRESETS) {
     const righe = cosaCambia(p.id, parametri());
-    assert.deepEqual(righe.map((r) => r.voce), ["Oggi", "Con questa misura", "Per quanto tempo", "Quanto costa allo Stato", "Effetti non economici"]);
+    assert.deepEqual(righe.map((r) => r.voce), ["Regola ordinaria", "Con questa misura", "Per quanto tempo", "Quanto costa allo Stato", "Effetti non economici"]);
     for (const r of righe) assert.ok(r.testo.length > 20, `${p.id}: ${r.voce} vuoto`);
   }
 });

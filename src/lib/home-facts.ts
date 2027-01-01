@@ -7,7 +7,14 @@ import {
 import type { ShareFactCardInput, ShareFactVisual } from "@/lib/share-fact-card";
 
 /** Una card «Lo sapevi che…» della home: gli stessi campi e lo stesso disegno finiscono nell'immagine da condividere. */
-export type HomeFact = Readonly<Required<ShareFactCardInput> & { id: string; sourceHref: string }>;
+export type HomeFact = Readonly<
+  Required<Omit<ShareFactCardInput, "detail" | "source">> & {
+    id: string;
+    sourceHref: string;
+    source: string;
+    detail?: string;
+  }
+>;
 
 const billions = (value: number, digits = 1) =>
   `${value.toLocaleString("it-IT", { maximumFractionDigits: digits, useGrouping: true })} mld €`;
@@ -26,6 +33,47 @@ function bars(first: [string, string, number], second: [string, string, number])
  * dati e fallisce se uno studio viene aggiornato senza aggiornare la card.
  */
 export const STUDY_FACTS = {
+  unioneUe: {
+    id: "italia-unione-europea",
+    title: "L'Italia e l'Unione europea",
+    value: "362,4 mld €",
+    detail: "Senza i fondi di Next Generation EU.",
+    source: "Commissione europea, 2000-2025",
+    sourceHref: "https://commission.europa.eu/strategy-and-policy/eu-budget/long-term-eu-budget/2021-2027/spending-and-revenue_en",
+    path: "/unione-europea",
+    color: "blue",
+    visual: bars(["Versato", "362,4 mld €", 362_428], ["Ricevuto", "292,5 mld €", 292_500]),
+  },
+  sismaOpere: {
+    id: "sisma-2016-opere-pubbliche",
+    title: "Sisma del 2016: opere pubbliche",
+    value: "684 su 3.667",
+    source: "Commissario straordinario, aprile 2026",
+    sourceHref: "https://sisma2016.gov.it/wp-content/uploads/2026/06/INVITALIA_IMPAGINATO_290626.pdf",
+    path: "/studi/sisma-2016-centro-italia",
+    color: "red",
+    visual: bars(["Concluse", "684", 684], ["Programmate", "3.667", 3_667]),
+  },
+  contributiAci: {
+    id: "contributi-stato-aci",
+    title: "Contributi dello Stato all'ACI",
+    value: "30 mln €",
+    source: "Gazzetta Ufficiale, legge 242/2026",
+    sourceHref: "https://www.gazzettaufficiale.it/eli/id/2026/12/30/26G00262/sg",
+    path: "/manovra/2027/voci-insolite",
+    color: "violet",
+    visual: bars(["Dal 2029, ogni anno", "30 mln €", 30], ["2027 e 2028, ogni anno", "10 mln €", 10]),
+  },
+  bolloSanita: {
+    id: "bollo-auto-sanita-2027",
+    title: "Bollo auto e sanità nel 2027",
+    value: "2,29 mld €",
+    source: "Gazzetta Ufficiale, legge 242/2026",
+    sourceHref: "https://www.gazzettaufficiale.it/eli/id/2026/12/30/26G00262/sg",
+    path: "/manovra/2027/entrate",
+    color: "teal",
+    visual: bars(["Più fondi alla sanità", "2,87 mld €", 2_865], ["Bollo auto alle Regioni", "2,29 mld €", 2_293.5]),
+  },
   suolo: {
     id: "comuni-consumo-suolo",
     title: "Due Comuni su tre perdono abitanti ma consumano altro suolo",
@@ -167,6 +215,10 @@ export function buildHomeFacts(): HomeFact[] {
   const health = spending("GF07");
 
   return [
+    STUDY_FACTS.unioneUe,
+    STUDY_FACTS.sismaOpere,
+    STUDY_FACTS.contributiAci,
+    STUDY_FACTS.bolloSanita,
     STUDY_FACTS.suolo,
     STUDY_FACTS.capodanno,
     STUDY_FACTS.ottoPerMille,

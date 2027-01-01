@@ -327,6 +327,7 @@ const ROUTE_ALIASES: Readonly<Record<string, readonly string[]>> = {
   "/mappe/mobilita": ["autobus", "trasporto pubblico", "tram e metropolitane", "atac"],
   "/studi/otto-e-due-per-mille": ["otto per mille", "due per mille", "chiesa cattolica", "partiti"],
   "/studi/tax-credit-film-natale": ["cinema", "film"],
+  "/studi/deficit-e-prestiti": ["deficit", "indebitamento netto", "prestiti bancari", "credito alle imprese", "mutui", "prestiti alle famiglie", "interessi sul debito"],
   "/studi/superbonus": ["bonus edilizi", "bonus casa"],
   "/studi/costo-magistratura": ["giudici", "magistrati"],
   "/studi/leggi-alla-prova": ["reddito di cittadinanza", "assegno di inclusione", "quota 100"],

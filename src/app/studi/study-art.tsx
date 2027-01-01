@@ -164,6 +164,17 @@ const ART: Record<string, () => ReactNode> = {
       ))}
     </>
   ),
+  "deficit-e-prestiti": () => (
+    <>
+      {[[14, 40], [8, 46], [24, 8], [20, -14], [40, 12], [22, -10]].map(([deficit, prestiti], i) => (
+        <g key={i}>
+          <rect x={16 + i * 22} y={62 - deficit} width={8} height={deficit} fill={INK} opacity={0.7} />
+          <rect x={25 + i * 22} y={prestiti > 0 ? 62 - prestiti : 62} width={8} height={Math.abs(prestiti)} fill={ACCENT} />
+        </g>
+      ))}
+      <line x1={10} x2={150} y1={62} y2={62} stroke={MUTED} />
+    </>
+  ),
   superbonus: () => (
     <>
       {[0, 1, 2, 3, 4].map((i) => {

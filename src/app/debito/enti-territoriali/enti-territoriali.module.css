@@ -1,0 +1,33 @@
+.escluso { max-width: 78ch; margin: 20px 0; }
+.scelte { margin: 20px 0 12px; }
+
+.pannello { scroll-margin-top: 6rem; padding-top: 20px; border-top: 1px solid var(--color-neutral-300); }
+.scheda > p { margin: 0; line-height: 1.55; }
+.scheda > h3 { margin: 0 0 4px; }
+.scheda .tipo { font-size: var(--text-sm); color: var(--color-neutral-600); }
+.scheda > :global(.table-scroll) { margin: 28px 0 12px; }
+.scheda > p:last-child a { display: inline-flex; align-items: center; min-height: 44px; }
+.gruppi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 48px; margin-top: 20px; }
+.gruppi p { margin: 0; line-height: 1.5; }
+.gruppi .cifra { margin: 4px 0; font-size: var(--text-h1); font-weight: 600; line-height: 1.2; letter-spacing: -.02em; }
+
+/* Amounts with their unit need more room than the shared chart leaves. */
+.scheda .gruppi li { grid-template-columns: minmax(0, 9rem) minmax(0, 1fr) 7rem; }
+
+.filtri { display: flex; flex-wrap: wrap; align-items: end; gap: 16px 32px; margin-top: 16px; }
+.filtri > [role="search"] { flex: 1 1 18rem; max-width: 30rem; }
+.filtri label { display: block; margin-bottom: 6px; font-size: var(--text-sm); font-weight: 600; }
+.filtri input { width: 100%; min-height: 48px; padding: 0 14px; box-sizing: border-box; border: 1px solid var(--color-neutral-500); background: var(--color-raised); color: var(--color-text); font: inherit; font-size: var(--text-lg); }
+
+.elenco tbody tr > :is(td, th[scope="row"]) { padding-block: 4px; }
+.elenco th small { display: block; font-size: var(--text-xs); font-weight: 400; color: var(--color-neutral-600); }
+.elenco tbody button { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: inherit; text-align: left; text-decoration: underline; text-decoration-color: var(--color-neutral-400); text-underline-offset: .22em; cursor: pointer; }
+.elenco tbody button[aria-pressed="true"] { font-weight: 600; }
+
+.metodo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 48px; margin: 16px 0 24px; padding: 0; list-style: none; line-height: 1.55; }
+.metodo strong { font-weight: 600; }
+
+@media (max-width: 720px) {
+  .gruppi, .metodo { grid-template-columns: minmax(0, 1fr); }
+  .elenco { font-size: var(--text-sm); }
+}

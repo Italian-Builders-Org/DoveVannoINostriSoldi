@@ -20,7 +20,7 @@ export function Timeline() {
           <strong>Negata o ignorata</strong>
           <dl>
             <div><dt>Riesame · RPCT</dt><dd>20 giorni</dd></div>
-            <div><dt>Difensore civico · enti locali</dt><dd>30 giorni</dd></div>
+            <div><dt>Difensore civico · Regioni ed enti locali</dt><dd>30 giorni</dd></div>
             <div><dt>Ricorso al TAR</dt><dd>entro 30 giorni</dd></div>
           </dl>
         </li>

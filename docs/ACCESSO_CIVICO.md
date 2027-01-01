@@ -27,6 +27,20 @@
 4. `documento`: quando serve la copia del documento, `null` se la fonte non lo dice.
    `destinatario`: obbligatorio se la fonte non pubblica un recapito unico.
 
+## Controllo settimanale
+
+`.github/workflows/accesso-civico-check.yml` esegue ogni lunedì
+`node scripts/etl/accesso_civico_check.mjs` (un codice IPA come argomento ne
+controlla uno solo). Apre ogni fonte e i suoi allegati e cerca gli indirizzi
+salvati. Non riscrive i dati.
+
+- `confermata`: gli indirizzi ci sono.
+- `raggiungibile`: nessun indirizzo da cercare, la fonte risponde. Il contenuto
+  non è verificato.
+- `cambiata`: un indirizzo manca, o fonte o modulo online danno 404. Il job fallisce.
+- `illeggibile`: il sito rifiuta o non risponde (Milano rifiuta i browser
+  automatici). Il job avvisa, e fallisce se `verificatoIl` ha più di 180 giorni.
+
 ## Privacy
 
 I dati di chi compila restano nello stato del componente: nessun elemento `<form>`,

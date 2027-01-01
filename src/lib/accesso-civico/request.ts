@@ -64,6 +64,28 @@ export function buildRequestText(request: FoiaRequest): string {
   ].join("\n");
 }
 
+export type Segment = Readonly<{ text: string; blank: boolean }>;
+
+const BLANKS = [
+  ["ente", "Ente"],
+  ["ufficio", "Ufficio"],
+  ["nome", "Nome"],
+  ["cognome", "Cognome"],
+  ["recapito", "Email o PEC"],
+  ["documenti", "Cosa chiedi"],
+] as const;
+
+export function previewSegments(request: FoiaRequest): Segment[] {
+  const marked = { ...request };
+  for (const [field, label] of BLANKS) {
+    if (!marked[field].trim()) marked[field] = `\u0002${label}\u0003`;
+  }
+  return buildRequestText(marked)
+    .split(/(\u0002[^\u0003]*\u0003)/u)
+    .filter(Boolean)
+    .map((part) => part.startsWith("\u0002") ? { text: part.slice(1, -1), blank: true } : { text: part, blank: false });
+}
+
 export function mailtoHref(address: string | undefined): string | null {
   if (!address || !isEmailAddress(address)) return null;
   return `mailto:${address}?subject=${encodeURIComponent(REQUEST_SUBJECT)}`;

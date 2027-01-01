@@ -6,6 +6,7 @@ export type ChannelType = "PEC" | "Email" | "Online";
 export type Channel = Readonly<{ tipo: ChannelType; valore: string; ufficio: string }>;
 export type Procedure = Readonly<{
   codiceIpa: string;
+  ente: string;
   fonte: string;
   verificatoIl: string;
   documento: string | null;
@@ -34,6 +35,7 @@ export function parseProcedures(input: unknown): ProcedureFile {
     if (!IPA_CODE.test(row.codiceIpa ?? "")) fail("codiceIpa non valido");
     if (seen.has(row.codiceIpa)) fail("codiceIpa ripetuto");
     seen.add(row.codiceIpa);
+    if (!row.ente?.trim()) fail("ente mancante");
     if (!isHttps(row.fonte)) fail("fonte non https");
     if (!isDate(row.verificatoIl)) fail("verificatoIl non valido");
     if (row.documento !== null && !row.documento?.trim()) fail("documento vuoto");
@@ -45,6 +47,10 @@ export function parseProcedures(input: unknown): ProcedureFile {
 }
 
 const procedures = new Map(parseProcedures(raw).procedure.map((row) => [row.codiceIpa, row]));
+
+export function listProcedures(): readonly Procedure[] {
+  return [...procedures.values()];
+}
 
 export function getProcedure(codiceIpa: string): Procedure | null {
   return procedures.get(codiceIpa) ?? null;

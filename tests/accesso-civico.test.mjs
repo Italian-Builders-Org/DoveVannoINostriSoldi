@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import "./helpers/register-ts-alias.mjs";
 
-const { REQUEST_SUBJECT, buildRequestText, mailtoHref, missingFields } = await import("../src/lib/accesso-civico/request.ts");
+const { REQUEST_SUBJECT, buildRequestText, mailtoHref, missingFields, previewSegments } = await import("../src/lib/accesso-civico/request.ts");
 const { parseProcedures, getProcedure } = await import("../src/lib/accesso-civico/procedures.ts");
 const { readIpaContacts, obligationCertain } = await import("../src/lib/accesso-civico/contacts.ts");
 
@@ -52,6 +52,14 @@ test("senza oggetto, nome o recapito la richiesta è incompleta", () => {
   assert.deepEqual(missingFields({ ...person, documenti: " ", nome: "", cognome: "", recapito: "" }), ["documenti", "nome", "cognome", "recapito"]);
 });
 
+test("l'anteprima segna i campi mancanti e coincide con la richiesta quando è completa", () => {
+  const empty = previewSegments({ ...person, documenti: "", nome: " ", cognome: "", recapito: "" });
+  assert.deepEqual(empty.filter((segment) => segment.blank).map((segment) => segment.text), ["Nome", "Cognome", "Email o PEC", "Cosa chiedi"]);
+  const full = previewSegments(person);
+  assert.equal(full.some((segment) => segment.blank), false);
+  assert.equal(full.map((segment) => segment.text).join(""), buildRequestText(person));
+});
+
 test("il link email porta solo destinatario e oggetto, mai dati di chi scrive", () => {
   const href = mailtoHref("protocollo@pec.comune.esempio.it");
   assert.equal(href, `mailto:protocollo@pec.comune.esempio.it?subject=${encodeURIComponent(REQUEST_SUBJECT)}`);
@@ -76,6 +84,7 @@ test("una procedura senza provenienza o con recapiti rotti blocca il caricamento
   assert.throws(broken((rows) => rows.push(structuredClone(rows[0]))), /ripetuto/u);
   assert.throws(broken((rows) => { rows[0].fonte = "http://example.org"; }), /fonte/u);
   assert.throws(broken((rows) => { delete rows[0].fonte; }), /fonte/u);
+  assert.throws(broken((rows) => { rows[0].ente = " "; }), /ente/u);
   assert.throws(broken((rows) => { rows[0].verificatoIl = "ieri"; }), /verificatoIl/u);
   assert.throws(broken((rows) => { rows[0].codiceIpa = "a/b"; }), /codiceIpa/u);
   assert.throws(broken((rows) => { rows[0].recapiti = [{ tipo: "PEC", valore: "x", ufficio: "URP" }]; }), /recapito/u);

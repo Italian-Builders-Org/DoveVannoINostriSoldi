@@ -1,7 +1,9 @@
 # Accesso civico generalizzato per ente
 
-Pagina `/enti/[codice]/accesso-civico`: contatti IndicePA, procedura di invio e testo
-della richiesta (art. 5, comma 2, d.lgs. 33/2013) composto nel browser.
+- `/accesso-civico`: ricerca dell'ente (usa `/api/search`), elenco delle procedure
+  verificate, tempi e rimedi.
+- `/enti/[codice]/accesso-civico`: recapiti, tre passi e anteprima della richiesta
+  (art. 5, comma 2, d.lgs. 33/2013) composta nel browser.
 
 ## Dati
 
@@ -18,7 +20,8 @@ della richiesta (art. 5, comma 2, d.lgs. 33/2013) composto nel browser.
 
 ## Aggiornare una procedura
 
-1. Aprire la pagina ufficiale dell'ente, non un sito di terzi.
+1. Aprire la pagina ufficiale dell'ente, non un sito di terzi. `ente` è la
+   denominazione di IndicePA, con le sole maiuscole normalizzate.
 2. Riportare solo recapiti che la pagina (o il suo modulo) indica per l'accesso
    civico generalizzato, non per quello semplice o per il riesame.
 3. Aggiornare `fonte` e `verificatoIl`. Se non si conferma, togliere la voce.

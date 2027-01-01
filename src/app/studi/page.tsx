@@ -253,6 +253,16 @@ export default function StudiesPage() {
           cta: "Leggi lo studio",
         },
         {
+          id: "deficit-e-prestiti",
+          kind: "Studio",
+          topic: "Deficit e credito",
+          title: "Deficit pubblico e prestiti delle banche, anno per anno",
+          href: "/studi/deficit-e-prestiti",
+          summary:
+            "Il deficit dell'Italia e i prestiti delle banche a famiglie e imprese, tolti i rimborsi, dal 2004 al 2025. Chi ha ricevuto credito, quanto pesano gli interessi sul debito e la tabella completa.",
+          cta: "Leggi lo studio",
+        },
+        {
           id: "superbonus",
           kind: "Studio",
           topic: "Casa e bonus edilizi",

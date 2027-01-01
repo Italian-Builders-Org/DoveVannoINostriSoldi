@@ -46,6 +46,7 @@ export const ENGLISH_PAGES: readonly string[] = [
   "/studi/corte-dei-conti-bilanci-locali",
   "/studi/costo-magistratura",
   "/studi/dai-fondi-ai-posti",
+  "/studi/deficit-e-prestiti",
   "/studi/ex-ilva",
   "/studi/exit-tax",
   "/studi/leggi-alla-prova",

@@ -10,7 +10,7 @@
   },
   "profiles": {
     "path": "src/data/generated/anac-entity-procurement-page/meta.json",
-    "sha256": "98a2774ffae766dbae874a5fd760f67ec12de6c1bdc8c192c258360537f49ca3"
+    "sha256": "3df88b6e7a9b7571a707dcba3e8abca8d67bcf8aeb3fca1f75292b062769b863"
   },
   "contract": {
     "join": "exact-cig-primary-row-to-published-profile",

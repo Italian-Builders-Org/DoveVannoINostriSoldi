@@ -1,5 +1,4 @@
-import type { Metadata } from "next";
-import Link from "next/link";
+import { publicPageMetadata } from "@/lib/page-metadata";
 
 import {
   beneficiaries,
@@ -19,6 +18,7 @@ import { loadTaxCreditNatale, TaxCreditNataleUnavailableError } from "@/lib/tax-
 import { StudyNewsletterCta } from "@/components/study-newsletter-cta";
 import { PUBLIC_SITE_URL } from "@/lib/site";
 
+import study from "../studies.module.css";
 import styles from "./tax-credit-natale.module.css";
 
 const PATH = "/studi/tax-credit-film-natale";
@@ -26,12 +26,13 @@ const title = "Tax credit ai film di Natale: quanto ha riconosciuto lo Stato dal
 const description =
   "Film, serie TV e opere per lo streaming di Natale: il credito d'imposta riconosciuto dal Ministero della Cultura titolo per titolo, quanto vale rispetto ai biglietti venduti, chi lo ha ricevuto e le nuove aliquote decise nel 2026.";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/studi/tax-credit-film-natale",
   title,
   description,
   alternates: { canonical: `${PUBLIC_SITE_URL}${PATH}` },
   openGraph: { type: "article", title, description, url: `${PUBLIC_SITE_URL}${PATH}`, locale: "it_IT" },
-};
+});
 
 // One verified snapshot per instance, read at request time from dvns_snapshots.
 export const dynamic = "force-dynamic";
@@ -330,25 +331,21 @@ export default async function TaxCreditNataleStudy() {
 
   return (
     <main className={`shell ${styles.report}`}>
-      <nav className={styles.breadcrumb} aria-label="Percorso">
-        <Link href="/studi">Studi</Link> <span aria-hidden="true">/</span> <span>Tax credit ai film di Natale</span>
-      </nav>
-
       <header className={styles.hero}>
         <p className={styles.eyebrow}>Studio · Cinema e audiovisivo · dati al {data.observedAt.split("-").reverse().join("/")}</p>
         <h1>{title}</h1>
+        <dl className={study.indicators}>
+          <div><dt>Credito riconosciuto</dt><dd>{mn(totals.creditEur)}</dd><span>euro, {first}-{last}</span></div>
+          <div><dt>Titoli</dt><dd>{totals.titles}</dd><span>film, serie e opere web di Natale</span></div>
+          <div><dt>Più credito per spettatore</dt><dd>{unit(topSpectator.perSpectator!)}</dd><span>{topSpectator.title}</span></div>
+          <div><dt>Credito più alto dell&apos;incasso</dt><dd>{overTakings.length} film</dd><span>su {exact.length} con l&apos;incasso completo</span></div>
+        </dl>
         <p className={styles.dek}>
           Dal {first} al {last} il Ministero della Cultura ha riconosciuto {mn(totals.creditEur)} di euro di credito d&apos;imposta
           a {totals.titles} film, serie e opere per il web di Natale. In {overTakings.length} film usciti al cinema il credito è
           più alto dell&apos;incasso in sala. Il credito non arriva come un bonifico: le imprese lo usano per pagare
           meno tasse, anche negli anni successivi.
         </p>
-        <dl className={styles.stats}>
-          <div><dt>Credito riconosciuto</dt><dd>{mn(totals.creditEur)}</dd><span>euro, {first}-{last}</span></div>
-          <div><dt>Titoli</dt><dd>{totals.titles}</dd><span>film, serie e opere web di Natale</span></div>
-          <div><dt>Più credito per spettatore</dt><dd>{unit(topSpectator.perSpectator!)}</dd><span>{topSpectator.title}</span></div>
-          <div><dt>Credito più alto dell&apos;incasso</dt><dd>{overTakings.length} film</dd><span>su {exact.length} con l&apos;incasso completo</span></div>
-        </dl>
       </header>
 
       <section className={styles.section} id="titoli" aria-labelledby="titoli-title">

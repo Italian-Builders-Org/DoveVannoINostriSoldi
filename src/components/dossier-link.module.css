@@ -1,0 +1,68 @@
+.entry {
+  position: relative;
+  min-width: 0;
+  padding-block: var(--space-4);
+  border-top: 1px solid var(--color-neutral-300);
+}
+
+.entry :is(h2, h3) {
+  margin: 0;
+  font-size: var(--text-2xl);
+  line-height: 1.2;
+}
+
+.entry a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.entry a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.icon {
+  flex: none;
+  box-sizing: content-box;
+  padding: 11px;
+  border-radius: 50%;
+  background: color-mix(in srgb, currentColor 10%, var(--color-raised));
+}
+
+.arrow {
+  flex: none;
+  margin-left: auto;
+  color: var(--color-accent-700);
+}
+
+.entry p {
+  margin: var(--space-2) 0;
+  max-width: 65ch;
+  color: var(--color-neutral-700);
+  line-height: 1.5;
+}
+
+.entry > span {
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--color-neutral-600);
+}
+
+.entry a:focus-visible { outline: none; }
+.entry a:focus-visible::after { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .entry a:hover { color: var(--color-accent-700); }
+}
+@media (min-width: 960px) {
+  .entry p, .entry > span { display: block; margin-left: calc(44px + var(--space-3)); }
+  .entry p { margin-top: 0; }
+}
+@media (max-width: 620px) {
+  .entry :is(h2, h3) { font-size: var(--text-xl); }
+  .entry { padding-block: var(--space-3); }
+}

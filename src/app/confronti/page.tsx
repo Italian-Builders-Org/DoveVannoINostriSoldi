@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import IntegratedSectionPreview from "@/components/integrated-section-preview";
 import type { EvidenceObservation } from "@/lib/data/public-spending-evidence-contract";
 import { exactEuro, longDate, percent } from "@/lib/format";
@@ -9,11 +9,12 @@ import {
 } from "@/lib/vive-restoration-snapshot";
 import styles from "./confronti.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/confronti",
   title: "Confronti verificati sulla spesa pubblica",
   description:
     "Tre affidamenti ufficiali per restauri destinati alla stessa mostra, confrontati con importi, perimetro e limiti espliciti.",
-};
+});
 
 function euros(cents: number): number {
   return cents / 100;
@@ -51,7 +52,6 @@ export default function ConfrontiPage() {
     <main className={"shell page " + styles.page}>
 
       <div className="page-intro">
-        <p className="eyebrow">Confronto su atti ufficiali</p>
         <h1>Tre restauri, importi da 280 € a 6.270 €</h1>
         <p>
           Stesso ente, stessa mostra e stesso tipo di affidamento. Il valore più alto è{" "}

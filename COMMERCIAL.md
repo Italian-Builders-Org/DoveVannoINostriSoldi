@@ -16,7 +16,8 @@ maintainer indicati in [GOVERNANCE.md](GOVERNANCE.md).
 ## Cosa resta libero senza licenza commerciale
 
 - consultare e usare il sito pubblico;
-- studiare, modificare e ridistribuire il codice rispettando l'AGPL-3.0;
+- studiare, modificare e ridistribuire il codice, anche a pagamento,
+  rispettando l'AGPL-3.0 e le condizioni su crediti e marchio;
 - contributi open source al repository pubblico.
 
 ## Cosa richiede di solito la licenza commerciale
@@ -24,6 +25,14 @@ maintainer indicati in [GOVERNANCE.md](GOVERNANCE.md).
 - un prodotto o SaaS basato su questo codice, venduto o offerto a pagamento,
   senza adempiere agli obblighi AGPL;
 - l'incorporazione del codice in software proprietario destinato alla vendita.
+
+## Crediti e marchio
+
+Ogni versione pubblica, anche gratuita, deve mostrare la dicitura
+"Basato su DoveVannoINostriSoldi (DVNS)" con il link a
+https://www.dovevannoinostrisoldi.com, dichiarare le modifiche e usare un nome
+e un logo diversi. Le condizioni complete sono in `LICENSE`, sezione
+"Additional terms".
 
 ## Dati di terzi
 

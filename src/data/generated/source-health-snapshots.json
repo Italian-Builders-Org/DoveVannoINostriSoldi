@@ -74,8 +74,8 @@
   {
     "sourceId": "consulenti",
     "sourceTimestamp": null,
-    "detail": "Snapshot estratto il 2026-10-07 · ultimo anno disponibile 2026, parziale",
-    "recordCount": 100128
+    "detail": "Snapshot estratto il 2026-12-29 · ultimo anno disponibile 2026, parziale",
+    "recordCount": 149897
   },
   {
     "sourceId": "camera",
@@ -91,9 +91,9 @@
   },
   {
     "sourceId": "pcm",
-    "sourceTimestamp": "2025-06-19",
-    "detail": "Rendiconto PCM 2024 · workbook XLSX verificato e 572 righe riconciliate.",
-    "recordCount": 572
+    "sourceTimestamp": "2026-05-20",
+    "detail": "Rendiconti 2014-2025 e previsione 2026-2028: 5612 righe di spesa riconciliate con le entrate.",
+    "recordCount": 5612
   },
   {
     "sourceId": "partecipazioni-pubbliche",
@@ -103,8 +103,8 @@
   },
   {
     "sourceId": "bancaditalia",
-    "sourceTimestamp": "2026-08-31",
-    "detail": "Snapshot ETL attivo · stock al 2026-08-31 · quattro cubi BDS riconciliati.",
+    "sourceTimestamp": "2026-10-31",
+    "detail": "Snapshot ETL attivo · stock al 2026-10-31 · quattro cubi BDS riconciliati.",
     "recordCount": 13
   },
   {
@@ -115,9 +115,9 @@
   },
   {
     "sourceId": "eurostat-hicp",
-    "sourceTimestamp": "2026-09-01T23:00:00+0200",
-    "detail": "Snapshot Eurostat HICP verificato · totale Italia 2022-01/2026-08 · divisioni e confronto 2026-07 · pesi 2026 · prezzi, non spesa pubblica.",
-    "recordCount": 210
+    "sourceTimestamp": "2026-12-17T11:00:00+0100",
+    "detail": "Snapshot Eurostat HICP verificato · totale Italia 2022-01/2026-11 · divisioni e confronto 2026-11 · pesi 2026 · prezzi, non spesa pubblica.",
+    "recordCount": 219
   },
   {
     "sourceId": "eurostat-arope",
@@ -145,8 +145,8 @@
   },
   {
     "sourceId": "eurostat-gov-main",
-    "sourceTimestamp": "2026-09-14",
-    "detail": "Snapshot ETL attivo · entrate e uscite PA 1995-2025 (gov_10a_main) · 24 voci, 744/744 celle, 0 flag · 68.205 byte.",
+    "sourceTimestamp": "2026-12-19",
+    "detail": "Snapshot ETL attivo · entrate e uscite PA 1995-2025 (gov_10a_main) · 24 voci, 744/744 celle, 24 flag · 68.466 byte.",
     "recordCount": 744
   },
   {
@@ -280,6 +280,12 @@
     "sourceTimestamp": "2026-09-15",
     "detail": "Snapshot ETL attivo · CIG Fondi di Solidarietà 2023-2024 · 628 righe · ore autorizzate, non euro · 77.728 byte.",
     "recordCount": 628
+  },
+  {
+    "sourceId": "rna-aiuti-stato",
+    "sourceTimestamp": "2026-12-19",
+    "detail": "Snapshot aggiornato a mano · aiuti di Stato concessi da 2016-12 al 2026-12-02 · 139 file e 121 mesi, 24.982.178 aiuti · tabelle uguali ai totali nazionali · 622.660 byte.",
+    "recordCount": 24982178
   },
   {
     "sourceId": "aifa-spesa-consumi",

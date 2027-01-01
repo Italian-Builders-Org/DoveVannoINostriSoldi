@@ -116,8 +116,11 @@ try {
         const provisional = await tableRows(page, "otto");
         assert.ok(provisional.every((row) => row[3] === "Non ancora calcolato"), "un anno provvisorio mostra importi");
         assert.ok(provisional.every((row) => number(row[1]) > 0));
-        await page.keyboard.press("Home");
+        // Native desktop selects on macOS ignore Home. Type the year with the select focused.
+        assert.equal(await page.$eval('[data-explorer="otto"] select', (el) => el.options[0].value), "2028");
+        await page.keyboard.type("2028");
         await page.waitForFunction(() => document.querySelector('[data-explorer="otto"] select').value === "2028");
+        assert.match(await page.$eval('[data-explorer="otto"] [aria-live]', (el) => el.textContent), /Ripartizione 2028/u);
 
         // 2 per mille 2025: parties add up to the official total within the declared rounding.
         const due = await tableRows(page, "due");

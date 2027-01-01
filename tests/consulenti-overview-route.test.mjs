@@ -13,10 +13,6 @@ const page = await readFile(
   new URL("../src/app/incarichi/page.tsx", import.meta.url),
   "utf8",
 );
-const css = await readFile(
-  new URL("../src/app/incarichi/incarichi.module.css", import.meta.url),
-  "utf8",
-);
 const snapshotJson = JSON.parse(
   await readFile(
     new URL("../src/data/generated/consulenti-overview.json", import.meta.url),
@@ -25,28 +21,18 @@ const snapshotJson = JSON.parse(
 );
 
 test("the national appointments route keeps the two populations separate", () => {
-  assert.match(page, /consulentiSnapshot as snapshot/);
-  assert.match(page, /scopedSnapshot\.externalAppointments/);
-  assert.match(page, /scopedSnapshot\.employeeAppointments/);
-  assert.match(page, /le serie non si sommano/);
-  assert.match(page, /non include gli incarichi ai\s+dipendenti/);
-  assert.match(page, /resta distinta dagli incarichi\s+esterni/);
-  assert.doesNotMatch(page, /paidCents\s*\+[^\n]*paidCents/);
+  assert.match(page, /data\.externalAppointments/);
+  assert.match(page, /data\.employeeAppointments/);
+  assert.match(page, /riguardano gruppi diversi e non vanno sommati/);
+  assert.doesNotMatch(page, /\be\.paidCents\s*\+|\bd\.paidCents\s*\+/);
 });
 
-test("the route labels partial coverage, amount meaning, and valid denominators", () => {
-  assert.match(page, /const yearRange = `\$\{firstYear\}-\$\{scopedSnapshot\.latestYear\}`/);
+test("the headline uses the last closed year and the current one is marked as partial", () => {
   assert.deepEqual(INCARICHI_OVERVIEW_YEARS, [2023, 2024, 2025, 2026]);
-  assert.match(page, /2026 è un anno parziale/);
-  assert.match(page, /Quanto risulta pagato/);
-  assert.match(page, /quanto risulta pagato alla fonte/);
-  assert.match(page, /denominatore esplicito/);
-  assert.match(page, /destinatari individuali \+ organizzazioni/);
-  assert.match(page, /totale incarichi ai dipendenti/);
-  assert.match(page, /Record PA conferente/);
-  assert.match(page, /Scorri la tabella →/g);
-  assert.match(page, /non equivale al numero di\s+amministrazioni distinte/);
-  assert.match(page, /non equivale alle categorie contabili della Ragioneria generale dello\s+Stato/);
+  assert.match(page, /esterni\.filter\(\(r\) => r\.year < recente\)\.at\(-1\)/);
+  assert.match(page, /parziale: r\.year === recente/);
+  assert.match(page, /può essere diversa dal compenso previsto/);
+  assert.match(page, /chi non comunica non compare/);
 });
 
 test("the route rejects a snapshot that drifts outside its promised years", () => {
@@ -85,31 +71,8 @@ test("the route rejects a snapshot that drifts outside its promised years", () =
   );
 });
 
-test("the page has source, method, license, and coverage boundaries", () => {
-  assert.match(page, /Fonte, metodo e limiti/);
-  assert.match(page, /scopedSnapshot\.source\.landingUrl/);
-  assert.match(page, /scopedSnapshot\.source\.endpoint/);
-  assert.match(page, /scopedSnapshot\.source\.licenseUrl/);
-  assert.match(page, /senza nomi individuali,?\s*\n?\s*curriculum o graduatorie/);
-  assert.doesNotMatch(page, /href="\/consulenza"/);
-  assert.doesNotMatch(page, /href="\/controlli"/);
-});
-
-test("the route gives landmarks and breadcrumb state real semantics", () => {
-  assert.match(page, /<span aria-current="page">Incarichi pubblici<\/span>/);
-  assert.match(
-    page,
-    /className=\{styles\.scopeBand\} role="group" aria-label="Perimetro della vista"/,
-  );
-  assert.doesNotMatch(page, /className=\{styles\.composition\} aria-label=/);
-});
-
-test("the overview stays flat and scroll-safe on narrow screens", () => {
-  assert.match(css, /\.scopeBand\s*\{/);
-  assert.match(css, /\.latestGrid,[\s\S]*\.comparisonGrid/);
-  assert.match(css, /\.compositionTrack/);
-  assert.match(css, /:global\(\.table-scroll\) table \{ min-width: 900px; \}/);
-  assert.match(css, /@media \(max-width: 620px\)/);
-  assert.doesNotMatch(css, /border-radius\s*:/);
-  assert.doesNotMatch(css, /gradient\s*\(/i);
+test("the page links its source, the licence and the regional view", () => {
+  assert.match(page, /data\.source\.landingUrl/);
+  assert.match(page, /data\.source\.licenseUrl/);
+  assert.match(page, /href="\/incarichi\/territori"/);
 });

@@ -141,7 +141,7 @@
 /* Sized to its buttons and pushed to the band's right edge, so both "Anno"
    groups end at the same x as the cards under them. */
 .sectionHeading .periodSelector { flex: 0 1 auto; width: auto; min-width: 0; margin-inline-start: auto; }
-.stateSummary { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: var(--space-6); align-items: center; padding: var(--space-4); background: var(--color-raised); border: 1px solid var(--color-neutral-300); }
+.stateSummary { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: var(--space-6); align-items: center; }
 .stateSummary h3 { margin: 0 0 6px; font-size: var(--text-lg); }
 .stateSummary .factRows { margin: 0; }
 .stateSummary .factRows > div:first-child { border-top: 0; }
@@ -313,9 +313,8 @@
 }
 
 .mapStats > div {
-  padding: 8px 12px;
-  background: var(--color-neutral-100);
-  border: 1px solid var(--color-divider);
+  padding-block: var(--space-3);
+  border-bottom: 1px solid var(--color-divider);
 }
 
 .mapStats span {
@@ -362,9 +361,8 @@
   grid-column: 1 / -1;
   display: grid;
   gap: var(--space-3);
-  padding: var(--space-4);
-  background: var(--color-neutral-100);
-  border: 1px solid var(--color-neutral-300);
+  padding-block: var(--space-4);
+  border-top: 1px solid var(--color-neutral-300);
 }
 
 .readingIntro {
@@ -435,12 +433,13 @@
 
 @media (max-width: 719px) {
   .hub {
-    gap: var(--space-5);
+    gap: var(--space-3);
   }
+  .italyBand { padding-top: var(--space-3); gap: var(--space-4); }
 
   .italySummaryFacts,
   .readingPanel {
-    padding: var(--space-3);
+    padding-block: var(--space-3);
     min-height: 0;
   }
 

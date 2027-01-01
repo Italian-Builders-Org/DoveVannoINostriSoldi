@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 
 import { auuByRegion, auuByYear } from "@/lib/assegno-unico-summary";
@@ -26,12 +26,13 @@ const title = "Famiglie e figli: quanto spende l'Italia";
 const description =
   "Assegno unico INPS 2022-2024 e spesa per famiglie e figli a confronto con vecchiaia e superstiti in Italia e nei 27 Paesi UE dal 2012, dai conti Eurostat della protezione sociale.";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/spese/famiglie",
   title,
   description,
   alternates: { canonical: `${PUBLIC_SITE_URL}${PATH}` },
   openGraph: { type: "article", title, description, url: `${PUBLIC_SITE_URL}${PATH}`, locale: "it_IT" },
-};
+});
 
 // Snapshot statici verificati al caricamento del modulo: nessuna lettura per richiesta.
 const YEAR = 2024;
@@ -47,6 +48,12 @@ const bnMilli = (milli: number) => `${one.format(milli / 1e12)} miliardi`;
 const mln = (n: number) => `${two.format(n / 1e6)} milioni`;
 const flagText = (flag: string | null) =>
   flag ? ` (${[...flag].map((letter) => data.flags[letter]).filter(Boolean).join(", ")})` : "";
+const flaggedNumber = (value: number, flag: string | null) => (
+  <>
+    {two.format(value)}
+    {flag ? <sup>{flag}</sup> : null}
+  </>
+);
 const date = (iso: string) => iso.slice(0, 10).split("-").reverse().join("/");
 // Nomi regionali INPS ripuliti solo per la lettura.
 const regionLabel = (name: string) => ({ "Trentino-Alto-Adige": "Trentino-Alto Adige", "Valle d'Aosta/Vallee d'Aoste": "Valle d'Aosta" })[name] ?? name;
@@ -65,11 +72,23 @@ function LineChart({ it, eu, label, max }: { it: Point[]; eu: Point[]; label: st
   const y = (value: number) => top + (1 - value / max) * (height - top - bottom);
   const ticks = [0, max / 2, max];
   const path = (points: Point[]) => points.map((p, i) => `${i ? "L" : "M"}${x(p.year).toFixed(1)},${y(p.value).toFixed(1)}`).join("");
+  // Eurostat marca con b il primo anno dopo una revisione contabile: quel punto non va collegato al precedente.
+  const splitAtBreaks = (points: Point[]) => {
+    const segments: Point[][] = [];
+    for (const point of points) {
+      if (segments.length === 0 || point.flag?.includes("b")) segments.push([]);
+      segments.at(-1)!.push(point);
+    }
+    return segments;
+  };
   // L'ultimo anno è una stima Eurostat: tratteggiato e separato dal resto.
   const solid = (points: Point[]) => points.filter((p) => !p.flag?.includes("e"));
-  const tail = (points: Point[]) => {
-    const s = solid(points);
-    return [s.at(-1)!, ...points.filter((p) => p.flag?.includes("e"))];
+  const solidSegments = (points: Point[]) => splitAtBreaks(solid(points));
+  const tailSegments = (points: Point[]) => {
+    const estimates = splitAtBreaks(points.filter((p) => p.flag?.includes("e")));
+    const anchor = solid(points).at(-1);
+    if (anchor && estimates[0] && !estimates[0][0]?.flag?.includes("b")) estimates[0] = [anchor, ...estimates[0]];
+    return estimates;
   };
   return (
     <svg className={styles.chart} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={label}>
@@ -84,8 +103,12 @@ function LineChart({ it, eu, label, max }: { it: Point[]; eu: Point[]; label: st
       ))}
       {[{ points: eu, cls: styles.eu, dot: styles.dotEu, name: "UE a 27" }, { points: it, cls: styles.it, dot: styles.dotIt, name: "Italia" }].map(({ points, cls, dot, name }) => (
         <g key={name}>
-          <path className={`${styles.line} ${cls}`} d={path(solid(points))} />
-          <path className={`${styles.line} ${styles.estimate} ${cls}`} d={path(tail(points))} />
+          {solidSegments(points).map((segment, index) => (
+            <path key={`solid-${index}`} className={`${styles.line} ${cls}`} d={path(segment)} />
+          ))}
+          {tailSegments(points).map((segment, index) => (
+            <path key={`estimate-${index}`} className={`${styles.line} ${styles.estimate} ${cls}`} d={path(segment)} />
+          ))}
           {points.map((p) => (
             <circle key={p.year} className={dot} cx={x(p.year)} cy={y(p.value)} r={p.year === YEAR ? 4 : 2.5}>
               <title>{`${name} ${p.year}: ${pct(p.value)} del PIL${flagText(p.flag)}`}</title>
@@ -130,7 +153,7 @@ export default function FamigliePage() {
   const famByGeo = new Map(rank.map((row) => [row.geo, row.family]));
   const [plFam, plFert, bgFam, bgFert] = [famByGeo.get("PL")!, fertByGeo.get("PL")!, famByGeo.get("BG")!, fertByGeo.get("BG")!];
   const pointsOf = (rows: typeof itTrend, key: "oldSurvivors" | "family") =>
-    rows.map((row) => ({ year: row.year, value: row[key], flag: row.flag }));
+    rows.map((row) => ({ year: row.year, value: row[key], flag: key === "oldSurvivors" ? row.oldSurvivorsFlag : row.familyFlag }));
 
   const auuYears = auuByYear(auuData.observations);
   const auu = auuYears.find((row) => row.year === AUU_FULL_YEAR)!;
@@ -143,7 +166,6 @@ export default function FamigliePage() {
   return (
     <main className={`shell ${styles.report}`}>
       <header className={styles.hero}>
-        <p className={styles.eyebrow}>Spese · Protezione sociale · INPS ed Eurostat</p>
         <h1>{title}</h1>
         <p className={styles.dek}>
           Quanto paga l&apos;assegno unico, quanto pesa la spesa per famiglie e figli rispetto a quella per vecchiaia e superstiti,
@@ -158,7 +180,6 @@ export default function FamigliePage() {
       </header>
 
       <section className={styles.section} id="assegno-unico" aria-labelledby="auu-title">
-        <p className={styles.eyebrow}>01 · Assegno unico e universale</p>
         <h2 id="auu-title">Quanto ha pagato l&apos;INPS, anno per anno</h2>
         <figure className={styles.figure} aria-labelledby="auu-caption">
           <figcaption id="auu-caption">
@@ -179,32 +200,35 @@ export default function FamigliePage() {
               </div>
             ))}
           </div>
-          <div className={`table-scroll ${styles.tableScroll}`} role="region" aria-label="Assegno unico per anno" tabIndex={0}>
-            <table className={`${styles.table} ${styles.ratioTable}`}>
-              <thead>
-                <tr>
-                  <th scope="col">Anno</th>
-                  <th scope="col" className={styles.num}>Nuclei</th>
-                  <th scope="col" className={styles.num}>di cui con figli disabili</th>
-                  <th scope="col" className={styles.num}>Mensilità medie</th>
-                  <th scope="col" className={styles.num}>Erogato</th>
-                  <th scope="col" className={styles.num}>Euro al mese per nucleo</th>
-                </tr>
-              </thead>
-              <tbody>
-                {auuYears.map((row) => (
-                  <tr key={row.year}>
-                    <th scope="row">{row.year}</th>
-                    <td className={styles.num}>{int.format(row.households)}</td>
-                    <td className={styles.num}>{int.format(row.householdsWithDisability)}</td>
-                    <td className={styles.num}>{one.format(row.monthsPerHousehold)}</td>
-                    <td className={styles.num}>{bnMilli(row.amountMilli)}</td>
-                    <td className={styles.num}>{int.format(row.euroPerMonth)}</td>
+          <details className={styles.details}>
+            <summary>Importi e nuclei per anno</summary>
+            <div className={`table-scroll ${styles.tableScroll}`} role="region" aria-label="Assegno unico per anno" tabIndex={0}>
+              <table className={`${styles.table} ${styles.ratioTable}`}>
+                <thead>
+                  <tr>
+                    <th scope="col">Anno</th>
+                    <th scope="col" className={styles.num}>Nuclei</th>
+                    <th scope="col" className={styles.num}>di cui con figli disabili</th>
+                    <th scope="col" className={styles.num}>Mensilità medie</th>
+                    <th scope="col" className={styles.num}>Erogato</th>
+                    <th scope="col" className={styles.num}>Euro al mese per nucleo</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {auuYears.map((row) => (
+                    <tr key={row.year}>
+                      <th scope="row">{row.year}</th>
+                      <td className={styles.num}>{int.format(row.households)}</td>
+                      <td className={styles.num}>{int.format(row.householdsWithDisability)}</td>
+                      <td className={styles.num}>{one.format(row.monthsPerHousehold)}</td>
+                      <td className={styles.num}>{bnMilli(row.amountMilli)}</td>
+                      <td className={styles.num}>{int.format(row.euroPerMonth)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </details>
           <p className={styles.note}>
             Fonte: INPS, open data assegno unico nuclei 2022-2024. Solo assegno a domanda: sono esclusi i nuclei che lo ricevevano con il reddito
             di cittadinanza. L&apos;importo al mese è l&apos;erogato diviso per le mensilità pagate: è l&apos;unico valore confrontabile fra anni
@@ -257,18 +281,17 @@ export default function FamigliePage() {
       </section>
 
       <section className={styles.section} id="europa" aria-labelledby="europa-title">
-        <p className={styles.eyebrow}>02 · Famiglie e pensioni in Europa</p>
         <h2 id="europa-title">Per ogni euro alle famiglie, quanti a vecchiaia e superstiti</h2>
         <ul className={styles.verdict}>
-          <li className={styles.yes}>
+          <li>
             <strong>La spesa italiana è più sbilanciata verso gli anziani della media UE.</strong>
             {oldRank === 1 ? "Prima" : `${oldRank}ª`} su 27 per vecchiaia e superstiti, {famRank}ª per famiglie e figli.
           </li>
-          <li className={styles.partly}>
+          <li>
             <strong>Il sostegno alle famiglie non è «quasi inesistente».</strong>
             {bn(h.it.familyMioEur)} di euro nel {YEAR}, in crescita dal {first.year}; ma sotto la media UE in quota di PIL.
           </li>
-          <li className={styles.partly}>
+          <li>
             <strong>Una parte della distanza è età e tasse.</strong>
             Per persona il rapporto scende a {one.format(itHead.ratio)} a 1 ({itHeadRank}ª su 27); al netto delle tasse resta circa il doppio della media UE.
           </li>
@@ -323,7 +346,6 @@ export default function FamigliePage() {
       </section>
 
       <section className={styles.section} id="tempo" aria-labelledby="tempo-title">
-        <p className={styles.eyebrow}>03 · Nel tempo</p>
         <h2 id="tempo-title">La distanza si è ridotta dal {y2022.year}</h2>
         <p className={styles.prose}>
           Il rapporto italiano, intorno a {one.format(first.ratio)} a 1 fino al 2020, scende a {one.format(h.it.ratio)} nel {YEAR}: la spesa per
@@ -364,22 +386,24 @@ export default function FamigliePage() {
                 <tbody>
                   {itTrend.map((row, i) => (
                     <tr key={row.year}>
-                      <th scope="row">{row.year}{row.flag ? ` (${row.flag === "e" ? "stima" : "provvisorio"})` : ""}</th>
-                      <td className={styles.num}>{two.format(row.oldSurvivors)}</td>
-                      <td className={styles.num}>{two.format(row.family)}</td>
-                      <td className={styles.num}>{two.format(euTrend[i].oldSurvivors)}</td>
-                      <td className={styles.num}>{two.format(euTrend[i].family)}</td>
+                      <th scope="row">{row.year}</th>
+                      <td className={styles.num}>{flaggedNumber(row.oldSurvivors, row.oldSurvivorsFlag)}</td>
+                      <td className={styles.num}>{flaggedNumber(row.family, row.familyFlag)}</td>
+                      <td className={styles.num}>{flaggedNumber(euTrend[i].oldSurvivors, euTrend[i].oldSurvivorsFlag)}</td>
+                      <td className={styles.num}>{flaggedNumber(euTrend[i].family, euTrend[i].familyFlag)}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
+            <p className={styles.note}>
+              Lettere dopo i valori Eurostat: b = interruzione della serie storica, e = stimato, p = provvisorio.
+            </p>
           </details>
         </figure>
       </section>
 
       <section className={styles.section} id="correzioni" aria-labelledby="correzioni-title">
-        <p className={styles.eyebrow}>04 · Tre correzioni</p>
         <h2 id="correzioni-title">Età della popolazione, tasse e contabilità</h2>
         <div className={`table-scroll ${styles.tableScroll}`} role="region" aria-label="Rapporto corretto per età e tasse" tabIndex={0}>
           <table className={`${styles.table} ${styles.ratioTable}`}>
@@ -430,7 +454,6 @@ export default function FamigliePage() {
       </section>
 
       <section className={styles.section} id="natalita" aria-labelledby="natalita-title">
-        <p className={styles.eyebrow}>05 · Natalità</p>
         <h2 id="natalita-title">Pochi figli, da anni</h2>
         <dl className={styles.stats}>
           <div><dt>Figli per donna, Italia</dt><dd>{two.format(itFert.value)}</dd><span>nel {itFert.year}; {two.format(fert.it[0].value)} nel {fert.it[0].year}</span></div>
@@ -444,7 +467,6 @@ export default function FamigliePage() {
       </section>
 
       <section className={styles.section} id="fonti" aria-labelledby="fonti-title">
-        <p className={styles.eyebrow}>06 · Fonti e limiti</p>
         <h2 id="fonti-title">Da dove vengono i numeri</h2>
         <ul className={styles.sources}>
           <li>

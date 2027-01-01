@@ -16,6 +16,7 @@ import {
   getDocumentiDeclassificati,
   PERIODO_READER_HELP,
 } from "@/lib/documenti-declassificati";
+import { mergePublicPageMetadata } from "@/lib/page-metadata";
 import styles from "../documenti.module.css";
 
 type Params = Promise<{ id: string }>;
@@ -28,10 +29,11 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const { id } = await params;
   const doc = getDocumentoDeclassificato(id);
   if (!doc) return { title: "Documento non trovato" };
-  return {
+  return mergePublicPageMetadata(`/documenti/${id}`, {
     title: doc.title,
     description: doc.summary.slice(0, 160),
-  };
+    openGraph: { type: "article" },
+  });
 }
 
 export default async function DocumentoPage({ params }: { params: Params }) {

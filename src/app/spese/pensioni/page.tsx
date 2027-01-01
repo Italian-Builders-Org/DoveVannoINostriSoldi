@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { compactEuroFromCents, exactEuro, integer, longDate, percent } from "@/lib/format";
 import type { IstatPensionCategory } from "@/lib/data/istat-pensions-contract";
@@ -12,11 +12,12 @@ import {
 } from "@/lib/istat-pensions-snapshot";
 import styles from "./pensioni.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/spese/pensioni",
   title: "Pensioni e pensionati · INPS e ISTAT",
   description:
     "Pensioni erogate dall'INPS al 1 gennaio 2026, Casellario ISTAT 2012-2022 e aggiornamento Casellario INPS 2023-2024, con perimetri tenuti distinti.",
-};
+});
 
 type BenefitPoint = {
   year: number;

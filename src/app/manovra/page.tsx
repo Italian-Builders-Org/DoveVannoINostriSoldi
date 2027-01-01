@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -37,11 +37,12 @@ import {
 } from "./manovra-charts";
 import styles from "./manovra.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/manovra",
   title: "Manovra: confronto tra edizioni",
   description:
     "Quanto spende e incassa lo Stato, dove vanno i soldi e come cambia la manovra. Dati ufficiali RGS, in mld €.",
-};
+});
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -125,7 +126,6 @@ function cleanDetailLabel(label: string): string {
   return label.replace(/\d+$/u, "").trim();
 }
 
-
 export default async function ManovraPage({
   searchParams,
 }: {
@@ -140,7 +140,6 @@ export default async function ManovraPage({
       return (
         <main className={`shell page ${styles.page}`}>
           <header className={styles.hero}>
-            <span className={styles.kicker}>Bilancio in Breve · RGS</span>
             <h1>Manovra a confronto</h1>
             <p className={styles.lede}>
               Dati temporaneamente non disponibili. In produzione leggiamo lo
@@ -326,16 +325,10 @@ export default async function ManovraPage({
       }))
     : [];
 
-  const firstYear = editions[0]?.firstYear ?? 2023;
-  const latestYear = editions[editions.length - 1]?.firstYear ?? 2026;
-
   return (
     <main className={`shell page ${styles.page}`}>
 
       <header className={styles.hero}>
-        <span className={styles.kicker}>
-          Bilancio in Breve · RGS · {firstYear}→{latestYear}
-        </span>
         <h1>Manovra a confronto</h1>
         <p className={styles.answer}>
           Nel {focusYear} lo Stato prevede di spendere{" "}
@@ -354,12 +347,12 @@ export default async function ManovraPage({
           {triennioLine}.
         </p>
         <p className={styles.note}>
-          La manovra discussa a fine ottobre (disegno di legge di bilancio{" "}
-          2027-2029) è già sul sito RGS come «Bilancio finanziario», ma non
-          esiste ancora il «Bilancio in Breve» 2027-2029 con le tavole XLSX
-          confrontabili. Finché non esce, qui non compare come «Legge 2027»:
-          il 2027 che vedi sotto è il 2° anno della legge già approvata
-          2026-2028, non la nuova manovra.
+          La legge di bilancio 2027-2029 è in Gazzetta Ufficiale dal 30
+          dicembre 2026: la trovi nella pagina{" "}
+          <Link href="/manovra/2027">Manovra 2027</Link>. Qui entrerà quando la
+          Ragioneria pubblicherà il «Bilancio in Breve» 2027-2029 con le tavole
+          confrontabili. Fino ad allora il 2027 che vedi sotto è il secondo
+          anno della legge 2026-2028, non la nuova manovra.
         </p>
         <div className={styles.heroMeta}>
           <a href={edition.xlsx.url} target="_blank" rel="noreferrer">

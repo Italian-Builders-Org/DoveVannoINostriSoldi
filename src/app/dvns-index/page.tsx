@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Icon } from "@/components/icons";
 
 import {
   BANDS,
@@ -308,40 +309,41 @@ export default async function DvnsIndexPage({ searchParams }: { searchParams: Se
         <div className={styles.heroInner}>
           <div className={styles.heroCopy}>
             <h1 id="dvns-index-title" className={styles.wordmark}>
-              <span>DVNS</span>
-              <span className={styles.lime}>Index</span>
+              DVNS <span className={styles.index}>Index</span>
             </h1>
             <p className={styles.tagline}>Come spendono i Comuni italiani, confrontati con quelli simili per dimensione e territorio.</p>
+            <form className={styles.search} action={`${PAGE_PATH}#scheda`} method="get" role="search" aria-label="Cerca il tuo Comune nel DVNS Index">
+              <label htmlFor="dvns-index-q">Cerca il tuo Comune</label>
+              <div>
+                <input id="dvns-index-q" name="q" type="search" defaultValue={selected ? "" : query} minLength={2} maxLength={60} required autoComplete="off" placeholder="Punteggio del Comune, es. Bologna" />
+                <button type="submit" aria-label="Vedi il punteggio"><Icon name="search" size={22} /></button>
+              </div>
+            </form>
             <p className={styles.pillarsLine}>
               <strong>Sei pilastri:</strong> {PILLARS.map((pillar) => PILLAR_LABELS[pillar].short).join(", ")}.
             </p>
             <p className={styles.heroLinks}>
-              <a href="#regioni" className={styles.heroPrimary} data-ranking-link="hero">Vai alla classifica ↓</a>
+              <a href="#regioni" className={styles.heroPrimary} data-ranking-link="hero">
+                <Icon name="arrow-right" size={32} /> Vai alla classifica
+              </a>
               <Link className="link-arrow" href="/dvns-index/metodo" prefetch={false} data-method-link="hero">Come si calcola l&apos;indice</Link>
             </p>
           </div>
           <div className={styles.heroChart}>
+            <p className={styles.chartNote}>
+              Ogni punto è un gruppo di circa {perDot} Comuni con punteggio simile.
+            </p>
             <DotDistribution
               columns={derived.dotColumns}
               highlight={selected?.status === "ranked" ? locateDot(data.dots, selected.istat) : null}
               highlightLabel={selected ? displayMunicipalityName(selected.name) : ""}
             />
-            <p className={styles.chartNote}>
-              Ogni punto è un gruppo di circa {perDot} Comuni con punteggio simile.
-            </p>
           </div>
         </div>
-        <form className={styles.search} action={`${PAGE_PATH}#scheda`} method="get" role="search" aria-label="Cerca il tuo Comune nel DVNS Index">
-          <label htmlFor="dvns-index-q">Cerca il tuo Comune</label>
-          <div>
-            <input id="dvns-index-q" name="q" type="search" defaultValue={selected ? "" : query} minLength={2} maxLength={60} required autoComplete="off" placeholder="es. Bologna, Gubbio, Rivello" />
-            <button type="submit">Vedi il punteggio</button>
-          </div>
-        </form>
       </section>
 
       <div className={`shell ${styles.body}`}>
-        <dl className="stat-strip">
+        <dl className={`stat-strip stat-overview ${styles.summary}`}>
           <div>
             <dt>Comuni in classifica</dt>
             <dd>{integer.format(summary.ranked)}</dd>
@@ -399,7 +401,7 @@ export default async function DvnsIndexPage({ searchParams }: { searchParams: Se
           <h2 id="classifica" className="panel-title">La classifica</h2>
           <p className={styles.lede}>
             Fasce da A a E: ogni fascia contiene un quinto dei Comuni in classifica. La posizione esatta conta meno della
-            fascia: l&apos;ultima colonna mostra dove cade il Comune se cambiamo i pesi. I Comuni con servizi OpenCivitas
+            fascia. Per ogni Comune mostriamo anche come cambia la posizione se variamo i pesi. I Comuni con servizi OpenCivitas
             molto variabili tra un anno e l&apos;altro restano fuori dalla classifica.
           </p>
           <form className={styles.filters} action={`${PAGE_PATH}#classifica`} method="get" aria-label="Filtra la classifica">
@@ -430,7 +432,7 @@ export default async function DvnsIndexPage({ searchParams }: { searchParams: Se
             {integer.format(result.total)} Comuni · pagina {result.page} di {result.pages}
           </p>
           <div className="table-scroll" role="region" aria-labelledby="classifica-tabella" tabIndex={0}>
-            <table className="table">
+            <table className={`table ${styles.ranking}`}>
               <caption id="classifica-tabella" className="table-caption">DVNS Index, Comuni in classifica</caption>
               <thead>
                 <tr>
@@ -439,26 +441,32 @@ export default async function DvnsIndexPage({ searchParams }: { searchParams: Se
                   <th scope="col" className={`num ${styles.wideOnly}`}>Abitanti</th>
                   <th scope="col" className="num">Punteggio</th>
                   <th scope="col">Fascia</th>
-                  <th scope="col">Con pesi diversi</th>
+                  <th scope="col" className={styles.wideOnly}>Con pesi diversi</th>
                 </tr>
               </thead>
               <tbody>
-                {result.rows.map((entry) => (
-                  <tr key={entry.istat} data-ranking-row={entry.istat}>
-                    <td className="num">{integer.format(entry.rank ?? 0)}</td>
-                    <th scope="row">
-                      <Link href={comuneHref(entry)} prefetch={false}>{displayMunicipalityName(entry.name)}</Link>
-                      <small className={styles.regionNote}>
-                        <span data-region-note>{regionName(entry.regionCode)}</span>
-                        <span className={styles.narrowOnly}> · {integer.format(entry.population)} ab.</span>
-                      </small>
-                    </th>
-                    <td className={`num ${styles.wideOnly}`}>{integer.format(entry.population)}</td>
-                    <td className="num">{one.format(entry.score ?? 0)}</td>
-                    <td><BandBadge band={entry.band ?? ""} /></td>
-                    <td className={styles.rangeCell}>{rankRange(entry)}</td>
-                  </tr>
-                ))}
+                {result.rows.map((entry) => {
+                  const range = rankRange(entry);
+                  return (
+                    <tr key={entry.istat} data-ranking-row={entry.istat}>
+                      <td className="num">{integer.format(entry.rank ?? 0)}</td>
+                      <th scope="row">
+                        <Link href={comuneHref(entry)} prefetch={false}>{displayMunicipalityName(entry.name)}</Link>
+                        <small className={styles.regionNote}>
+                          <span data-region-note>{regionName(entry.regionCode)}</span>
+                          <span className={styles.narrowOnly}>
+                            {" · "}{integer.format(entry.population)} ab.
+                            {range && <span className={styles.rangeNote}>Con pesi diversi, {range}</span>}
+                          </span>
+                        </small>
+                      </th>
+                      <td className={`num ${styles.wideOnly}`}>{integer.format(entry.population)}</td>
+                      <td className="num">{one.format(entry.score ?? 0)}</td>
+                      <td><BandBadge band={entry.band ?? ""} /></td>
+                      <td className={`${styles.rangeCell} ${styles.wideOnly}`}>{range}</td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

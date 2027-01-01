@@ -5,7 +5,9 @@ import { Icon } from "@/components/icons";
 import { AI_KEY_PATTERN, AI_MODEL_PATTERN, AI_PROVIDERS, type AiConnection, type AiProvider, type AiReasoning } from "@/lib/assistant/byok-contracts";
 import styles from "@/app/assistente/assistant.module.css";
 
-export function AssistantProviderSettings({ connection, onSave, onClose }: {
+export function AssistantProviderSettings({ connection, reason, onSave, onClose }: {
+  /** Why it opened by itself, when it was not the reader asking for it. */
+  reason?: "open" | "exhausted" | "unavailable";
   connection: AiConnection | null; onSave: (connection: AiConnection | null) => void; onClose: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -42,10 +44,12 @@ export function AssistantProviderSettings({ connection, onSave, onClose }: {
     onCancel={(event) => { event.preventDefault(); onClose(); }}>
     <button type="button" className={styles.iconButton} aria-label="Chiudi impostazioni AI" onClick={onClose}><Icon name="close" size={20} aria-hidden="true" /></button>
     <h2 id="assistant-provider-title">Servizio AI personale</h2>
+    {reason === "exhausted" ? <p>Hai usato le domande gratuite di oggi: tornano a mezzanotte. Con una tua chiave puoi continuare subito.</p>
+      : reason === "unavailable" ? <p>Le domande gratuite non sono disponibili in questo momento. Con una tua chiave puoi continuare subito.</p> : null}
     <form onSubmit={save} autoComplete="off">
       <label htmlFor="assistant-provider">Provider</label>
       <div className={styles.providerSelect}>
-      <select id="assistant-provider" value={provider} onChange={(event) => changeProvider(event.target.value as AiProvider)}>
+      <select data-own-chevron="" id="assistant-provider" value={provider} onChange={(event) => changeProvider(event.target.value as AiProvider)}>
         {Object.entries(AI_PROVIDERS).map(([id, entry]) => <option key={id} value={id}>{entry.label}</option>)}
       </select>
       <Icon name="chevron-down" size={18} aria-hidden="true" />
@@ -57,7 +61,7 @@ export function AssistantProviderSettings({ connection, onSave, onClose }: {
       {supportsReasoning ? <>
         <label htmlFor="assistant-reasoning">Analisi</label>
         <div className={styles.providerSelect}>
-          <select id="assistant-reasoning" value={reasoning} onChange={(event) => setReasoning(event.target.value as AiReasoning)}>
+          <select data-own-chevron="" id="assistant-reasoning" value={reasoning} onChange={(event) => setReasoning(event.target.value as AiReasoning)}>
             <option value="auto">Automatica</option><option value="none">Rapida</option><option value="medium">Approfondita</option>
           </select>
           <Icon name="chevron-down" size={18} aria-hidden="true" />

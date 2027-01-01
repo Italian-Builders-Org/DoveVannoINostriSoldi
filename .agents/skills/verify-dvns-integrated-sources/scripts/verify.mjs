@@ -404,7 +404,22 @@ async function driveHubs(page, directory) {
       await writeFile(resolve(directory, "posti-letto-api.json"), `${JSON.stringify(capacity, null, 2)}\n`);
     }
   }
-  assert.equal(hubLinks.size, 111);
+  // The hubs cover whole catalog domains, plus the beds and PNRR previews.
+  // Compare identities so a new link cannot mask a missing one.
+  const hubDomains = new Set([
+    "procurement", "appointments", "consultancies", "personnel",
+    "operations", "state-accounts", "projects", "public-spending", "public-revenue", "territory",
+    "transparency", "evidence", "oversight", "sources", "entities", "benchmarks", "candidate-batches",
+    "participations",
+  ]);
+  const expectedHubLinks = new Set(
+    catalog.datasets
+      .filter(({ domain }) => hubDomains.has(domain))
+      .map(({ id }) => `/dati/${id}`),
+  );
+  expectedHubLinks.add("/dati/salute-posti-letto-2023");
+  expectedHubLinks.add("/dati/pnrr-progetti");
+  assert.deepEqual(hubLinks, expectedHubLinks);
   assert.ok(hubLinks.has("/dati/ted-avvisi-italia-2026-08"));
   actions.push(await goto(page, "/dati?vista=tutti", "Catalogo dei dati"));
   const catalogLinks = new Set(await page.$$eval('a[href^="/dati/"]', (nodes) =>

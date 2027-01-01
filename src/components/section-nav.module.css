@@ -94,8 +94,17 @@
    "Condividi" sits at the end of its last line. Bottom alignment keeps the
    visual order equal to the DOM and tab order: crumbs, picker, share. */
 @media (max-width: 620px) {
-  .sectionNav { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 4px 12px; padding-block: 4px 8px; }
-  .trail { column-gap: 10px; row-gap: 0; }
+  .sectionNav { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--space-2); padding-block: 0 var(--space-1); }
+  .trail { column-gap: var(--space-2); row-gap: 0; }
+  .trailSeparator {
+    width: 6px;
+    height: 6px;
+    overflow: hidden;
+    color: transparent;
+    border-right: 1px solid var(--color-neutral-600);
+    border-bottom: 1px solid var(--color-neutral-600);
+    transform: rotate(-45deg);
+  }
   .shareSlot { margin-left: 0; }
   /* The manual-copy fallback (an input) needs the full row. */
   .shareSlot:has(input) { grid-column: 1 / -1; }
@@ -116,6 +125,6 @@
      ellipsis in its picker. The middle-crumb ellipsis stays as a last resort. */
   .trail:has(.pickerNav) .breadcrumb > a:first-child,
   .trail:has(.pickerNav) .breadcrumb > a:first-child + span[aria-hidden="true"] { display: none; }
-  .pickerNav { flex: 0 1 auto; min-width: 6em; max-width: none; }
+  .pickerNav { flex: 0 1 auto; min-width: 6em; max-width: none; gap: var(--space-2); }
   .breadcrumb > .crumbTruncate { display: block; flex: 0 1 auto; max-width: 11em; min-width: 2.5em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; line-height: 44px; }
 }

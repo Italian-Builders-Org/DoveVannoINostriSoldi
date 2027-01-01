@@ -28,6 +28,7 @@ import { PlantDeaths } from "./plant-deaths";
 import { PlantMap } from "./plant-map";
 import mapStyles from "./plant-map.module.css";
 import { PlantTimeline } from "./plant-timeline";
+import { useItalianSearch } from "@/lib/i18n/use-italian-search";
 
 type Mode = "paid" | "authorized" | "both";
 type LevelFilter = Level | "all";
@@ -43,6 +44,7 @@ const COLORS: Partial<Record<Category, string>> = {
   damages: "var(--color-neutral-500)",
 };
 const one = new Intl.NumberFormat("it-IT", { minimumFractionDigits: 1, maximumFractionDigits: 1, useGrouping: "always" });
+const Y_AXIS_WIDTH = 52;
 const PAID_CATEGORIES: Category[] = ["loans", "equity", "guarantees"];
 const AUTH_CATEGORIES: Category[] = ["loans", "workers", "suppliers", "cleanup", "damages"];
 
@@ -66,6 +68,7 @@ export function ExIlvaExplorer({
   const [mapYear, setMapYear] = useState(2023);
   const scale = useMemo(() => timeScale(MAP_FIRST_YEAR, observedYear, KEY_YEARS), [observedYear]);
   const [level, setLevel] = useState<LevelFilter>("all");
+  const inItalian = useItalianSearch("words");
   const [query, setQuery] = useState("");
   const sourceById = useMemo(() => new Map(sources.map((s) => [s.id, s])), [sources]);
 
@@ -93,13 +96,13 @@ export function ExIlvaExplorer({
   }, [items, year, mode]);
 
   const ledger = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = inItalian(query).trim().toLowerCase();
     return items
       .filter((i) => level === "all" || i.level === level)
       .filter((i) => !q || `${i.label} ${i.legalBasis} ${i.note} ${i.yearLabel}`.toLowerCase().includes(q))
       // Items without a single year (Taranto area, Riva money) close the list.
       .sort((a, b) => (a.year ?? 9999) - (b.year ?? 9999) || b.euro - a.euro);
-  }, [items, level, query]);
+  }, [items, level, query, inItalian]);
 
   const theme = useSyncExternalStore<Theme>(subscribeToTheme, getTheme, () => "light");
   const figureRef = useRef<HTMLElement>(null);
@@ -222,11 +225,23 @@ export function ExIlvaExplorer({
             >
               <CartesianGrid vertical={false} stroke="var(--color-neutral-200)" />
               {futureFrom && lastYear ? <ReferenceArea x1={futureFrom} x2={lastYear} fill="var(--color-neutral-200)" fillOpacity={0.45} ifOverflow="extendDomain" label={{ value: "anni futuri", position: "insideTopRight", fontSize: 11, fill: "var(--color-neutral-600)" }} /> : null}
-              <XAxis dataKey="year" tick={{ fontSize: 12 }} interval={0} angle={chartRows.length > 9 ? -45 : 0} textAnchor={chartRows.length > 9 ? "end" : "middle"} height={chartRows.length > 9 ? 44 : 28} />
-              <YAxis tick={{ fontSize: 12 }} width={52} tickFormatter={(v: number) => one.format(v).replace(/,0$/u, "")} />
+              <XAxis dataKey="year" tick={{ fontSize: 12 }} interval="preserveStartEnd" angle={chartRows.length > 9 ? -45 : 0} textAnchor={chartRows.length > 9 ? "end" : "middle"} height={chartRows.length > 9 ? 44 : 28} />
+              <YAxis tick={{ fontSize: 12 }} width={Y_AXIS_WIDTH} tickFormatter={(v: number) => one.format(v).replace(/,0$/u, "")} />
               <Tooltip
                 cursor={{ fill: "var(--color-neutral-100)" }}
-                formatter={(value, name) => [`${one.format(Number(value))} mln €`, seriesName(String(name))]}
+                wrapperStyle={{ maxWidth: `calc(100% - ${Y_AXIS_WIDTH}px)` }}
+                contentStyle={{
+                  whiteSpace: "normal",
+                  fontSize: "var(--text-sm)",
+                  backgroundColor: "var(--color-raised)",
+                  borderColor: "var(--color-divider)",
+                }}
+                itemStyle={{ color: "var(--color-text)" }}
+                formatter={(value, name) => {
+                  // Show only segments of this bar. The data table includes every series.
+                  if (value === 0) return null;
+                  return [`${one.format(Number(value))}\u00a0mln\u00a0€`, seriesName(String(name))];
+                }}
                 labelFormatter={(label) => `Anno ${label}`}
               />
               {series.map((k) => (

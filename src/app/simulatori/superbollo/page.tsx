@@ -1,7 +1,7 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 
-import { SiRipaga, SuperbolloPerAuto } from "@/app/simulatori/superbollo/SuperbolloClient";
+import { ContoPerEnte, SiRipaga, SuperbolloPerAuto } from "@/app/simulatori/superbollo/SuperbolloClient";
 import type { SimulatoriSuperbolloSnapshot } from "@/lib/simulatori/contract";
 import { parametroMap, parametroNumeric } from "@/lib/simulatori/contract";
 import { costoStaticoDaQuota, REGOLA_SCONTO_200, superbolloAuto } from "@/lib/simulatori/superbollo-engine";
@@ -20,11 +20,12 @@ const title = "Superbollo: quanto costa abolirlo allo Stato";
 const description =
   "Il superbollo ha reso 283,9 milioni nel 2025. Quanto paga la tua auto, quanto costano lo sconto 2027 e l'abolizione e quante auto in più servirebbero per ripagarli.";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/simulatori/superbollo",
   title,
   description,
   alternates: { canonical: `${PUBLIC_SITE_URL}${PATH}` },
-};
+});
 
 // One verified snapshot per instance, read at request time from dvns_snapshots.
 export const dynamic = "force-dynamic";
@@ -320,44 +321,45 @@ export default async function SuperbolloSimulatorePage() {
   return (
     <main className={`shell ${styles.report}`}>
       <header className={styles.hero}>
-        <p className={styles.eyebrow}>Fisco auto</p>
         <h1>
           Superbollo: abolirlo costa allo Stato {integer.format(n("gettito_previsto_2027_mln"))} milioni l&apos;anno e non si
           ripaga
         </h1>
-        <p className={styles.dek}>
-          È una tassa di {integer.format(n("euro_per_kw"))} euro l&apos;anno per ogni kW oltre i {integer.format(n("soglia_kw"))}.
-          Nel {ultimo.anno} l&apos;hanno pagata {integer.format(n("veicoli_soggetti_2025"))} auto e lo Stato ha incassato{" "}
-          {one.format(ultimo.ordinario)} milioni.
-        </p>
-        <dl className={styles.stats}>
-          <div>
-            <dt>Incassato nel {ultimo.anno}</dt>
-            <dd>{one.format(ultimo.ordinario)} mln</dd>
-            <span>Rendiconto dello Stato</span>
-          </div>
-          <div>
-            <dt>Previsto nel 2027</dt>
-            <dd>{one.format(n("gettito_previsto_2027_mln"))} mln</dd>
-            <span>con le regole attuali</span>
-          </div>
-          <div>
-            <dt>Costo dello sconto 2027</dt>
-            <dd>{one.format(n("costo_emendamento_2027_mln") + n("mancati_accertamenti_mln"))} mln</dd>
-            <span>auto tra 185 e 200 kW, un anno</span>
-          </div>
-          <div>
-            <dt>Auto che lo pagano</dt>
-            <dd>{integer.format(n("veicoli_soggetti_2025"))}</dd>
-            <span>nel 2025</span>
-          </div>
-        </dl>
       </header>
 
-      <section className={styles.section} aria-labelledby="tua-auto">
+      <section className={styles.car} aria-labelledby="tua-auto">
         <h2 id="tua-auto">Quanto paga la tua auto</h2>
         <SuperbolloPerAuto />
       </section>
+
+      <p className={styles.dek}>
+        È una tassa di {integer.format(n("euro_per_kw"))} euro l&apos;anno per ogni kW oltre i {integer.format(n("soglia_kw"))}; solo per
+        il 2027 si paga oltre i {integer.format(n("soglia_kw_emendamento_2027"))}.
+        Nel {ultimo.anno} l&apos;hanno pagata {integer.format(n("veicoli_soggetti_2025"))} auto e lo Stato ha incassato{" "}
+        {one.format(ultimo.ordinario)} milioni.
+      </p>
+      <dl className={styles.stats}>
+        <div>
+          <dt>Incassato nel {ultimo.anno}</dt>
+          <dd>{one.format(ultimo.ordinario)} mln</dd>
+          <span>Rendiconto dello Stato</span>
+        </div>
+        <div>
+          <dt>Previsto nel 2027</dt>
+          <dd>{one.format(n("gettito_previsto_2027_mln"))} mln</dd>
+          <span>prima dello sconto</span>
+        </div>
+        <div>
+          <dt>Costo dello sconto 2027</dt>
+          <dd>{one.format(n("costo_emendamento_2027_mln") + n("mancati_accertamenti_mln"))} mln</dd>
+          <span>auto tra 185 e 200 kW, in tre anni</span>
+        </div>
+        <div>
+          <dt>Auto che lo pagano</dt>
+          <dd>{integer.format(n("veicoli_soggetti_2025"))}</dd>
+          <span>nel 2025</span>
+        </div>
+      </dl>
 
       <section className={styles.section} aria-labelledby="ripaga">
         <h2 id="ripaga">Si ripaga con le auto vendute in più?</h2>
@@ -370,6 +372,32 @@ export default async function SuperbolloSimulatorePage() {
         </div>
         <SiRipaga parametri={parametri} />
       </section>
+
+      {export2011 && export2012 && export2012.valore > export2011.valore && (
+        <section className={styles.section} aria-labelledby="conto">
+          <h2 id="conto">Il conto per Stato, Regioni e Province</h2>
+          <div className={styles.prose}>
+            <p>
+              Con l&apos;abolizione può crescere il mercato in Italia: più auto nuove, meno usato venduto all&apos;estero, auto
+              che tornano dalla targa estera. Bollo e imposta di trascrizione vanno però a Regioni e Province, non allo Stato
+              che perde il superbollo.
+            </p>
+          </div>
+          <ContoPerEnte parametri={parametri} autoUsateMax={export2012.valore - export2011.valore} />
+          <ul className={`${styles.prose} ${styles.note}`}>
+            <li>Prudente: nessuno cambia comportamento. Ottimista: tutte le ipotesi al valore più favorevole. Intermedia: a metà.</li>
+            <li>
+              Il massimo per l&apos;usato, {integer.format(export2012.valore - export2011.valore)} auto l&apos;anno, è l&apos;aumento
+              dell&apos;export di auto sopra 185 kW tra 2011 e 2012, il primo anno con la soglia a 185 kW. È una stima delle
+              associazioni del settore auto, contrarie alla tassa.
+            </li>
+            <li>
+              Il conto usa un&apos;auto da {integer.format(n("kw_auto_tipo"))} kW e la previsione di gettito per il 2027, uguale ogni
+              anno. Non comprende accise e imposta sull&apos;assicurazione.
+            </li>
+          </ul>
+        </section>
+      )}
 
       <section className={styles.section} aria-labelledby="estero">
         <h2 id="estero">E le auto con targa estera?</h2>
@@ -393,7 +421,7 @@ export default async function SuperbolloSimulatorePage() {
 
       <section className={styles.section} aria-labelledby="sconto">
         <h2 id="sconto">Lo sconto 2027: da dove vengono i {one.format(n("costo_emendamento_2027_mln"))} milioni</h2>
-        <p className={styles.note}>Emendamento alla legge di bilancio, non ancora approvato.</p>
+        <p className={styles.note}>È nella <a href="https://www.gazzettaufficiale.it/eli/id/2026/12/30/26G00262/sg" target="_blank" rel="noreferrer">legge di bilancio 2027</a>, comma 147, e vale solo per il 2027.</p>
         <ol className={styles.prose}>
           <li>
             Nel 2025 le auto tra 185 e 200 kW dovevano {one.format(perditaSuDovuto.valore)} milioni su{" "}

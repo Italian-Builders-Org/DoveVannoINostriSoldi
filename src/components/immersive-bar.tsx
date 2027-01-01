@@ -1,10 +1,12 @@
 import type { ReactNode } from "react";
+import Image from "next/image";
 import { BrandMark } from "@/components/brand-mark";
 import { Icon } from "@/components/icons";
 import { ImmersiveBackLink } from "@/components/immersive-back-link";
 import { ImmersiveMenus } from "@/components/immersive-menus";
 export { ImmersiveCrumb } from "@/components/immersive-crumb";
 import { SitePageLink } from "@/components/site-page-link";
+import { LanguageToggle } from "@/components/language-toggle";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { IMMERSIVE_MAPS, type ImmersiveMapId } from "@/lib/immersive-maps";
 
@@ -22,7 +24,7 @@ type ImmersiveBarProps = Readonly<{
 }>;
 
 /**
- * The one bar of every full-screen map (mobilità, politica, Comuni): the site
+ * The one bar of every full-screen map: the site
  * mark, the map's name (which opens the list of maps), the map's own controls,
  * «Fonti e limiti», the way back to the site and the theme. Same ground, rule,
  * type and header actions as the site header, so the maps read as the site.
@@ -49,6 +51,7 @@ export function ImmersiveBar({ map, crumb, tools, actions, sourcesTitle, sources
               {IMMERSIVE_MAPS.map((item) => (
                 <li key={item.id}>
                   <SitePageLink href={item.href} aria-current={item.id === map ? "page" : undefined}>
+                    <Image src={item.image} alt="" width={48} height={48} />
                     <span>
                       <strong>{item.title}</strong>
                       <small>{item.text}</small>
@@ -83,6 +86,7 @@ export function ImmersiveBar({ map, crumb, tools, actions, sourcesTitle, sources
         </details>
         <ImmersiveBackLink />
         <ThemeToggle />
+        <LanguageToggle />
       </div>
       <ImmersiveMenus />
     </header>

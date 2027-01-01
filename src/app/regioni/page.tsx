@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import { notFound } from "next/navigation";
 import { RegionCrest, RegionCrestAttribution } from "@/components/region-crest";
 import { compactEuro, exactEuro, longDate } from "@/lib/format";
@@ -8,11 +8,12 @@ import { RegionTitleTreemap } from "./region-title-treemap";
 import styles from "./regioni.module.css";
 import { ofRegion } from "@/lib/region-preposition";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/regioni",
   title: "Spese delle Regioni, consuntivi 2024",
   description:
     "Composizione degli impegni 2024 di Regioni e Province autonome, con voci leggibili e importi esatti.",
-};
+});
 
 const percentage = new Intl.NumberFormat("it-IT", {
   style: "percent",
@@ -65,7 +66,6 @@ export default async function RegionsPage({
   return (
     <main className="shell page">
       <div className="page-intro">
-        <p className="eyebrow">Istat · Consuntivi delle Regioni</p>
         <h1>Spese delle Regioni</h1>
         <p>
           Composizione degli impegni 2024 {ofRegion(selected.label)}: voci di bilancio, importi e quote
@@ -82,14 +82,14 @@ export default async function RegionsPage({
             ))}
           </select>
         </label>
-        <button type="submit">Mostra il consuntivo</button>
+        <button type="submit" className="btn btn-primary">Mostra il consuntivo</button>
       </form>
 
       <dl className="stat-strip">
         <div>
           <dt>Impegni 2024</dt>
           <dd>{compactEuro(euro(selected.commitmentsCents))}</dd>
-          <span className="stat-note">{exactEuro(euro(selected.commitmentsCents))} esatti</span>
+          <span className="stat-note">{exactEuro(euro(selected.commitmentsCents))}</span>
         </div>
         <div>
           <dt>Voci nel bilancio</dt>
@@ -110,7 +110,6 @@ export default async function RegionsPage({
               Voci del bilancio 2024 {ofRegion(selected.label)}.
             </p>
           </div>
-          <span>Consuntivo definitivo</span>
         </div>
         <RegionTitleTreemap entity={selected} />
         <p className={styles.scrollHint}>Scorri la tabella verso destra per vedere importi e quote.</p>
@@ -157,10 +156,9 @@ export default async function RegionsPage({
       <section className="panel" aria-labelledby="copertura-regioni">
         <div className={styles.sectionHeader}>
           <div>
-            <h2 id="copertura-regioni">Amministrazioni nel file</h2>
-            <p>Importi ufficiali in ordine di consultazione.</p>
+            <h2 id="copertura-regioni">Tutte le Regioni</h2>
+            <p>Quanto ha impegnato ogni amministrazione nel 2024.</p>
           </div>
-          <span>22 su 22</span>
         </div>
         <p className={styles.statusNote}>
           Regioni a statuto ordinario, speciali e Province autonome restano distinte: hanno

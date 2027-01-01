@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "datasetId": "comuni-consumo-suolo",
+  "version": "2026.1",
+  "observedAt": "2026-12-25",
+  "expectedComuni": 7894,
+  "soilYears": [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024],
+  "change": [2015, 2023],
+  "soil": {
+    "path": ".cache/comuni-consumo-suolo/11-Territorio-e-ambiente.xlsx",
+    "url": "https://www.istat.it/storage/misura-comune/11-Territorio-e-ambiente.xlsx",
+    "bytes": 3989061,
+    "sha256": "ad45765bb530da15ca8b4d9ea7448a39267d71c58587e74d9a65372665c13f3f"
+  },
+  "population": {
+    "path": ".cache/comuni-consumo-suolo/1a-Popolazione-valori-assoluti.xlsx",
+    "url": "https://www.istat.it/storage/misura-comune/1a-Popolazione-valori-assoluti.xlsx",
+    "bytes": 1944879,
+    "sha256": "96ce5cd036ef97ea2d6bdcc75451feb8d1a61a54ce90ddc0159752adacc05220"
+  },
+  "catalogUrl": "https://www.istat.it/statistica-sperimentale/aggiornamento-degli-indicatori-del-sistema-informativo-a-misura-di-comune/",
+  "geography": {
+    "path": "src/data/generated/istat-municipality-geography.json",
+    "sha256": "0f7f042f631c81bb879160e2a5543132c031160e80d96b0340526697e773bb41",
+    "url": "https://situas.istat.it/web/#/territorio",
+    "boundaryYear": 2024
+  },
+  "mergers": { "018082": "018094", "024027": "024129", "024071": "024129" },
+  "boundaryChanges": ["001028", "001063", "001130", "001265", "001316", "081021", "081025"],
+  "rendiconti": "scripts/etl/specs/comuni-riscossione.source.json"
+}

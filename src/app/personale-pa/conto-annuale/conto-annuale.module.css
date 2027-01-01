@@ -45,14 +45,20 @@
 
 .searchForm {
   display: grid;
-  gap: 0.75rem;
+  max-width: 48rem;
+  gap: var(--space-2);
 }
 
+.searchForm label { font-weight: 600; }
+
 .searchInput {
+  min-width: 0;
   width: 100%;
-  padding: 0.75rem 0.9rem;
-  border-radius: 0;
-  border: 1px solid var(--border-subtle);
+  min-height: 44px;
+  padding-inline: 1rem;
+  color: var(--color-text);
+  background: var(--color-raised);
+  border: 1px solid var(--color-neutral-400);
   font: inherit;
 }
 

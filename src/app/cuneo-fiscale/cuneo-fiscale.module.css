@@ -1,175 +1,20 @@
-.links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 18px;
-}
-
-.hero {
-  display: grid;
-  grid-template-columns: minmax(240px, 0.85fr) minmax(0, 1.35fr);
-  gap: var(--space-6);
-  align-items: end;
-}
-
-.heroRate {
-  display: block;
-  margin-top: 4px;
-  font-family: var(--font-heading);
-  font-size: clamp(44px, 7vw, 76px);
-  font-weight: 600;
-  letter-spacing: -.045em;
-  line-height: .95;
-  font-variant-numeric: tabular-nums;
-}
-
-.heroLabel {
-  max-width: 44ch;
-  margin: 10px 0 0;
-  color: var(--color-neutral-700);
-}
-
-.heroMetrics {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin: 0;
-  border: 1px solid var(--color-neutral-300);
-  background: var(--color-neutral-100);
-}
-
-.heroMetrics > div {
-  min-width: 0;
-  padding: var(--space-4);
-  border-right: 1px solid var(--color-neutral-300);
-}
-
-.heroMetrics > div:last-child {
-  border-right: 0;
-}
-
-.heroMetrics dt {
-  margin: 0;
-  color: var(--color-neutral-700);
-  font-size: var(--text-xs);
-}
-
-.heroMetrics dd {
-  margin: 6px 0 0;
-  font-size: clamp(22px, 3vw, 30px);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.heroMetrics small {
-  display: block;
-  margin-top: 4px;
-  color: var(--color-neutral-600);
-  font-size: var(--text-xs);
-}
-
-.sourceLine {
-  grid-column: 1 / -1;
-  margin: 0;
-  color: var(--color-neutral-700);
-  font-size: var(--text-sm);
-}
-
-.sectionHead {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin-bottom: var(--space-4);
-}
-
-.sectionHead p {
-  max-width: 62ch;
-  margin: 6px 0 0;
-  color: var(--color-neutral-700);
-}
-
-.periodBadge {
-  align-self: start;
-  padding: 4px 8px;
-  border: 1px solid var(--color-neutral-300);
-  background: var(--color-neutral-50);
-  font-size: var(--text-xs);
-  font-weight: 600;
-}
-
-.componentList,
-.comparisonList,
-.historyList {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: var(--space-3);
-}
-
-.componentList li,
-.comparisonList li,
-.historyList li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 8px 16px;
-  align-items: center;
-}
-
-.barTrack {
-  grid-column: 1 / -1;
-  height: 10px;
-  background: var(--color-neutral-200);
-}
-
-.barFill {
-  display: block;
-  height: 100%;
-  background: var(--color-ink);
-}
-
-.componentMeta,
-.comparisonMeta,
-.historyMeta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 10px;
-  color: var(--color-neutral-700);
-  font-size: var(--text-sm);
-}
-
-.value {
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.note {
-  margin: var(--space-4) 0 0;
-  color: var(--color-neutral-700);
-  font-size: var(--text-sm);
-}
-
-.caveats {
-  margin: 0;
-  padding-left: 1.2em;
-  color: var(--color-neutral-800);
-}
-
-.caveats li + li {
-  margin-top: 8px;
-}
-
-@media (max-width: 820px) {
-  .hero,
-  .heroMetrics {
-    grid-template-columns: 1fr;
-  }
-
-  .heroMetrics > div {
-    border-right: 0;
-    border-bottom: 1px solid var(--color-neutral-300);
-  }
-
-  .heroMetrics > div:last-child {
-    border-bottom: 0;
-  }
+.cento { display: flex; gap: 2px; height: 64px; margin: 24px 0 8px; }
+.cento i { display: block; min-width: 0; }
+.cento i:hover { opacity: .85; }
+:is(.cento, .parti) i[data-parte="netto"] { background: var(--pieno); }
+:is(.cento, .parti) i[data-parte="imposta"] { background: var(--series-2); }
+:is(.cento, .parti) i[data-parte="lavoratore"] { background: var(--series-3); }
+:is(.cento, .parti) i[data-parte="datore"] { background: var(--series-4); }
+.parti { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: 20px 0 0; padding: 0; }
+.parti li { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 4px 10px; align-content: start; }
+.parti i { width: 14px; height: 14px; margin-top: 5px; }
+.parti span { font-weight: 600; line-height: 1.35; }
+.parti small { display: block; font-size: var(--text-sm); font-weight: 400; color: var(--color-neutral-600); }
+.parti strong { grid-column: 2; font-weight: 600; font-size: var(--text-3xl); line-height: 1.2; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+@media (max-width: 1000px) { .parti { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) {
+  .cento { height: 48px; }
+  .parti { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .parti li { grid-template-columns: 14px minmax(0, 1fr) auto; }
+  .parti strong { grid-column: auto; font-size: var(--text-2xl); }
 }

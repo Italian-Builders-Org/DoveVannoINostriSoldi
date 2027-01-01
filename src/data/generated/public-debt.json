@@ -8,33 +8,33 @@
       "landingUrl": "https://www.bancaditalia.it/pubblicazioni/finanza-pubblica/index.html",
       "bdsUrl": "https://www.bancaditalia.it/statistiche/basi-dati/bds/",
       "termsUrl": "https://www.bancaditalia.it/statistiche/condizioni-utilizzo/",
-      "retrievedAt": "2026-10-24T07:10:41Z",
+      "retrievedAt": "2026-12-19T12:28:29Z",
       "cadence": "mensile",
       "expectedLagDays": 45,
       "cubes": [
         {
           "id": "TCCE0125",
           "exportUrl": "https://a2a.bancaditalia.it/infostat/dataservices/export/IT/CSV/ALL/CUBE/BANKITALIA/DIFF/TCCE0125",
-          "bytes": 23553,
-          "sha256": "08a9254d04b478a6613953876f61038e20b84d1ee1d9c1b8f75f1056cc90befb"
+          "bytes": 23635,
+          "sha256": "ff7a5b233e6c2b90446cc8a7a6854015b9b83e60ed9e25ed9dbcc73460045016"
         },
         {
           "id": "TCCE0175",
           "exportUrl": "https://a2a.bancaditalia.it/infostat/dataservices/export/IT/CSV/ALL/CUBE/BANKITALIA/DIFF/TCCE0175",
-          "bytes": 38530,
-          "sha256": "52511be7099281918a1e02ff2193f774938ecffee8223196fb7a3b30fee20782"
+          "bytes": 38606,
+          "sha256": "8207876a864a0a87b530d6052aa8e8e3b87b63762bf4a81ba7cc006300be89ec"
         },
         {
           "id": "TCCE0200",
           "exportUrl": "https://a2a.bancaditalia.it/infostat/dataservices/export/IT/CSV/ALL/CUBE/BANKITALIA/DIFF/TCCE0200",
-          "bytes": 46944,
-          "sha256": "e8e630b3f6ed60ee9228bc6fe289e6981d4501ed1ea7975055f9b8cebffab32c"
+          "bytes": 47043,
+          "sha256": "182940e2c34f25c6faf0bced7f37f60eb6df2792eddd8dcf9733bb233458ae2d"
         },
         {
           "id": "TCCE0325",
           "exportUrl": "https://a2a.bancaditalia.it/infostat/dataservices/export/IT/CSV/ALL/CUBE/BANKITALIA/DIFF/TCCE0325",
-          "bytes": 24970,
-          "sha256": "3903ca18c303cec7f389f83c2434e115422219f4013f3f9488c9b653b215b2d5"
+          "bytes": 25052,
+          "sha256": "3b7704c6d66343f79a89e28bf56c9cbf4ac1dca847bbd20938c5845f59f3b289"
         }
       ]
     },
@@ -46,27 +46,19 @@
       "datasetUrl": "https://ec.europa.eu/eurostat/databrowser/view/gov_10a_main/default/table?lang=en",
       "apiUrl": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/gov_10a_main?lang=en&freq=A&unit=MIO_EUR&sector=S13&na_item=D41PAY&na_item=TE&geo=IT&sinceTimePeriod=2021",
       "termsUrl": "https://ec.europa.eu/eurostat/web/main/help/copyright-notice",
-      "retrievedAt": "2026-08-24T09:21:43Z",
-      "upstreamUpdatedAt": "2026-07-21T11:00:00+0200",
+      "retrievedAt": "2026-12-19T12:28:29Z",
+      "upstreamUpdatedAt": "2026-10-21T11:00:00+0200",
       "cadence": "annuale",
       "bytes": 2994,
-      "sha256": "165cf429d82081b4f1a6f079d9a7b2803c1fe5824c053766b8854f6c56bba44a"
+      "sha256": "a312b6dd07d070eff2be2fb1ff87f1aed56a5f16bed06a670b89be4b28a37005"
     }
   },
   "stock": {
-    "referenceDate": "2026-08-31",
-    "totalCents": 320084770000000,
-    "previousMonthCents": 320699640000000,
-    "changeCents": -614870000000,
+    "referenceDate": "2026-10-31",
+    "totalCents": 325284430000000,
+    "previousMonthCents": 321162300000000,
+    "changeCents": 4122130000000,
     "history": [
-      {
-        "referenceDate": "2025-08-31",
-        "totalCents": 308225730000000
-      },
-      {
-        "referenceDate": "2025-09-30",
-        "totalCents": 308186180000000
-      },
       {
         "referenceDate": "2025-10-31",
         "totalCents": 313182410000000
@@ -81,136 +73,144 @@
       },
       {
         "referenceDate": "2026-01-31",
-        "totalCents": 311319660000000
+        "totalCents": 311319210000000
       },
       {
         "referenceDate": "2026-02-28",
-        "totalCents": 314002130000000
+        "totalCents": 314005860000000
       },
       {
         "referenceDate": "2026-03-31",
-        "totalCents": 315945350000000
+        "totalCents": 316009120000000
       },
       {
         "referenceDate": "2026-04-30",
-        "totalCents": 315568520000000
+        "totalCents": 315632290000000
       },
       {
         "referenceDate": "2026-05-31",
-        "totalCents": 318230950000000
+        "totalCents": 318294720000000
       },
       {
         "referenceDate": "2026-06-30",
-        "totalCents": 320852380000000
+        "totalCents": 320916220000000
       },
       {
         "referenceDate": "2026-07-31",
-        "totalCents": 320699640000000
+        "totalCents": 320720370000000
       },
       {
         "referenceDate": "2026-08-31",
-        "totalCents": 320084770000000
+        "totalCents": 320102790000000
+      },
+      {
+        "referenceDate": "2026-09-30",
+        "totalCents": 321162300000000
+      },
+      {
+        "referenceDate": "2026-10-31",
+        "totalCents": 325284430000000
       }
     ],
     "instruments": {
-      "currencyAndDepositsCents": 18606220000000,
-      "securitiesCents": 268646910000000,
-      "loansAndOtherLiabilitiesCents": 32831650000000
+      "currencyAndDepositsCents": 20397650000000,
+      "securitiesCents": 271741020000000,
+      "loansAndOtherLiabilitiesCents": 33145760000000
     }
   },
   "change": {
-    "referenceDate": "2026-08-31",
-    "borrowingRequirementCents": 1037170000000,
-    "debtInstrumentTransactionsCents": -621810000000,
-    "rawLiquidityChangeCents": 1658980000000,
-    "liquidityContributionCents": -1658980000000,
-    "otherEffectsCents": 6940000000,
-    "netShortTermSecuritiesCents": 365230000000,
-    "netMediumLongTermSecuritiesCents": -1781080000000
+    "referenceDate": "2026-10-31",
+    "borrowingRequirementCents": 2237520000000,
+    "debtInstrumentTransactionsCents": 3968220000000,
+    "rawLiquidityChangeCents": -1730690000000,
+    "liquidityContributionCents": 1730690000000,
+    "otherEffectsCents": 153920000000,
+    "netShortTermSecuritiesCents": 292340000000,
+    "netMediumLongTermSecuritiesCents": 3289690000000
   },
   "holders": {
-    "referenceDate": "2026-07-31",
-    "totalCents": 320699640000000,
+    "referenceDate": "2026-09-30",
+    "totalCents": 321162300000000,
     "sectors": [
       {
         "id": "bankitalia",
         "label": "Banca d'Italia",
-        "amountCents": 53134790000000,
-        "shareBasisPoints": 1660
+        "amountCents": 52022760000000,
+        "shareBasisPoints": 1620
       },
       {
         "id": "other-mfi",
         "label": "Altre istituzioni finanziarie monetarie",
-        "amountCents": 64417020000000,
+        "amountCents": 64508860000000,
         "shareBasisPoints": 2010
       },
       {
         "id": "other-financial",
         "label": "Altre istituzioni finanziarie",
-        "amountCents": 38853210000000,
-        "shareBasisPoints": 1210
+        "amountCents": 39432420000000,
+        "shareBasisPoints": 1230
       },
       {
         "id": "other-residents",
         "label": "Altri residenti",
-        "amountCents": 47203310000000,
-        "shareBasisPoints": 1470
+        "amountCents": 47637110000000,
+        "shareBasisPoints": 1480
       },
       {
         "id": "non-residents",
         "label": "Non residenti",
-        "amountCents": 117091300000000,
-        "shareBasisPoints": 3650
+        "amountCents": 117561140000000,
+        "shareBasisPoints": 3660
       }
     ]
   },
   "residualMaturity": {
-    "referenceDate": "2026-08-31",
-    "totalCents": 320084770000000,
-    "upToOneYearCents": 58676220000000,
-    "oneToFiveYearsCents": 105263280000000,
-    "overFiveYearsCents": 156145270000000,
+    "referenceDate": "2026-10-31",
+    "totalCents": 325284430000000,
+    "upToOneYearCents": 61383050000000,
+    "oneToFiveYearsCents": 106622510000000,
+    "overFiveYearsCents": 157278860000000,
     "averageYears": 7.8
   },
   "annualInterest": {
     "referenceYear": 2025,
     "previousYear": 2024,
-    "interestExpenseCents": 8714600000000,
-    "previousInterestExpenseCents": 8548300000000,
-    "totalGovernmentExpenditureCents": 115530900000000,
-    "previousTotalGovernmentExpenditureCents": 110980400000000,
-    "interestShareBasisPoints": 754,
-    "previousInterestShareBasisPoints": 770,
+    "interestExpenseCents": 8715800000000,
+    "previousInterestExpenseCents": 8547500000000,
+    "totalGovernmentExpenditureCents": 115723900000000,
+    "previousTotalGovernmentExpenditureCents": 111169700000000,
+    "interestShareBasisPoints": 753,
+    "previousInterestShareBasisPoints": 769,
     "history": [
       {
         "year": 2021,
-        "interestExpenseCents": 6300400000000,
-        "totalGovernmentExpenditureCents": 103252900000000,
+        "interestExpenseCents": 6299600000000,
+        "totalGovernmentExpenditureCents": 103322200000000,
         "interestShareBasisPoints": 610
       },
       {
         "year": 2022,
-        "interestExpenseCents": 8161400000000,
-        "totalGovernmentExpenditureCents": 109762700000000,
+        "interestExpenseCents": 8160700000000,
+        "totalGovernmentExpenditureCents": 109722000000000,
         "interestShareBasisPoints": 744
       },
       {
         "year": 2023,
-        "interestExpenseCents": 7777900000000,
-        "totalGovernmentExpenditureCents": 114908400000000,
+        "interestExpenseCents": 7777300000000,
+        "totalGovernmentExpenditureCents": 114848700000000,
         "interestShareBasisPoints": 677
       },
       {
         "year": 2024,
-        "interestExpenseCents": 8548300000000,
-        "totalGovernmentExpenditureCents": 110980400000000,
-        "interestShareBasisPoints": 770
+        "interestExpenseCents": 8547500000000,
+        "totalGovernmentExpenditureCents": 111169700000000,
+        "interestShareBasisPoints": 769
       },
       {
         "year": 2025,
-        "interestExpenseCents": 8714600000000,
-        "totalGovernmentExpenditureCents": 115530900000000,
-        "interestShareBasisPoints": 754
+        "interestExpenseCents": 8715800000000,
+        "totalGovernmentExpenditureCents": 115723900000000,
+        "interestShareBasisPoints": 753
       }
     ]
   },

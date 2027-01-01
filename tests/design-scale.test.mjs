@@ -108,11 +108,14 @@ test("a chosen option looks the same everywhere: ink, never the action red", () 
   assert.deepEqual(red, []);
 });
 
-test("surfaces and controls are square on every page; only true circles stay round", () => {
+test("actions use the shared radius and page modules avoid custom corners", () => {
+  assert.match(tokens, /\.btn\s*\{[^}]*border-radius:\s*var\(--radius-action\)/);
   const rounded = [];
   for (const [file, css] of sources) {
     for (const match of css.matchAll(/border-radius:\s*([^;}]+)/g)) {
       const value = match[1].trim();
+      if (value === "var(--radius-action)") continue;
+      if (file === "components/share-fact/share-fact.module.css" && value === "var(--menu-radius)") continue;
       if (/^(0|0px|50%|inherit|var\(--radius-(sm|md|lg)\))$/.test(value) || value.includes("50%")) continue;
       rounded.push(`${file}: ${value}`);
     }
@@ -134,11 +137,15 @@ test("filled action buttons use the one action red of .btn-primary", () => {
   assert.deepEqual(off, []);
 });
 
-test("the completeness of a period uses one shared chip", async () => {
-  assert.match(globals, /\.data-status\[data-tone="partial"\] \{[^}]*--color-warning-bg/);
-  for (const page of ["app/territori/page.tsx", "app/entrate/page.tsx", "app/spese/page.tsx"]) {
+test("SIOPE pages explain the period inline, including the last partial month", async () => {
+  const { siopePeriod } = await import("../src/lib/format.ts");
+  assert.equal(siopePeriod(2026, 1, true), "a gennaio 2026. I dati di gennaio sono parziali.");
+  assert.equal(siopePeriod(2026, 12, true), "da gennaio a dicembre 2026. I dati di dicembre sono parziali.");
+  assert.equal(siopePeriod(2025, 12, false), "da gennaio a dicembre 2025.");
+  for (const page of ["app/territori/page.tsx", "app/entrate/page.tsx", "app/spese/page.tsx", "components/home-pathways.tsx"]) {
     const source = await readFile(new URL(`../src/${page}`, import.meta.url), "utf8");
-    assert.match(source, /className="data-status"/, page);
+    assert.match(source, /siopePeriod\(/, page);
+    assert.doesNotMatch(source, /className="data-status"/, page);
   }
 });
 
@@ -182,7 +189,7 @@ test("h2 tops out at 24px and h3 at 20px, at every breakpoint", () => {
 
 test("long pages share one «In questa pagina» index", async () => {
   assert.match(globals, /\.page-index a \{[^}]*min-height: 44px;/);
-  for (const page of ["app/controlli/page.tsx", "app/dati/page.tsx", "app/busta-paga/page.tsx", "app/governi/_components/government-scorecard-page.tsx"]) {
+  for (const page of ["app/dati/page.tsx", "app/busta-paga/page.tsx", "app/governi/_components/government-scorecard-page.tsx"]) {
     const source = await readFile(new URL(`../src/${page}`, import.meta.url), "utf8");
     assert.match(source, /className=\{?[`"]page-index/, page);
     assert.match(source, /In questa pagina/, page);
@@ -190,19 +197,17 @@ test("long pages share one «In questa pagina» index", async () => {
 });
 
 test("every exclusive choice (year, metric, view) is the one global segmented control", async () => {
-  // Territori had two selector styles side by side (padded pill group and bordered tabs), and the
-  // Controlli year filter had a third copy that overflowed a 320px screen.
+  // Territori had two selector styles side by side (padded pill group and bordered tabs).
   assert.match(globals, /\n\.segmented \{[^}]*overflow-x: auto;[^}]*\}/);
   assert.match(globals, /\.segmented > :is\(\[aria-current="page"\], \[aria-selected="true"\], \[aria-pressed="true"\]\) \{[^}]*--color-selected-bg/);
   for (const [file, marker] of [
     ["app/territori/page.tsx", /<nav className=\{`segmented/],
     ["app/territori/territory-view-switcher.tsx", /className=\{`segmented/],
-    ["app/controlli/page.tsx", /className="segmented"/],
   ]) {
     const source = await readFile(new URL(`../src/${file}`, import.meta.url), "utf8");
     assert.match(source, marker, file);
   }
-  for (const file of ["app/territori/territori.module.css", "app/controlli/controlli.module.css"]) {
+  for (const file of ["app/territori/territori.module.css"]) {
     const css = await readFile(new URL(`../src/${file}`, import.meta.url), "utf8");
     assert.doesNotMatch(css, /(metricSelector|viewSelector|yearFilter)[^{]*\{[^}]*(background|padding|min-height)/, `${file} restyles its own selector`);
   }
@@ -232,12 +237,6 @@ test("country comparisons use the data palette, so France is no longer the actio
   for (const [country, slot] of [["italy", 1], ["france", 2], ["germany", 7], ["spain", 4]]) {
     assert.match(tokens, new RegExp(`--chart-country-${country}: var\\(--series-${slot}\\);`), country);
   }
-});
-
-test("Controlli signal cards share rows, so a short card has no hole above its caveat", async () => {
-  const css = await readFile(new URL("../src/app/controlli/controlli.module.css", import.meta.url), "utf8");
-  assert.match(css, /\.signals article \{[^}]*grid-row: span 6;[^}]*grid-template-rows: subgrid;/);
-  assert.doesNotMatch(css, /\.signals footer \{[^}]*margin-top: auto;/);
 });
 
 test("Manovra has the site trail only, not a second «Home / Manovra» trail", async () => {

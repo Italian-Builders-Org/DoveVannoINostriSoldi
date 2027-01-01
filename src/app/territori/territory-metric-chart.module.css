@@ -25,7 +25,7 @@
 .regionSearch select {
   min-height: 40px;
   padding: 8px 34px 8px 10px;
-  border: 1px solid var(--color-neutral-300);
+  border: 1px solid var(--color-neutral-400);
   border-radius: 0;
   background: var(--color-raised);
   color: var(--color-neutral-900);
@@ -336,14 +336,22 @@
 @media (max-width: 700px) {
   .heading {
     display: grid;
+    gap: 8px;
+    margin-bottom: 8px;
   }
 
   .referenceLabel {
     justify-self: start;
+    display: flex;
+    align-items: baseline;
+    border-left: 2px solid var(--color-neutral-900);
+    padding-left: 8px;
   }
 
+  .referenceLabel i { display: none; }
   .regionSearch {
-    grid-template-columns: 1fr;
+    margin-bottom: 8px;
+    grid-template-columns: auto minmax(0, 1fr);
     justify-content: stretch;
   }
 

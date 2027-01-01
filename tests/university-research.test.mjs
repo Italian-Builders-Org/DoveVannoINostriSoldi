@@ -59,10 +59,10 @@ test("unknown or partial mission names fail instead of returning all missions or
 
 test("education navigation, footer and sitemap expose the new page with one active child", () => {
   const route = "/istruzione/universita-ricerca";
-  const nav = PRIMARY_NAV.find((section) => section.href === "/istruzione");
+  const nav = PRIMARY_NAV.find((section) => section.href === "/economia");
   assert.ok(nav.children.some((child) => child.href === route));
   assert.equal(isNavChildActive(route, route, nav.children), true);
   assert.equal(isNavChildActive(route, "/istruzione", nav.children), false);
-  assert.ok(SITE_MAP_GROUPS.find((group) => group.title === "Istruzione").links.some((link) => link.href === route));
+  assert.ok(SITE_MAP_GROUPS.find((group) => group.title === "Economia e società").links.some((link) => link.href === route));
   assert.ok(PUBLIC_INDEXABLE_PATHS.includes(route));
 });

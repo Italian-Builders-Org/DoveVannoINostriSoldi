@@ -6,6 +6,7 @@ const {
   normalizeSearchText,
   rankSearchDocuments,
   rankEntitySearchResults,
+  searchGlobalLocalFallback,
   searchSiteDocuments,
 } = await import("../src/lib/global-search.ts");
 
@@ -58,6 +59,12 @@ test("global search folds accents, case and punctuation into stable tokens", () 
 test("university and research spending is discoverable without entity-name aliases", () => {
   for (const query of ["università", "ricerca e innovazione", "stanziamenti universita"]) {
     assert.ok(searchSiteDocuments(query).some((result) => result.href === "/istruzione/universita-ricerca"));
+  }
+});
+
+test("la ricerca trova il metodo del DVNS Index anche con il nome completo del link", () => {
+  for (const query of ["Metodo del DVNS Index", "Metodo DVNS Index"]) {
+    assert.equal(searchSiteDocuments(query)[0]?.href, "/dvns-index/metodo", query);
   }
 });
 
@@ -382,4 +389,33 @@ test("current IPA records reflect a changed name and entity kind on the next ran
   const result = rankEntitySearchResults([record], "Bologna")[0];
   assert.equal(result.title, "Città Metropolitana di Bologna");
   assert.equal(result.context, "Città metropolitana");
+});
+
+test("a word of the site finds its page before the towns whose name looks like it", () => {
+  const found = (query) => searchGlobalLocalFallback({ query, limit: 8 }).groups.flatMap((group) => group.results.map((result) => result.href));
+  for (const [query, href] of [
+    ["sanità", "/spese/sanita"], ["fonti", "/fonti"], ["camera", "/parlamento"], ["gare", "/appalti"],
+    ["enti", "/enti"], ["saldo", "/territori/fisco"], ["istituzioni", "/istituzioni"], ["economia", "/economia"],
+  ]) assert.ok(found(query).includes(href), `${query}: ${found(query).join(" ")}`);
+  assert.equal(found("sanità")[0], "/spese/sanita");
+  assert.equal(found("Città di Castello")[0], "/enti/c_c745");
+  // A town typed in full, in part or with a typo still comes up.
+  for (const query of ["Cuneo", "cune", "Milanp", "Canosa Sannita", "gosal", "Reggio"]) {
+    assert.ok(searchGlobalLocalFallback({ query, limit: 8 }).groups.some((group) => group.type === "ente"), query);
+  }
+});
+
+test("a whole question finds the pages of its words", () => {
+  const found = (query) => searchGlobalLocalFallback({ query, limit: 8 }).groups.flatMap((group) => group.results.map((result) => result.href));
+  for (const [query, href] of [
+    ["quanto costa la sanità", "/spese/sanita"], ["stipendi dei parlamentari", "/parlamento/indennita"], ["spesa per la difesa", "/spese/difesa"],
+    ["sanità Lombardia", "/spese/sanita"], ["autobus Roma", "/mappe/mobilita"], ["otto per mille", "/studi/otto-e-due-per-mille"],
+    ["liste di attesa", "/spese/sanita"], ["errori nelle leggi", "/dvns-law"], ["disoccupazione", "/governi/domande"],
+    ["quanto spende lo stato per le pensioni", "/spese/pensioni"], ["stato pensioni", "/spese/pensioni"],
+  ]) assert.ok(found(query).includes(href), `${query}: ${found(query).join(" ")}`);
+  assert.ok(found("sanità Cuneo").includes("/enti/c_d205"), "the town named in the question comes up too");
+  assert.deepEqual(found("xqzt wkvy"), []);
+  const question = searchGlobalLocalFallback({ query: "quanto spende lo stato per le pensioni", limit: 8 });
+  const shown = question.groups.flatMap((group) => group.results).length;
+  assert.ok(shown <= 8 && question.total >= shown, `${shown} shown of ${question.total}`);
 });

@@ -23,7 +23,7 @@ test('free planning recovers once on recoverable provider errors with the reserv
       fetcher: async (url, init) => { calls.push(JSON.parse(init.body)); return calls.length === 1 ? new Response(null, { status }) : planReply(); } });
     assert.deepEqual(calls.map(call => call.model), [FREE_MODEL, FREE_RESERVE_MODEL]);
     assert.ok(calls.every(call => call.disable_fallbacks === true));
-    assert.ok(calls.every(call => call.reasoning_effort === undefined || call.reasoning_effort === 'low'));
+    assert.deepEqual(calls.map(call => call.reasoning_effort), ['none', 'low']);
     assert.equal(result.model, FREE_RESERVE_MODEL);
     assert.equal(result.text, 'Quale anno?');
   }
@@ -50,8 +50,9 @@ test('free planning recovers once on primary model auth errors with the reserve 
   }
 });
 
-test('planning on definitive HTTP errors never enters the reserve', async () => {
-  for (const status of [402, 429]) {
+// 429 is not definitive: the limit is per model (tests/assistant-rate-limit.test.mjs).
+test('planning on exhausted credit never enters the reserve', async () => {
+  for (const status of [402]) {
     let calls = 0;
     await assert.rejects(executeByokChat(freeConnection, messages, { signal: new AbortController().signal, regoloFallback: true, deadlines,
       fetcher: async () => { calls++; return new Response(null, { status }); } }), AiProviderError);

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useDeferredValue, useId, useMemo, useState } from "react";
 
 import styles from "./dissesto.module.css";
+import { useItalianSearch } from "@/lib/i18n/use-italian-search";
 
 export type OfficialListRow = {
   istat: string;
@@ -27,26 +28,27 @@ function fold(value: string): string {
 
 /** Searchable official list: only Comuni named by the Corte dei conti, nothing else reaches the browser. */
 export function OfficialList({ rows, regions, notNamed }: { rows: OfficialListRow[]; regions: string[]; notNamed: number }) {
+  const inItalian = useItalianSearch("places");
   const [query, setQuery] = useState("");
   const [region, setRegion] = useState("");
   const [procedure, setProcedure] = useState("");
   const deferred = useDeferredValue(query);
   const id = useId();
   const shown = useMemo(() => {
-    const needle = fold(deferred);
+    const needle = fold(inItalian(deferred));
     return rows.filter(
       (row) =>
         (!needle || fold(row.name).includes(needle)) &&
         (!region || row.region === region) &&
         (!procedure || row.procedure === procedure),
     );
-  }, [rows, deferred, region, procedure]);
+  }, [rows, deferred, region, procedure, inItalian]);
 
   return (
     <div className={styles.listTool}>
-      <form className={styles.filters} role="search" aria-label="Cerca nell'elenco ufficiale" onSubmit={(event) => event.preventDefault()}>
+      <form className={`catalog-search ${styles.filters}`} role="search" aria-label="Cerca nell'elenco ufficiale" onSubmit={(event) => event.preventDefault()}>
         <label htmlFor={`${id}-q`}>
-          Comune
+          Cerca un Comune nell’elenco ufficiale
           <input id={`${id}-q`} type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Nome del Comune" autoComplete="off" maxLength={80} />
         </label>
         <label htmlFor={`${id}-r`}>

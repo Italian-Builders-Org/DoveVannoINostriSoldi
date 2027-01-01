@@ -164,6 +164,10 @@ echo "::group::Browser navigation suite"
 npm run test:browser:navigation
 echo "::endgroup::"
 
+echo "::group::Versione inglese"
+npm run test:browser:english-version
+echo "::endgroup::"
+
 echo "::group::Browser papers suite"
 npm run test:browser:papers
 echo "::endgroup::"
@@ -257,6 +261,14 @@ echo "::endgroup::"
 
 echo "::group::Browser GTFS mobility map"
 node scripts/browser/mappe-mobilita.mjs
+echo "::endgroup::"
+
+echo "::group::Browser mappa dei Comuni"
+node scripts/browser/comuni-mappa.mjs
+echo "::endgroup::"
+
+echo "::group::Browser mappa dei ritardi dei treni"
+node scripts/browser/ritardi-treni.mjs
 echo "::endgroup::"
 
 echo "::group::Browser scheda del Comune"

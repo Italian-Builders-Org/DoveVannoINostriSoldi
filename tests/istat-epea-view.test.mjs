@@ -1,16 +1,16 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
-import { buildEpeaView, parseEpeaSelection, EPEA_SECTORS, EPEA_YEARS } from "../src/lib/istat-epea-view.ts";
+import { buildEpeaView, EPEA_SECTORS, EPEA_YEARS } from "../src/lib/istat-epea-view.ts";
 
 const { rows } = JSON.parse(readFileSync(new URL("../src/data/generated/istat-epea-2016-2022.data.json", import.meta.url)));
 
-test("EPEA: default e query ambigue non diventano un altro perimetro", () => {
-  assert.deepEqual(parseEpeaSelection({}), { year: 2022, sector: "S13_15" });
-  assert.deepEqual(parseEpeaSelection({ anno: "2016", settore: "S1" }), { year: 2016, sector: "S1" });
-  for (const params of [{ anno: ["2021", "2022"] }, { settore: ["S1", "S14"] }, { anno: "2023" }, { anno: "2016x" }, { anno: "" }, { settore: "S2" }, { settore: "S13" }]) {
-    assert.equal(parseEpeaSelection(params), null);
-  }
+test("EPEA: società, famiglie e settore pubblico sommano al totale, classe per classe", () => {
+  // The page draws each environmental activity as three parts of the published total.
+  const [totale, ...parti] = ["S1", "S1K", "S14", "S13_15"].map((sector) => buildEpeaView(rows, 2022, sector));
+  const vicino = (a, b) => assert.ok(Math.abs(a - b) <= 20_000_000, `${a} diverso da ${b}`);
+  vicino(parti.reduce((s, p) => s + p.totalCents, 0), totale.totalCents);
+  totale.classes.forEach((c, i) => vicino(parti.reduce((s, p) => s + p.classes[i].amountCents, 0), c.amountCents));
 });
 
 test("EPEA: valori ufficiali, aggregati e settori separati", () => {

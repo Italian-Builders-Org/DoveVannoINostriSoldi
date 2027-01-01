@@ -38,11 +38,11 @@ test("the aggregate release proof closes the fixed public contract", async () =>
   );
 });
 
-test("all 135 datasets remain visible and only catalog dispositions decide row access", async () => {
+test("all 162 datasets remain visible and only catalog dispositions decide row access", async () => {
   const overview = await view.getIntegratedDataOverview();
   assert.equal(overview.complete, true);
-  assert.equal(overview.datasets.length, 135);
-  assert.equal(overview.datasets.filter((dataset) => dataset.queryable).length, 113);
+  assert.equal(overview.datasets.length, 162);
+  assert.equal(overview.datasets.filter((dataset) => dataset.queryable).length, 140);
   assert.equal(overview.datasets.reduce((sum, dataset) => sum + dataset.sourceRows, 0), INTEGRATED_CORPUS_CONTRACT.sourceRows);
   assert.equal(overview.datasets.reduce((sum, dataset) => sum + dataset.publicRows, 0), INTEGRATED_CORPUS_CONTRACT.publicRows);
   assert.ok(overview.datasets.every((dataset) => dataset.sourceMetadata.holder.length > 0));
@@ -274,7 +274,7 @@ test("every queryable artifact passes schema, hash, decompression and URL gates"
       view.selectIntegratedDataset({ datasetId: dataset.id, limit: 1 }),
     )));
   }
-  assert.equal(checked.length, 113);
+  assert.equal(checked.length, 140);
   assert.equal(
     checked.reduce((sum, result) => sum + result.dataset.publicRows, 0),
     INTEGRATED_CORPUS_CONTRACT.publicRows,
@@ -387,7 +387,7 @@ test("enumerating every queryable dataset does not retain all parsed row arrays"
           loader.loadIntegratedDatasetChunk(bundle, dataset, 0),
         )));
       }
-      if (loaded.length !== 113) throw new Error("Unexpected queryable dataset count");
+      if (loaded.length !== 140) throw new Error("Unexpected queryable dataset count");
     })();
     await new Promise((resolve) => setImmediate(resolve));
     const after = collect();
@@ -546,7 +546,7 @@ test("the server boundary and pages preserve missing, zero and async Next route 
   assert.doesNotMatch(editorial, /href=\{result\.dataset\.provenanceHref\}/);
   assert.match(editorial, /row\.sourceUrls\[0\]/);
   assert.match(editorial, /sourceMetadata\.canonicalUrls\[0\]/);
-  assert.match(editorial, /DatasetInsightPanel|loadDatasetInsights/);
+  assert.match(editorial, /sintesiTema/);
 
   const publicSurface = files.join("\n");
   assert.doesNotMatch(publicSurface, /\/Users\//);

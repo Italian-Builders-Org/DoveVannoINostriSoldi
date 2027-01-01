@@ -9,6 +9,7 @@ import { inpsNaspiData } from "@/lib/inps-naspi-snapshot";
 import { inpsAssegnoUnicoData } from "@/lib/inps-assegno-unico-snapshot";
 import { inpsIntegrazioniSalarialiData } from "@/lib/inps-integrazioni-salariali-snapshot";
 import { inpsCigFondiSolidarietaData } from "@/lib/inps-cig-fondi-solidarieta-snapshot";
+import { rnaAiutiStatoData } from "@/lib/rna-aiuti-stato-snapshot";
 import { inlVigilanzaData } from "@/lib/inl-vigilanza-snapshot";
 import { aifaSpesaConsumiData } from "@/lib/aifa-spesa-consumi-snapshot";
 import { mefIrpefDettaglioData } from "@/lib/mef-irpef-dettaglio-snapshot";
@@ -30,7 +31,7 @@ import { openCivitasSnapshot } from "@/lib/opencivitas-snapshot";
 import { openCoesioneSnapshot } from "@/lib/opencoesione-snapshot";
 import { parliamentSnapshot } from "@/lib/parliament-snapshot";
 import parliamentManifest from "@/data/generated/parliament-source-manifest.json";
-import pcmMetadata from "@/data/generated/pcm-financial-2024.meta.json";
+import palazzoChigi from "@/data/generated/palazzo-chigi.json";
 import { siopeMunicipalSnapshot } from "@/lib/siope-snapshot";
 import { getSiopeMunicipalReceiptsSnapshot } from "@/lib/siope-receipts";
 import { siopeReceiptsPeriod } from "@/lib/data/siope-receipts-contract";
@@ -181,6 +182,10 @@ const exhaustiveLatestDataBySlug = {
     kind: "period",
     label: `${inpsCigFondiSolidarietaData.period.from}-${inpsCigFondiSolidarietaData.period.to} (ore autorizzate)`,
   },
+  "rna-aiuti-stato": {
+    kind: "period",
+    label: `${rnaAiutiStatoData.period.from} / ${rnaAiutiStatoData.period.to} (ultimo mese parziale)`,
+  },
   "inl-vigilanza": {
     kind: "period",
     label: `${inlVigilanzaData.period.from} (ispezioni/esiti/recuperi)`,
@@ -251,7 +256,7 @@ const exhaustiveLatestDataBySlug = {
     kind: "period",
     label: String(Math.max(...parliamentManifest.senato.latestDocuments.map((item) => item.year))),
   },
-  pcm: { kind: "period", label: pcmMetadata.source.referencePeriod },
+  pcm: { kind: "period", label: String(palazzoChigi.anni.at(-1)) },
   inps: {
     kind: "period",
     label: `spesa ${inpsCivilInvaliditySnapshot.spending.series.at(-1)!.year} · territori ${inpsCivilInvaliditySnapshot.regionalNewPensions.years.at(-1)} · vigenti 2026`,

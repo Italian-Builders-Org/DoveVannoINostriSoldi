@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 
 import { getDeputiesVsWagesComparison } from "@/lib/deputati-indennita-salari";
@@ -6,11 +6,12 @@ import { getDeputiesVsWagesComparison } from "@/lib/deputati-indennita-salari";
 import { IndemnityWagesChart, type IndexChartLine } from "./indemnity-wages-chart";
 import styles from "./indennita.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/parlamento/indennita",
   title: "Indennità dei deputati e salari degli italiani dal 2005",
   description:
     "Indennità lorda dei deputati e retribuzioni contrattuali ISTAT dal 2005 a oggi, in valori nominali e al netto dei prezzi, con i gradini decisi dalla Camera e le fonti.",
-};
+});
 
 // Built once from versioned snapshots: no per-request work.
 export const dynamic = "force-static";

@@ -1,0 +1,209 @@
+{
+  "version": "2026-12-27",
+  "controllato": "2026-12-27",
+  "tolleranza": 15,
+  "precedenti": [
+    {
+      "anno": 2001,
+      "legge": "388/2000",
+      "data": "2000-12-23"
+    },
+    {
+      "anno": 2002,
+      "legge": "448/2001",
+      "data": "2001-12-28"
+    },
+    {
+      "anno": 2003,
+      "legge": "289/2002",
+      "data": "2002-12-27"
+    },
+    {
+      "anno": 2004,
+      "legge": "350/2003",
+      "data": "2003-12-24"
+    },
+    {
+      "anno": 2005,
+      "legge": "311/2004",
+      "data": "2004-12-30"
+    },
+    {
+      "anno": 2006,
+      "legge": "266/2005",
+      "data": "2005-12-23"
+    },
+    {
+      "anno": 2007,
+      "legge": "296/2006",
+      "data": "2006-12-27"
+    },
+    {
+      "anno": 2008,
+      "legge": "244/2007",
+      "data": "2007-12-24"
+    },
+    {
+      "anno": 2009,
+      "legge": "203/2008",
+      "data": "2008-12-22"
+    },
+    {
+      "anno": 2010,
+      "legge": "191/2009",
+      "data": "2009-12-23"
+    },
+    {
+      "anno": 2011,
+      "legge": "220/2010",
+      "data": "2010-12-13"
+    },
+    {
+      "anno": 2012,
+      "legge": "183/2011",
+      "data": "2011-11-12"
+    },
+    {
+      "anno": 2013,
+      "legge": "228/2012",
+      "data": "2012-12-24"
+    },
+    {
+      "anno": 2014,
+      "legge": "147/2013",
+      "data": "2013-12-27"
+    },
+    {
+      "anno": 2015,
+      "legge": "190/2014",
+      "data": "2014-12-23"
+    },
+    {
+      "anno": 2016,
+      "legge": "208/2015",
+      "data": "2015-12-28"
+    }
+  ],
+  "leggi": [
+    {
+      "anno": 2017,
+      "legge": "232/2016",
+      "data": "2016-12-11",
+      "gazzetta": "2016-12-21",
+      "codice": "16G00242",
+      "commi": 738,
+      "pagina": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2016-12-11;232",
+      "url": "https://www.normattiva.it/do/atto/caricaAKN?dataGU=20161221&codiceRedaz=16G00242&dataVigenza=20161221",
+      "sha256": "9a81a8904cebd20c26f02ea1661a0ab3e996a39622d5a9872ce5ca78b48602fe",
+      "bytes": 3159428
+    },
+    {
+      "anno": 2018,
+      "legge": "205/2017",
+      "data": "2017-12-27",
+      "gazzetta": "2017-12-29",
+      "codice": "17G00222",
+      "commi": 1290,
+      "pagina": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2017-12-27;205",
+      "url": "https://www.normattiva.it/do/atto/caricaAKN?dataGU=20171229&codiceRedaz=17G00222&dataVigenza=20171229",
+      "sha256": "46c94c8e12160128e4475e65fe3ecbdff5ee74451c6ce969393188f4ae14c42f",
+      "bytes": 1715915
+    },
+    {
+      "anno": 2019,
+      "legge": "145/2018",
+      "data": "2018-12-30",
+      "gazzetta": "2018-12-31",
+      "codice": "18G00172",
+      "commi": 1248,
+      "pagina": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2018-12-30;145",
+      "url": "https://www.normattiva.it/do/atto/caricaAKN?dataGU=20181231&codiceRedaz=18G00172&dataVigenza=20181231",
+      "sha256": "040756a4bd709e9e59c0ffb017e02d4248f857ef61881273adfdf443f2048122",
+      "bytes": 1614636
+    },
+    {
+      "anno": 2020,
+      "legge": "160/2019",
+      "data": "2019-12-27",
+      "gazzetta": "2019-12-30",
+      "codice": "19G00165",
+      "commi": 985,
+      "pagina": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2019-12-27;160",
+      "url": "https://www.normattiva.it/do/atto/caricaAKN?dataGU=20191230&codiceRedaz=19G00165&dataVigenza=20191230",
+      "sha256": "18e08b8a85969bfef5f129b6b46232cb5187fd958a07371b6ac8c534b0020386",
+      "bytes": 1198455
+    },
+    {
+      "anno": 2021,
+      "legge": "178/2020",
+      "data": "2020-12-30",
+      "gazzetta": "2020-12-30",
+      "codice": "20G00202",
+      "commi": 1255,
+      "pagina": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2020-12-30;178",
+      "url": "https://www.normattiva.it/do/atto/caricaAKN?dataGU=20201230&codiceRedaz=20G00202&dataVigenza=20201230",
+      "sha256": "98aa6321f729e497b29ec157db28744323909e8cdae08399d3b629a3152ca419",
+      "bytes": 1522560
+    },
+    {
+      "anno": 2022,
+      "legge": "234/2021",
+      "data": "2021-12-30",
+      "gazzetta": "2021-12-31",
+      "codice": "21G00256",
+      "commi": 1125,
+      "pagina": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2021-12-30;234",
+      "url": "https://www.normattiva.it/do/atto/caricaAKN?dataGU=20211231&codiceRedaz=21G00256&dataVigenza=20211231",
+      "sha256": "400b5a4e7d89cb8ac0ff0bb06d6413b1058eb46bc7f1d5e9ff9305266b9f1729",
+      "bytes": 1384589
+    },
+    {
+      "anno": 2023,
+      "legge": "197/2022",
+      "data": "2022-12-29",
+      "gazzetta": "2022-12-29",
+      "codice": "22G00211",
+      "commi": 1017,
+      "pagina": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2022-12-29;197",
+      "url": "https://www.normattiva.it/do/atto/caricaAKN?dataGU=20221229&codiceRedaz=22G00211&dataVigenza=20221229",
+      "sha256": "97da3c1ff9f0760e1df7007f581e5bffb5a9c95b5999f4ded18b70cecadf4377",
+      "bytes": 1387349
+    },
+    {
+      "anno": 2024,
+      "legge": "213/2023",
+      "data": "2023-12-30",
+      "gazzetta": "2023-12-30",
+      "codice": "23G00223",
+      "commi": 667,
+      "pagina": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2023-12-30;213",
+      "url": "https://www.normattiva.it/do/atto/caricaAKN?dataGU=20231230&codiceRedaz=23G00223&dataVigenza=20231230",
+      "sha256": "fbc6874905b65111c5fbbe1ecc4dab5d2b185f0c09a7e1bf5e2c45edb0b1ee4a",
+      "bytes": 1039097
+    },
+    {
+      "anno": 2025,
+      "legge": "207/2024",
+      "data": "2024-12-30",
+      "gazzetta": "2024-12-31",
+      "codice": "24G00229",
+      "commi": 1025,
+      "pagina": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2024-12-30;207",
+      "url": "https://www.normattiva.it/do/atto/caricaAKN?dataGU=20241231&codiceRedaz=24G00229&dataVigenza=20241231",
+      "sha256": "c733fd59fdca24c5ffa8735f22a1d43fe5eb1a604abbe88d73deea47d4d55f7c",
+      "bytes": 1420562
+    },
+    {
+      "anno": 2026,
+      "legge": "199/2025",
+      "data": "2025-12-30",
+      "gazzetta": "2025-12-30",
+      "codice": "25G00212",
+      "commi": 1091,
+      "pagina": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2025-12-30;199",
+      "url": "https://www.normattiva.it/do/atto/caricaAKN?dataGU=20251230&codiceRedaz=25G00212&dataVigenza=20251230",
+      "sha256": "18ff49b095ae1bba4598d5d13cbcd30856981f592396d79eca0a93b7db36f389",
+      "bytes": 1575170
+    }
+  ]
+}

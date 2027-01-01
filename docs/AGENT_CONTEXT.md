@@ -108,6 +108,18 @@ a caso.
   modifica UI richiede anche browser a 390/768/1280 px, tastiera, focus, stati di
   errore/caricamento/vuoto, console e overflow (CONTRIBUTING).
 
+### Versione inglese
+
+- Stesse pagine e stessi indirizzi: `src/lib/i18n/` sostituisce i testi nel browser solo a chi sceglie
+  English (`?lang=en` apre un link già in inglese). HTML, metadati, API, MCP e assistente restano in italiano.
+- Le pagine tradotte sono in `src/lib/i18n/pages.ts`; ognuna ha il suo dizionario in `public/i18n/en/`,
+  più `common.json` per menu e testi condivisi e `rest.json` per quelli rari. Sulle altre pagine un avviso dice
+  che il testo è solo in italiano.
+- La chiave è la frase italiana con cifre e date sostituite da `{0}`, `{1}` e i tag da `<1>…</1>`; `{a}` vale per un
+  nome qualsiasi. Una frase cambiata in italiano resta in italiano finché non si aggiorna la sua voce.
+- Dopo una modifica: `node --experimental-strip-types scripts/i18n/missing.mjs /pagina` elenca le frasi scoperte,
+  `node scripts/i18n/version.mjs` aggiorna la versione dei file, `npm run test:browser:english-version` prova il flusso.
+
 ## Runtime e CI
 
 - [Costi delle richieste pubbliche](RUNTIME_COSTS.md): cache ISR, profili finanziari,
@@ -188,6 +200,15 @@ a caso.
   - [src/lib/comuni-compare.ts](../src/lib/comuni-compare.ts) e
     [src/app/comuni/confronta/](../src/app/comuni/confronta/): confronto tra Comuni
     simili (fascia di popolazione e filtri), mediane del gruppo senza il Comune scelto.
+  - [src/lib/comuni-map/](../src/lib/comuni-map/),
+    [src/app/comuni/mappa/](../src/app/comuni/mappa/) e
+    [src/app/comuni/pagamenti/](../src/app/comuni/pagamenti/): mappa nazionale dei
+    Comuni (2D e 3D) e mappa dei pagamenti, raggiungibile solo dalla prima. I file
+    di `public/mappe/comuni/` escono da
+    [scripts/maps/generate_comuni_map.mjs](../scripts/maps/generate_comuni_map.mjs),
+    [scripts/etl/comuni_map.py](../scripts/etl/comuni_map.py) e
+    [scripts/etl/comuni_map_flows.py](../scripts/etl/comuni_map_flows.py). Contratti
+    aggiudicati e pagamenti di cassa non si sommano.
   - [docs/ISTAT_REGIONAL_MAP.md](ISTAT_REGIONAL_MAP.md): geografia e perimetri
     territoriali ISTAT.
   - [src/lib/data/eurostat-gdp-contract.ts](../src/lib/data/eurostat-gdp-contract.ts):
@@ -220,11 +241,19 @@ a caso.
     contratto di uno snapshot PNRR tipizzato.
   - [docs/COMPANY_ATLAS_POC.md](COMPANY_ATLAS_POC.md): atlante imprese e
     vincoli di join.
+  - [data/partecipate-pubbliche-1072/README_DATI_1072.md](../data/partecipate-pubbliche-1072/README_DATI_1072.md):
+    società partecipate (studio, ricerca e schede). Non nominare persone
+    fisiche: un fornitore ha un nome solo se ha forma collettiva.
+  - [scripts/etl/anac_salti_fornitori.py](../scripts/etl/anac_salti_fornitori.py):
+    regola e verifica dei casi di `/controlli/radar-anomalie`. Un'impresa ha un
+    nome solo se ANAC e TED coincidono; lo stato attuale richiede una fonte, le
+    immagini solo licenze che ne permettono la pubblicazione.
   - [docs/EDUCATION_ATLAS_POC.md](EDUCATION_ATLAS_POC.md): atlante istruzione
     e vincoli di join.
   - Fonti e contratti OpenCivitas:
     [docs/OPENCIVITAS_2015.md](OPENCIVITAS_2015.md),
     [docs/OPENCIVITAS_2016.md](OPENCIVITAS_2016.md),
+    [docs/OPENCIVITAS_2018_FUNZIONI.md](OPENCIVITAS_2018_FUNZIONI.md),
     [docs/OPENCIVITAS_2019_FUNZIONI.md](OPENCIVITAS_2019_FUNZIONI.md),
     [docs/OPENCIVITAS_2021_AMMINISTRAZIONE.md](OPENCIVITAS_2021_AMMINISTRAZIONE.md),
     [docs/OPENCIVITAS_2021_ISTRUZIONE.md](OPENCIVITAS_2021_ISTRUZIONE.md),
@@ -259,8 +288,10 @@ a caso.
   [tests/pnrr-projects.test.mjs](../tests/pnrr-projects.test.mjs),
   [tests/anac-entity-procurement-page.test.mjs](../tests/anac-entity-procurement-page.test.mjs),
   [tests/company-atlas.test.mjs](../tests/company-atlas.test.mjs),
+  [tests/partecipate.test.mjs](../tests/partecipate.test.mjs),
   [tests/education-atlas.test.mjs](../tests/education-atlas.test.mjs),
   [tests/opencivitas-2015-route.test.mjs](../tests/opencivitas-2015-route.test.mjs),
+  [tests/opencivitas-2018-functions-route.test.mjs](../tests/opencivitas-2018-functions-route.test.mjs),
   [tests/opencivitas-2019-functions-route.test.mjs](../tests/opencivitas-2019-functions-route.test.mjs),
   [tests/opencivitas-2021-amministrazione-route.test.mjs](../tests/opencivitas-2021-amministrazione-route.test.mjs),
   [tests/opencivitas-2021-rifiuti-route.test.mjs](../tests/opencivitas-2021-rifiuti-route.test.mjs),

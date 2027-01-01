@@ -48,6 +48,22 @@ DVNS_OFFLINE_GUARD=1 PYTHONPATH=scripts/etl:scripts/ci .venv/bin/python scripts/
 .venv/bin/python -u scripts/etl/supabase_corpus_import.py --env-file /percorso/privato/.env.local > artifacts/supabase/import-all.jsonl 2>&1
 ```
 
+### Quando cambia il catalogo
+
+Ogni rilascio del corpus ha un nuovo identificativo, ma si importano soltanto i
+dataset aggiunti o modificati (`--dataset ID`): il sito cerca ogni dataset per
+contenuto (voce del catalogo, hash del chunk e ricevuta di rilettura) e legge
+quelli invariati dall'import precedente. Non ricaricare tutto il corpus: ne
+raddoppierebbe lo spazio. Non cancellare un import finché un dataset del
+catalogo corrente viene letto da lì.
+
+Rigenerare anche le impronte dei chunk con
+`python3 scripts/etl/supabase_chunk_digests.py`: un test ferma la CI se ne manca una.
+
+L'import va completato **prima del merge**: la build di produzione legge il
+database e si ferma se manca una ricevuta. La CI usa i file del repository e non
+rileva questa mancanza: prima del merge serve una build di preview riuscita.
+
 Per un dataset usare `--dataset ID`; ripetere il comando riprende dai checkpoint.
 `--batch-chunks` accetta 1–25 chunk. Il lock di sessione impedisce due importer
 DVNS contemporanei. Ogni batch usa COPY FROM STDIN in una tabella temporanea,

@@ -1,169 +1,141 @@
-import type { Metadata } from "next";
 import Link from "next/link";
-import { compactEuro, exactEuro, longDate, percent } from "@/lib/format";
-import {
-  type LegislatureSpendingCycle,
-} from "@/lib/state-spending-legislature";
-import { getCachedLegislatureSpendingCycles } from "@/lib/data/cached-legislature-spending";
+
+import dossier from "@/components/dossier/dossier.module.css";
+import { uno } from "@/components/dossier/formato";
+import { Fonti, Indice, Sezione } from "@/components/dossier/parti";
+import { BILANCIO_STATO } from "@/lib/bilancio-stato-data";
+import { longDate } from "@/lib/format";
+import { publicPageMetadata } from "@/lib/page-metadata";
+import { spesaPerLegislatura } from "@/lib/spesa-legislature";
+
 import styles from "./legislature.module.css";
 
-// Cicli legislatura da OpenBDAP cached (6h): ISR riduce Fluid CPU senza cambiare i numeri.
-export const revalidate = 21_600;
-export const maxDuration = 60;
+// Static page: the accounts are stored with the site, so it stays readable when the source is offline.
+export const dynamic = "force-static";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/stato/legislature",
   title: "Spesa dello Stato per legislatura",
   description:
-    "Confronto descrittivo tra l'anno pre-elettorale e la media degli altri anni di ogni legislatura, sulla spesa OpenBDAP RGS.",
-};
+    "I pagamenti dello Stato dal 2015 al 2025 divisi per legislatura: totale, spesa senza debito, rapporto con il PIL e confronto con l'ultimo anno prima del voto.",
+});
 
-function LegislaturePanel({ cycle }: { cycle: LegislatureSpendingCycle }) {
-  const { legislature, years, preElectionYear, otherYearsAverage, differenceFromAverage } = cycle;
+const segno = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${uno(Math.abs(n))}`;
 
-  return (
-    <section className="panel" aria-labelledby={`legislatura-${legislature.number}`}>
-      <h2 id={`legislatura-${legislature.number}`}>
-        {legislature.number} legislatura
-        <small className={styles.range}>
-          {legislature.endDate
-            ? `Dal ${longDate(legislature.startDate)} al ${longDate(legislature.endDate)}`
-            : `Dal ${longDate(legislature.startDate)}, in corso`}
-        </small>
-      </h2>
-
-      {years.length === 0 ? (
-        <p className={styles.note}>
-          {legislature.endDate === null
-            ? "Legislatura in corso: non ha ancora un'elezione successiva, quindi non c'è un anno pre-elettorale da confrontare."
-            : "Nessun anno completo di questa legislatura rientra nel consuntivo OpenBDAP dal 2014 in poi."}
-        </p>
-      ) : (
-        <>
-          <div className="table-scroll" role="region" aria-label={`Spesa per anno, ${legislature.number} legislatura`} tabIndex={0}>
-            <table className="table">
-              <caption>Consuntivo annuale della spesa dello Stato per missione, OpenBDAP RGS</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Anno</th>
-                  <th scope="col" className="num">Spesa totale</th>
-                  <th scope="col">Nota</th>
-                  <th scope="col">Provenienza</th>
-                </tr>
-              </thead>
-              <tbody>
-                {years.map((entry) => (
-                  <tr key={entry.year}>
-                    <th scope="row">
-                      {entry.year}
-                      {entry.isPreElectionYear ? <span className={styles.tag}>anno pre-elettorale</span> : null}
-                    </th>
-                    <td className="num">{exactEuro(entry.totalPaid)}</td>
-                    <td>{entry.extraordinaryContext ?? "Nessuna nota"}</td>
-                    <td>
-                      <a href={entry.source.packageUrl} target="_blank" rel="noreferrer">
-                        Package OpenBDAP {entry.year}
-                      </a>
-                      <small className={styles.sourceMeta}>
-                        {entry.source.metadataModified
-                          ? `Catalogo aggiornato il ${longDate(entry.source.metadataModified)}`
-                          : "Data catalogo non disponibile"}
-                        {" · "}{entry.source.releaseKind}
-                      </small>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          {preElectionYear && otherYearsAverage !== null && differenceFromAverage !== null ? (
-            <p className={styles.summary}>
-              L&apos;anno pre-elettorale ({preElectionYear.year}) vale {compactEuro(preElectionYear.totalPaid)},
-              contro una media di {compactEuro(otherYearsAverage)} negli altri {years.length - 1} anni completi
-              della legislatura: differenza aritmetica di {compactEuro(differenceFromAverage)}
-              {" "}({percent((differenceFromAverage / otherYearsAverage) * 100)}).
-              {preElectionYear.extraordinaryContext
-                ? " Non è una prova di spesa elettorale: l'anno include anche la spesa straordinaria dichiarata sopra, il cui peso specifico su questa differenza non isoliamo."
-                : " Non è una prova di spesa elettorale: la spesa statale cresce anche per motivi indipendenti dal voto, che questo confronto non isola."}
-            </p>
-          ) : legislature.endDate === null ? (
-            <p className={styles.note}>
-              La legislatura è in corso: qui sopra ci sono gli anni completi già pubblicati dal
-              consuntivo OpenBDAP. Non c&apos;è ancora un anno pre-elettorale da confrontare, perché
-              non si è conclusa con un&apos;elezione.
-            </p>
-          ) : null}
-        </>
-      )}
-    </section>
-  );
-}
-
-export default async function StateSpendingLegislaturePage() {
-  let cycles: LegislatureSpendingCycle[] | null = null;
-  let errorMessage: string | null = null;
-
-  try {
-    cycles = await getCachedLegislatureSpendingCycles();
-  } catch (error) {
-    errorMessage = error instanceof Error ? error.message : "Errore sconosciuto";
-  }
+export default function StateSpendingLegislaturePage() {
+  const { anni, cicli } = spesaPerLegislatura();
+  const conPrimaria = anni.filter((a) => a.primaria !== null) as (typeof anni[number] & { primaria: number })[];
+  const [primo, ultimo] = [conPrimaria[0], conPrimaria.at(-1)!];
+  const massimo = Math.max(...conPrimaria.map((a) => a.primaria));
+  const picco = conPrimaria.reduce((m, a) => (a.primaria / a.pil > m.primaria / m.pil ? a : m));
+  const quota = (a: { primaria: number; pil: number }) => uno((100 * a.primaria) / a.pil);
+  const chiusi = cicli.filter((c) => c.ultimo);
+  const fonti = BILANCIO_STATO.sources.filter((f) => f.id !== "openbdap-entrate");
 
   return (
-    <main className="shell page">
-      <nav className={styles.breadcrumb} aria-label="Percorso">
-        <Link href="/">Home</Link>
-        <span>→</span>
-        <Link href="/stato">Spese dello Stato</Link>
-        <span>→</span>
-        <span>Legislature</span>
-      </nav>
-
+    <main className={`shell page ${dossier.pagina}`}>
       <header className="page-intro">
-        <h1>Spesa dello Stato per legislatura</h1>
-        <p>
-          Confronto descrittivo, non un&apos;analisi statistica: mostriamo l&apos;anno pre-elettorale e
-          gli altri anni completi di ogni legislatura, così come pubblicati dal consuntivo OpenBDAP RGS.
-        </p>
+        <h1>Quanto ha speso lo Stato in ogni legislatura</h1>
+        <p>I pagamenti del bilancio dello Stato dal {anni[0].anno} al {ultimo.anno}, divisi per legislatura, con il confronto tra l&apos;ultimo anno prima del voto e gli altri.</p>
       </header>
 
-      {errorMessage ? (
-        <p className={styles.note} role="alert">
-          Dati OpenBDAP non raggiungibili in questo momento: {errorMessage}
-        </p>
-      ) : (
-        <div className={styles.cycles}>
-          {cycles!.map((cycle) => (
-            <LegislaturePanel key={cycle.legislature.number} cycle={cycle} />
+      <div className="stat-strip">
+        <div>
+          <span className="stat-label">Pagato nel {ultimo.anno}</span>
+          <strong className="stat-value">{uno(ultimo.totale)} miliardi</strong>
+          <span className="stat-note">compresi interessi e prestiti restituiti</span>
+        </div>
+        <div>
+          <span className="stat-label">Senza il debito</span>
+          <strong className="stat-value">{uno(ultimo.primaria)} miliardi</strong>
+          <span className="stat-note">erano {uno(primo.primaria)} nel {primo.anno}</span>
+        </div>
+        <div>
+          <span className="stat-label">Su 100 euro di PIL</span>
+          <strong className="stat-value">{quota(ultimo)} €</strong>
+          <span className="stat-note">senza il debito, nel {ultimo.anno}</span>
+        </div>
+        <div>
+          <span className="stat-label">Anno più alto sul PIL</span>
+          <strong className="stat-value">{picco.anno}</strong>
+          <span className="stat-note">{quota(picco)} € ogni 100 di PIL</span>
+        </div>
+      </div>
+
+      <Indice voci={[["anni", "Anno per anno"], ["voto", "Prima del voto"], ["tabella", "Tutti i numeri"], ["fonti", "Fonti"]]} />
+
+      <Sezione id="anni" titolo="La spesa anno per anno">
+        <p>Pagamenti senza interessi e prestiti restituiti, in miliardi di euro dell&apos;anno. Le colonne chiare sono gli anni in cui si è votato: appartengono a due legislature.</p>
+        <div
+          className={styles.anni}
+          role="img"
+          aria-label={`Pagamenti dello Stato senza il debito, miliardi di euro: ${conPrimaria.map((a) => `${a.anno} ${uno(a.primaria)}${a.elezioni ? ", anno di elezioni" : ""}`).join("; ")}`}
+        >
+          {conPrimaria.map((a, i) => (
+            <span key={a.anno} aria-hidden="true" data-voto={a.elezioni || undefined} data-inizio={(i > 0 && a.legislatura !== conPrimaria[i - 1].legislatura) || undefined} title={`${a.anno}: ${uno(a.primaria)} miliardi, ${quota(a)} € ogni 100 di PIL`}>
+              <small>{uno(a.primaria)}</small>
+              <b style={{ height: `${(82 * a.primaria) / massimo}%` }} />
+              <em>{a.anno}</em>
+              <i>{a.elezioni ? "voto" : a.legislatura}</i>
+            </span>
           ))}
         </div>
-      )}
+        <p className={dossier.nota}>I valori non sono corretti per l&apos;inflazione: con prezzi più alti la spesa in euro cresce anche a parità di servizi. Per questo la tabella riporta anche il rapporto con il PIL. Nel 2020 e nel 2021 la spesa comprende le misure per la pandemia, che i totali non separano.</p>
+      </Sezione>
 
-      <div className="notice">
-        <strong>Cosa questo confronto non dimostra</strong>
-        <p>
-          Osserviamo soltanto due legislature complete (XVII e XVIII): non basta a stabilire un
-          pattern generale. Un anno pre-elettorale più alto della media della sua legislatura non è
-          di per sé una prova di spesa elettorale, né implica una responsabilità individuale: la
-          spesa statale può crescere anche per ragioni indipendenti dal calendario elettorale
-          (inflazione, nuove missioni di spesa, eventi straordinari), che questo confronto non
-          isola. Il 2020 e il 2021 coincidono con il periodo delle misure emergenziali COVID-19,
-          dichiarato esplicitamente nelle tabelle sopra: il loro contributo ai totali non è isolato
-          né quantificato. Il confronto riguarda solo la
-          spesa statale nazionale: non copre Comuni, Regioni o elezioni europee, per cui non
-          abbiamo serie storiche di spesa comparabili.
-        </p>
-        <p>
-          Fonti: <a href="https://bdap-opendata.rgs.mef.gov.it" target="_blank" rel="noreferrer">OpenBDAP RGS</a>{" "}
-          per la spesa; <a href="https://www.camera.it" target="_blank" rel="noreferrer">Camera dei Deputati</a>{" "}
-          e <a href="https://www.interno.gov.it" target="_blank" rel="noreferrer">Ministero dell&apos;Interno</a>{" "}
-          per le date delle legislature e delle elezioni;{" "}
-          <a href="https://www.governo.it/sites/new.governo.it/files/DL_20200520.pdf" target="_blank" rel="noreferrer">
-            decreto-legge 34/2020
-          </a>{" "}
-          per il contesto delle misure emergenziali COVID-19.
-        </p>
-      </div>
+      <Sezione id="voto" titolo="L’ultimo anno prima del voto">
+        <p>Per le due legislature concluse, il totale pagato nell&apos;ultimo anno intero e la media degli altri anni interi disponibili.</p>
+        <div className={dossier.due}>
+          {chiusi.map((c) => {
+            const scala = Math.max(c.ultimo!.totale, c.mediaAltri!);
+            const altri = c.anni.slice(0, -1).map((a) => a.anno);
+            return (
+              <article key={c.legislatura.number} data-legislatura={c.legislatura.number}>
+                <h3 className={styles.nome}>{c.legislatura.number} legislatura</h3>
+                <p className={dossier.nota}>Dal {longDate(c.legislatura.startDate)} al {longDate(c.legislatura.endDate!)}</p>
+                <ul className={dossier.barre}>
+                  <li><span>{c.ultimo!.anno}, ultimo anno prima del voto</span><strong>{uno(c.ultimo!.totale)} miliardi</strong><i aria-hidden="true"><b style={{ width: `${(100 * c.ultimo!.totale) / scala}%` }} /></i></li>
+                  <li><span>Media {altri.join(altri.length === 2 ? " e " : ", ")}</span><strong>{uno(c.mediaAltri!)} miliardi</strong><i aria-hidden="true"><b style={{ width: `${(100 * c.mediaAltri!) / scala}%` }} /></i></li>
+                </ul>
+                <p>Differenza: <strong>{segno(c.differenza!)} miliardi</strong> ({segno((100 * c.differenza!) / c.mediaAltri!)}%).</p>
+              </article>
+            );
+          })}
+        </div>
+        <p>Due legislature sono poche per ricavare una regola. La spesa può salire per l&apos;inflazione, per nuovi compiti o per un&apos;emergenza, e il confronto non dice quale di queste cause abbia pesato.</p>
+        <p>La XIX legislatura è in corso: i suoi anni interi sono nella tabella, il confronto si potrà fare dopo il voto.</p>
+      </Sezione>
+
+      <Sezione id="tabella" titolo="Tutti i numeri">
+        <div className="table-scroll" role="region" aria-label="Pagamenti dello Stato per anno e legislatura" tabIndex={0}>
+          <table className="table">
+            <caption>Miliardi di euro pagati nell&apos;anno, compresi i conti arretrati</caption>
+            <thead><tr><th scope="col">Anno</th><th scope="col">Legislatura</th><th scope="col" className="num">Totale</th><th scope="col" className="num">Senza il debito</th><th scope="col" className="num">Senza il debito, ogni 100 € di PIL</th></tr></thead>
+            <tbody>
+              {anni.map((a) => (
+                <tr key={a.anno}>
+                  <th scope="row">{a.anno}</th>
+                  <td>{a.legislatura ?? "Anno di elezioni"}</td>
+                  <td className="num">{uno(a.totale)}</td>
+                  <td className="num">{a.primaria === null ? "Non pubblicato" : uno(a.primaria)}</td>
+                  <td className="num">{a.primaria === null ? "Non calcolabile" : quota({ primaria: a.primaria, pil: a.pil })}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className={dossier.nota}>Una legislatura è abbinata solo agli anni interi in cui è stata in carica. Il PIL è quello a prezzi correnti della pagina <Link href="/pil">PIL italiano</Link>.</p>
+      </Sezione>
+
+      <Sezione id="fonti" titolo="Fonti">
+        <Fonti
+          fonti={[
+            ...fonti.map((f) => ({ id: f.id, nome: f.label, ente: f.owner, url: f.url, periodo: f.id.includes("2025") ? "2016-2025" : "2015" })),
+            ...cicli.map((c) => ({ id: c.legislatura.number, nome: c.legislatura.source.label, ente: "Camera dei deputati", url: c.legislatura.source.url, periodo: "date della legislatura" })),
+          ]}
+          aggiornato={BILANCIO_STATO.observedAt}
+        />
+      </Sezione>
     </main>
   );
 }

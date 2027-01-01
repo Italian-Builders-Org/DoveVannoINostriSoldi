@@ -1,0 +1,53 @@
+/* Small, quiet box: site surface and text tokens, so light and dark follow
+   the theme without extra rules. */
+.card {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 12px 16px;
+  margin-block: 16px;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-md);
+}
+
+.icon {
+  flex: none;
+  color: var(--color-neutral-700);
+}
+
+.copy {
+  flex: 1 1 240px;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--text-md);
+  line-height: 1.45;
+}
+
+.copy span {
+  color: var(--color-neutral-700);
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--color-text);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.action:hover {
+  color: var(--color-accent-700);
+}
+
+@media (max-width: 400px) {
+  .icon {
+    display: none;
+  }
+}

@@ -86,6 +86,39 @@ async function rejectUnsupportedFilters(query: DatasetQuery) {
   }
 }
 
+/**
+ * One door for every published table: the integrated corpus and the files of the
+ * single pages have different readers, but a caller only needs the code. Clients
+ * that remember an older list of datasets reach new data through either name.
+ */
+async function publishedData(query: Omit<DatasetQuery, "dataset">, limit: number, first: "corpus" | "site", signal?: AbortSignal): Promise<unknown> {
+  const [{ CorpusCodeNotFoundError, queryIntegratedMcpDataset }, { SiteCodeNotFoundError, SiteDataUnavailableError, querySiteDataset, siteCode }] = await Promise.all([
+    import("@/lib/mcp/integrated-dataset"), import("@/lib/mcp/site-dataset"),
+  ]);
+  const { code, table, query: text, offset, cursor } = query;
+  const site = () => querySiteDataset({ code, table, query: text, limit: query.limit, offset }, signal);
+  const corpus = (id: string) => queryIntegratedMcpDataset({ code: id, query: text, limit, offset, cursor }, signal);
+  if (first === "corpus" && table === undefined && code !== "indice") {
+    try {
+      return await corpus(code!);
+    } catch (error) {
+      if (!(error instanceof CorpusCodeNotFoundError) || cursor !== undefined) throw error;
+      return site().catch((failure: unknown) => { throw failure instanceof SiteDataUnavailableError ? error : failure; });
+    }
+  }
+  try {
+    return await site();
+  } catch (error) {
+    if (!(error instanceof SiteCodeNotFoundError) || table !== undefined || !code) throw error;
+    try {
+      return await corpus(siteCode(code));
+    } catch (missing) {
+      // The site's own message also suggests the closest codes.
+      throw missing instanceof CorpusCodeNotFoundError ? error : missing;
+    }
+  }
+}
+
 function rejectAmbiguousFilters(query: DatasetQuery) {
   if (query.dataset === "ipa_enti" && query.code !== undefined && query.query !== undefined) {
     throw new Error("Per ipa_enti usa code oppure query, non entrambi.");
@@ -256,6 +289,10 @@ export async function queryPublicDataset(
       }, options.signal));
     }
     case "salute_dispositivi_medici": {
+      if (process.env.VERCEL === "1") {
+        const { queryMedicalDevicesApi } = await import("@/lib/mcp/medical-devices");
+        return jsonSafe(await queryMedicalDevicesApi(query, options.signal));
+      }
       const {
         aggregateMedicalDeviceSpending,
         getMedicalDeviceProfile,
@@ -302,7 +339,7 @@ export async function queryPublicDataset(
           limit: query.limit,
           cursor: query.cursor,
           signal: options.signal,
-        })), 128);
+        })), 140);
       }
       if (view === "device") {
         return jsonSafe({
@@ -434,7 +471,7 @@ export async function queryPublicDataset(
           filters: { code: code ?? null, query: name ?? null, region },
           ...found,
           caveat: "Pagamenti di cassa SIOPE del Comune nell'anno: non sono il bilancio, gli impegni né la qualità dei servizi. Con completeness \"partial\" l'anno è aggiornato fino a latestMonth. Un nome breve può corrispondere a più Comuni: verifica provincia e regione. Nessun risultato significa nessun Comune trovato, non spesa zero.",
-        }), 128);
+        }), 140);
       }
       if (!regionInput) {
         const cachedNational = siopeNationalCache.get(year);
@@ -516,7 +553,7 @@ export async function queryPublicDataset(
           regions: territorialNormalization.regions.filter((item) => item.region === canonicalRegion),
           topMunicipalitiesByPerSquareKm: territorialNormalization.topMunicipalitiesByPerSquareKm.filter((item) => item.region === canonicalRegion),
         },
-      }), 128);
+      }), 140);
     }
     case "openbdap_spesa_stato": {
       const period = referencePeriod(query);
@@ -525,8 +562,9 @@ export async function queryPublicDataset(
     case "openbdap_amministrazione": {
       const code = requireText(query.code, "code");
       const period = referencePeriod(query);
-      const { getStateAdministrationSpending } = await import("@/lib/bdap-payments");
-      return jsonSafe(await getStateAdministrationSpending(code, { ...period, signal: options.signal }));
+      const { resolveStateAdministrationSpending } = await import("@/lib/data/resolve-state-spending");
+      const { data, verifiedCopyAsOf } = await resolveStateAdministrationSpending(code, period, { signal: options.signal });
+      return jsonSafe(verifiedCopyAsOf ? { ...data, verifiedCopyAsOf } : data);
     }
     case "openbdap_opere_pubbliche": {
       const cup = requireText(query.cup, "cup");
@@ -805,6 +843,32 @@ export async function queryPublicDataset(
         offset: query.offset,
       }));
     }
+    case "opencivitas_istruzione_2018":
+    case "opencivitas_polizia_2018":
+    case "opencivitas_viabilita_2018":
+    case "opencivitas_rifiuti_2018":
+    case "opencivitas_sociale_asili_2018":
+    case "opencivitas_amministrazione_2018": {
+      if (query.year !== undefined && query.year !== 2018) {
+        throw new Error("Questo dataset OpenCivitas per funzione copre solo il 2018. I servizi totali 2018 restano su opencivitas_fabbisogni_2018; 2019, 2021 e 2022 nei rispettivi dataset.");
+      }
+      // Import per funzione: ogni richiesta carica un solo snapshot, non tutti e sei.
+      const loaders = {
+        opencivitas_istruzione_2018: async () => (await import("@/lib/opencivitas-2018-istruzione-snapshot")).queryOpenCivitas2018Istruzione,
+        opencivitas_polizia_2018: async () => (await import("@/lib/opencivitas-2018-polizia-snapshot")).queryOpenCivitas2018Polizia,
+        opencivitas_viabilita_2018: async () => (await import("@/lib/opencivitas-2018-viabilita-snapshot")).queryOpenCivitas2018Viabilita,
+        opencivitas_rifiuti_2018: async () => (await import("@/lib/opencivitas-2018-rifiuti-snapshot")).queryOpenCivitas2018Rifiuti,
+        opencivitas_sociale_asili_2018: async () => (await import("@/lib/opencivitas-2018-sociale-asili-snapshot")).queryOpenCivitas2018SocialeAsili,
+        opencivitas_amministrazione_2018: async () => (await import("@/lib/opencivitas-2018-amministrazione-snapshot")).queryOpenCivitas2018Amministrazione,
+      };
+      const queryFunction = await loaders[query.dataset]();
+      return jsonSafe(queryFunction({
+        region: query.region,
+        code: query.code,
+        limit: query.limit,
+        offset: query.offset,
+      }));
+    }
     case "opencivitas_istruzione_2019": {
       if (query.year !== undefined && query.year !== 2019) {
         throw new Error("Questo dataset OpenCivitas per funzione copre solo il 2019. I servizi totali 2019 restano su opencivitas_fabbisogni_2019; 2021 e 2022 nei rispettivi dataset.");
@@ -1011,6 +1075,23 @@ export async function queryPublicDataset(
       return jsonSafe({
         dataset: query.dataset,
         ...queryInpsNaspi({ table: query.table, measure: query.measure, year: query.year, territory: query.territory }),
+      });
+    }
+    case "manovra_2027": {
+      const [{ queryManovra2027 }, { loadManovraTriennio }] = await Promise.all([import("@/lib/manovra-mcp"), import("@/lib/manovra-triennio-store")]);
+      const { table, code, family, region, query: text, limit: rows, offset: from } = query;
+      // Only the forecasts need the second snapshot, from the Government's text.
+      const [data, quadro] = await Promise.all([
+        loadManovraTriennio(),
+        table === "previsioni" ? import("@/lib/manovra-2027-store").then((store) => store.loadManovra2027()) : undefined,
+      ]);
+      return jsonSafe({ dataset: query.dataset, ...queryManovra2027(data, { table, code, family, region, query: text, limit: rows, offset: from }, quadro) });
+    }
+    case "rna_aiuti_stato": {
+      const { queryRnaAiutiStato } = await import("@/lib/rna-aiuti-stato-snapshot");
+      return jsonSafe({
+        dataset: query.dataset,
+        ...queryRnaAiutiStato({ table: query.table, year: query.year, key: query.code, form: query.family }),
       });
     }
     case "inps_assegno_unico": {
@@ -1298,7 +1379,7 @@ export async function queryPublicDataset(
         detail: query.detail,
         limit: query.limit,
         offset: query.offset,
-      })), 128);
+      })), 140);
     }
     case "ipa_enti": {
       const { getIpaEntityByCode, searchIpaEntities } = await import("@/lib/ipa");
@@ -1399,11 +1480,10 @@ export async function queryPublicDataset(
     }
     case "spesa_pa_dettaglio": {
       const code = requireText(query.code, "code");
-      const { queryIntegratedMcpDataset } = await import("@/lib/mcp/integrated-dataset");
-      return jsonSafe(await queryIntegratedMcpDataset({
-        code, query: query.query, limit, offset: query.offset, cursor: query.cursor,
-      }, options.signal));
+      return jsonSafe(await publishedData({ ...query, code }, limit, "corpus", options.signal));
     }
+    case "dati_sito":
+      return jsonSafe(await publishedData(query, limit, "site", options.signal));
     case "company_active_enterprises":
     case "company_workforce":
     case "company_production_value_bands": {

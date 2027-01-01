@@ -133,6 +133,8 @@ function spending(data: FamigliePensioni, geo: string, year: number) {
     total: need(data, "exp-pc-gdp", ["TOTAL", geo], year).value,
     ratio: old.value / fam.value,
     flag: old.flag ?? fam.flag,
+    oldSurvivorsFlag: old.flag,
+    familyFlag: fam.flag,
   };
 }
 

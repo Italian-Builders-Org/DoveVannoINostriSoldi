@@ -5,7 +5,7 @@ Questa è la mappa iniziale delle fonti. Il criterio è semplice: prima fonti is
 ## Registro integrato row-level
 
 Oltre alle pipeline istituzionali descritte sotto, il repository contiene un
-rilascio integrato di dataset curati. I conteggi aggiornati (oggi 135 dataset,
+rilascio integrato di dataset curati. I conteggi aggiornati (oggi 162 dataset,
 21.030.226 righe sorgente, 8.047.880 righe pubbliche, 51.303 elementi
 inventariati e 34.071 identità di fonte) e le equazioni di chiusura sono nel
 [registro integrato](INTEGRATED_SOURCE_LEDGER.md), che resta la fonte da
@@ -86,12 +86,13 @@ documentati in
 
 La pagina `/inflazione` usa uno snapshot tipizzato dedicato di Eurostat, separato
 dalla lettura sintetica presente in `/governi`. La fonte principale è
-`prc_hicp_minr` (ECOICOP v2): per l'Italia conserva da gennaio 2022 ad agosto
-2026 indice con base 2025=100, variazione annua e variazione mensile. Il dato
-di agosto 2026 porta il flag Eurostat `e` e viene quindi mostrato come stima.
+`prc_hicp_minr` (ECOICOP v2): per l'Italia conserva da gennaio 2022 a novembre
+2026 indice con base 2025=100, variazione annua e variazione mensile. Un mese
+con flag Eurostat `e` viene mostrato come stima; al controllo del 19 dicembre
+2026 nessun mese della serie lo porta.
 
-Il confronto con UE27 e area euro e le 13 divisioni ECOICOP v2 usano luglio
-2026, ultimo mese comune completo osservato al controllo del 10 settembre 2026.
+Il confronto con UE27 e area euro e le 13 divisioni ECOICOP v2 usano novembre
+2026, ultimo mese comune completo osservato al controllo del 19 dicembre 2026.
 I pesi italiani 2025-2026 arrivano dal dataset `prc_hicp_iw` e sono pubblicati
 in per mille: le 13 divisioni riconciliano a 1000 entro il solo errore di
 arrotondamento a due decimali. Tasso per divisione e peso del paniere restano
@@ -144,6 +145,39 @@ comune (2005) uguale a 100, nominali e divisi per il FOI (controllo con HICP).
 I contratti di confine sono in `src/lib/data/annual-price-wage-indices-contract.ts`,
 il calcolo in `src/lib/deputati-indennita-salari.ts`: un anno mancante in una
 serie ferma il build invece di essere interpolato.
+
+## Manovra 2027-2029 dopo la Camera · Camera dei deputati
+
+`/manovra/2027`, le sue pagine di analisi e `/studi/manovra-2027-2029` leggono sei PDF della Camera, la legge 242/2026 in Gazzetta Ufficiale e le tavole del Bilancio in breve
+2026-2028 della Ragioneria generale, bloccati per SHA-256 in `scripts/etl/specs/manovra-2027-2029.source.json`: testo A.C. 3174-bis-A/R,
+Nota di variazioni, disegno di legge del Governo, Allegato A della seduta 766, dossier di sintesi e dossier sul DPFP.
+`/manovra/2027/previsioni` aggiunge crescita, deficit e debito dal riepilogo del testo del Governo (`/manovra/2027/testo-governo`).
+
+- Il 2026 è la legge di bilancio approvata un anno prima, senza le variazioni successive. «2027 previsto» è la colonna 2027 di quella legge.
+  Missioni, categorie e imposte del 2026 ricostruiscono all’euro i suoi totali.
+- Le missioni del 2027 si confrontano con il 2026 senza i prestiti restituiti (Titolo III). Il rimborso si toglie dal programma che lo contiene,
+  non tutto dalla missione 34: nel 2027 sono 2.078 milioni fuori dal debito, 2.052 dei quali nella missione 3. Gli importi per programma vengono
+  dagli stati di previsione della Nota di variazioni e devono dare all’euro il Titolo III; il lettore rifiuta un payload che non torna.
+- Gli atti della seduta 766 riportano solo il cognome del primo firmatario. Nome, gruppo e scheda vengono dagli Open Data della Camera, già nello
+  snapshot `politici-camera-xix.json`: cognome ambiguo, gruppo diverso o firmatario diverso fermano la build.
+- I nomi semplici di missioni, imposte e categorie sono nostri: accanto c’è il nome ufficiale nelle tabelle di dettaglio.
+- Gli importi del bilancio sono stanziamenti di competenza in euro, integrati (prima e seconda sezione). Azioni, programmi e
+  missioni ricostruiscono all’euro i totali del testo del Governo e della Camera.
+- «Spese finali» esclude il rimborso dei prestiti. Le quote su 100 euro usano questo totale; la sanità è il programma 3.6 più la missione 20.
+- Il conto di tutta la pubblica amministrazione è a legislazione vigente, di ottobre: non va sommato né confrontato riga per riga con il bilancio dello Stato.
+- I 798 contributi sono trascritti in `scripts/etl/specs/manovra-2027-odg.transcription.csv` senza indirizzi, codici fiscali,
+  contatti o IBAN; ogni importo è ritrovato nella pagina citata. Sono indicazioni al Governo, non pagamenti. Un anno assente è vuoto, non zero.
+- `categoria` raggruppa la finalità scritta nell’atto in 13 voci, assegnate leggendo ogni riga; `generica` è l’assenza di un progetto.
+- `istat` è il Comune beneficiario oppure quello della sede stampata nell’atto (solo il nome del Comune, mai l’indirizzo). I punti sono in
+  `scripts/etl/specs/manovra-2027-odg.punti.csv`, calcolati da `scripts/maps/generate_manovra_points.mjs` sui confini ISTAT.
+- Bonus e destinatari nominati citano la frase del comma: ogni cifra mostrata deve comparire nella citazione.
+- Le modifiche alle tasse (`fisco`) seguono la stessa regola. Il testo della legge spesso riporta solo il valore nuovo: quello vecchio e le stime
+  degli incassi vengono dal dossier del 20 dicembre 2026, con la sua pagina. Le stime del dossier di ottobre riguardano il testo del Governo e qui non
+  si usano. Le norme cancellate dalla Camera, come l’addizionale IRES su banche e assicurazioni, stanno in un gruppo a parte e non hanno un comma.
+- MCP: `query_dataset` con `dataset: "manovra_2027"` e `table`; legge gli stessi snapshot delle pagine tramite `src/lib/manovra-mcp.ts`.
+  Il campo `stato` viene da `iter`: cambia quando si aggiorna lo snapshot. Un filtro che la tabella non usa dà errore.
+- Il Senato ha approvato il testo della Camera senza modifiche il 29 dicembre 2026. Con la pubblicazione in Gazzetta Ufficiale si aggiornano `iter` nella spec e il payload.
+- I bilanci 2027-2029 delle Regioni non hanno ancora una fonte unica: la pagina lo dichiara e non pubblica valori parziali.
 
 ## Emendamenti alla legge di bilancio 2027 · Camera dei deputati
 
@@ -385,7 +419,7 @@ Province, Regioni comprese le Province autonome e Città metropolitane usano gli
 ufficiali delle uscite, ma una proiezione separata con comparti rispettivamente `PRO`, `REG`
 e `PRO`. Il censimento include tutti i tipi SIOPE, mentre i pagamenti pubblicati sono solo
 dei tre perimetri territoriali e delle ASL (comparto `SAN`). Le ASL conservano le voci
-gestionali sanitarie originali e sono accessibili da `/spese/sanita` e `/dati/siope-uscite-asl`;
+gestionali sanitarie originali e sono accessibili da `/dati/siope-uscite-asl`;
 sono pagamenti di cassa, distinti e non sommabili al Conto Economico SSN. Le identità sono unite a IPA esclusivamente per codice fiscale
 esatto e intervallo temporale; zero osservato, assenza di movimenti e errore di join restano
 distinti. File, hash, provenienza, release e comando di rigenerazione sono in
@@ -400,6 +434,8 @@ ufficiali non modifica né sostituisce il refresh giornaliero dei flussi comunal
 **Endpoint implementati:** pagamenti dello Stato e `GET /api/opere?cup=...` per le opere pubbliche MOP.
 
 Per i pagamenti dello Stato, i rilasci `PBS_SPE_Mxx_*` sono mensili e cumulati dal 1° gennaio al mese contabile indicato. I rilasci `PBS_SPE_RND_*` sono consuntivi annuali: per una query con il solo anno vengono preferiti quando disponibili, mentre query mensili e storico restano esclusivamente sulla serie mensile. Le serie non vengono sommate o mescolate.
+
+Quando OpenBDAP non risponde, il consuntivo 2025 viene letto da `rgs-state-payments-2025.json`: capitoli del rendiconto sommati per amministrazione e missione, campo `Pagato CS` (competenza più residui). Il totale, 1.154.165.459.883,84 euro, coincide al centesimo con quello letto dalla serie `PBS_SPE_RND_*`. Mancano categorie economiche, canali di pagamento e mesi: restano non disponibili. Rigenerazione e controllo offline: `node scripts/etl/rgs_state_payments_annual.mjs --write | --check`.
 
 La pagina Ministeri usa invece `2025_RND_SPE_ELB_CAP_001`, rendiconto elaborabile per capitolo: 5.395 righe, 41 colonne e 15 amministrazioni. L'ETL `scripts/etl/rgs_ministries_account.py` blocca la pubblicazione se cambiano file, schema, anno, amministrazioni o identità contabili. CP (competenza), RS (residui) e CS (cassa) restano campi distinti. La scheda di questo specifico rilascio dichiara CC BY 3.0; la licenza non viene estesa ad altri dataset RGS.
 
@@ -777,6 +813,42 @@ Non è cassa SIOPE `/entrate`, non sono dichiarazioni MEF, non è tax gap.
 - Offline: `python3 scripts/etl/eurostat_taxag_snapshot.py --check`.
 - Guida API: [Eurostat API getting started](https://ec.europa.eu/eurostat/web/user-guides/data-browser/api-data-access/api-getting-started).
 
+### Sanità 2016-2025 · Ragioneria generale dello Stato, Eurostat e OCSE
+
+La pagina `/spese/sanita` parte dalle tavole del rapporto n. 13 della Ragioneria
+generale dello Stato sul monitoraggio della spesa sanitaria. File, byte e SHA-256
+sono in `scripts/etl/specs/sanita.source.json`; `scripts/etl/sanita.py` li legge.
+
+- **Spesa sanitaria corrente**: contabilità nazionale. La spesa per Regione viene
+  invece dai conti economici delle aziende: i due totali sono vicini ma diversi e
+  la pagina non li mescola.
+- **Risultato**: differenza tra ricavi e costi prima delle coperture. Sotto un euro
+  per abitante, in più o in meno, il conto è mostrato in pareggio.
+- **Spesa dei cittadini**: spese sanitarie comunicate al sistema Tessera sanitaria,
+  ticket compresi. Non si somma alla spesa delle famiglie di Eurostat.
+- **Rinunce, medici, posti letto, speranza di vita, popolazione**: Eurostat, dato
+  mancante lasciato vuoto. **Tempi di attesa**: OCSE.
+- **Controlli**: Regioni, componenti e voci dei cittadini devono dare i totali
+  nazionali pubblicati; in caso contrario script e lettore si fermano.
+- **API**: `/api/sanita/quadro` e `/api/sanita/enti`. MCP: `dati_sito`, codice `sanita`.
+
+### Esiti degli ospedali e dipendenze 2020-2025 · AGENAS e Ministero della Salute
+
+`scripts/etl/sanita_servizi.py` legge i file elencati in
+`scripts/etl/specs/sanita-servizi.source.json`.
+
+- **Esiti**: cinque indicatori del Programma nazionale esiti, edizione 2026. Il
+  valore nazionale è la percentuale osservata; Regioni (di residenza) e ospedali
+  hanno la percentuale corretta per età e condizioni dei pazienti. `666` nella fonte
+  vuol dire "non calcolato" e resta assente. La fonte non produce classifiche: la
+  pagina elenca gli ospedali in ordine alfabetico, solo dopo una ricerca.
+- **Dipendenze**: persone in carico ai servizi pubblici, per sostanza principale e
+  per Regione del servizio. Il numero di servizi che inviano i dati cambia ogni anno.
+- **Controlli**: casi ed esiti degli ospedali sommano al totale nazionale; i file per
+  trattamento e per sostanza danno lo stesso totale in ogni Regione e anno.
+- **Salute mentale**: non pubblicata, perché in più anni mancano intere Regioni.
+- **API**: `/api/sanita/ospedali`. MCP: `dati_sito`, codice `sanita-servizi`.
+
 ### Spesa sanitaria per schema di finanziamento · Eurostat `hlth_sha11_hf`
 
 **Issue #488 (epic #484).** Statistics API JSON-stat 2.0, Italia, unità
@@ -793,8 +865,8 @@ in centesimi di euro (156 celle). Riconciliazioni fail-closed:
 (provvisorio).
 
 Distinto dal Conto Economico SSN OpenBDAP e da COFOG GF07: i tre
-perimetri non si sommano. UI: pannello su `/spese/sanita` allineato
-all’anno COFOG selezionato (2014–2024).
+perimetri non si sommano. La pagina `/spese/sanita` usa l'ultimo anno per
+mostrare chi paga la spesa sanitaria.
 
 - API: `/api/sanita/sha`, `/api/sanita/sha?anno=2024&schema=HF3`.
 - MCP: `query_dataset` con `dataset: "eurostat_sha_health"` e filtri
@@ -908,6 +980,61 @@ mirati**, non la irregolarità dell’economia. Superficie fonte + API + MCP, se
   `inspectionsStarted` | `inspectionsOutcome` | `recovery`.
 - Source lock: `scripts/etl/specs/inl-vigilanza-2025.source.json`.
 - Offline: `python3 scripts/etl/inl_vigilanza_snapshot.py --check`.
+
+### Registro Nazionale degli Aiuti di Stato · aggregati
+
+Aiuti di Stato **concessi, non pagati**, da dicembre 2016 (issue #1056). La fonte
+sono gli archivi XML mensili pubblicati dal MIMIT su Incentivi Italia, licenza
+CC BY 4.0. Il Registro si aggiorna ogni settimana; **il nostro snapshot si
+aggiorna a mano** e resta fermo ai file del lock. L'ultimo mese è parziale:
+`period.lastGrantDate` indica l'ultimo giorno coperto (2 dicembre 2026). La pagina
+della fonte è aggiornata al 19 dicembre 2026; i singoli file sono stati pubblicati
+tra il 18 novembre e il 20 dicembre 2026.
+
+Nel repository entrano aggregati e le 50 società con gli importi più alti senza
+garanzie. **Le persone fisiche non hanno mai un nome o un codice fiscale**: molti
+beneficiari sono ditte individuali. Una società entra solo con un codice fiscale di
+11 cifre e una forma giuridica nel nome, altrimenti lo script si ferma. Le tabelle sono `total`, `region`, `body` (ente
+concedente), `measure`, `sector`, `size` e `procedure`. Ognuna somma esattamente
+ai totali nazionali per anno e forma: sono tagli dello stesso totale e non si
+sommano fra loro.
+
+- **Due misure:** elemento di aiuto e importo nominale, in centesimi di euro. Non
+  si sommano.
+- **Garanzie separate:** sono prestiti coperti dallo Stato, non soldi versati. Per
+  i quadri temporanei COVID e Ucraina l'elemento di aiuto registrato è quasi
+  uguale all'importo garantito.
+- **Enti e misure:** si pubblicano i principali, gli altri sono raccolti in
+  `altri-enti` e `altre-misure`.
+- **Nominali anomali:** alcuni importi nominali sembrano errori di inserimento, molto
+  più alti dell'elemento di aiuto. Restano come sono nel Registro e sono contati in
+  `nominalOutliers`.
+- **Voci delle misure:** `body` è solo l'ente che la usa più spesso e `bodies` il
+  numero di enti; `largestAidCents` è l'aiuto singolo più grande, senza garanzie.
+- **Società:** `tabella=company` copre tutto il periodo e non ha altri filtri. Le
+  società sono distinte per codice fiscale, quindi quelle di un gruppo restano
+  separate. `aids` qui conta solo gli aiuti senza garanzie.
+- **COVID, Ucraina e Medio Oriente:** `frameworks` conta gli aiuti concessi con le
+  regole europee di crisi, riconosciute dal codice del regolamento. Esclude le
+  garanzie ed è già compreso nei totali. Esce con `tabella=total` senza `forma`.
+- **Numero di aiuti:** `aids` comprende le garanzie. È `null` per settori, procedure
+  e forme, dove un aiuto può stare in più righe.
+- **Fuori dal perimetro:** aiuti ad agricoltura e pesca, che hanno registri propri.
+- **Settori:** NACE 2 e NACE 2.1 usano lettere uguali per attività diverse e non si
+  confrontano.
+- Un importo alto non indica da solo uno spreco o un'irregolarità.
+
+- API: `/api/imprese/aiuti-di-stato`, filtri `tabella` / `anno` / `voce` / `forma`.
+  Senza `tabella` restituisce i totali nazionali; `voce` richiede una tabella. Un
+  filtro non è obbligatorio: ogni tabella intera resta sotto 200 KB, limite fissato
+  da un test.
+- MCP: `query_dataset` con `dataset: "rna_aiuti_stato"`; la voce va in `code`, la
+  forma in `family`.
+- Pagina: `/imprese/aiuti-di-stato`.
+- Source lock: `scripts/etl/specs/rna-aiuti-stato.source.json`.
+- Rigenerazione: `python3 scripts/etl/rna_aiuti_stato_snapshot.py --input-dir
+  <cartella con gli archivi del lock> --write`.
+- Offline: `python3 scripts/etl/rna_aiuti_stato_snapshot.py --check`.
 
 ### Dati sui pagamenti art. 4-bis
 Nel 2026 ANAC ha pubblicato uno schema di riferimento per i dati sui pagamenti nella sezione “Amministrazione Trasparente”.
@@ -1083,6 +1210,13 @@ Fonte, lock e perimetro in [OpenCivitas 2021 Sociale e asili](OPENCIVITAS_2021_S
 
 È integrata anche **FC70POLIZIA 2021** (Polizia locale, 6.556 Comuni RSO; 9 esclusi per spesa storica vuota nella fonte), con contratto distinto, `/api/spese/opencivitas-2021-polizia` e MCP `opencivitas_polizia_2021`. Il fabbisogno standard è riproporzionato sul totale della spesa storica della funzione. Nessuna somma o confronto silenzioso con FC70TOT 2021 o con la stessa funzione nel 2022. Fonte, lock e perimetro in [OpenCivitas 2021 Polizia locale](OPENCIVITAS_2021_POLIZIA.md).
 
+Sono integrate anche le **sei funzioni FC50 2018**, con la stessa struttura e
+contratti distinti da FC50TOT 2018 e dalle funzioni 2019/2021/2022 (da 6.584 a
+6.606 Comuni RSO; API `/api/spese/opencivitas-2018-<funzione>`, MCP
+`opencivitas_<funzione>_2018`). In Istruzione restano esclusi anche 4 Comuni che
+dichiarano servizio assente con fabbisogno zero. Dettagli in
+[OpenCivitas 2018 · funzioni](OPENCIVITAS_2018_FUNZIONI.md).
+
 Sono integrate anche le **sei funzioni FC60 2019** (Istruzione, Polizia locale,
 Viabilità e territorio, Rifiuti, Sociale e asili nido, Amministrazione; da 6.494
 a 6.567 Comuni RSO), ciascuna con contratto distinto da FC60TOT 2019 e dalla
@@ -1127,6 +1261,8 @@ La normalizzazione territoriale usa uno snapshot annuale dei report ufficiali SI
 La prima integrazione usa il CSV annuale del Dipartimento dell'Economia riferito al 2023. Il file sorgente è delimitato da `;` e usa byte Windows-1252 nonostante header HTTP incoerenti osservati: l'ETL rileva la codifica e conserva l'hash SHA-256.
 
 Lo snapshot pubblico contiene aggregati nazionali e le organizzazioni dichiarate dal maggior numero di amministrazioni. La relazione è identificata tramite codice fiscale dell'amministrazione e della partecipata, insieme all'anno. Non pubblichiamo un booleano “in-house corrente”: controllo analogo e affidamento diretto restano dichiarazioni riferite all'anno di rilevazione.
+
+La ricerca `/partecipazioni/societa`, le schede e lo studio `/studi/societa-partecipate` incrociano i cinque CSV MEF 2019-2023 con i contratti ANAC 2019-2025, quindici bilanci e sette delibere della Corte dei conti. Fonti, hash, esclusioni e limiti sono in `data/partecipate-pubbliche-1072/README_DATI_1072.md`; i dati sono anche nello schema Supabase `dvns_partecipate`. I risultati d'esercizio usano prima la serie della revisione periodica, poi il campo dell'anno; un pagamento oltre 20 milioni e oltre dieci volte gli altri anni è segnalato come anomalo e non disegnato.
 
 L'elenco ANAC ex art. 192 è trattato come archivio storico perché ANAC lo dichiara non più operativo dal 1° luglio 2023. AUSA identifica stazioni appaltanti, ma non certifica la natura in-house. Registro Imprese resta fuori dall'ingestione open: l'accesso è contrattuale e le condizioni standard limitano redistribuzione e diffusione.
 
@@ -1173,11 +1309,16 @@ Il Quirinale pubblica note illustrative del bilancio di previsione. Lo snapshot 
 
 ### Presidenza del Consiglio dei ministri
 
-La sezione Amministrazione trasparente della PCM pubblica bilanci di previsione e conti finanziari. La prima integrazione usa il workbook ufficiale del Rendiconto 2024, approvato il 10 giugno 2025 e pubblicato il 19 giugno 2025.
+La pagina `/palazzo-chigi` usa i documenti della sezione Amministrazione trasparente: conti finanziari 2014-2025 (spese ed entrate), bilancio di previsione 2026-2028, conto annuale del personale, canoni di locazione e incarichi. File, byte e SHA-256 sono in `scripts/etl/specs/palazzo-chigi.source.json`; `scripts/etl/palazzo_chigi.py` li legge e si ferma se una riga o un totale non quadra.
 
-Il file contiene 572 righe di capitolo. La pipeline conserva separati stanziamento definitivo di competenza, impegni, pagamenti in conto competenza e pagamenti in conto residui. Il totale pagato della pagina è la somma dichiarata delle due colonne di pagamento; non è sommato agli impegni o agli stanziamenti. Tutte le righe riconciliano `impegnato = pagato C/C + rimasto da pagare C/C`.
+- **Pagato**: pagamenti in conto competenza più pagamenti in conto residui. Non si somma agli impegni o agli stanziamenti.
+- **Fondi non impegnati**: stanziamento definitivo meno impegni. I due fondi di riserva sono esclusi dall'elenco delle voci ferme, perché i soldi si spostano da lì ad altri capitoli.
+- **Struttura**: ogni capitolo appartiene al centro di responsabilità scritto nel conto. Missione e categoria seguono la classificazione di ciascun anno.
+- **Personale, affitti e incarichi**: solo totali. Nomi, codici fiscali e contatti non sono pubblicati.
+- **Perimetro**: la sola Presidenza del Consiglio, compresa la Protezione civile. Non si somma al bilancio dello Stato, ai Ministeri, alla Camera o al Senato.
+- **API**: `/api/palazzo-chigi` e `/api/palazzo-chigi/capitoli`. MCP: `dati_sito`, codice `palazzo-chigi`.
 
-Il perimetro è la sola Presidenza del Consiglio. Non viene unito al bilancio dello Stato, ai Ministeri o ai bilanci autonomi di Camera e Senato. La pagina ufficiale non dichiara una licenza per il workbook; il portale non ne inventa una. Manifesto, checksum, trasformazione e comandi di verifica sono documentati in `docs/PCM_FINANCIAL_2024.md`.
+Le pagine ufficiali non dichiarano una licenza per questi file.
 
 ## Fonti successive
 
@@ -1207,8 +1348,8 @@ Altre fonti da valutare nella fase 2:
 - personale pubblico;
 - sanità;
 - dati regionali e comunali con maggiore granularità;
-- funzioni OpenCivitas 2015–2018 (servizi totali 2015–2019/2021–2022 e funzioni
-  2019/2021/2022 già integrati; nessuna imputazione del 2020);
+- funzioni OpenCivitas 2015–2017 (servizi totali 2015–2019/2021–2022 e funzioni
+  2018/2019/2021/2022 già integrati; nessuna imputazione del 2020);
 - Corte dei conti per contesto e referti, senza confondere contestazioni, sentenze e dati di spesa.
 
 ### MIM · scuole statali per Comune
@@ -1642,6 +1783,108 @@ l'anno: nessun legame di causa, nessuna interpolazione, anni senza documento vuo
 Rigenerazione: mettere i file della specifica in `.cache/ex-ilva-ambiente/locked`
 ed eseguire `python3 scripts/etl/ex_ilva_ambiente.py --write`; controllo offline
 con `--check`.
+
+### ISTAT SITUAS · residenti per la vista per abitante della manovra 2027
+
+- **Fonte:** il registro comunale ISTAT già versionato, `istat-municipality-geography.json`
+  (SITUAS, dimensione dei Comuni, residenti 2024).
+- **Snapshot:** `src/data/generated/manovra-2027-popolazione.json`, con i 478 Comuni che ricevono
+  un contributo, le 20 Regioni e l'Italia (58.943.464 residenti). Lo produce
+  `scripts/etl/manovra_popolazione.py`, senza rete.
+- **Uso:** importo diviso per i residenti della stessa area, in `/manovra/2027/bonus` (solo
+  Italia, perché i bonus non hanno un riparto territoriale) e in `/manovra/2027/contributi`.
+- **Limiti:** è una media, non quello che riceve una persona. Associazioni e parrocchie contano nel
+  Comune della sede. Sotto i 1.000 abitanti la pagina lo segnala. I contributi senza Comune non
+  hanno un valore per abitante.
+
+### SIOPE e ANAC · spesa informatica e subappalti
+
+- **Fonti:** [SIOPE](https://www.siope.it/), pagamenti per codice gestionale 2019-2026 (il 2026 fino
+  al 19 dicembre), e [dati aperti ANAC](https://dati.anticorruzione.it/opendata): CIG 2019-2025,
+  aggiudicazioni, aggiudicatari e subappalti. File bloccati per byte e SHA-256 in
+  `scripts/etl/specs/spesa-informatica.source.json`.
+- **Snapshot:** `src/data/generated/spesa-informatica.json`, prodotto da
+  `scripts/etl/spesa_informatica.py`.
+- **Uso:** la spesa viene dai pagamenti; ANAC dice come si compra, da chi, con quanti subappalti.
+- **Limiti:** in SIOPE mancano Ministeri, INPS, INAIL e agenzie fiscali; 497 enti, quasi tutti
+  sardi, non hanno pagamenti nel 2023. Il cloud non ha un codice proprio. ANAC non pubblica il
+  valore dei subappalti e dal 2024 ne riporta pochissimi: i confronti si fermano al 2023.
+- **Difetti della fonte:** dal 2024 alcuni contratti ANAC riportano il tetto dell'accordo quadro e
+  26 affidamenti la partita IVA del fornitore al posto dell'importo. Sono elencati nello snapshot
+  e non entrano in nessuna somma.
+
+### Commissione europea · bilancio dell'Unione, per Paese
+
+- **Fonte:** [EU spending and revenue 2000-2025](https://commission.europa.eu/strategy-and-policy/eu-budget/long-term-eu-budget/2021-2027/spending-and-revenue_en),
+  una cartella con un foglio per anno, bloccata per byte e SHA-256 in `scripts/etl/specs/bilancio-ue.source.json`.
+  Popolazione al 1° gennaio: Eurostat `demo_pjan`, in `scripts/etl/specs/bilancio-ue.popolazione.csv`.
+- **Condizioni:** riuso con citazione della fonte, [CC BY 4.0](https://commission.europa.eu/legal-notice_en).
+- **Snapshot:** `src/data/generated/bilancio-ue.json` in `dvns_snapshots`, con ricevuta versionata; prodotto
+  da `scripts/etl/bilancio_ue.py`. Contiene i conti di ogni Paese e tutte le righe di ogni foglio.
+  I confini vengono da Natural Earth, pubblico dominio (`scripts/maps/generate_europe_countries.mjs`).
+- **Pagina:** `/unione-europea`.
+- **Che cosa misura:** «versato» è il contributo nazionale della Commissione, senza i dazi, che sono in una
+  colonna a parte. «Saldo» è ricevuto meno versato. Le sovvenzioni di Next Generation EU sono separate e
+  mancano prima del 2021; i prestiti non sono nella fonte.
+- **Controlli:** in ogni anno le rubriche danno il totale di ogni Paese, i Paesi il totale dell'Unione, le voci
+  delle entrate il contributo nazionale. I valori dell'Italia 2021-2024 coincidono con la tabella 7 della
+  delibera 2/2026 della Corte dei conti, che però somma i dazi al contributo.
+
+### Eurostat e BCE · deficit e prestiti delle banche
+
+- **Fonti:** Eurostat [gov_10dd_edpt1](https://ec.europa.eu/eurostat/databrowser/view/gov_10dd_edpt1/default/table) (B.9 e D.41
+  delle amministrazioni pubbliche) e [nama_10_gdp](https://ec.europa.eu/eurostat/databrowser/view/nama_10_gdp/default/table), CC BY 4.0;
+  BCE, statistiche sui bilanci bancari, serie `BSI.M.IT.N.A.A20T.A.4.U6.2240.Z01.E` (imprese) e `…2250…` (famiglie), riuso con citazione.
+  Risposte bloccate per byte e SHA-256 in `scripts/etl/specs/deficit-prestiti.source.json`.
+- **Snapshot:** `src/data/generated/deficit-prestiti.json`, prodotto da `scripts/etl/deficit_prestiti.py`.
+  Contiene i conti annuali 2004-2025 e tutti i mesi dei prestiti da febbraio 2003, flussi e consistenze.
+- **Pagina:** `/studi/deficit-e-prestiti`, statica.
+- **Che cosa misura:** il deficit è l'indebitamento netto, per competenza. I prestiti netti sono nuovi prestiti meno rimborsi, corretti
+  per cessioni e cartolarizzazioni: la serie non corretta (`A20`) scambia le vendite di crediti per rimborsi. Le due grandezze non si
+  sommano e il confronto non dimostra una causa.
+- **Controlli:** la crescita annua ricalcolata dai flussi coincide con quella della BCE, il deficit sul PIL con quello di Eurostat. Un mese
+  mancante ferma la generazione. Il 2003 ha undici mesi e resta fuori dagli anni.
+
+### Ministero della Giustizia · tempi dei tribunali
+
+- **Fonte:** [DG Statistica del Ministero della Giustizia](https://datiestatistiche.giustizia.it/), tre
+  cartelle: monitoraggio PNRR per ufficio (2019-giugno 2026), durata effettiva dei procedimenti
+  civili (2014-2025), cause civili arrivate e chiuse nei tribunali, mese per mese (2019-2025). File
+  bloccati per byte e SHA-256 in `scripts/etl/specs/tribunali.source.json`.
+- **Condizioni:** le [note legali](https://datiestatistiche.giustizia.it/it/note_legali.page) parlano
+  di riproduzione per fini non commerciali con citazione della fonte; non c'è una licenza aperta.
+  Fonte e condizioni sono scritte sulla pagina e nella voce MCP `tribunali`. Il payload non è nel
+  repository; chi riusa i dati deve rispettare le stesse condizioni.
+- **Snapshot:** `src/data/generated/tribunali.json` in `dvns_snapshots`, con ricevuta versionata;
+  prodotto da `scripts/etl/tribunali.py`. Le posizioni sulla mappa vengono dai confini ISTAT
+  (`scripts/maps/generate_tribunali_points.mjs`).
+- **Pagina:** `/tribunali`.
+- **Che cosa misura:** i giorni sono cause aperte a fine periodo diviso cause chiuse nel periodo, per
+  i giorni del periodo (disposition time). Sono una stima, non la durata di un processo. La durata
+  effettiva è un'altra tavola della fonte e non si mescola con i giorni.
+- **Limiti:** il primo semestre 2026 non è un anno intero. I chiusi del 2025 della previdenza sono in
+  parte stimati dal Ministero e dal 2026 contano anche gli accertamenti sospesi. Nei flussi mensili
+  mancano alcuni mesi: sono contati nel campo `mancanti` e mai trattati come zero. L'arretrato ha un
+  perimetro diverso dalle cause aperte: non si calcola una quota. Non ci sono magistrati, spese né
+  dati su singoli giudici.
+
+### Normattiva · leggi di bilancio 2017-2026
+
+- **Fonte:** [Normattiva](https://www.normattiva.it/), testo originale pubblicato in Gazzetta
+  Ufficiale, esportato in Akoma Ntoso (AKN). Le dieci leggi vanno dalla 232/2016 alla 199/2025.
+- **Periodo e formato:** bilanci dal 2017 al 2026, un file XML per legge, bloccato per byte e
+  SHA-256 in `scripts/etl/specs/leggi-di-bilancio.source.json`.
+- **Snapshot:** `src/data/generated/leggi-di-bilancio.json`, prodotto da
+  `scripts/etl/leggi_di_bilancio.py` (`--write`, oppure `--check` con gli XML in
+  `.cache/leggi-di-bilancio/`).
+- **Che cosa conta:** ogni terna legge, comma e legge richiamata, per le leggi di bilancio, di
+  stabilità e finanziarie dal 2001 in poi. Collegamenti di Normattiva e testo sono letti
+  separatamente; i casi in cui non coincidono sono nel campo `riscontro`.
+- **Limiti:** modifica, proroga, abrogazione, deroga, aumento e riduzione sono riconosciuti dalle
+  parole della frase, quindi con possibili errori. I richiami non misurano importi. Un articolo
+  si apre su Normattiva dal comma 1: non esiste un indirizzo stabile per il singolo comma.
+- **Difetti della fonte:** nelle leggi 207/2024 e 199/2025 alcuni commi sono fusi in un solo
+  blocco; il lettore li separa e rifiuta un articolo con numeri mancanti o testo senza numero.
 
 ### Bilancio dello Stato · entrate per imposta e spesa per missione
 

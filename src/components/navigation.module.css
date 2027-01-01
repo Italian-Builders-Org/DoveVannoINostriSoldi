@@ -1,0 +1,165 @@
+.sections {
+  background: var(--color-raised);
+  color: var(--color-text);
+}
+
+.bar {
+  display: flex;
+}
+
+.links {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.sections a {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  min-height: 64px;
+  gap: 8px;
+  color: inherit;
+  text-decoration: none;
+  font-size: var(--text-md);
+  font-weight: 500;
+}
+
+.sections svg {
+  width: 34px;
+  height: 34px;
+  padding: 7px;
+  border-radius: 50%;
+}
+
+.sections :is(a, button) {
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: hover) {
+  .sections :is(a, button):not([aria-current], [aria-disabled="true"]):hover svg {
+    background: var(--color-neutral-300);
+  }
+}
+
+.sections a[aria-current] svg,
+.sections :is(a, button):not([aria-disabled="true"]):active svg {
+  background: var(--color-selected-bg);
+  color: var(--color-selected-text);
+}
+
+.sections :is(a, button):not([aria-disabled="true"]):active svg {
+  transform: scale(var(--press-scale));
+}
+
+.sections :is(a, button):focus-visible {
+  outline: none;
+}
+
+.sections :is(a, button):focus-visible svg {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.sections button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.shortLabel,
+.all {
+  display: none;
+}
+
+/* Up to 1199px: the row with side-by-side labels needs about 1150px with the current section names. */
+@media (680px <= width < 1200px) {
+  .links { gap: 0; padding-block: 12px 4px; }
+  .links a {
+    flex-direction: column;
+    justify-content: center;
+    min-width: 44px;
+    gap: 4px;
+    font-size: var(--text-sm);
+  }
+}
+
+@media (width < 680px) {
+  .sections .bar {
+    padding-inline: 2px 10px;
+    align-items: center;
+  }
+  .links {
+    --columns: 3;
+    gap: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .links a {
+    position: relative;
+    flex: 0 0 calc(100% / var(--columns));
+    scroll-snap-align: start;
+    min-height: 48px;
+    justify-content: center;
+    font-weight: 500;
+  }
+  /* Keyboard focus must be able to scroll a link past the current snap point. */
+  .links:has(:focus-visible) { scroll-snap-type: none; }
+  .links a svg { display: none; }
+  .links a[aria-current] {
+    font-weight: 600;
+  }
+  .links a[aria-current]::before {
+    content: "";
+    position: absolute;
+    bottom: 4px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--color-selected-bg);
+  }
+  .links a:active { color: var(--color-accent-700); }
+  @media (hover: hover) {
+    .links a:hover { color: var(--color-accent-700); }
+  }
+  .links a:focus-visible::after {
+    content: "";
+    position: absolute;
+    inset: 9px 0;
+    border: 2px solid var(--focus-ring);
+  }
+  .bar .all {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: 74px;
+    min-height: 44px;
+    padding-inline: 10px 6px;
+    font-size: var(--text-md);
+    font-weight: 600;
+    background: var(--color-bg);
+  }
+  .bar .all:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+  .bar .all:focus-visible svg { outline: none; }
+  @media (max-width: 359px) {
+    .links a { font-size: var(--text-sm); }
+  }
+  .fullLabel { display: none; }
+  .shortLabel { display: inline; }
+  @media (min-width: 440px) {
+    .links { --columns: 4; }
+  }
+  @media (min-width: 540px) {
+    .links { --columns: 5; }
+  }
+  .all svg { width: 16px; height: 16px; padding: 0; }
+}

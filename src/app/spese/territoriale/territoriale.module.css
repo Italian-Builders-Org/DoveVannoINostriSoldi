@@ -1,238 +1,25 @@
-.page {
-  gap: var(--space-5);
-}
-
-.eyebrow {
-  font-size: var(--text-xs); font-weight: 600; line-height: 1.4; text-transform: uppercase; letter-spacing: var(--tracking-caps); color: var(--color-neutral-600);
-  margin: 0 0 var(--space-2);
-}
-
-.sectionHead {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-4);
-  margin-bottom: var(--space-4);
-}
-
-.sectionHead :global(.panel-title) {
-  margin-bottom: 4px;
-}
-
-.sectionHead p {
-  max-width: 78ch;
-  margin: 0;
-  color: var(--color-neutral-700);
-}
-
-.filterPanel,
-.tablePanel,
-.reconciliationPanel,
-.sourcePanel,
-.caveatPanel {
-  min-width: 0;
-}
-
-.filterForm {
-  display: grid;
-  grid-template-columns: minmax(130px, .45fr) minmax(170px, .7fr) minmax(270px, 1.2fr) auto;
-  align-items: end;
-  gap: var(--space-3);
-}
-
-.filterForm label {
-  display: grid;
-  gap: var(--space-2);
-  min-width: 0;
-  color: var(--color-neutral-800);
-  font-size: var(--text-sm);
-  font-weight: 600;
-}
-
-.filterForm select {
-  width: 100%;
-  min-height: 44px;
-  padding: 0 36px 0 12px;
-  color: var(--color-text);
-  background: var(--color-raised);
-  border: 1px solid var(--color-neutral-400);
-}
-
-.measureField {
-  min-width: 0;
-}
-
-.error {
-  margin: var(--space-3) 0 0;
-  color: var(--color-negative);
-  font-size: var(--text-sm);
-  font-weight: 600;
-}
-
-.dataTable,
-.reconciliationTable {
-  border: 1px solid var(--color-neutral-300);
-}
-
-.dataTable table {
-  min-width: 980px;
-}
-
-.reconciliationTable table {
-  min-width: 680px;
-}
-
-.dataTable caption,
-.reconciliationTable caption {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.amount {
-  min-width: 155px;
-  font-variant-numeric: tabular-nums;
-}
-
-.amount small {
-  display: block;
-  margin-top: 4px;
-  color: var(--color-neutral-600);
-  font-size: var(--text-2xs);
-  font-weight: 400;
-}
-
-.debtNotice {
-  display: grid;
-  gap: var(--space-2);
-}
-
-.debtNotice h2 {
-  margin: 0;
-  font-family: var(--font-heading);
-  font-size: var(--text-xl);
-}
-
-.debtNotice p {
-  margin: 0;
-  max-width: 100ch;
-  color: var(--color-neutral-800);
-  font-size: var(--text-sm);
-}
-
-.sourceLinks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4);
-  margin-bottom: var(--space-4);
-}
-
-.sourceLinks a,
-.sourcePanel .sectionHead a {
-  color: var(--color-accent-700);
-  font-weight: 600;
-}
-
-.sourceDetails {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin: 0;
-  border: 1px solid var(--color-neutral-300);
-}
-
-.sourceDetails div {
-  padding: var(--space-3);
-  border-right: 1px solid var(--color-neutral-300);
-}
-
-.sourceDetails div:last-child {
-  border-right: 0;
-}
-
-.sourceDetails dt {
-  color: var(--color-neutral-600);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
-}
-
-.sourceDetails dd {
-  margin: 5px 0 0;
-  font-weight: 600;
-}
-
-.hash {
-  display: block;
-  margin-top: var(--space-3);
-  overflow-wrap: anywhere;
-  color: var(--color-neutral-600);
-  font-size: var(--text-2xs);
-}
-
-.caveatPanel ul {
-  display: grid;
-  gap: var(--space-2);
-  margin: 0;
-  padding-left: 20px;
-  color: var(--color-neutral-800);
-}
+.quickMeasures { display: inline-flex; flex-wrap: wrap; width: fit-content; margin-top: 8px; padding: 3px; border-radius: var(--radius-action); background: var(--action-subtle); }
+.quickMeasures a { min-height: 44px; box-sizing: border-box; padding: 10px 14px; border-radius: var(--radius-action); color: var(--color-neutral-700); font-size: var(--text-sm); font-weight: 600; text-decoration: none; }
+.quickMeasures a[aria-current="page"] { color: var(--color-selected-text); background: var(--color-selected-bg); }
+.filterForm { grid-template-columns: minmax(130px, .5fr) minmax(170px, .8fr) minmax(200px, .8fr) auto; margin: var(--space-5) 0 var(--space-2); }
+.error { color: var(--color-negative); font-weight: 600; }
+.dataTable { margin: 16px 0; }
+.dataTable table { min-width: 980px; }
+.dataTable caption { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.amount { min-width: 155px; font-variant-numeric: tabular-nums; }
 
 @media (max-width: 980px) {
-  .filterForm {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .filterForm button {
-    width: 100%;
-  }
+  .filterForm { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-
-@media (max-width: 860px) {
-  .sectionHead {
-    flex-direction: column;
-    align-items: stretch;
-  }
-}
-
 @media (max-width: 620px) {
-  .stats:global(.stat-strip) {
-    grid-template-columns: 1fr;
-  }
-
-  .filterForm,
-  .sourceDetails {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .sourceDetails div {
-    border-right: 0;
-    border-bottom: 1px solid var(--color-neutral-300);
-  }
-
-  .sourceDetails div:last-child {
-    border-bottom: 0;
-  }
-
-    }
-.quickMeasures {
-  display: inline-flex;
-  flex-wrap: wrap;
-  width: fit-content;
-  padding: 3px;
-  border: 1px solid var(--color-neutral-300);
-  background: var(--color-neutral-100);
+  .filterForm { grid-template-columns: minmax(0, 1fr); }
 }
-.quickMeasures a {
-  min-height: 40px;
-  padding: 10px 14px;
-  color: var(--color-neutral-700);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  text-decoration: none;
+@media screen and (max-width: 1099px) {
+  .dataTable tbody tr { grid-template-columns: minmax(0, 1fr) fit-content(45%); row-gap: var(--space-1); }
+  .dataTable tbody th, .dataTable tbody td:nth-child(-n+3) { grid-column: 1 / -1; }
+  .dataTable tbody th { font-size: var(--text-lg); }
+  .dataTable tbody td:nth-child(-n+3) { color: var(--color-neutral-600); font-size: var(--text-xs); }
+  .dataTable tbody tr:not(.continued) td:nth-child(3) { margin-bottom: var(--space-2); }
+  /* Repeat context for assistive technology and at the start of every page. */
+  .dataTable .continued > :nth-child(-n+3) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
-.quickMeasures a[aria-current="page"] { color: var(--color-selected-text); background: var(--color-selected-bg); }

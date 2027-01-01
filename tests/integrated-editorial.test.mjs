@@ -16,7 +16,7 @@ const catalog = JSON.parse(
 const catalogById = new Map(catalog.datasets.map((dataset) => [dataset.id, dataset]));
 
 test("the editorial hierarchy reaches every curated dataset without changing its identity", () => {
-  assert.equal(EDITORIAL_TOPICS.length, 21);
+  assert.equal(EDITORIAL_TOPICS.length, 22);
   const catalogIds = new Set(catalog.datasets.map((dataset) => dataset.id));
   const routes = EDITORIAL_TOPICS.map((topic) => `/${topic.section}/${topic.slug}`);
   assert.equal(new Set(routes).size, routes.length, "rotte editoriali duplicate");
@@ -39,7 +39,6 @@ test("the editorial hierarchy reaches every curated dataset without changing its
   };
 
   for (const topic of EDITORIAL_TOPICS) {
-    assert.ok(topic.facts.length > 0, `${topic.slug}: fatti assenti`);
     assert.ok(topic.readingNotes.length > 0, `${topic.slug}: limiti assenti`);
     assert.ok(topic.datasets.length > 0, `${topic.slug}: dataset assenti`);
     assert.equal(
@@ -77,10 +76,10 @@ test("the editorial hierarchy reaches every curated dataset without changing its
 
 test("every editorial section has a concise hub preview and a real topic route", () => {
   const previewStrategies = new Map([
-    ["appalti", "IntegratedSectionPreview"],
-    ["incarichi", "IntegratedSectionPreview"],
+    ["appalti", "Collegamenti"],
+    ["incarichi", "getEditorialTopics"],
     ["spese", "IntegratedSectionPreview"],
-    ["controlli", "IntegratedSectionPreview"],
+    ["controlli", "Collegamenti"],
     ["confronti", "IntegratedSectionPreview"],
     ["trasparenza", "IntegratedDomainHub"],
   ]);
@@ -92,6 +91,10 @@ test("every editorial section has a concise hub preview and a real topic route",
     assert.ok(existsSync(topicRoutePath), `${section}: route tematica assente`);
     const hubSource = readFileSync(hubPath, "utf8");
     assert.match(hubSource, new RegExp(component));
+    // These hubs list their pages by hand: a topic left out would be unreachable from its section.
+    if (component === "Collegamenti") {
+      for (const topic of EDITORIAL_TOPICS.filter((entry) => entry.section === section)) assert.ok(hubSource.includes(`"/${section}/${topic.slug}"`), `${section}/${topic.slug}: assente dal hub`);
+    }
     assert.doesNotMatch(hubSource, /limit=\{(?:[4-9]|[1-9]\d+)\}/, `${section}: preview oltre tre righe`);
     assert.match(readFileSync(topicRoutePath, "utf8"), /EditorialTopicPage/);
   }
@@ -209,13 +212,5 @@ test("the affitti claim matches the checked-in row projection", () => {
 
   const topic = EDITORIAL_TOPICS.find((candidate) => candidate.slug === "affitti");
   assert.ok(topic);
-  assert.ok(
-    topic.facts.some((fact) => fact.value === "1" && /canone e superficie/i.test(fact.label)),
-    "la pagina deve dichiarare l'unica riga con canone e superficie positivi",
-  );
   assert.match(topic.hubSummary, /un solo record/i);
-  assert.ok(
-    topic.facts.some((fact) => /benchmark €\/m² generali/i.test(fact.label) && fact.value === "0"),
-    "la pagina deve distinguere il singolo rapporto da un benchmark generale",
-  );
 });

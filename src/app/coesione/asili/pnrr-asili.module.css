@@ -21,9 +21,7 @@
 
 .searchPanel {
   margin: var(--space-6) 0;
-  padding: var(--space-5);
-  background: var(--color-raised);
-  border: 1px solid var(--color-neutral-300);
+  padding-block: var(--space-5);
 }
 
 .searchHeading,
@@ -140,9 +138,8 @@
   display: flex;
   flex-direction: column;
   min-height: 330px;
-  padding: var(--space-4);
-  border: 1px solid var(--color-neutral-300);
-  background: var(--color-raised);
+  padding-block: var(--space-4);
+  border-top: 1px solid var(--color-divider);
   transition: border-color 150ms ease-out;
 }
 

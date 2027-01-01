@@ -1,0 +1,14 @@
+{
+  "id": "anac_od_subappalti_perdenti",
+  "nome": "BDNCP, dataset Subappalti, Partecipanti, Aggiudicatari e CIG",
+  "ente": "ANAC",
+  "url": "https://dati.anticorruzione.it/opendata/dataset/subappalti",
+  "url_documento": null,
+  "licenza": "CC BY-SA 4.0",
+  "licenza_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.it",
+  "periodo": "Subappalti autorizzati dal 2019 al 2025",
+  "copertura": "Subappalti comunicati ad ANAC, per anno di autorizzazione, incrociati con le imprese che hanno partecipato alla stessa gara, con gli aggiudicatari e con gli affidamenti senza gara. Per ogni caso: CIG, stazione appaltante, vincitore e subappaltatore. Le ditte individuali e i professionisti sono contati ma non nominati.",
+  "lacune": "Il dataset non riporta l'importo del subappalto. L'elenco dei partecipanti prima del 2024 è spesso limitato al solo vincitore, per questo i casi di imprese che perdono la gara e poi la eseguono in subappalto si concentrano nel 2024 e nel 2025. I partecipanti non indicano a quale raggruppamento appartengono i mandanti: sono contati solo i casi di imprese che hanno offerto da sole o come capogruppo. Circa 22.000 subappalti non hanno una data di autorizzazione e alcune date sono impossibili: restano fuori.",
+  "consultata_il": "2026-12-21",
+  "caricata": true
+}

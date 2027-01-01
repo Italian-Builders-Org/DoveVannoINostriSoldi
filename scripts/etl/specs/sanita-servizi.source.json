@@ -1,0 +1,156 @@
+{
+ "id": "sanita-servizi",
+ "scaricato": "2026-12-29",
+ "fonti": [
+  {
+   "id": "esiti",
+   "nome": "Programma nazionale esiti, edizione 2026",
+   "ente": "AGENAS",
+   "url": "https://pne.agenas.it/",
+   "periodo": "2020-2025",
+   "licenza": "non dichiarata nella pagina"
+  },
+  {
+   "id": "dipendenze",
+   "nome": "Utenti in carico ai servizi per le dipendenze, per trattamento e per sostanza",
+   "ente": "Ministero della Salute",
+   "url": "https://www.dati.salute.gov.it/it/dataset/utenti-carico-secondo-la-sostanza-dabuso-primaria-anno-2025/",
+   "periodo": "2020-2025",
+   "licenza": "IODL 2.0"
+  }
+ ],
+ "file": [
+  {
+   "nome": "pne-valori-types.json",
+   "url": "https://pne.agenas.it/pne/valori-types?unpaged=true",
+   "bytes": 21993,
+   "sha256": "ec07f5aad70b14d51cebb13d3ea8fa5289b375726f153f3d64c796410b354b5e"
+  },
+  {
+   "nome": "pne-regioni.json",
+   "url": "https://pne.agenas.it/pne/regioni?unpaged=true&edizione=01a158de-799e-7254-a142-59110d7c4fc6",
+   "bytes": 3899,
+   "sha256": "e0d433f23b432d9ba3948b3afbfd0cbcd122c2c63fbd84a7f6f4e8d36a0c077f"
+  },
+  {
+   "nome": "pne-comuni.json",
+   "url": "https://pne.agenas.it/pne/comuni?unpaged=true&edizione=01a158de-799e-7254-a142-59110d7c4fc6",
+   "bytes": 113534,
+   "sha256": "541489d184e6546311a0e440207689554021e384dc73d3b5e5fc282bb60ffddb"
+  },
+  {
+   "nome": "pne-strutture.json",
+   "url": "https://pne.agenas.it/pne/strutture?unpaged=true&edizione=01a158de-799e-7254-a142-59110d7c4fc6",
+   "bytes": 381901,
+   "sha256": "52c120e641b3b5ff6deea5fbe94ddb9e967330e16f240544d40531cdaa64cedb"
+  },
+  {
+   "nome": "pne-indicatori.json",
+   "url": "https://pne.agenas.it/pne/indicatori?unpaged=true&edizione=01a158de-799e-7254-a142-59110d7c4fc6",
+   "bytes": 157577,
+   "sha256": "efae867dffa612e00ffeac646c7dc0eed4e64fad5c71321b7b8be0c6a2f3c9da"
+  },
+  {
+   "nome": "pne-640.json",
+   "url": "https://pne.agenas.it/pne/valori/by?edizione=01a158de-799e-7254-a142-59110d7c4fc6&unpaged=true&indicatore=9e886d74-3477-457b-8720-21e29fd0d169",
+   "bytes": 2381933,
+   "sha256": "47acdc6d4767f9588e4cfbcd55f970453dd243f215ed3c9f0fa25c30300ed5f8"
+  },
+  {
+   "nome": "pne-37.json",
+   "url": "https://pne.agenas.it/pne/valori/by?edizione=01a158de-799e-7254-a142-59110d7c4fc6&unpaged=true&indicatore=7c79c714-9e94-4128-b1ff-cd54d120cbf2",
+   "bytes": 2425245,
+   "sha256": "f21b9373a4923a438d19e166d34ba2ed85493b7f5639c9b0a43b745942bb8e54"
+  },
+  {
+   "nome": "pne-620.json",
+   "url": "https://pne.agenas.it/pne/valori/by?edizione=01a158de-799e-7254-a142-59110d7c4fc6&unpaged=true&indicatore=57494c7d-65bd-4696-818c-732e4f6a6c5e",
+   "bytes": 2113429,
+   "sha256": "6c4c9933f8c9bb04472b57355bb83db1826984f62dd4faee14cfa8cc6bd3930b"
+  },
+  {
+   "nome": "pne-18.json",
+   "url": "https://pne.agenas.it/pne/valori/by?edizione=01a158de-799e-7254-a142-59110d7c4fc6&unpaged=true&indicatore=04142f93-170a-4a76-a7c9-4c68a5651c85",
+   "bytes": 2129148,
+   "sha256": "57c14bde9393b578f9b029da40cb6bac1336caf17926faaa5390b2a15cc92c38"
+  },
+  {
+   "nome": "pne-622.json",
+   "url": "https://pne.agenas.it/pne/valori/by?edizione=01a158de-799e-7254-a142-59110d7c4fc6&unpaged=true&indicatore=89e029b8-ef0d-4b61-a561-5d33d6498cb0",
+   "bytes": 1470697,
+   "sha256": "2b43511ca9a647f4338a7dd39db47ed43b6496d8ad48a8e07b1147be38980fed"
+  },
+  {
+   "nome": "serd-trattamento-2020.csv",
+   "url": "https://www.dati.salute.gov.it/sites/default/files/imported/C_17_dataset_128_0_upFile.csv",
+   "bytes": 44297,
+   "sha256": "7ca2f82858b9d60bda387e3c1065a5e39a6bd931b1e2fa898b0fec3360e9c493"
+  },
+  {
+   "nome": "serd-sostanza-2020.csv",
+   "url": "https://www.dati.salute.gov.it/sites/default/files/imported/C_17_dataset_129_0_upFile.csv",
+   "bytes": 194703,
+   "sha256": "7e593a13b9eedb918b803ee24683af5e61d1ccb4b3baf8cfeac03b2ee466e5d0"
+  },
+  {
+   "nome": "serd-trattamento-2021.csv",
+   "url": "https://www.dati.salute.gov.it/sites/default/files/imported/C_17_dataset_141_0_upFile.csv",
+   "bytes": 43370,
+   "sha256": "c0e54b3a0dbbd274ed675277eba937203f03d898e16909b43a5875f1636c5c5e"
+  },
+  {
+   "nome": "serd-sostanza-2021.csv",
+   "url": "https://www.dati.salute.gov.it/sites/default/files/imported/C_17_dataset_142_0_upFile.csv",
+   "bytes": 189426,
+   "sha256": "96cc9af0d652803c39e19cf607bcc33c193b19f3be240aa41ffdf7d2ab796c66"
+  },
+  {
+   "nome": "serd-trattamento-2022.csv",
+   "url": "https://www.dati.salute.gov.it/sites/default/files/2024-05/Utenti_in_carico_presso_i_SERD_secondo_il_tipo_di_trattamento.csv",
+   "bytes": 46381,
+   "sha256": "00afb1053fc230b76cbbcda955e5041ffafc0b781421939297805797f31bd6c2"
+  },
+  {
+   "nome": "serd-sostanza-2022.csv",
+   "url": "https://www.dati.salute.gov.it/sites/default/files/2024-05/Utenti_in_carico_presso_i_SERD_secondo_la_sostanza_dabuso_primaria_1.csv",
+   "bytes": 222131,
+   "sha256": "119467229c68dd13a14842147d379e02a81a90acce27407704476d6a2a1717a9"
+  },
+  {
+   "nome": "serd-trattamento-2023.csv",
+   "url": "https://www.dati.salute.gov.it/sites/default/files/2024-11/Utenti_in_carico_presso_i_SERD_secondo_il_tipo_di_trattamento_2023.csv",
+   "bytes": 45366,
+   "sha256": "59d6ecd580fc163720ee5dd4a35221bc5d46f76fb635c0f314c7a929911e3a0e"
+  },
+  {
+   "nome": "serd-sostanza-2023.csv",
+   "url": "https://www.dati.salute.gov.it/sites/default/files/2024-11/Utenti_in_carico_presso_i_SERD_secondo_la_sostanza_dabuso_primaria_2023.csv",
+   "bytes": 227594,
+   "sha256": "38a28fda61cabc233482ff6d5d9c29b20de4aedd1013d082532c5fc18350f627"
+  },
+  {
+   "nome": "serd-trattamento-2024.csv",
+   "url": "https://www.dati.salute.gov.it/sites/default/files/2025-12/Utenti_in_carico_presso_i_SERD_secondo_il_tipo_di_trattamento_2024.csv",
+   "bytes": 45510,
+   "sha256": "f5d0646072a22fca82ec2e0dfeab95e3ea88a87965391691821e235afd815e23"
+  },
+  {
+   "nome": "serd-sostanza-2024.csv",
+   "url": "https://www.dati.salute.gov.it/sites/default/files/2026-12/Utenti_in_carico_presso_i_SERD_secondo_la_sostanza_di_abuso_primaria_2024.csv",
+   "bytes": 233199,
+   "sha256": "e6d863e7e8ddcf106ff2b906b03a2ca8aa3c6f82d61468a0eb6c79e4f8bc3cab"
+  },
+  {
+   "nome": "serd-trattamento-2025.csv",
+   "url": "https://www.dati.salute.gov.it/sites/default/files/2026-07/Utenti_in_carico_presso_i_SERD_secondo_il_tipo_di_trattamento_2025.csv",
+   "bytes": 43379,
+   "sha256": "dda9971b2724abfb583dc6473f2b6e07174cff4cd0bf99f2cb5a1e4f2e86abf8"
+  },
+  {
+   "nome": "serd-sostanza-2025.csv",
+   "url": "https://www.dati.salute.gov.it/sites/default/files/2026-12/Utenti_in_carico_presso_i_SERD_secondo_la_sostanza_di_abuso_primaria_2025_0.csv",
+   "bytes": 212502,
+   "sha256": "32c0224928376da93d927bbff489b549973cac5286e34323a5f75713b82e4f6e"
+  }
+ ]
+}

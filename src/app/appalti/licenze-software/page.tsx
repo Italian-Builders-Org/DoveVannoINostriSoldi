@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 
 import { ChartDataTable } from "@/components/charts/chart-data-table";
@@ -9,12 +9,13 @@ import styles from "./licenze.module.css";
 
 const PAGE_PATH = "/appalti/licenze-software";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/appalti/licenze-software",
   title: "Licenze software, cloud e intelligenza artificiale: quanto spende la PA e a chi vanno i soldi",
   description:
     "Ordini delle pubbliche amministrazioni sulle convenzioni Consip per licenze software (Microsoft, Oracle, VMware, SAP e altri), abbonamenti cloud, contratti 2025 per ChatGPT, Copilot, Gemini, Claude e DeepL, aggiudicazioni ANAC con CPV 48 e pagamenti delle ASL: fonti ufficiali che non si sommano.",
   alternates: { canonical: PAGE_PATH },
-};
+});
 
 // Read from dvns_snapshots at request time, once per instance: a build without database
 // must not freeze the "not available" state into a static page.
@@ -148,7 +149,7 @@ export default async function LicenzeSoftwarePage() {
 
   return (
     <main className="shell page">
-      <div className="page-intro">
+      <div className={`page-intro ${styles.pageIntro}`}>
         <nav className={styles.breadcrumb} aria-label="Percorso">
           <Link href="/appalti">Appalti</Link>
           <span aria-hidden="true">/</span>
@@ -175,6 +176,7 @@ export default async function LicenzeSoftwarePage() {
         </nav>
       </div>
 
+      <section className="panel" aria-label="Sintesi numerica">
       <dl className="stat-strip">
         <div>
           <dt>Convenzioni software Consip, {ref.year}</dt>
@@ -199,6 +201,7 @@ export default async function LicenzeSoftwarePage() {
           </div>
         ) : null}
       </dl>
+      </section>
 
       <div className={styles.sections}>
         <section className="panel" aria-labelledby="convenzioni">

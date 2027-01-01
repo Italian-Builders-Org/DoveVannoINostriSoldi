@@ -1,15 +1,16 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import { ImmersiveBar } from "@/components/immersive-bar";
 import { ROMA_NETWORK_ASSET } from "@/lib/mobilita/roma-network-asset";
 import { MOBILITA_MAP_EXPLORER_PATH } from "@/lib/site";
 import { MobilitaSkipLink, MobilitaViewBody, MobilitaViewSwitch } from "./mobilita-views";
 import styles from "./mobilita.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/mappe/mobilita",
   title: "Mappa della mobilità",
   description:
     "Velocità programmate di bus, tram, metro e treni nelle grandi città italiane e autobus di Roma in tempo reale, dai feed GTFS ufficiali.",
-};
+});
 
 function formatDate(value: string | null) {
   if (!value) return null;

@@ -1,0 +1,42 @@
+/* Two bars per group on the same 0-100 scale: share of the Comuni and share of the new hectares. */
+.groups { list-style: none; margin: 1.6rem 0 0; padding: 0; }
+.groups li { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); gap: .5rem 1.6rem; padding: 1rem 0; border-bottom: 1px solid var(--color-divider); }
+.groups h3 { margin: 0; font-size: var(--text-md); line-height: 1.4; }
+.groups dl { margin: 0; display: grid; gap: .45rem; }
+.groups dl > div { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr) 3.6rem; gap: .8rem; align-items: center; font-size: var(--text-sm); }
+.groups dd { margin: 0; }
+.groups dd:last-child { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.bar { display: block; height: 14px; background: var(--chart-data-track); }
+.bar > span { display: block; height: 100%; background: var(--chart-data-primary); }
+.groups [data-misura="comuni"] .bar > span { background: var(--color-neutral-400); }
+
+.years { list-style: none; margin: 1.4rem 0 0; padding: 0; max-width: 780px; }
+.years li { display: grid; grid-template-columns: 3.2rem minmax(0, 1fr) 6.5rem; gap: .9rem; align-items: center; padding: .28rem 0; font-size: var(--text-md); font-variant-numeric: tabular-nums; }
+.years b { font-weight: 600; text-align: right; }
+
+.compact td, .compact th { padding-block: .5rem; }
+.wide { min-width: 640px; }
+.filters { grid-template-columns: 2fr 1.2fr 2fr; }
+.listTable { min-width: 780px; }
+.listTable tbody th { min-width: 12rem; font-weight: 600; }
+.listTable small { display: block; font-weight: 400; color: var(--color-neutral-600); }
+.listTable thead th { padding: 0 .3rem; vertical-align: middle; white-space: nowrap; }
+.sort, .retry { font: inherit; font-weight: 600; color: inherit; background: none; border: 0; cursor: pointer; }
+.sort { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; padding: 0 .35rem; }
+.sort span { color: var(--color-neutral-600); }
+.retry { min-height: 32px; padding: 0; text-decoration: underline; text-underline-offset: .22em; }
+.sort:focus-visible, .retry:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: -2px; }
+.pager { display: flex; align-items: center; gap: 1rem; margin-top: 1rem; font-size: var(--text-md); font-variant-numeric: tabular-nums; }
+
+@media (max-width: 760px) {
+  .groups li { grid-template-columns: 1fr; }
+  .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .filters label:first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 620px) {
+  .groups dl > div { grid-template-columns: 6rem minmax(0, 1fr) 3.4rem; gap: .5rem; }
+  .years li { grid-template-columns: 2.6rem minmax(0, 1fr) 5.4rem; gap: .5rem; font-size: var(--text-sm); }
+  .compact { font-size: var(--text-sm); }
+  .compact th, .compact td { padding-inline: .3rem; }
+  .listTable tbody th { position: sticky; left: 0; min-width: 8.5rem; max-width: 9.5rem; background: var(--color-bg); z-index: 1; }
+}

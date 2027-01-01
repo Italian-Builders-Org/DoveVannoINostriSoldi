@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import {
@@ -10,14 +10,15 @@ import {
 } from "@/lib/global-search";
 import styles from "./cerca.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/cerca",
   title: "Cerca nel sito",
   description: "Pagine, dataset, strumenti ed enti del registro IPA in un'unica ricerca.",
   robots: {
     index: false,
     follow: true,
   },
-};
+});
 
 const PAGE_DATA_BUDGET_MS = 5_000;
 
@@ -25,7 +26,7 @@ const PAGE_DATA_BUDGET_MS = 5_000;
 // page is a starting point rather than a lone input. Every href is a route.
 const SEARCH_SUGGESTIONS = [
   { href: "/spese/panoramica", label: "Spesa pubblica" },
-  { href: "/comuni", label: "Mappa dei Comuni" },
+  { href: "/comuni/mappa", label: "Mappa dei Comuni" },
   { href: "/dvns-index", label: "DVNS Index" },
   { href: "/pnrr", label: "Progetti PNRR" },
   { href: "/enti", label: "Enti pubblici" },
@@ -61,7 +62,6 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
   return (
     <main className="shell page">
       <div className="page-intro">
-        <p className="eyebrow">Pagine, dataset ed enti</p>
         <h1>Cerca nel sito</h1>
       </div>
 
@@ -127,13 +127,13 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
           {result.groups.length > 0 ? (
             <div className={styles.resultGroups}>
               {result.groups.map((group) => (
-                <section className={styles.resultGroup} key={group.type} aria-labelledby={`search-group-${group.type}`}>
+                <section className={styles.resultGroup} data-kind={group.type} key={group.type} aria-labelledby={`search-group-${group.type}`}>
                   <h2 id={`search-group-${group.type}`}>{group.label}</h2>
                   <ul className={styles.resultList}>
                     {group.results.map((entry) => (
                       <li className={styles.resultItem} key={entry.id}>
                         <div>
-                          <Link href={entry.href}>{entry.title}</Link>
+                          <Link prefetch={false} href={entry.href}>{entry.title}</Link>
                           <span className={styles.resultContext}>{entry.context}</span>
                         </div>
                         {entry.description ? (

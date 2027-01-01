@@ -5,7 +5,6 @@ import test from "node:test";
 /** Snapshot pages must ISR instead of force-dynamic: every hit was Fluid Active CPU. */
 const ISR_PAGES = [
   ["src/app/spese/sanita/storico/page.tsx", "21_600"],
-  ["src/app/stato/legislature/page.tsx", "21_600"],
   ["src/app/fonti/stato/page.tsx", "300"],
   ["src/app/snapshot-pages/comuni/confronta/page.tsx", "21_600"],
   ["src/app/snapshot-pages/comuni/confronta/[codice]/page.tsx", "21_600"],
@@ -22,7 +21,11 @@ for (const [path, seconds] of ISR_PAGES) {
 test("DVNS Law stays dynamic: ISR would keep the unavailable state as a success", () => {
   // The page renders an "unavailable" notice when the read-only database fails;
   // a revalidated snapshot would serve that notice for six hours.
-  for (const path of ["src/app/studi/dvns-law/page.tsx"]) {
+  for (const path of [
+    "src/app/dvns-law/errori/page.tsx",
+    "src/app/studi/redditi-parlamentari/page.tsx",
+    "src/app/parlamentari/page.tsx",
+  ]) {
     assert.match(readFileSync(path, "utf8"), /export const dynamic = ["']force-dynamic["']/);
   }
 });

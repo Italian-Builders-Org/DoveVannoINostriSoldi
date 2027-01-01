@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 
 import {
@@ -16,10 +16,11 @@ import {
 import scorecard from "../government-scorecard.module.css";
 import styles from "./domande.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/governi/domande",
   title: "Domande frequenti dal dibattito · Pagella dei governi",
   description: "Debito, disoccupazione, inflazione, stipendi, crescita, tassi e investimenti: com'erano all'inizio e alla fine di ogni governo dal 1995, con Francia, Germania e Spagna nello stesso periodo.",
-};
+});
 
 // Built once from the versioned snapshot: no per-request work.
 export const dynamic = "force-static";
@@ -46,14 +47,8 @@ export default function GovernmentDebateQuestionsPage() {
   const events = getGovernmentDebateEvents();
   return (
     <main className={scorecard.page}>
-      <nav className={styles.breadcrumb} aria-label="Percorso">
-        <Link href="/governi">Pagella dei governi</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">Domande dal dibattito</span>
-      </nav>
 
       <header className={styles.intro}>
-        <p className={scorecard.kicker}>Pagella dei governi</p>
         <h1>Domande frequenti dal dibattito</h1>
         <p>
           Sette domande che tornano nelle discussioni su debito, lavoro, prezzi e crescita. Le risposte

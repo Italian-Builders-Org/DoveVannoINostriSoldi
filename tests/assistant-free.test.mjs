@@ -96,9 +96,18 @@ test('quota lookup rejects foreign origin and oversized bodies before store acce
 test('free stream hides provider credentials and refunds an accepted provider failure',async(t)=>{
   config(t);const db=store(t),ip='192.0.2.110';const res=await status(request('',undefined,ip));const cookie=res.headers.get('set-cookie').split(';')[0];
   const original=globalThis.fetch;t.mock.method(globalThis,'fetch',async(url,init)=>String(url).includes('supabase.co')?original(url,init):Response.json({error:'test-only-server-regolo-key'},{status:401}));
-  const req=request(cookie,payload,ip);req.headers.set('accept','text/event-stream');const response=await chat(req);assert.equal(response.headers.get('x-assistant-remaining'),'9');const text=await response.text();assert.match(text,/Regolo non ha completato/);assert.ok(!text.includes('test-only-server-regolo-key'));assert.equal(db.locks.size,0);
+  const req=request(cookie,payload,ip);req.headers.set('accept','text/event-stream');const response=await chat(req);assert.equal(response.headers.get('x-assistant-remaining'),'9');const text=await response.text();assert.match(text,/servizio gratuito non ha completato/);assert.ok(!text.includes('test-only-server-regolo-key'));assert.equal(db.locks.size,0);
   // No complete answer: the reserved question is returned, marked in the failure event.
   assert.match(text,/quotaRefunded":true/);
+  assert.equal((await freeQuota(request(cookie,undefined,ip))).quota.remaining,10);
+ });
+test('a provider limit on the shared account is explained and refunded, never shown as a broken answer',async(t)=>{
+  config(t);const db=store(t),ip='192.0.2.111';const res=await status(request('',undefined,ip));const cookie=res.headers.get('set-cookie').split(';')[0];
+  // A Retry-After longer than any pause: the turn ends without waiting.
+  const original=globalThis.fetch;const models=[];t.mock.method(globalThis,'fetch',async(url,init)=>{if(String(url).includes('supabase.co'))return original(url,init);models.push(JSON.parse(init.body).model);return new Response(null,{status:429,headers:{'retry-after':'60'}});});
+  const req=request(cookie,payload,ip);req.headers.set('accept','text/event-stream');const text=await(await chat(req)).text();
+  assert.match(text,/"code":"rate_limit"/);assert.match(text,/troppe domande al servizio gratuito/);assert.match(text,/quotaRefunded":true/);
+  assert.equal(new Set(models).size,2,'the reserve model was tried');assert.equal(db.locks.size,0);
   assert.equal((await freeQuota(request(cookie,undefined,ip))).quota.remaining,10);
  });
 test('aborted and oversized Supabase responses fail closed and cancel the reader',async(t)=>{

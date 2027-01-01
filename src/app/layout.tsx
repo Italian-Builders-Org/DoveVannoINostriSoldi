@@ -3,11 +3,16 @@ import { Geist } from "next/font/google";
 import { GoogleAnalytics } from "@/components/google-analytics";
 import { ChromeUnlessImmersive, ImmersiveDocumentFlag } from "@/components/immersive-chrome";
 import { IMMERSIVE_INIT_SCRIPT } from "@/lib/politici-immersive";
+import { LANGUAGE_INIT_SCRIPT } from "@/lib/i18n/language";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import { Navigation } from "@/components/navigation";
+import { ItalianOnlyNotice } from "@/components/language-notice";
+import { PageLanguage } from "@/components/page-language";
 import { SectionContinue } from "@/components/section-continue";
 import { SectionNav } from "@/components/section-nav";
-import { SiteFooter } from "@/components/site-footer";
+import { SiteFooterShell } from "@/components/site-footer-shell";
+import { SiteGlobalJsonLd } from "@/components/site-global-json-ld";
+import { ROOT_SITE_METADATA } from "@/lib/page-metadata";
 import "./design-system.css";
 import "./globals.css";
 
@@ -18,6 +23,7 @@ const geist = Geist({
 });
 
 export const metadata: Metadata = {
+  ...ROOT_SITE_METADATA,
   title: {
     default: "DoveVannoINostriSoldi",
     template: "%s · DoveVannoINostriSoldi",
@@ -48,10 +54,13 @@ export default function RootLayout({
         {/* Inline in <head>: devono girare anche se i bundle esterni sono bloccati. */}
         <script dangerouslySetInnerHTML={{ __html: IMMERSIVE_INIT_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: LANGUAGE_INIT_SCRIPT }} />
       </head>
       <body>
+        <SiteGlobalJsonLd />
         <GoogleAnalytics />
         <ImmersiveDocumentFlag />
+        <PageLanguage />
         <a className="skip-link" href="#contenuto-principale">Salta al contenuto principale</a>
         {/* Keep wrappers mounted so soft navigation can restore site chrome. */}
         <ChromeUnlessImmersive>
@@ -61,10 +70,11 @@ export default function RootLayout({
           <ChromeUnlessImmersive>
             <SectionNav />
           </ChromeUnlessImmersive>
+          <ItalianOnlyNotice />
           <div id="contenuto-principale" tabIndex={-1}>{children}</div>
           <ChromeUnlessImmersive>
             <SectionContinue />
-            <SiteFooter />
+            <SiteFooterShell />
           </ChromeUnlessImmersive>
         </div>
       </body>

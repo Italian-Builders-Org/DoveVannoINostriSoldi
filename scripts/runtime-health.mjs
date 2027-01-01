@@ -77,6 +77,7 @@ const EXPECTED_SOURCE_IDS = [
   "inps-assegno-unico",
   "inps-integrazioni-salariali",
   "inps-cig-fondi-solidarieta",
+  "rna-aiuti-stato",
   "inl-vigilanza",
   "aifa-spesa-consumi",
   "mef-irpef-dettaglio",

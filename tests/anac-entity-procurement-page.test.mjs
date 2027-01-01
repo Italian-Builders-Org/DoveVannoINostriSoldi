@@ -629,6 +629,23 @@ test("registered real artifact is present and loadable when the registry claims 
   assert.equal(result.status, "available");
 });
 
+test("every published entity opens: one bad total must not take down the rest of its shard", async () => {
+  const failures = [];
+  let entities = 0;
+  for (let index = 0; index < 256; index += 1) {
+    const file = join(process.cwd(), SHARD_RELATIVE, `${index.toString(16).padStart(2, "0")}.jsonl.gz`);
+    // The first entity makes the loader validate its whole shard.
+    const codes = gunzipSync(readFileSync(file)).toString("utf8").split("\n").filter(Boolean)
+      .map((line) => /"codiceIpa":"([^"]+)"/u.exec(line)[1]);
+    entities += codes.length;
+    if (codes.length === 0) continue;
+    const state = await loader.loadAnacEntityProcurementPage({ codiceIpa: codes[0], currentEntityCf: null, verifyLiveFiscalCode: false });
+    if (state.status !== "available") failures.push(`${file.slice(-11, -9)}: ${codes.length} enti, ${state.message}`);
+  }
+  assert.deepEqual(failures, []);
+  assert.equal(entities, 23_737);
+});
+
 test("UI keeps scope, rankings, official CIG links and concentration without later indicators", () => {
   const section = readFileSync(new URL("../src/app/enti/[codice]/entity-procurement-section.tsx", import.meta.url), "utf8");
   const detail = readFileSync(new URL("../src/app/enti/[codice]/appalti/page.tsx", import.meta.url), "utf8");

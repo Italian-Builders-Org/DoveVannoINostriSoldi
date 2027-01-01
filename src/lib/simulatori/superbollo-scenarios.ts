@@ -132,10 +132,10 @@ export function buildInputFromParams(
 export const SCENARIO_PRESETS: ScenarioPreset[] = [
   {
     id: "sconto_185_200",
-    titolo: "Sconto 185-200 kW (emendamento dei relatori, solo 2027)",
+    titolo: "Sconto 185-200 kW (legge di bilancio, solo 2027)",
     etichetta: "Sconto 185-200 kW",
     descrizione:
-      "Nel 2027 le auto tra 185 e 200 kW non pagano il superbollo. Il costo è quello stimato dalla relazione tecnica e riportato dal Sole 24 Ore, che non considera effetti sulle vendite. L'emendamento non è ancora legge.",
+      "Nel 2027 le auto tra 185 e 200 kW non pagano il superbollo. Il costo è quello stimato dalla relazione tecnica e riportato dal Sole 24 Ore, che non considera effetti sulle vendite. Lo prevede la legge di bilancio 2027, comma 147.",
     regolaMisura: REGOLA_SCONTO_200,
     anniMisura: [0],
     misuraPermanente: false,
@@ -191,7 +191,7 @@ export function verificaLeggeSuperbollo(parametri: SimulatoriParametro[]): void 
 }
 
 export type RigaCosaCambia = {
-  voce: "Oggi" | "Con questa misura" | "Per quanto tempo" | "Quanto costa allo Stato" | "Effetti non economici";
+  voce: "Regola ordinaria" | "Con questa misura" | "Per quanto tempo" | "Quanto costa allo Stato" | "Effetti non economici";
   testo: string;
 };
 
@@ -214,7 +214,7 @@ export function cosaCambia(
   const sogliaEmendamento = numeroIt(n("soglia_kw_emendamento_2027"));
   const kwSconto = n("soglia_kw_emendamento_2027") - n("soglia_kw");
   const oggi: RigaCosaCambia = {
-    voce: "Oggi",
+    voce: "Regola ordinaria",
     testo: `Chi possiede un'auto con più di ${soglia} kW paga ogni anno ${numeroIt(n("euro_per_kw"))} euro per ogni kW oltre la soglia. L'importo si riduce dopo 5, 10 e 15 anni dalla costruzione e si azzera dopo 20.`,
   };
   const perSempre: RigaCosaCambia = {
@@ -237,11 +237,11 @@ export function cosaCambia(
         oggi,
         {
           voce: "Con questa misura",
-          testo: `La soglia sale a ${sogliaEmendamento} kW. Le auto tra ${soglia} e ${sogliaEmendamento} kW non pagano nulla; quelle oltre i ${sogliaEmendamento} kW pagano su ${numeroIt(kwSconto)} kW in meno, cioè ${numeroIt(n("euro_per_kw") * kwSconto, 0)} euro in meno all'anno se hanno meno di 6 anni. Si tratta di un emendamento, non ancora approvato.`,
+          testo: `La soglia sale a ${sogliaEmendamento} kW. Le auto tra ${soglia} e ${sogliaEmendamento} kW non pagano nulla; quelle oltre i ${sogliaEmendamento} kW pagano su ${numeroIt(kwSconto)} kW in meno, cioè ${numeroIt(n("euro_per_kw") * kwSconto, 0)} euro in meno all'anno se hanno meno di 6 anni. Lo prevede la legge di bilancio 2027, comma 147.`,
         },
         {
           voce: "Per quanto tempo",
-          testo: "Solo per il 2027. Dal 2028 tornano le regole attuali, quindi chi compra un'auto risparmia un solo anno di superbollo.",
+          testo: "Solo per il 2027. Dal 2028 tornano le regole ordinarie, quindi chi compra un'auto risparmia un solo anno di superbollo.",
         },
         {
           voce: "Quanto costa allo Stato",
@@ -299,4 +299,78 @@ export function curvaSaldo(
     const out = simulaSuperbollo(buildInputFromParams(parametri, { ...preset, override: { ...valori, [chiave]: x } }, base));
     return { x, saldoStatoMln: out.saldoStatoMln, saldoPubblicoMln: out.saldoPubblicoMln };
   });
+}
+
+/** Assumptions about how people react to the abolition; car counts are per year. */
+export type IpotesiAbolizione = {
+  elasticita: number;
+  quotaIva: number;
+  /** Cars with foreign plates that come back. */
+  autoEstero: number;
+  /** Used cars sold in Italy instead of being exported. */
+  autoUsate: number;
+};
+export type NomeIpotesi = "prudente" | "intermedia" | "ottimista";
+
+/**
+ * From "nobody changes behaviour" to every range at its most favourable end. The middle case is the
+ * arithmetic midpoint, not a forecast: no source says where in the range the truth is.
+ */
+export function ipotesiAbolizione(
+  parametri: SimulatoriParametro[],
+  autoUsateMax: number,
+): Record<NomeIpotesi, IpotesiAbolizione> {
+  if (!Number.isFinite(autoUsateMax) || autoUsateMax < 0) throw new RangeError(`autoUsateMax non valido: ${autoUsateMax}`);
+  const max = (chiave: string) => {
+    const valore = parametri.find((p) => p.chiave === chiave)?.valoreMax;
+    if (valore === null || valore === undefined) throw new Error(`parametro ${chiave}: intervallo mancante`);
+    return valore;
+  };
+  const ottimista = {
+    elasticita: max("elasticita"),
+    quotaIva: max("quota_iva_aggiuntiva"),
+    autoEstero: max("auto_estero_recuperate"),
+    autoUsate: autoUsateMax,
+  };
+  return {
+    prudente: { elasticita: 0, quotaIva: 0, autoEstero: 0, autoUsate: 0 },
+    intermedia: {
+      elasticita: ottimista.elasticita / 2,
+      quotaIva: ottimista.quotaIva / 2,
+      autoEstero: ottimista.autoEstero / 2,
+      autoUsate: ottimista.autoUsate / 2,
+    },
+    ottimista,
+  };
+}
+
+export type ContoAbolizione = {
+  anni: number;
+  statoMln: number;
+  regioniMln: number;
+  provinceMln: number;
+  totaleMln: number;
+};
+
+/** Net effect of the abolition for each level of government over the default horizon. */
+export function contoAbolizione(parametri: SimulatoriParametro[], ipotesi: IpotesiAbolizione): ContoAbolizione {
+  const preset = SCENARIO_PRESETS.find((s) => s.id === "abolizione")!;
+  const input = buildInputFromParams(parametri, {
+    ...preset,
+    override: {
+      elasticita: ipotesi.elasticita,
+      quota_iva_aggiuntiva: ipotesi.quotaIva,
+      // Without the superbollo a used car that stays pays what a returning one pays: registration
+      // tax when it changes hands and the regional tax every year. Neither brings new VAT.
+      auto_estero_recuperate: ipotesi.autoEstero + ipotesi.autoUsate,
+    },
+  });
+  const out = simulaSuperbollo(input);
+  return {
+    anni: input.orizzonteAnni,
+    statoMln: out.saldoStatoMln,
+    regioniMln: out.gettitoIndottoMln.regioni,
+    provinceMln: out.gettitoIndottoMln.province,
+    totaleMln: out.saldoPubblicoMln,
+  };
 }

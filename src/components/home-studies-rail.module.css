@@ -1,26 +1,18 @@
 .rail {
   display: grid;
-  gap: 22px;
-  margin-block: 8px 40px;
-  padding-block: 26px 30px;
+  gap: 20px;
+  min-width: 0;
+  padding-block: 36px 48px;
   color: var(--color-text);
-  /* Light like the rest of the home, set apart by its own surface and the red
-     rule: the surface and card tokens switch with the dark theme. */
-  background: var(--color-surface);
-  border-top: 3px solid var(--color-accent);
 }
 .head {
   display: flex;
   flex-wrap: wrap;
-  align-items: end;
+  align-items: center;
   justify-content: space-between;
   gap: 16px 24px;
-  padding-inline: clamp(18px, 3vw, 32px);
 }
-.copy { display: grid; gap: 6px; min-width: 0; }
-.copy .eyebrow { margin: 0; max-width: none; font-size: var(--text-2xs); font-weight: 600; letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--color-accent); }
-.copy h2 { margin: 0; font-size: var(--text-3xl); font-weight: 500; line-height: 1.15; letter-spacing: -.025em; }
-.copy p { margin: 0; max-width: 56ch; font-size: var(--text-md); line-height: 1.55; color: var(--color-neutral-700); }
+.copy h2 { margin: 0; font-size: var(--text-3xl); font-weight: 600; line-height: 1.15; letter-spacing: -.025em; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
 .pause,
 .all {
@@ -33,38 +25,41 @@
   color: inherit;
 }
 .pause {
-  padding: 0 14px;
-  background: var(--color-raised);
-  border: 1px solid var(--color-neutral-400);
+  padding: 0;
+  background: transparent;
+  color: var(--color-neutral-700);
+  border: 0;
   cursor: pointer;
 }
-.pause:hover { border-color: var(--color-text); }
+.pause:hover { text-decoration: underline; text-underline-offset: 4px; }
 .all { color: var(--color-accent); text-decoration: none; }
 .all:hover { text-decoration: underline; text-underline-offset: 4px; }
 .rail :focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 
+/* The strip is a real horizontal scroll, moved by the component, with no
+   scrollbar. Both edges fade with two overlays on a wrapper that does not
+   scroll: a mask on the scrolling box itself left iOS Safari painting only
+   the cards of the first position, and blank space after them. The home
+   page sits on --color-raised, so the fades use it. */
+.frame { position: relative; min-width: 0; }
+.frame::before,
+.frame::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  z-index: 1;
+  width: 28px;
+  pointer-events: none;
+}
+.frame::before { left: 0; background: linear-gradient(90deg, var(--color-raised), transparent); }
+.frame::after { right: 0; background: linear-gradient(270deg, var(--color-raised), transparent); }
 .viewport {
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
 }
-.track {
-  display: flex;
-  width: max-content;
-  animation: home-studies-marquee var(--rail-duration, 100s) linear infinite;
-  will-change: transform;
-}
-/* Stops only where the reader can tell why and undo it: a mouse over the cards,
-   keyboard focus on a card, or the button. A finger on a phone leaves :hover
-   stuck after the touch (the strip froze with "Ferma" still showing), and the
-   button keeps focus after a click, so neither :hover on touch screens nor
-   :focus-within may pause it. */
-@media (hover: hover) and (pointer: fine) {
-  .viewport:hover .track { animation-play-state: paused; }
-}
-.viewport:has(:focus-visible) .track,
-.rail[data-paused="true"] .track { animation-play-state: paused; }
-@keyframes home-studies-marquee { to { transform: translateX(-50%); } }
+.viewport::-webkit-scrollbar { display: none; }
+.track { display: flex; width: max-content; }
 
 .list { display: flex; gap: 16px; margin: 0; padding: 0 16px 0 0; list-style: none; }
 .item { display: flex; flex: 0 0 288px; }
@@ -74,17 +69,14 @@
   width: 100%;
   color: var(--color-text);
   text-decoration: none;
-  background: var(--color-raised);
-  border: 1px solid var(--color-neutral-300);
-  border-top: 3px solid var(--color-accent);
   transition: transform var(--press-duration, .16s) var(--ease-out, ease-out);
 }
 .card:hover { transform: translateY(-3px); }
 .card:hover .title { text-decoration: underline; text-underline-offset: 3px; }
 .rail .card:focus-visible { outline: 3px solid var(--focus-ring, var(--color-accent)); outline-offset: 3px; }
-.media { display: block; border-bottom: 1px solid var(--color-neutral-300); background: #f3f5f7; }
+.media { display: block; background: var(--color-bg); }
 .media img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: contain; }
-.body { display: flex; flex: 1; flex-direction: column; gap: 8px; padding: 14px 16px 16px; }
+.body { display: flex; flex: 1; flex-direction: column; gap: 8px; padding: 16px 8px 0 0; }
 .kicker { display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: var(--text-2xs); font-weight: 600; letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--color-neutral-600); }
 .kind { color: var(--color-accent); }
 .title {
@@ -97,26 +89,26 @@
   -webkit-line-clamp: 3;
   line-clamp: 3;
 }
-.cta { display: inline-flex; align-items: center; gap: 4px; margin-top: auto; padding-top: 4px; font-size: var(--text-sm); font-weight: 600; color: var(--color-accent); }
 
 @media (max-width: 620px) {
-  .rail { margin-inline: calc(-1 * var(--gutter)); padding-block: 22px 24px; }
+  .rail { padding-block: 24px; gap: 12px; }
+  .head { gap: 4px; }
+  .actions { width: 100%; justify-content: space-between; }
   .copy h2 { font-size: var(--text-2xl); }
   .item { flex-basis: 248px; }
 }
 
 /* No movement for readers who ask for it: the strip becomes a list to scroll by hand. */
 @media (prefers-reduced-motion: reduce) {
-  .track { animation: none; width: auto; }
+  .track { width: auto; }
   .viewport {
-    overflow-x: auto;
     scroll-snap-type: x mandatory;
-    -webkit-mask-image: none;
-    mask-image: none;
     padding-inline: clamp(18px, 3vw, 32px);
     padding-bottom: 6px;
   }
   .item { scroll-snap-align: start; }
+  .frame::before,
+  .frame::after,
   .loop,
   .pause { display: none; }
 }

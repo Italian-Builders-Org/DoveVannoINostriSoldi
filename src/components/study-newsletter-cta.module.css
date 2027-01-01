@@ -1,14 +1,10 @@
-/* Closing block of a study: same surface as the footer newsletter card, with the
-   header's outlined accent action so it reads as the newsletter, not as a source. */
 .cta {
   display: flex;
   align-items: flex-start;
   gap: var(--space-4);
   margin-block: var(--space-8) 0;
-  padding: var(--space-5);
-  border: 1px solid var(--color-neutral-300);
-  border-radius: var(--radius-md);
-  background: var(--color-raised);
+  padding-block: var(--space-5);
+  border-top: 1px solid var(--color-divider);
   color: var(--color-text);
 }
 .icon { flex: none; margin-top: 2px; color: var(--color-accent-700); }
@@ -22,9 +18,6 @@
   justify-self: start;
   min-height: 44px;
   margin-top: 4px;
-  padding: 0 var(--space-4);
-  border: 1px solid var(--color-accent);
-  border-radius: var(--radius-sm);
   color: var(--color-accent-700);
   font-weight: 600;
   text-decoration: none;
@@ -34,8 +27,8 @@
 .cta .action:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 .cta .action:active { transform: scale(var(--press-scale)); }
 @media (hover: hover) {
-  .cta .action:hover { background: var(--color-accent-100); }
+  .cta .action:hover { text-decoration: underline; text-underline-offset: .2em; }
 }
 @media (max-width: 560px) {
-  .cta { flex-direction: column; gap: var(--space-3); padding: var(--space-4); }
+  .cta { flex-direction: column; gap: var(--space-3); padding-block: var(--space-4); }
 }

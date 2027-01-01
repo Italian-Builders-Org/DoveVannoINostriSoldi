@@ -153,9 +153,8 @@
   align-items: start;
   gap: 8px var(--space-3);
   margin-top: var(--space-2);
-  padding: 10px 14px;
-  background: var(--color-neutral-100);
-  border: 1px solid var(--color-neutral-400);
+  padding-block: 10px;
+  border-top: 1px solid var(--color-divider);
 }
 .detail b {
   font-family: var(--font-heading);

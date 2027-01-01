@@ -125,6 +125,8 @@ export const ICON_PATHS = {
   ],
   refresh: ["M19.5 12a7.5 7.5 0 0 1-13.2 4.9", "M4.5 12a7.5 7.5 0 0 1 13.2-4.9", "M18 3.5v4h-4", "M6 20.5v-4h4"],
   download: ["M12 4v11", "M7.5 10.5 12 15l4.5-4.5", "M4.5 19.5h15"],
+  pause: ["M8.5 5.5v13", "M15.5 5.5v13"],
+  play: ["M8 5.25v13.5L18.75 12Z"],
   stop: ["M8 6.5h8A1.5 1.5 0 0 1 17.5 8v8a1.5 1.5 0 0 1-1.5 1.5H8A1.5 1.5 0 0 1 6.5 16V8A1.5 1.5 0 0 1 8 6.5Z"],
   // Three quarters of a ring: rotated by CSS while something loads.
   loader: ["M12 3.5a8.5 8.5 0 1 0 8.5 8.5"],
@@ -147,6 +149,8 @@ export const ICON_PATHS = {
   hemicycle: ["M3 17a9 9 0 0 1 18 0", "M7 17a5 5 0 0 1 10 0", "M3 20.5h18"],
 
   // Map controls
+  // Two opposite arrows: departure and arrival change places.
+  swap: ["M8 4.5v14", "M4.5 8 8 4.5 11.5 8", "M16 19.5v-14", "M12.5 16l3.5 3.5 3.5-3.5"],
   locate: [circle(12, 12, 3), circle(12, 12, 7.5), "M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2"],
   navigation: ["M12 3.5 18.5 20 12 16.25 5.5 20Z"],
   star: ["M12 3.75l2.45 5.05 5.55.8-4 3.9.95 5.5L12 16.4 7.05 19l.95-5.5-4-3.9 5.55-.8Z"],

@@ -1,23 +1,23 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { Suspense } from "react";
 import { RealEstateExplorer, RealEstateMap } from "@/components/real-estate-map";
 import { integer } from "@/lib/format";
 import { getRealEstateNationalData } from "@/lib/real-estate-map-points";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/patrimonio",
   title: "Patrimonio pubblico fermo",
   description:
     "Fabbricati di Comuni ed enti per l'edilizia residenziale pubblica dichiarati non utilizzati, inutilizzabili o in ristrutturazione nel censimento MEF.",
   alternates: { canonical: "/patrimonio" },
-};
+});
 
 export default async function PatrimonioPage() {
   const data = await getRealEstateNationalData();
   return (
     <main className="shell page">
       <header className="page-intro">
-        <p className="eyebrow">Patrimonio pubblico · MEF</p>
         <h1>Fabbricati pubblici fermi</h1>
         <p>
           Fabbricati posseduti da Comuni ed enti per l’edilizia residenziale pubblica che l’ente dichiara non

@@ -1201,11 +1201,11 @@
       "sha256": "ec8f441888abeaf1c55a7eab142b322bcc3a603cb17aa20e57b3e76108db748b"
     },
     {
-      "bytes": 334143,
+      "bytes": 334149,
       "entities": 106,
       "id": "88",
       "path": "src/data/generated/anac-entity-procurement-page/entities/88.jsonl.gz",
-      "sha256": "86a9a73f2b366924f8f11bb04c2408ded4da21302fe1bb4669f38e09a8fb5c7c"
+      "sha256": "17bfdf22ca8f176f280adc0f27ee983310702051adfdfe5f7fd249eb8b8a1d0a"
     },
     {
       "bytes": 229100,
@@ -2043,14 +2043,14 @@
   ],
   "sourceSpecSha256": "afefd7ca65fedc448c5c3bc44c1070dd60fe47fb0ad6f7275467e7eb49dede12",
   "totals": {
-    "attributedAwardValue": "297081565986.1433898899487087",
-    "awardValue": "328087058538.9042958975605637",
+    "attributedAwardValue": "297081565986.1433898899487087084",
+    "awardValue": "328087058538.90429589756056370881",
     "awardeeRelations": 1137780,
     "awards": 1138803,
     "entities": 23737,
     "operators": 660487,
     "positiveAwards": 1123580,
     "procedures": 1286338,
-    "unattributedAwardValue": "31005492552.760906007611855"
+    "unattributedAwardValue": "31005492552.76090600761185500041"
   }
 }

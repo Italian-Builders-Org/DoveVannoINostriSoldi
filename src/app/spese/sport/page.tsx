@@ -1,469 +1,160 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
-import { compactEuro, exactEuro, integer, longDate, percent } from "@/lib/format";
-import { buildSportPublicSpendingView } from "@/lib/sport-public-spending";
+import dossier from "@/components/dossier/dossier.module.css";
+import { euro, importo, miliardi, numero, pct, uno } from "@/components/dossier/formato";
+import { Fonti, Indice, Sezione } from "@/components/dossier/parti";
+import { ColonneCifre } from "@/components/grafici-cifre";
+import { longDate } from "@/lib/format";
+import { readableTitle } from "@/lib/readable-case";
+import { buildSportPublicSpendingView, SPORT_PROGRAM_LABEL } from "@/lib/sport-public-spending";
 import styles from "./sport.module.css";
 
-export const metadata: Metadata = {
-  title: "Sport e grandi eventi: cosa sappiamo già",
+export const metadata = publicPageMetadata({
+  path: "/spese/sport",
+  title: "Sport e grandi eventi: quanto spende lo Stato",
   description:
-    "Missione Giovani e sport in Legge di Bilancio, capitoli MEF su Cortina e Taranto, rendiconto PCM e RGS, partecipate e affidamenti AT di Sport e Salute.",
-};
+    "I fondi dello Stato per lo sport: stanziamenti dal 2017, contributi a Sport e Salute, CONI, Milano Cortina 2026 e Taranto 2026, pagamenti di Palazzo Chigi e affidamenti di Sport e Salute.",
+});
 
-function euroFromCents(cents: number): number {
-  return cents / 100;
-}
+const cents = (euros: number) => Math.round(euros * 100);
+const cifra = (euros: number | null) => (euros === null ? "Non previsto" : importo(cents(euros)));
+const esatto = (euros: number | null) => (euros === null ? "Non previsto" : euro(cents(euros)));
+const mese = (valore: string) => new Intl.DateTimeFormat("it-IT", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${valore}-01T00:00:00Z`));
 
-function kindLabel(kind: "ente" | "evento" | "fondo"): string {
-  if (kind === "evento") return "Evento";
-  if (kind === "fondo") return "Fondo";
-  return "Ente";
-}
+/** The source writes in capitals: lower case, with the proper names restored. */
+const NOMI = ["Presidenza del Consiglio dei ministri", "Milano Cortina", "Sport e Salute", "Taranto", "Mediterraneo", "CONI", "Comitato italiano paralimpico", "Agenzia italiana per la gioventù", "Giro d'Italia", "NADO Italia", "World Anti-Doping Agency", "Credito Sportivo", "Sport e periferie", "Istat", "Torino", "WADA", "UEFA", "Covid", "Italia", "Mezzogiorno"];
+const leggibile = (testo: string) => NOMI.reduce((t, nome) => t.replace(new RegExp(`\\b${nome}\\b`, "giu"), nome), readableTitle(testo))
+  .replace(/ I (?=\p{Ll})/gu, " i ").replace(/istituo /g, "istituto ").replace(/(i|dei|olimpici) giochi/g, "$1 Giochi").replace(/XX giochi/g, "XX Giochi").replace(/(\p{L}+it)a'/gu, "$1à").replace(/societa'/g, "società");
 
 export default async function SportSpendingPage() {
-  const view = await buildSportPublicSpendingView();
-  const { budgetLaw, pcm, rgs, chapters, procurement } = view;
-  const maxEnacted = Math.max(...budgetLaw.series.map((point) => point.enactedEur));
-  const maxProgramForecast = Math.max(
-    ...chapters.programs2026Forecast.map((point) => point.amountEur),
-    1,
-  );
+  const { budgetLaw, pcm, rgs, chapters, procurement, entities } = await buildSportPublicSpendingView();
+  const previsto = chapters.programs2026Forecast.find((p) => p.program === SPORT_PROGRAM_LABEL)!;
+  const pagato = chapters.programs2025Paid.find((p) => p.program === SPORT_PROGRAM_LABEL)!;
+  const giovani = chapters.programs2026Forecast.filter((p) => p !== previsto).reduce((somma, p) => somma + p.amountEur, 0);
+  const missione = previsto.amountEur + giovani;
+  const capitolo = (n: string) => chapters.focus.find((c) => c.number === n)!;
+  const cortina = (capitolo("8014").paid2025Eur ?? 0) + (capitolo("2001").paid2025Eur ?? 0);
+  const salute = capitolo("1897");
+  const destinatari = [...chapters.focus].sort((a, b) => (b.paid2025Eur ?? 0) - (a.paid2025Eur ?? 0));
+  const massimo = Math.max(...destinatari.flatMap((c) => [c.paid2025Eur ?? 0, c.forecast2026Eur ?? 0]));
+  const primo = budgetLaw.series[0];
+  const chigi = pcm.series;
 
   return (
-    <main className={`shell page ${styles.page}`}>
+    <main className={`shell page ${dossier.pagina}`}>
       <header className="page-intro">
-        <h1>Fondi pubblici per lo sport</h1>
-        <p>
-          Stanziamenti della missione <strong>{view.missionLabel}</strong>, dettaglio capitoli
-          OpenBDAP (inclusi trasferimenti a Cortina e Taranto), impegni e pagamenti di Palazzo
-          Chigi e del MEF, partecipate e affidamenti AT di Sport e Salute. Non sommiamo queste
-          fonti in un totale unico.
-        </p>
-        <p className={styles.leadLinks}>
-          <Link className="link-arrow" href="/spese/cultura">Cultura e tempo libero: totale COFOG</Link>
-          <Link className="link-arrow" href="/spese/legge-di-bilancio">Legge di Bilancio</Link>
-          <Link className="link-arrow" href="/palazzo-chigi">Palazzo Chigi</Link>
-          <Link className="link-arrow" href="/partecipazioni">Partecipazioni</Link>
-          <Link className="link-arrow" href="/ministeri">Ministeri</Link>
-          <Link className="link-arrow" href="/dati/openbdap-capitoli-2024-2026">Capitoli OpenBDAP</Link>
-        </p>
+        <h1>Quanto spende lo Stato per lo sport</h1>
+        <p>I fondi del bilancio dello Stato per lo sport, chi li riceve, i grandi eventi del 2026 e i pagamenti della Presidenza del Consiglio.</p>
       </header>
-
-      <p className={styles.tableNote}>
-        Il totale nazionale per attività ricreative, cultura e culto (COFOG GF08) è nella pagina
-        {" "}<Link href="/spese/cultura">Cultura e tempo libero</Link>. Le fonti qui raccolte non
-        costituiscono una scomposizione di quel totale e non si sommano ad esso.
-      </p>
-
-      <dl className={`stat-strip ${styles.stats}`}>
-        <div>
-          <dt>Stanziamento LdB {budgetLaw.latest.year}</dt>
-          <dd>{compactEuro(budgetLaw.latest.enactedEur)}</dd>
-          <span className="stat-note">
-            Missione {view.missionLabel}
-            {budgetLaw.deltaEur !== null && budgetLaw.previous
-              ? ` · ${budgetLaw.deltaEur >= 0 ? "+" : ""}${compactEuro(budgetLaw.deltaEur)} vs ${budgetLaw.previous.year}`
-              : null}
-          </span>
-        </div>
-        <div>
-          <dt>Pagato PCM {pcm.referenceYear}</dt>
-          <dd>{compactEuro(euroFromCents(pcm.paymentsCents))}</dd>
-          <span className="stat-note">
-            Solo Presidenza del Consiglio · missione {pcm.missionCode}
-          </span>
-        </div>
-        <div>
-          <dt>Pagato MEF {rgs.referenceYear}</dt>
-          <dd>{compactEuro(euroFromCents(rgs.paymentsCompetenceCpCents))}</dd>
-          <span className="stat-note">
-            Competenza CP · missione {rgs.missionCode} nel rendiconto ministeri
-          </span>
-        </div>
-        {procurement ? (
-          <div>
-            <dt>Affidamenti AT Sport e Salute</dt>
-            <dd>{compactEuro(procurement.totalEur)}</dd>
-            <span className="stat-note">
-              {integer(procurement.uniqueCig)} CIG unici · non è il bilancio della società
-            </span>
-          </div>
-        ) : null}
+      <dl className="stat-strip">
+        <div><dt>Previsti nel {budgetLaw.latest.year}</dt><dd>{importo(cents(previsto.amountEur))}</dd><span className="stat-note">per lo sport, nella legge di bilancio</span></div>
+        <div><dt>Pagati nel 2025</dt><dd>{importo(cents(pagato.amountEur))}</dd><span className="stat-note">dal Ministero dell&apos;Economia</span></div>
+        <div><dt>Milano Cortina, 2025</dt><dd>{importo(cents(cortina))}</dd><span className="stat-note">versati ai commissari dei Giochi</span></div>
+        <div><dt>Sport e Salute, 2025</dt><dd>{cifra(salute.paid2025Eur)}</dd><span className="stat-note">versati alla società dello Stato</span></div>
       </dl>
+      <Indice voci={[["stanziamenti", "Stanziamenti"], ["destinatari", "Chi li riceve"], ["chigi", "Palazzo Chigi"], ["societa", "Società"], ["metodo", "Fonti"]]} />
 
-      <section className={`panel ${styles.section}`} aria-labelledby="ldb-title">
-        <h2 id="ldb-title" className="panel-title">
-          1. Stanziamenti della missione Giovani e sport
-        </h2>
-        <p className={styles.sectionLead}>
-          Valori di Legge di Bilancio pubblicata (competenza A1). È denaro autorizzato in
-          manovra, non denaro già uscito.
+      <Sezione id="stanziamenti" titolo={`Quanto prevede il bilancio dal ${primo.year}`}>
+        <p>
+          La legge di bilancio mette insieme giovani e sport: {miliardi(cents(budgetLaw.latest.enactedEur))} nel {budgetLaw.latest.year}, contro {importo(cents(primo.enactedEur))} nel {primo.year}.
+          {budgetLaw.previous && budgetLaw.deltaPct !== null && ` Rispetto al ${budgetLaw.previous.year} la somma ${budgetLaw.deltaPct >= 0 ? "cresce" : "cala"} del ${uno(Math.abs(budgetLaw.deltaPct))}%.`}
         </p>
-
-        <figure className={styles.chart}>
-          <figcaption>
-            Serie dal {budgetLaw.series[0]?.year} al {budgetLaw.latest.year} · OpenBDAP
-          </figcaption>
-          <ul className={styles.bars} role="img" aria-label="Stanziamenti annuali Giovani e sport">
-            {budgetLaw.series.map((point) => {
-              const width = Math.max(4, Math.round((point.enactedEur / maxEnacted) * 100));
-              return (
-                <li key={point.year}>
-                  <div className={styles.barMeta}>
-                    <span>{point.year}</span>
-                    <span>{compactEuro(point.enactedEur)}</span>
-                  </div>
-                  <div className={styles.barTrack} aria-hidden="true">
-                    <span className={styles.barFill} style={{ width: `${width}%` }} />
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        </figure>
-
-        {budgetLaw.deltaPct !== null && budgetLaw.previous ? (
-          <p className={styles.deltaNote}>
-            Dal {budgetLaw.previous.year} al {budgetLaw.latest.year} lo stanziamento è cambiato di{" "}
-            {percent(budgetLaw.deltaPct, 1)} ({exactEuro(budgetLaw.deltaEur!)}).
-          </p>
-        ) : null}
-
-        <footer className={styles.meta}>
-          <p>
-            <span>Fonte</span>{" "}
-            <a className="link-external" href={budgetLaw.datasetUrl} target="_blank" rel="noreferrer">
-              {budgetLaw.sourceTitle}
-            </a>
-          </p>
-          <p>
-            <span>Licenza</span> {budgetLaw.license}
-          </p>
-          <p>
-            <span>Acquisito</span> {longDate(budgetLaw.observedAt)}
-          </p>
-        </footer>
-      </section>
-
-      <section className={`panel ${styles.section}`} aria-labelledby="chapters-title">
-        <h2 id="chapters-title" className="panel-title">
-          2. Programmi e capitoli MEF (OpenBDAP)
-        </h2>
-        <p className={styles.sectionLead}>
-          Dettaglio per capitolo della stessa missione. Amministrazione:{" "}
-          {chapters.administrationLabel}. {integer(chapters.missionRows)} righe nel corpus{" "}
-          <Link href={`/dati/${chapters.datasetId}`}>{chapters.datasetTitle}</Link>.
-        </p>
-
-        <div className={styles.compare}>
-          <article>
-            <h3>Programmi · previsione 2026</h3>
-            <p className={styles.compareLabel}>Legge di bilancio · previsioni definitive CP</p>
-            <ul className={styles.programList}>
-              {chapters.programs2026Forecast.map((point) => {
-                const width = Math.max(
-                  4,
-                  Math.round((point.amountEur / maxProgramForecast) * 100),
-                );
-                return (
-                  <li key={point.program}>
-                    <div className={styles.barMeta}>
-                      <span>{point.program}</span>
-                      <span>{compactEuro(point.amountEur)}</span>
-                    </div>
-                    <div className={styles.barTrack} aria-hidden="true">
-                      <span className={styles.barFill} style={{ width: `${width}%` }} />
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          </article>
-          <article>
-            <h3>Programmi · pagato 2025</h3>
-            <p className={styles.compareLabel}>Rendiconto · pagato</p>
-            <ul className={styles.programList}>
-              {chapters.programs2025Paid.map((point) => (
-                <li key={point.program}>
-                  <div className={styles.barMeta}>
-                    <span>{point.program}</span>
-                    <span>{compactEuro(point.amountEur)}</span>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </article>
-        </div>
-
-        <h3 className={styles.subheading}>Trasferimenti con destinatario riconoscibile</h3>
-        <p className={styles.sectionLead}>
-          Selezione curata di capitoli già etichettati nella fonte (enti, fondi, commissari di
-          eventi). Un trasferimento non è il bilancio dell&apos;evento.
-        </p>
-        <div className="table-scroll" role="region" aria-label="Capitoli focus sport">
-          <table className={styles.chapterTable}>
-            <thead>
-              <tr>
-                <th scope="col">Capitolo</th>
-                <th scope="col">Destinatario / oggetto</th>
-                <th scope="col" className="num">
-                  Pagato 2025
-                </th>
-                <th scope="col" className="num">
-                  Previsione 2026
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {chapters.focus.map((row) => (
-                <tr key={row.number}>
-                  <td>
-                    <span className={styles.chapterNumber}>{row.number}</span>
-                    <span className={styles.chapterKind}>{kindLabel(row.kind)}</span>
-                  </td>
-                  <td>
-                    <strong>{row.shortLabel}</strong>
-                    <span className={styles.chapterDetail}>{row.chapterLabel}</span>
-                  </td>
-                  <td className="num">
-                    {row.paid2025Eur === null ? "Non disponibile" : compactEuro(row.paid2025Eur)}
-                  </td>
-                  <td className="num">
-                    {row.forecast2026Eur === null ? "Non disponibile" : compactEuro(row.forecast2026Eur)}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p className={styles.tableNote}>
-          “n/d” indica che la fonte non espone quel valore per quell&apos;esercizio o quel
-          capitolo.
-        </p>
-
-        <ul className={styles.notes}>
-          {chapters.caveats.map((item) => (
-            <li key={item}>{item}</li>
+        <ColonneCifre etichetta="Stanziamenti per giovani e sport, milioni di euro" punti={budgetLaw.series.map((r) => ({ id: r.year, sotto: String(r.year), valore: r.enactedEur, cifra: numero(r.enactedEur / 1e6) }))} />
+        <p className={dossier.nota}>Milioni di euro autorizzati all&apos;inizio di ogni anno, senza correzione per l&apos;aumento dei prezzi.</p>
+        <h3>Come si dividono nel {budgetLaw.latest.year}</h3>
+        <ul className={dossier.barre}>
+          {([["Sport e attività ricreative", previsto.amountEur, "Sport e Salute, CONI, grandi eventi, impianti"], ["Giovani", giovani, "in gran parte servizio civile"]] as const).map(([nome, valore, nota]) => (
+            <li key={nome}><span>{nome}</span><strong>{importo(cents(valore))}</strong><i><b style={{ width: `${(100 * valore) / missione}%` }} /></i><small>{pct(valore, missione)}, {nota}</small></li>
           ))}
         </ul>
-      </section>
+      </Sezione>
 
-      <section className={`panel ${styles.section}`} aria-labelledby="pcm-rgs-title">
-        <h2 id="pcm-rgs-title" className="panel-title">
-          3. Impegni e pagamenti (due rendiconti diversi)
-        </h2>
-        <p className={styles.sectionLead}>
-          Stessa etichetta di missione, due perimetri. Non vanno sommati tra loro né con lo
-          stanziamento della Legge di Bilancio né con i capitoli sopra.
-        </p>
-
-        <div className={styles.compare}>
-          <article>
-            <h3>Palazzo Chigi · {pcm.referenceYear}</h3>
-            <p className={styles.compareLabel}>
-              Missione {pcm.missionCode} · {pcm.missionLabel}
-            </p>
-            <dl className={styles.compareStats}>
-              <div>
-                <dt>Impegnato</dt>
-                <dd>{compactEuro(euroFromCents(pcm.commitmentsCents))}</dd>
-              </div>
-              <div>
-                <dt>Pagato</dt>
-                <dd>{compactEuro(euroFromCents(pcm.paymentsCents))}</dd>
-              </div>
-            </dl>
-            <p className={styles.compareNote}>
-              Solo la Presidenza del Consiglio. Dettaglio in{" "}
-              <Link href="/palazzo-chigi">Palazzo Chigi</Link>.
-            </p>
-            <p className={styles.metaLine}>
-              Fonte:{" "}
-              <a className="link-external" href={pcm.sourceUrl} target="_blank" rel="noreferrer">
-                {pcm.sourceTitle}
-              </a>{" "}
-              · acquisito {longDate(pcm.acquiredAt)}
-            </p>
-          </article>
-
-          <article>
-            <h3>MEF · rendiconto {rgs.referenceYear}</h3>
-            <p className={styles.compareLabel}>
-              Missione {rgs.missionCode} · {rgs.missionLabel}
-            </p>
-            <dl className={styles.compareStats}>
-              <div>
-                <dt>Impegnato (CP)</dt>
-                <dd>{compactEuro(euroFromCents(rgs.commitmentsCpCents))}</dd>
-              </div>
-              <div>
-                <dt>Pagato competenza (CP)</dt>
-                <dd>{compactEuro(euroFromCents(rgs.paymentsCompetenceCpCents))}</dd>
-              </div>
-              <div>
-                <dt>Residuo CP</dt>
-                <dd>{compactEuro(euroFromCents(rgs.remainingCpCents))}</dd>
-              </div>
-            </dl>
-            <p className={styles.compareNote}>
-              Amministrazione: {rgs.administrationLabel}. Vista ministeri in{" "}
-              <Link href="/ministeri">Ministeri</Link>.
-            </p>
-            <p className={styles.metaLine}>
-              Fonte:{" "}
-              <a className="link-external" href={rgs.sourceUrl} target="_blank" rel="noreferrer">
-                {rgs.sourceTitle}
-              </a>{" "}
-              · acquisito {longDate(rgs.acquiredAt)}
-            </p>
-          </article>
-        </div>
-      </section>
-
-      <section className={`panel ${styles.section}`} aria-labelledby="entities-title">
-        <h2 id="entities-title" className="panel-title">
-          4. Società partecipate e trasparenza
-        </h2>
-        <p className={styles.sectionLead}>
-          Fatti di partecipazione MEF e indici Amministrazione Trasparente già nel corpus. Servono
-          a capire chi c&apos;è nel perimetro, non a stimare la spesa di un evento.
-        </p>
-
-        <ul className={styles.entityList}>
-          {view.entities.map((entity) => (
-            <li key={entity.id}>
-              <h3>{entity.name}</h3>
-              <p>{entity.role}</p>
-              <dl className={styles.entityMeta}>
-                <div>
-                  <dt>Quota MEF</dt>
-                  <dd>{entity.mefShare}</dd>
-                </div>
-                <div>
-                  <dt>IPA</dt>
-                  <dd>{entity.ipa}</dd>
-                </div>
-                <div>
-                  <dt>Socio</dt>
-                  <dd>{entity.parent}</dd>
-                </div>
+      <Sezione id="destinatari" titolo="Chi riceve i fondi per lo sport">
+        <ul className={dossier.legenda} aria-label="Legenda">
+          <li><i className={styles.pagato} />Pagato nel 2025</li><li><i className={styles.previsto} />Previsto per il 2026</li>
+        </ul>
+        <ol className={styles.coppie}>
+          {destinatari.map((c) => (
+            <li key={c.number} data-capitolo={c.number}>
+              <h3>{c.shortLabel}</h3>
+              <dl>
+                {([["2025", c.paid2025Eur, styles.pagato], ["2026", c.forecast2026Eur, styles.previsto]] as const).map(([anno, valore, tinta]) => (
+                  <div key={anno}><dt>{anno}</dt><dd><i aria-hidden="true"><b className={tinta} style={{ width: `${(100 * (valore ?? 0)) / massimo}%` }} /></i><strong>{cifra(valore)}</strong></dd></div>
+                ))}
               </dl>
-              <p className={styles.entityLinks}>
-                <a className="link-external" href={entity.siteUrl} target="_blank" rel="noreferrer">
-                  Sito ufficiale
-                </a>
-                <a className="link-external" href={entity.sourceUrl} target="_blank" rel="noreferrer">
-                  Fonte MEF partecipazioni
-                </a>
-                {entity.at.hubUrl ? (
-                  <a className="link-external" href={entity.at.hubUrl} target="_blank" rel="noreferrer">
-                    Amministrazione Trasparente
-                  </a>
-                ) : null}
-                {entity.at.bandiUrl ? (
-                  <a className="link-external" href={entity.at.bandiUrl} target="_blank" rel="noreferrer">
-                    Bandi
-                  </a>
-                ) : null}
-                {entity.at.affidamentiUrl ? (
-                  <a className="link-external" href={entity.at.affidamentiUrl} target="_blank" rel="noreferrer">
-                    Affidamenti diretti
-                  </a>
-                ) : null}
+            </li>
+          ))}
+        </ol>
+        <p className={dossier.nota}>Sono i destinatari principali. “Non previsto” vuol dire che la voce manca nel documento di quell&apos;anno. I versamenti ai commissari sono una parte del costo degli eventi.</p>
+        <details className="data-details">
+          <summary>Tutte le {chapters.sport.length} voci per lo sport</summary>
+          <div className="table-scroll" role="region" aria-label="Tutte le voci di bilancio per lo sport" tabIndex={0}>
+            <table className={`table ${styles.voci}`}>
+              <thead><tr><th scope="col">Voce del bilancio</th><th scope="col" className="num">Pagato 2025</th><th scope="col" className="num">Previsto 2026</th></tr></thead>
+              <tbody>{chapters.sport.map((c) => <tr key={c.number}><th scope="row">{leggibile(c.chapterLabel)}</th><td className="num">{esatto(c.paid2025Eur)}</td><td className="num">{esatto(c.forecast2026Eur)}</td></tr>)}</tbody>
+              <tfoot><tr><th scope="row">Totale</th><td className="num">{esatto(pagato.amountEur)}</td><td className="num">{esatto(previsto.amountEur)}</td></tr></tfoot>
+            </table>
+          </div>
+        </details>
+      </Sezione>
+
+      <Sezione id="chigi" titolo="Quanto paga Palazzo Chigi">
+        <p>
+          Una parte dei fondi passa dal Ministero dell&apos;Economia alla Presidenza del Consiglio, che poi la distribuisce. Nel {pcm.referenceYear} Palazzo Chigi ha pagato {importo(pcm.paymentsCents)} per giovani e sport e ne ha impegnati {importo(pcm.commitmentsCents)}.
+        </p>
+        <ColonneCifre etichetta="Pagamenti di Palazzo Chigi per giovani e sport, milioni di euro" punti={chigi.map((r) => ({ id: r.year, sotto: String(r.year), valore: r.paymentsCents, cifra: numero(r.paymentsCents / 1e8) }))} />
+        <p className={dossier.nota}>Milioni di euro pagati ogni anno. Questi importi non si sommano a quelli del Ministero, perché in parte sono gli stessi soldi.</p>
+        <p>
+          Nel {rgs.referenceYear} il Ministero dell&apos;Economia ha impegnato {miliardi(rgs.commitmentsCpCents)} per giovani e sport. Tutti i conti della Presidenza sono nella pagina su <Link href="/palazzo-chigi" prefetch={false}>Palazzo Chigi</Link>.
+        </p>
+      </Sezione>
+
+      <Sezione id="societa" titolo="Le società pubbliche dello sport">
+        <ul className={styles.societa}>
+          {entities.map((s) => (
+            <li key={s.id}>
+              <h3>{s.name}</h3>
+              <p>{s.role}</p>
+              <p className={styles.quota}><strong>{s.mefShare}</strong><small>del Ministero dell&apos;Economia</small></p>
+              <p className={styles.collegamenti}>
+                <a className="link-external" href={s.siteUrl} target="_blank" rel="noreferrer">Sito</a>
+                {s.at.hubUrl && <a className="link-external" href={s.at.hubUrl} target="_blank" rel="noreferrer">Trasparenza</a>}
+                {s.at.bandiUrl && <a className="link-external" href={s.at.bandiUrl} target="_blank" rel="noreferrer">Bandi</a>}
               </p>
-              {entity.at.note ? <p className={styles.atNote}>{entity.at.note}</p> : null}
             </li>
           ))}
         </ul>
-
-        {procurement ? (
-          <div className={styles.procurementBox}>
-            <h3 className={styles.subheading}>Affidamenti diretti · Sport e Salute</h3>
-            <p className={styles.sectionLead}>
-              Affidamenti delle partecipate: ogni CIG è contato una sola volta.
+        {procurement && (
+          <>
+            <h3>I contratti senza gara di Sport e Salute</h3>
+            <p>
+              Da {mese(procurement.from)} a {mese(procurement.to)} la società ha pubblicato {numero(procurement.uniqueCig)} affidamenti diretti, per {importo(cents(procurement.totalEur))}.
+              {procurement.maxSingleEur !== null && ` Il più grande vale ${importo(cents(procurement.maxSingleEur))}.`} Un affidamento diretto è un contratto assegnato senza una gara.
             </p>
-            <dl className={styles.compareStats}>
-              <div>
-                <dt>Importo sommato</dt>
-                <dd>{compactEuro(procurement.totalEur)}</dd>
-              </div>
-              <div>
-                <dt>CIG unici</dt>
-                <dd>{integer(procurement.uniqueCig)}</dd>
-              </div>
-              <div>
-                <dt>Con importo</dt>
-                <dd>{integer(procurement.rowsWithAmount)}</dd>
-              </div>
-              <div>
-                <dt>Max singolo</dt>
-                <dd>
-                  {procurement.maxSingleEur === null
-                    ? "Non disponibile"
-                    : compactEuro(procurement.maxSingleEur)}
-                </dd>
-              </div>
-            </dl>
-            <ul className={styles.notes}>
-              {procurement.caveats.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-            <p className={styles.metaLine}>
-              Fonte corpus: {procurement.sourceTitle} · IPA {procurement.ipa}
-            </p>
-          </div>
-        ) : null}
-      </section>
+            <p className={dossier.nota}>L&apos;importo è indicato per {numero(procurement.rowsWithAmount)} affidamenti. Ogni contratto è contato una volta. Le gare non sono comprese.</p>
+          </>
+        )}
+      </Sezione>
 
-      <details className="data-details">
-        <summary>Metodo, limiti e approfondimenti</summary>
-      <div className="notice">
-        <strong>Copertura dei dati</strong>
+      <Sezione id="metodo" titolo="Come leggere i numeri">
         <p>
-          Non è il totale della spesa sportiva italiana, né il bilancio completo di Taranto 2026
-          o di Milano Cortina 2026. I capitoli MEF mostrano trasferimenti contabili verso
-          commissari ed enti, non le opere CUP né i bilanci dei comitati (issue{" "}
-          <a
-            href="https://github.com/Italian-Builders-Org/DoveVannoINostriSoldi/issues/83"
-            target="_blank"
-            rel="noreferrer"
-          >
-            #83
-          </a>
-          ).
+          Lo stanziamento è la somma autorizzata, il pagamento è il denaro uscito. Mancano la spesa di Regioni e Comuni, i bilanci delle federazioni e il costo completo dei grandi eventi, quindi questa pagina non dà il totale della spesa pubblica per lo sport.
         </p>
-      </div>
-
-      <section className={`panel ${styles.section}`} aria-labelledby="next-title">
-        <h2 id="next-title" className="panel-title">
-          Cosa manca ancora (e perché)
-        </h2>
-        <ul className={styles.outOfScope}>
-          {view.outOfScope.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-        <h3 className={styles.subheading}>Come leggere i numeri</h3>
-        <ul className={styles.notes}>
-          {view.readingNotes.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-        <p className={styles.follow}>
-          Prossimi passi possibili: riparti strutturati del Fondo unico, CUP OpenCoesione /
-          OpenBDAP per le opere degli eventi, bilanci hashati di Sport e Salute. Discussione su{" "}
-          <a className="link-external"
-            href="https://github.com/Italian-Builders-Org/DoveVannoINostriSoldi/issues/83"
-            target="_blank"
-            rel="noreferrer"
-          >
-            issue #83
-          </a>
-          .
+        <p>
+          La spesa di tutte le amministrazioni per sport, cultura e tempo libero è nella pagina sulla <Link href="/spese/cultura" prefetch={false}>cultura</Link>. Per il resto del bilancio c&apos;è la <Link href="/spese/legge-di-bilancio" prefetch={false}>legge di bilancio</Link>.
         </p>
-      </section>
-      </details>
+        <Fonti
+          nota={`Legge di bilancio scaricata il ${longDate(budgetLaw.observedAt)}, conto di Palazzo Chigi il ${longDate(pcm.acquiredAt)}.`}
+          fonti={[
+            { id: "legge", nome: "Legge di bilancio, stanziamenti per missione", ente: "Ragioneria Generale dello Stato", url: budgetLaw.datasetUrl, periodo: `dal ${primo.year} al ${budgetLaw.latest.year}` },
+            { id: "voci-2026", nome: "Legge di bilancio, voci di spesa", ente: "Ragioneria Generale dello Stato", url: chapters.forecastUrl, periodo: "2026" },
+            { id: "voci-2025", nome: "Rendiconto dello Stato, voci di spesa", ente: "Ragioneria Generale dello Stato", url: chapters.accountUrl, periodo: "2025" },
+            { id: "chigi", nome: "Conto finanziario", ente: pcm.sourceTitle, url: pcm.sourceUrl, periodo: `dal ${chigi[0].year} al ${pcm.referenceYear}` },
+            { id: "partecipazioni", nome: "Elenco delle partecipazioni", ente: "Ministero dell'Economia e delle Finanze", url: entities[0].sourceUrl, periodo: "quote nelle società" },
+            ...(procurement && entities[0].at.affidamentiUrl ? [{ id: "affidamenti", nome: "Affidamenti diretti", ente: "Sport e Salute S.p.A.", url: entities[0].at.affidamentiUrl, periodo: `da ${mese(procurement.from)} a ${mese(procurement.to)}` }] : []),
+          ]}
+        />
+      </Sezione>
     </main>
   );
 }

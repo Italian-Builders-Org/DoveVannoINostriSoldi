@@ -7,30 +7,6 @@
   grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
 }
 
-.filters {
-  display: grid;
-  gap: 1rem;
-}
-
-.filtersRow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem 1rem;
-  align-items: end;
-}
-
-.search {
-  display: grid;
-  gap: 0.75rem;
-}
-
-@media (min-width: 40rem) {
-  .search {
-    grid-template-columns: 1fr auto;
-    align-items: end;
-  }
-}
-
 .notices {
   display: grid;
   gap: 1rem;

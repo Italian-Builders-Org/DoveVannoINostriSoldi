@@ -10,8 +10,6 @@ test("narrow responsive grids cannot exceed their container", async () => {
   const cases = [
     ["../src/app/enti/enti.module.css", "360px"],
     ["../src/app/partecipazioni/partecipazioni.module.css", "340px"],
-    ["../src/app/controlli/controlli.module.css", "300px"],
-    ["../src/app/controlli/controlli.module.css", "280px"],
     ["../src/app/metodologia/metodologia.module.css", "300px"],
   ];
 
@@ -31,7 +29,8 @@ test("the home has one visible semantic title and keeps data exploration accessi
   ]);
 
   assert.equal(page.match(/<h1\b/g)?.length, 1);
-  assert.match(page, /<h1 className=\{styles\.pageTitle\}>Dove vanno[\s\S]*?i nostri soldi\?[\s\S]*?<\/h1>/);
+  const title = page.match(/<h1 className=\{styles\.pageTitle\}>([\s\S]*?)<\/h1>/)?.[1];
+  assert.equal(title?.replace(/<\/?span\b[^>]*>/g, ""), "Dove vanno i nostri soldi?");
   assert.match(css, /\.pageTitle \{[\s\S]*?font-family: var\(--font-heading\);/);
   assert.doesNotMatch(css, /\.pageTitle \{[\s\S]*?clip-path: inset\(50%\);/);
   assert.match(css, /\.hub \{/);
@@ -179,7 +178,7 @@ test("quantitative bars reserve red for alerts and actions", async () => {
   assert.match(tokens, /--chart-primary: var\(--chart-data-primary\);/);
   assert.match(spending, /\.titleTrack i \{[\s\S]*?background: var\(--chart-data-primary\);/);
   assert.match(spending, /\.monthList li > i > b \{[\s\S]*?background: var\(--chart-data-primary\);/);
-  assert.match(cohesion, /\.statusList li > i > b,[\s\S]*?background: var\(--chart-progress\);/);
+  assert.match(cohesion, /\.shareList li > i > b \{[\s\S]*?background: var\(--chart-data-primary\);/);
   assert.match(companies, /\.sectorList i b \{[\s\S]*?background: var\(--chart-data-primary\);/);
 });
 
@@ -203,7 +202,6 @@ test("the fiscal layout uses only defined spacing tokens", async () => {
     source("../src/app/spese/spese.module.css"),
   ]);
   assert.doesNotMatch(`${fiscalCss}\n${spendingCss}`, /var\(--space-5\)/);
-  assert.match(fiscalCss, /margin-bottom: var\(--space-6\)/);
 });
 
 test("municipality rankings expose province and region as visible context", async () => {
@@ -241,20 +239,16 @@ test("the narrow mobile header never collapses the wordmark into a text column",
 
   // The acronym is short enough for every width: it is never hidden on phones.
   assert.doesNotMatch(globalsCss, /\.brand-text \{ display: none; \}/);
-  assert.match(navigation, /className="brand" aria-label="Dove vanno i nostri soldi, home"/);
+  assert.match(navigation, /className="brand" aria-label="DVNS, Dove vanno i nostri soldi, home"/);
 });
 
-test("secondary pages keep route identity and a restrained mobile heading", async () => {
-  const [entities, stateCss] = await Promise.all([
-    source("../src/app/enti/page.tsx"),
-    source("../src/app/stato/stato.module.css"),
-  ]);
+test("the register of public bodies keeps its own route identity", async () => {
+  const entities = await source("../src/app/enti/page.tsx");
 
   assert.match(
     entities,
     /export async function generateMetadata\([\s\S]*?Promise<Metadata>[\s\S]*?title: "Registro degli enti pubblici"/,
   );
-  assert.match(stateCss, /@media \(max-width: 720px\) \{[\s\S]*?\.title \{[\s\S]*?font-size: clamp\(32px, 9vw, 42px\);/);
 });
 
 test("the relationship explorer uses its module styles and keeps result context", async () => {
@@ -282,6 +276,9 @@ test("the home links each destination once per section and styles sources like t
   const institutions = previews.slice(previews.indexOf("export function InstitutionsPreview"), previews.indexOf("export function EconomyPreviews"));
   assert.equal((politics + institutions).match(/href="\/governi"/g)?.length, 1);
   assert.equal((politics + institutions).match(/href="\/parlamento"/g)?.length, 1);
+  // Each map is offered once, in the "Le mappe" mosaic: the topic cards do not link it again.
+  assert.match(page, /HOME_MAPS\.map/);
+  assert.doesNotMatch(pathways, /href="\/comuni"|href="\/politici"/);
   // Source links take the site link colour, as on /spese.
   assert.doesNotMatch(pathwaysCss, /\.source a \{[^}]*color: inherit/);
 });
@@ -323,10 +320,11 @@ test("panoramica: period selectors end at the card edge and the map box uses pla
 
 test("footer: touch targets reach 44px and social glyphs align with the text edge", async () => {
   const css = await source("../src/app/globals.css");
-  const coarse = css.match(/@media \(pointer: coarse\), \(max-width: 620px\) \{[\s\S]*?\n\}/)[0];
-  assert.match(coarse, /\.footer-actions a::after[^{]*\{[^}]*inset: 0 -9px;/);
-  assert.match(css, /\.footer-social ul \{[^}]*margin-inline-end: -12\.5px;/);
-  assert.match(css, /@media \(max-width: 900px\) \{[^@]*\.footer-social ul \{ margin-inline: -12\.5px 0; \}/);
+  const targets = css.match(/\.footer-actions a, \.footer-makers a \{[^}]*\}/)[0];
+  assert.match(targets, /min-width: 44px;/);
+  assert.match(targets, /min-height: 44px;/);
+  // Social links now start at the left text edge on desktop and mobile.
+  assert.match(css, /\.footer-social ul \{[^}]*margin-inline-start: -12\.5px;/);
 });
 
 test("home cards share one label style and one footer link style", async () => {

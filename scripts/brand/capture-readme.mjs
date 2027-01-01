@@ -29,6 +29,10 @@ const shots = [
   { pathname: "/assistente", file: "assistente.jpg", wait: "main h1" },
   { pathname: "/poverta", file: "poverta.jpg", wait: "main h1" },
   { pathname: "/stato", file: "stato.jpg", wait: "main h1" },
+  { pathname: "/studi", file: "studi.jpg", wait: "main h1" },
+  { pathname: "/spese/legge-di-bilancio", file: "legge-di-bilancio.jpg", wait: "main h1" },
+  { pathname: "/busta-paga", file: "busta-paga.jpg", wait: "main h1" },
+  { pathname: "/comuni/dissesto", file: "dissesto.jpg", wait: "main h1" },
 ];
 
 function chromeExecutable() {

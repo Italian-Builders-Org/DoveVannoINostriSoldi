@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Form from "next/form";
 import Link from "next/link";
 import { compactEuro, integer, longDate } from "@/lib/format";
@@ -10,11 +10,12 @@ import {
 } from "@/lib/pnrr-childcare-snapshot";
 import styles from "./pnrr-asili.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/coesione/asili",
   title: "Traccia PNRR · asili e prima infanzia",
   description:
     "Cerca i progetti PNRR per asili, scuole dell’infanzia e servizi educativi: CUP, territori, finanziamenti, gare e aggiudicatari.",
-};
+});
 
 const PAGE_SIZE = 24;
 type PageParams = Record<string, string | string[] | undefined>;

@@ -9,7 +9,7 @@ assert.ok(["127.0.0.1", "localhost"].includes(base.hostname), "Run against the o
 const output = path.join(defaultArtifactsDir(), "runtime-cache");
 await mkdir(output, { recursive: true });
 
-for (const [route, seconds] of [["/privacy", 31536000], ["/fonti/stato", 300], ["/stato/legislature", 21600]]) {
+for (const [route, seconds] of [["/privacy", 31536000], ["/fonti/stato", 300], ["/stato/legislature", 31536000]]) {
   const response = await fetch(new URL(route, base));
   assert.equal(response.status, 200, route);
   assert.match(response.headers.get("cache-control") ?? "", new RegExp(`s-maxage=${seconds}(?:,|$)`), route);
@@ -71,7 +71,7 @@ for (const view of ["summary", "operators", "procedures", "awards"]) {
   assert.match(legacy.headers.get("cache-control") ?? "", /s-maxage=31536000(?:,|$)/, view);
   assert.equal(await legacy.text(), await canonical.text(), `Ignored operator must not split ${view} snapshots`);
 }
-for (const route of ["/dati/affidamenti-diretti?q=Roma", "/dati/affidamenti-diretti?offset=50", "/dati/affidamenti-diretti?limit=25", "/dati/affidamenti-diretti?q=&q=Roma", "/dati/affidamenti-diretti?cursor=invalid", "/comuni?q=Roma", "/comuni/confronta?ente=c_f205&ente=c_a783", "/comuni/confronta?ente=c_f205&con=c_a783", "/studi/dvns-law", "/enti/c_h501/appalti?view=operator&operator=op-000001", "/enti/c_h501/appalti?view=awards&page=2", "/enti/c_h501/appalti?awardYear=2024", "/appalti/operatori/op-00000001?year=2024"]) {
+for (const route of ["/dati/affidamenti-diretti?q=Roma", "/dati/affidamenti-diretti?offset=50", "/dati/affidamenti-diretti?limit=25", "/dati/affidamenti-diretti?q=&q=Roma", "/dati/affidamenti-diretti?cursor=invalid", "/comuni?q=Roma", "/comuni/confronta?ente=c_f205&ente=c_a783", "/comuni/confronta?ente=c_f205&con=c_a783", "/dvns-law/errori", "/enti/c_h501/appalti?view=operator&operator=op-000001", "/enti/c_h501/appalti?view=awards&page=2", "/enti/c_h501/appalti?awardYear=2024", "/appalti/operatori/op-00000001?year=2024"]) {
   const response = await fetch(new URL(route, base));
   assert.match(response.headers.get("cache-control") ?? "", /no-store/, route);
   await response.arrayBuffer();

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import {
   BUDGET_DOCUMENT_CALENDAR_OBSERVED_AT,
@@ -9,11 +9,12 @@ import {
 import { longDate } from "@/lib/format";
 import styles from "./calendario.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/fonti/calendario",
   title: "Calendario dei documenti di finanza pubblica",
   description:
     "Date, finestre attese e link ufficiali dei principali documenti del ciclo di bilancio italiano.",
-};
+});
 
 const publishedDocuments = budgetDocumentCalendar.filter((document) => document.status === "published");
 const expectedDocuments = budgetDocumentCalendar.filter((document) => document.status === "expected");
@@ -29,17 +30,9 @@ function dateLabel(document: BudgetDocument): string {
 export default function BudgetDocumentCalendarPage() {
   return (
     <main className={`shell ${styles.page}`}>
-      <nav className={styles.breadcrumb} aria-label="Percorso">
-        <Link href="/">Home</Link>
-        <span aria-hidden="true">→</span>
-        <Link href="/fonti">Fonti</Link>
-        <span aria-hidden="true">→</span>
-        <span>Calendario</span>
-      </nav>
 
       <header className={styles.header}>
         <div>
-          <span className={styles.kicker}>CICLO DI BILANCIO {BUDGET_DOCUMENT_CALENDAR_YEAR}</span>
           <h1 className={styles.title}>Calendario dei documenti pubblici</h1>
           <p className={styles.lead}>
             Seguiamo pubblicazioni MEF, UPB, Corte dei conti, Banca d’Italia, ISTAT e INPS.
@@ -87,7 +80,6 @@ export default function BudgetDocumentCalendarPage() {
       <section className={styles.calendar} aria-labelledby="documenti-2026">
         <div className={styles.sectionHeading}>
           <div>
-            <span className={styles.kicker}>DA GENNAIO A DICEMBRE</span>
             <h2 id="documenti-2026">Documenti del {BUDGET_DOCUMENT_CALENDAR_YEAR}</h2>
           </div>
           <p>In ordine di uscita abituale, non di importanza.</p>

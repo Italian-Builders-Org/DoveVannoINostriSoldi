@@ -62,11 +62,23 @@ export function getGdpView() {
     };
   });
 
+  // Italy first, the others as listed by the source.
+  const peerSeries = [...eurostatGdpData.geographies]
+    .sort((a, b) => Number(b.code === "IT") - Number(a.code === "IT"))
+    .map((geo) => ({
+      geo: geo.code,
+      label: GEO_LABELS[geo.code],
+      serie: eurostatGdpData.peerObservations
+        .filter((row) => row.geo === geo.code)
+        .map((row) => ({ period: row.period, yoyGrowth: rate(row.yoyGrowthTenths) }))
+        .sort((a, b) => a.period.localeCompare(b.period)),
+    }));
+
   const components = [
-    { key: "consumption", label: "Consumi finali (P3)", value: quarterly.at(-1)!.finalConsumptionShare },
-    { key: "investment", label: "Investimenti fissi (P51G)", value: quarterly.at(-1)!.investmentShare },
-    { key: "exports", label: "Esportazioni (P6)", value: quarterly.at(-1)!.exportsShare },
-    { key: "imports", label: "Importazioni (P7)", value: quarterly.at(-1)!.importsShare },
+    { key: "consumption", label: "Consumi", note: "Di famiglie, enti pubblici e non profit.", value: quarterly.at(-1)!.finalConsumptionShare },
+    { key: "investment", label: "Investimenti", note: "Macchinari, costruzioni, software e ricerca.", value: quarterly.at(-1)!.investmentShare },
+    { key: "exports", label: "Esportazioni", note: "Beni e servizi venduti all'estero.", value: quarterly.at(-1)!.exportsShare },
+    { key: "imports", label: "Importazioni", note: "Beni e servizi comprati all'estero, da sottrarre.", value: quarterly.at(-1)!.importsShare },
   ];
 
   return {
@@ -77,7 +89,7 @@ export function getGdpView() {
     quarterly,
     annual,
     peers,
+    peerSeries,
     components,
-    historyMaxAbsGrowth: Math.max(...quarterly.map((row) => Math.abs(row.yoyGrowth)), 1),
   };
 }

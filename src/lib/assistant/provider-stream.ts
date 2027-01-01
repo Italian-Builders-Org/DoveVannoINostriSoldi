@@ -1,4 +1,4 @@
-import { AI_MAX_PROVIDER_RESPONSE_BYTES, AI_MAX_TEXT_CHARS, type AiConnection } from "@/lib/assistant/byok-contracts";
+import { AI_MAX_PROVIDER_RESPONSE_BYTES, AI_MAX_PROVIDER_STREAM_BYTES, AI_MAX_TEXT_CHARS, type AiConnection } from "@/lib/assistant/byok-contracts";
 
 function record(value: unknown): Record<string, unknown> {
   return value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
@@ -63,7 +63,7 @@ export async function readProviderStream(response: Response, connection: AiConne
       const next = await reader.read(); signal.throwIfAborted();
       if (next.done) { buffer += decoder.decode(); break; }
       bytes += next.value.byteLength;
-      if (bytes > AI_MAX_PROVIDER_RESPONSE_BYTES) throw new Error("stream_size");
+      if (bytes > AI_MAX_PROVIDER_STREAM_BYTES) throw new Error("stream_size");
       buffer += decoder.decode(next.value, { stream: true });
       let newline: number;
       while ((newline = buffer.indexOf("\n")) >= 0) {
@@ -71,6 +71,8 @@ export async function readProviderStream(response: Response, connection: AiConne
         if (!line) event();
         else if (line.startsWith("data:")) eventData.push(line.slice(5).replace(/^ /u, ""));
       }
+      // One unfinished frame is what memory holds: bound it on its own.
+      if (buffer.length > AI_MAX_PROVIDER_RESPONSE_BYTES) throw new Error("stream_size");
     }
     // A missing terminal event is a truncated response, even if a few words arrived.
     if (buffer.trim() || eventData.length || !complete || !stopped || !text.trim()) throw new Error("stream_incomplete");

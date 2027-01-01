@@ -1,24 +1,27 @@
-import type { Metadata } from "next";
-import Link from "next/link";
+import { publicPageMetadata } from "@/lib/page-metadata";
 
 import { emigrationShareHigh, scenarioTable, type ExitTaxSnapshot } from "@/lib/exit-tax";
 import { ExitTaxUnavailableError, loadExitTax } from "@/lib/exit-tax-store";
 import { PUBLIC_SITE_URL } from "@/lib/site";
 
+import study from "../studies.module.css";
 import styles from "./exit-tax.module.css";
 import { StudyNewsletterCta } from "@/components/study-newsletter-cta";
 
 const PATH = "/studi/exit-tax";
+const LEGGE = "https://www.gazzettaufficiale.it/eli/id/2026/12/30/26G00262/sg";
+const ELENCO = "https://www.gazzettaufficiale.it/eli/id/1999/05/10/099A3671/sg";
 const title = "Exit tax: quanto vale tassare chi porta la residenza all'estero";
 const description =
-  "La manovra 2027 introduce un'imposta sulle plusvalenze non realizzate di chi lascia l'Italia. Cosa prevede, chi riguarda, la stima del Governo rifatta passo per passo, scenari alternativi e il confronto con Francia, Germania, Spagna, Stati Uniti e Norvegia.";
+  "L'imposta sulle plusvalenze non realizzate di chi lascia l'Italia, nel testo della manovra 2027 presentato a ottobre: chi riguardava, che cosa è cambiato nella legge, la stima del Governo rifatta passo per passo, scenari alternativi e il confronto con Francia, Germania, Spagna, Stati Uniti e Norvegia.";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/studi/exit-tax",
   title,
   description,
   alternates: { canonical: `${PUBLIC_SITE_URL}${PATH}` },
   openGraph: { type: "article", title, description, url: `${PUBLIC_SITE_URL}${PATH}`, locale: "it_IT" },
-};
+});
 
 // One verified snapshot per instance, read at request time from dvns_snapshots.
 export const dynamic = "force-dynamic";
@@ -105,50 +108,71 @@ export default async function ExitTaxStudy() {
 
   return (
     <main className={`shell ${styles.report}`}>
-      <nav className={styles.breadcrumb} aria-label="Percorso">
-        <Link href="/studi">Studi</Link> <span aria-hidden="true">/</span> <span>Exit tax</span>
-      </nav>
-
       <header className={styles.hero}>
         <p className={styles.eyebrow}>Studio · Fisco e residenza · dati al {data.observedAt.split("-").reverse().join("/")}</p>
         <h1>{title}</h1>
-        <p className={styles.dek}>
-          La manovra 2027 tassa le plusvalenze maturate da chi trasferisce la residenza fiscale all&apos;estero. Il Governo stima
-          un incasso di {mn(g.annual)} di euro l&apos;anno. Con gli stessi dati ufficiali, ma guardando al patrimonio accumulato
-          invece che alle vendite di un anno, gli scenari vanno da {mn(low.taxMn)} a quasi {bn(high.taxMn / 1000)} di imposta
-          teorica: quanto se ne incassa davvero dipende soprattutto dal rinvio del pagamento.
-        </p>
-        <dl className={styles.stats}>
-          <div><dt>Soglia</dt><dd>{integer.format(p.thresholdEuro)} €</dd><span>di titoli e partecipazioni</span></div>
+        <dl className={study.indicators}>
+          <div><dt>Soglia nel testo di ottobre</dt><dd>{integer.format(p.thresholdEuro)} €</dd><span>di titoli e partecipazioni; nella legge 2 milioni di guadagni</span></div>
           <div><dt>Aliquota</dt><dd>{p.ratePct}%</dd><span>sulle plusvalenze non realizzate</span></div>
           <div><dt>Stima del Governo</dt><dd>{mn(g.annual)}</dd><span>di euro l&apos;anno dal 2028</span></div>
           <div><dt>Italiani espatriati</dt><dd>{integer.format(last.total)}</dd><span>nel {last.year}, dato provvisorio ISTAT</span></div>
         </dl>
+        <p className={styles.dek}>
+          A ottobre il Governo ha proposto di tassare le plusvalenze maturate da chi trasferisce la residenza fiscale all&apos;estero, con
+          un incasso stimato di {mn(g.annual)} di euro l&apos;anno. Con gli stessi dati ufficiali, ma guardando al patrimonio accumulato
+          invece che alle vendite di un anno, gli scenari vanno da {mn(low.taxMn)} a quasi {bn(high.taxMn / 1000)} di imposta
+          teorica: quanto se ne incassa davvero dipende soprattutto dal rinvio del pagamento.
+        </p>
+        <aside className={styles.callout} data-legge aria-labelledby="legge-title">
+          <h2 id="legge-title">La legge approvata è più ristretta</h2>
+          <p>
+            Questo studio analizza il testo di ottobre. La <a href={LEGGE} target="_blank" rel="noreferrer">legge di bilancio 2027</a> (commi 73-75) tassa
+            solo le persone che si trasferiscono in un Paese dell&apos;<a href={ELENCO} target="_blank" rel="noreferrer">elenco dei paradisi fiscali del 1999</a> fuori dallo
+            Spazio economico europeo e che hanno guadagni maturati di almeno 2 milioni di euro. Stima e scenari qui sotto valgono per il testo di
+            ottobre, non per la legge.
+          </p>
+        </aside>
       </header>
 
       <section className={styles.section} id="norma" aria-labelledby="norma-title">
         <p className={styles.eyebrow}>01 · La norma</p>
-        <h2 id="norma-title">Cosa prevede l&apos;articolo 17 della manovra</h2>
+        <h2 id="norma-title">Cosa prevedeva l&apos;articolo 17 e cosa dice la legge</h2>
         <div className={styles.prose}>
           <p>
-            Il disegno di legge di bilancio 2027 ({p.act}) introduce l&apos;{p.newArticle.replace("Art.", "articolo")}.
-            Chi trasferisce la residenza fiscale all&apos;estero paga l&apos;imposta sulle plusvalenze di titoli e partecipazioni come se
+            Il disegno di legge di bilancio 2027 ({p.act}), presentato il 30 ottobre 2026, introduceva l&apos;{p.newArticle.replace("Art.", "articolo")}.
+            Chi trasferiva la residenza fiscale all&apos;estero avrebbe pagato l&apos;imposta sulle plusvalenze di titoli e partecipazioni come se
             li avesse venduti il giorno prima di partire.
           </p>
           <ul>
-            <li>Riguarda le persone fisiche residenti in Italia per {p.residence}, oltre a società semplici ed enti non commerciali.</li>
-            <li>Si applica solo se il valore di titoli e partecipazioni è almeno di {integer.format(p.thresholdEuro)} euro e se l&apos;Italia perde il diritto di tassarli dopo la partenza.</li>
-            <li>L&apos;aliquota è del {p.ratePct}%; per i titoli di Stato la base si riduce al {pct(p.governmentBondsPct, 2)}, come per le altre plusvalenze su quei titoli.</li>
-            <li>Si paga entro {p.paymentDays} giorni. Chi va in un Paese dell&apos;Unione europea, o in un Paese con accordi di cooperazione fiscale, può rinviare il pagamento alla vendita versando un acconto del {p.advancePct}% e una garanzia.</li>
-            <li>Il rinvio dura {p.deferralYearsEu} anni per l&apos;UE e {p.deferralYearsOther} per gli altri Paesi. Se in quel periodo non vende, se torna in Italia o se muore, l&apos;imposta non è dovuta e l&apos;acconto viene restituito.</li>
+            <li>Riguardava le persone fisiche residenti in Italia per {p.residence}, oltre a società semplici ed enti non commerciali.</li>
+            <li>Si applicava solo se il valore di titoli e partecipazioni era almeno di {integer.format(p.thresholdEuro)} euro e se l&apos;Italia perdeva il diritto di tassarli dopo la partenza.</li>
+            <li>L&apos;aliquota era del {p.ratePct}%; per i titoli di Stato la base si riduceva al {pct(p.governmentBondsPct, 2)}, come per le altre plusvalenze su quei titoli.</li>
+            <li>Si pagava entro {p.paymentDays} giorni. Chi andava in un Paese dell&apos;Unione europea, o in un Paese con accordi di cooperazione fiscale, poteva rinviare il pagamento alla vendita versando un acconto del {p.advancePct}% e una garanzia.</li>
+            <li>Il rinvio durava {p.deferralYearsEu} anni per l&apos;UE e {p.deferralYearsOther} per gli altri Paesi. Se in quel periodo non vendeva, se tornava in Italia o se moriva, l&apos;imposta non era dovuta e l&apos;acconto veniva restituito.</li>
           </ul>
-          <p>Vale per chi perde la residenza dal 1° gennaio 2027. {p.status}.</p>
         </div>
+        <div className={`table-scroll ${styles.tableScroll}`} role="region" aria-labelledby="legge-tabella" tabIndex={0}>
+          <table className={styles.table} data-confronto>
+            <caption id="legge-tabella">Le regole per le persone: testo di ottobre e legge pubblicata</caption>
+            <thead><tr><th scope="col">Regola</th><th scope="col">Testo di ottobre</th><th scope="col">Legge 242/2026</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Dove ci si trasferisce</th><td>Qualsiasi Paese, se l&apos;Italia perde il diritto di tassare</td><td>I Paesi dell&apos;elenco del 1999 fuori dallo Spazio economico europeo, anche se ci si arriva dopo, entro quattro anni</td></tr>
+              <tr><th scope="row">Soglia</th><td>{integer.format(p.thresholdEuro)} euro di titoli e partecipazioni</td><td>2 milioni di euro di guadagni maturati</td></tr>
+              <tr><th scope="row">Anni di residenza in Italia</th><td>Almeno 6 degli ultimi 10</td><td>Almeno 8 degli ultimi 10</td></tr>
+              <tr><th scope="row">Acconto</th><td>{p.advancePct}%, con una garanzia</td><td>50%, salvo chi dimostra di partire per ragioni non fiscali</td></tr>
+              <tr><th scope="row">Quando si paga il resto</th><td>Alla vendita, entro {p.deferralYearsEu} anni nell&apos;UE e {p.deferralYearsOther} altrove</td><td>Alla vendita, entro il nono anno dopo la partenza</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p className={styles.note}>
+          La legge non si applica a chi si è trasferito entro il 30 ottobre 2026. Per società semplici, enti non commerciali e trust ha regole proprie, con una soglia di 2 milioni di
+          patrimonio netto. Fonte: <a href={LEGGE} target="_blank" rel="noreferrer">legge 30 dicembre 2026, n. 242</a>, commi 73-75.
+        </p>
         <details className={styles.details}>
           <summary>I {data.amendments.total} emendamenti all&apos;articolo 17</summary>
           <p>
             In Commissione Bilancio ne sono stati ammessi {admissible.length}. Tra questi ci sono proposte di sopprimere l&apos;articolo,
-            di alzare la soglia e di escludere start-up e PMI innovative: il testo può ancora cambiare.
+            di alzare la soglia e di escludere start-up e PMI innovative.
           </p>
           <div className={`table-scroll ${styles.tableScroll}`} role="region" aria-label="Emendamenti all'articolo 17" tabIndex={0}>
             <table className={styles.table}>
@@ -264,7 +288,7 @@ export default async function ExitTaxStudy() {
         <div className={styles.prose}>
           <p>
             Il diritto europeo non permette di far pagare subito tutto a chi si trasferisce in un altro Paese dell&apos;Unione: per
-            questo la norma prevede il rinvio. Ma chi rinvia e non vende entro {p.deferralYearsEu} anni non deve nulla e si vede
+            questo il testo di ottobre prevedeva il rinvio. Ma chi rinvia e non vende entro {p.deferralYearsEu} anni non deve nulla e si vede
             restituire l&apos;acconto. L&apos;incasso finale dipende quindi da quante persone vendono presto, e non dall&apos;imposta teorica.
           </p>
           <p>
@@ -286,8 +310,8 @@ export default async function ExitTaxStudy() {
             </thead>
             <tbody>
               <tr data-country="Italia">
-                <th scope="row">Italia (proposta)<small>{p.newArticle}</small></th>
-                <td>Chi ha almeno {integer.format(p.thresholdEuro)} euro di titoli ed è stato residente {p.residence}</td>
+                <th scope="row">Italia (testo di ottobre)<small>{p.newArticle}</small></th>
+                <td>Chi aveva almeno {integer.format(p.thresholdEuro)} euro di titoli ed era stato residente {p.residence}</td>
                 <td>{p.ratePct}%</td>
                 <td>Acconto del {p.advancePct}%, rinvio fino a {p.deferralYearsEu} anni nell&apos;UE e {p.deferralYearsOther} altrove</td>
                 <td>Stima del Governo: {mn(g.annual)} l&apos;anno</td>
@@ -316,8 +340,8 @@ export default async function ExitTaxStudy() {
           <p>
             In Norvegia le plusvalenze accertate a chi lasciava il Paese sono passate da 7.621 milioni di corone nel 2021 a 134.405
             nel 2022, per poi scendere a 42.099 nel 2023. Un salto di quasi venti volte in un anno mostra quanto le uscite di grandi
-            patrimoni possano concentrarsi in poco tempo. In Italia il rischio è che si concentrino nel 2026, prima che la norma entri
-            in vigore.
+            patrimoni possano concentrarsi in poco tempo. In Italia la legge esclude chi si è
+            trasferito entro il 30 ottobre 2026, giorno in cui il testo è arrivato alla Camera.
           </p>
           <p>
             Una parte delle persone può decidere di non trasferirsi per non pagare: è l&apos;effetto che la Corte dei conti considera più
@@ -325,7 +349,7 @@ export default async function ExitTaxStudy() {
             ufficiali non misurano.
           </p>
           <p>
-            Per la doppia imposizione la norma tassa solo i casi in cui l&apos;Italia perde il diritto di tassare dopo la partenza. Il
+            Per la doppia imposizione la norma, anche nella legge, tassa solo i casi in cui l&apos;Italia perde il diritto di tassare dopo la partenza. Il
             rischio resta per chi si trasferisce in un Paese che tassa di nuovo, al momento della vendita, una plusvalenza già colpita
             in Italia: dipende dalle convenzioni e da come il nuovo Paese calcola il costo dei titoli.
           </p>

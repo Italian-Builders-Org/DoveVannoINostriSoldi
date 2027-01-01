@@ -238,6 +238,7 @@ export function ComuniSearch({
           {visibleHits.map((hit, index) => (
             <li key={hit.codiceIpa} role="presentation">
               <Link
+                prefetch={false}
                 id={`${listboxId}-option-${index}`}
                 role="option"
                 aria-selected={index === activeIndex}

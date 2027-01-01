@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import {
   DEFAULT_COMUNI_IPA,
@@ -15,13 +15,15 @@ import { ComuniDossier } from "./comuni-dossier";
 import { ComuniSearch } from "./comuni-search";
 import { ComuniSources } from "./comuni-sources";
 import { ImmersiveBar } from "@/components/immersive-bar";
+import { SitePageLink } from "@/components/site-page-link";
 import styles from "./comuni.module.css";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/comuni",
   title: "Impronta finanziaria dei Comuni",
   description:
     "Esplora i pagamenti di cassa SIOPE di ogni Comune italiano, confrontali con territori simili e consulta le fonti ufficiali collegate. Nessun voto opaco.",
-};
+});
 
 type ComuniPageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -64,6 +66,7 @@ export default async function ComuniPage({ searchParams }: ComuniPageProps) {
       <ImmersiveBar
         map="comuni"
         tools={<ComuniSearch initialQuery={query} />}
+        actions={<SitePageLink className="header-action" href={`/comuni/mappa${shown?.istatCodes ? `?scelto=${shown.istatCodes.current}` : ""}`}>Mappa d&apos;Italia</SitePageLink>}
         sourcesTitle="Cosa misura questa pagina"
         sources={<ComuniSources />}
       />
@@ -84,7 +87,7 @@ export default async function ComuniPage({ searchParams }: ComuniPageProps) {
               <ul className={styles.resultList}>
                 {searchHits.map((hit) => (
                   <li key={hit.codiceIpa}>
-                    <Link href={`/comuni?ente=${encodeURIComponent(hit.codiceIpa)}`}>
+                    <Link prefetch={false} href={`/comuni?ente=${encodeURIComponent(hit.codiceIpa)}`}>
                       <strong>{displayMunicipalityName(hit.name)}</strong>
                       <span>Codice IPA {hit.codiceIpa}</span>
                     </Link>
@@ -101,7 +104,7 @@ export default async function ComuniPage({ searchParams }: ComuniPageProps) {
               <ul className={styles.featuredGrid}>
                 {featured.map((hit) => (
                   <li key={hit.codiceIpa}>
-                    <Link href={`/comuni?ente=${encodeURIComponent(hit.codiceIpa)}`}>
+                    <Link prefetch={false} href={`/comuni?ente=${encodeURIComponent(hit.codiceIpa)}`}>
                       <strong>{displayMunicipalityName(hit.name)}</strong>
                       <span>
                         {[hit.province, hit.region].filter(Boolean).join(" · ") || hit.codiceIpa}

@@ -13,6 +13,7 @@ test("every study in the home strip is in the /studi archive and has its preview
   assert.equal(new Set(HOME_STUDIES.map((study) => study.id)).size, HOME_STUDIES.length, "id duplicato");
   assert.equal(new Set(HOME_STUDIES.map((study) => study.href)).size, HOME_STUDIES.length, "studio duplicato");
   for (const study of HOME_STUDIES) {
+    assert.doesNotMatch(study.href, /^\/report\//, `${study.id}: link legacy /report sulla home`);
     const listed = archive.includes(`href: "${study.href}"`)
       || (study.href === "/studi/bilancio-stato-2025" && archive.includes("stateBudgetReport.slug"))
       || (/^\/studi\/\d{4}-\d{2}$/.test(study.href) && archive.includes("href: report.href"))
@@ -36,16 +37,26 @@ test("the home strip replaces the announcement band and stays accessible", async
   assert.match(home, /<HomeStudiesRail studies=\{HOME_STUDIES\} \/>/);
   // Moving content needs a pause control (WCAG 2.2.2) and stops on keyboard focus.
   assert.match(rail, /aria-pressed=\{paused\}/);
-  assert.match(css, /\.viewport:has\(:focus-visible\) \.track/);
-  // Hover pauses only with a real mouse: on a phone :hover stays stuck after a
-  // touch and the strip froze with "Ferma" still showing. :focus-within kept it
-  // frozen after clicking "Riprendi", because the button keeps focus.
-  assert.match(css, /@media \(hover: hover\) and \(pointer: fine\) \{\s*\.viewport:hover \.track/);
-  assert.doesNotMatch(css, /:focus-within \.track|\.rail:hover \.track/);
+  // The strip is a real scroll, not a transform animated on one huge layer:
+  // Safari left blank, half painted bands as that layer moved.
+  assert.doesNotMatch(css, /@keyframes|animation:|will-change/);
+  assert.match(css, /\.viewport \{\n  overflow-x: auto;/);
+  // No mask anywhere in the strip: on iOS Safari a mask on the scrolling box
+  // kept only the cards of the first position painted. The edges fade with
+  // overlays on a wrapper that does not scroll.
+  assert.doesNotMatch(css, /mask-image|mask:/);
+  assert.match(css, /\.frame::before,\n\.frame::after \{/);
+  assert.match(rail, /<div className=\{styles\.frame\}>\s*<div className=\{styles\.viewport\} ref=\{viewportRef\}>/);
+  // Pauses: the button, keyboard focus on a card, a real mouse (not a stuck
+  // :hover after a touch), a finger only while it is down and shortly after.
+  assert.match(rail, /focused = viewport\.querySelector\(":focus-visible"\) !== null/);
+  assert.match(rail, /event\.pointerType === "mouse" && finePointer\.matches/);
+  assert.match(rail, /touchUntil = performance\.now\(\) \+ 2500/);
   // The loop copy is out of the accessibility tree and the tab order.
   assert.match(rail, /aria-hidden="true" inert/);
   assert.match(rail, /tabIndex=\{hidden \? -1 : undefined\}/);
   // Reduced motion: no animation, a list scrolled by hand, no duplicate.
-  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{\n  \.track \{ animation: none;/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{\n  \.track \{ width: auto; \}/);
+  assert.match(rail, /if \(reduced\.matches\) return "static";/);
   assert.match(css, /\.loop,\n  \.pause \{ display: none; \}/);
 });

@@ -1,110 +1,25 @@
+/* The links share the whole row. Keep the menu outside any scroll clip. */
 .wrapper {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-width: 0;
-  max-width: 100%;
   position: relative;
   z-index: 1;
 }
 
-.wrapper:has([aria-expanded="true"]) {
-  z-index: 20;
-}
+.wrapper:has([aria-expanded="true"]) { z-index: 20; }
 
-.wrapper > span {
-  flex: none;
-  font-size: var(--text-2xs);
-  font-weight: 600;
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
-  color: var(--color-neutral-600);
-}
-
-/* «Altri» is the last segment of the same control: a detached button read
-   as an unrelated action. The year list's right border is the divider. */
 .years {
-  display: inline-flex;
-  gap: 0;
   position: relative;
-  max-width: 100%;
-  min-width: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(52px, 1fr);
   overflow: visible;
 }
 
-.yearList {
-  display: flex;
-  min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: thin;
-  border: 1px solid var(--color-neutral-400);
-}
+.yearList { display: contents; }
 
-.yearList > a,
-.older > button {
-  display: grid;
-  min-width: 52px;
-  min-height: 44px;
-  place-items: center;
-  padding-inline: 10px;
-  color: var(--color-neutral-700);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  background: transparent;
-  border: 0;
-  cursor: pointer;
-  transition:
-    transform var(--press-duration) var(--ease-out),
-    color 140ms var(--ease-out),
-    background-color 140ms var(--ease-out);
-}
-
-.yearList > a:active,
-.older > button:active {
-  transform: scale(var(--press-scale));
-}
-
-.yearList > a + a {
-  border-left: 1px solid var(--color-neutral-300);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .yearList > a:hover,
-  .older > button:hover {
-    color: var(--color-text);
-    background: var(--color-neutral-200);
-  }
-}
-
-.yearList > a[aria-current="page"],
-.older > button[aria-current="true"] {
-  color: var(--color-selected-text);
-  background: var(--color-selected-bg);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .yearList > a[aria-current="page"]:hover,
-  .older > button[aria-current="true"]:hover {
-    color: var(--color-selected-text);
-    background: var(--color-selected-bg);
-  }
-}
-
-.older {
-  position: relative;
-  flex: none;
-  z-index: 2;
-  border: 1px solid var(--color-neutral-400);
-  border-left: 0;
-}
+.older { position: relative; }
 
 .older[data-open="true"] {
   z-index: 3;
-}
-
-.older > button {
-  min-width: 58px;
 }
 
 .olderMenu {
@@ -150,25 +65,11 @@
   background: var(--color-selected-bg);
 }
 
-@media (max-width: 560px) {
-  .wrapper {
-    width: 100%;
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 6px;
-  }
-  .years { width: 100%; }
-  .yearList { flex: 1; }
-  .yearList > a { flex: 1; }
+@media (max-width: 620px) {
   .older { position: static; }
   .olderMenu {
     left: 0;
     right: 0;
     min-width: 0;
   }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .yearList > a,
-  .older > button { transition-duration: 0ms; }
 }

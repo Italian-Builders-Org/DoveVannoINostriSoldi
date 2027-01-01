@@ -1,10 +1,13 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
+import Image from "next/image";
 import { papers } from "@/lib/papers";
 import { monthlyReports } from "@/lib/monthly-reports";
 import { MONTHLY_REPORT_SERIES, issueMonthLabel } from "@/lib/monthly-reports-contract";
 import stateBudgetReport from "@/lib/reports/state-budget-publication";
 import { PUBLIC_SITE_URL } from "@/lib/site";
+import { Icon, type IconName } from "@/components/icons";
+import { StudyArt, hasStudyArt } from "./study-art";
 import styles from "./studies.module.css";
 
 type Paper = ReturnType<typeof papers.listPublished>[number];
@@ -13,12 +16,13 @@ const description = "Studi e analisi sui dati pubblici italiani: paper, quaderni
 const date = new Intl.DateTimeFormat("it-IT", { dateStyle: "long", timeZone: "UTC" });
 const isoDay = (value: string) => date.format(new Date(`${value}T00:00:00Z`));
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/studi",
   title: "Studi",
   description,
   alternates: { canonical: `${PUBLIC_SITE_URL}/studi` },
   openGraph: { type: "website", title: "Studi", description, url: `${PUBLIC_SITE_URL}/studi`, locale: "it_IT" },
-};
+});
 
 /** One archive card. Every card has the same shape; papers add version, PDF and checksum. */
 type Entry = {
@@ -35,7 +39,26 @@ type Entry = {
   paper?: Paper;
 };
 
-type Theme = { id: string; title: string; lead: string; entries: Entry[] };
+type Theme = { id: string; title: string; lead: string; icon: IconName; entries: Entry[] };
+
+/** A text-free preview: the study map, a small chart or pictogram, or the theme icon. */
+function EntryPreview({ entry, icon }: { entry: Entry; icon: IconName }) {
+  const { id } = entry;
+  return (
+    <span className={styles.media} aria-hidden="true">
+      {id === "comuni-dissesto" ? (
+        // The only captured preview without text: the map of the study.
+        <Image src="/home/studi/comuni-dissesto.webp" width={640} height={400} sizes="(max-width: 600px) 112px, 400px" alt="" />
+      ) : hasStudyArt(id) ? (
+        <StudyArt id={id} />
+      ) : (
+        <span className={styles.placeholder}>
+          <Icon name={icon} size={32} strokeWidth={1.5} />
+        </span>
+      )}
+    </span>
+  );
+}
 
 function paperEntry(paper: Paper, topic: string): Entry {
   const pdfHref = paper.pdfUrl.startsWith(`${PUBLIC_SITE_URL}/`) ? paper.pdfUrl.slice(PUBLIC_SITE_URL.length) : paper.pdfUrl;
@@ -56,9 +79,10 @@ function paperEntry(paper: Paper, topic: string): Entry {
   };
 }
 
-function EntryCard({ entry }: { entry: Entry }) {
+function EntryCard({ entry, icon }: { entry: Entry; icon: IconName }) {
   return (
     <article className={styles.entry} id={entry.id}>
+      <EntryPreview entry={entry} icon={icon} />
       <p className={styles.kicker}>
         <span className={styles.kind}>{entry.kind}</span>
         <span>{entry.topic}</span>
@@ -114,8 +138,9 @@ export default function StudiesPage() {
   const themes: Theme[] = [
     {
       id: "comuni",
+      icon: "map",
       title: "Comuni e territori",
-      lead: "Come stanno i conti dei Comuni e quanto spendono per le feste.",
+      lead: "Come stanno i conti dei Comuni, quanto incassano, come li controlla la Corte dei conti e quanto spendono per le feste.",
       entries: [
         {
           id: "comuni-dissesto",
@@ -125,6 +150,36 @@ export default function StudiesPage() {
           href: "/comuni/dissesto",
           summary:
             "L'elenco della Corte dei conti dei 484 Comuni in dissesto o in riequilibrio al 31 dicembre 2025, con anticipazioni di tesoreria, rimborso dei prestiti, ritardi nei pagamenti e investimenti di tutti i Comuni dai dati SIOPE e PCC.",
+          cta: "Leggi lo studio",
+        },
+        {
+          id: "comuni-riscossione",
+          kind: "Studio",
+          topic: "Entrate dei Comuni",
+          title: "IMU, TARI e multe: quanto riescono a incassare i Comuni",
+          href: "/comuni/riscossione",
+          summary:
+            "Quanto i Comuni incassano entro l'anno di IMU, TARI e multe nei rendiconti 2023-2025: confronto tra Regioni, grandi città e Comuni con i conti in difficoltà, e ricerca per Comune.",
+          cta: "Leggi lo studio",
+        },
+        {
+          id: "comuni-consumo-suolo",
+          kind: "Studio",
+          topic: "Territorio",
+          title: "Consumo di suolo: dove si costruisce mentre gli abitanti calano",
+          href: "/comuni/consumo-suolo",
+          summary:
+            "Suolo consumato, popolazione e permessi di costruire messi a confronto Comune per Comune dal 2015 al 2023, con i dati ISPRA, ISTAT e dei rendiconti: Regioni, grandezza dei Comuni e ricerca.",
+          cta: "Leggi lo studio",
+        },
+        {
+          id: "corte-dei-conti-bilanci-locali",
+          kind: "Studio",
+          topic: "Controlli sui bilanci",
+          title: "Corte dei conti e bilanci locali: le delibere 2020-2026 in numeri",
+          href: "/studi/corte-dei-conti-bilanci-locali",
+          summary:
+            "Le delibere con cui la Corte dei conti esamina i bilanci di Comuni ed enti sanitari dal 2020 al 2026: quanti Comuni ha controllato ogni regione, piani di riequilibrio respinti, Comuni in dissesto, temi citati e sanità.",
           cta: "Leggi lo studio",
         },
         {
@@ -151,6 +206,7 @@ export default function StudiesPage() {
     },
     {
       id: "conti",
+      icon: "money",
       title: "Conti dello Stato, imprese e sprechi",
       lead: "Spesa dello Stato, aiuti alle imprese e costi evitabili.",
       entries: [
@@ -166,6 +222,16 @@ export default function StudiesPage() {
           links: [{ href: stateBudgetReport.pdfPath, label: "PDF", download: true }],
         },
         ...paper("tre-interventi-sprechi", "Spesa pubblica"),
+        {
+          id: "manovra-2027-2029",
+          kind: "Studio",
+          topic: "Legge di bilancio",
+          title: "La manovra 2027-2029, tema per tema",
+          href: "/studi/manovra-2027-2029",
+          summary:
+            "Sanità, pensioni, scuola, difesa, investimenti, debito, Regioni e Comuni: quanto vale ogni tema dal 2027 al 2029 e che cosa prevedono le misure, con il comma.",
+          cta: "Leggi lo studio",
+        },
         {
           id: "ex-ilva",
           kind: "Studio",
@@ -186,10 +252,71 @@ export default function StudiesPage() {
             "Film, serie TV e opere per lo streaming con il Natale nel titolo: credito d'imposta riconosciuto anno per anno negli elenchi ufficiali del Ministero della Cultura, chi l'ha ricevuto e le nuove aliquote del 2026.",
           cta: "Leggi lo studio",
         },
+        {
+          id: "deficit-e-prestiti",
+          kind: "Studio",
+          topic: "Deficit e credito",
+          title: "Deficit pubblico e prestiti delle banche, anno per anno",
+          href: "/studi/deficit-e-prestiti",
+          summary:
+            "Il deficit dell'Italia e i prestiti delle banche a famiglie e imprese, tolti i rimborsi, dal 2004 al 2025. Chi ha ricevuto credito, quanto pesano gli interessi sul debito e la tabella completa.",
+          cta: "Leggi lo studio",
+        },
+        {
+          id: "superbonus",
+          kind: "Studio",
+          topic: "Casa e bonus edilizi",
+          title: "Superbonus: quanto costa allo Stato, regione per regione",
+          href: "/studi/superbonus",
+          summary:
+            "Le detrazioni maturate con il Superbonus per regione e per abitante, condomini e case unifamiliari a confronto, andamento mese per mese e peso delle frodi, dai report ENEA e dai dati dell'Agenzia delle Entrate.",
+          cta: "Leggi lo studio",
+        },
+        {
+          id: "appalti-senza-gara",
+          kind: "Studio",
+          topic: "Appalti",
+          title: "Appalti senza gara: dove sono e chi li affida",
+          href: "/appalti/senza-gara",
+          summary:
+            "Affidamenti diretti e procedure negoziate senza bando da 40.000 euro in su, dal 2019 al 2025: confronto tra Regioni, province e tipi di ente, ricerca per ente e controllo dei 18.282 affidamenti sopra soglia senza un'eccezione indicata.",
+          cta: "Leggi lo studio",
+        },
+        {
+          id: "spesa-informatica",
+          kind: "Studio",
+          topic: "Informatica pubblica",
+          title: "Quanto spende la PA in informatica e quanto subappalta",
+          href: "/studi/spesa-informatica",
+          summary:
+            "Pagamenti 2019-2026 di Regioni, sanità, Comuni e università per software, licenze e computer. Come comprano, quali imprese vincono di più, gli importi impossibili nei dati ANAC e la quota di contratti con un subappalto.",
+          cta: "Leggi lo studio",
+        },
+        {
+          id: "sisma-2016-centro-italia",
+          kind: "Studio",
+          topic: "Ricostruzione",
+          title: "Sisma 2016 Centro Italia: fondi e stato dei lavori",
+          href: "/studi/sisma-2016-centro-italia",
+          summary:
+            "Quanto è stato concesso e pagato per le case, a che punto sono le 3.667 opere pubbliche, quali contratti hanno varianti o sospensioni e che cosa manca nei dati.",
+          cta: "Leggi lo studio",
+        },
+        {
+          id: "societa-partecipate",
+          kind: "Studio",
+          topic: "Società pubbliche",
+          title: "Società pubbliche: consulenze, perdite e cause",
+          href: "/studi/societa-partecipate",
+          summary:
+            "Chi compra consulenze tra le società a controllo pubblico, da chi e come; quali società perdono da anni; crediti incerti, cause e delibere della Corte dei conti. Con una scheda per ognuna delle 4.963 società.",
+          cta: "Leggi lo studio",
+        },
       ],
     },
     {
       id: "fisco",
+      icon: "receipt",
       title: "Fisco e tasse",
       lead: "Quanto rendono e chi pagherebbe imposte nuove o esistenti.",
       entries: [
@@ -200,7 +327,7 @@ export default function StudiesPage() {
           title: "Exit tax: quanto vale tassare chi porta la residenza all'estero",
           href: "/studi/exit-tax",
           summary:
-            "Cosa prevede la manovra 2027, chi riguarda, la stima del Governo rifatta passo per passo, scenari dichiarati come ipotesi e il confronto con Francia, Germania, Spagna, Stati Uniti e Norvegia.",
+            "L'imposta proposta dal Governo a ottobre e quella, più ristretta, della legge di bilancio 2027: la stima del Governo rifatta passo per passo, scenari dichiarati come ipotesi e il confronto con Francia, Germania, Spagna, Stati Uniti e Norvegia.",
           cta: "Leggi lo studio",
         },
         {
@@ -227,6 +354,7 @@ export default function StudiesPage() {
     },
     {
       id: "welfare",
+      icon: "society",
       title: "Welfare e scuola",
       lead: "Dove vanno i soldi per famiglie, bambini e studenti.",
       entries: [
@@ -255,9 +383,20 @@ export default function StudiesPage() {
     },
     {
       id: "leggi",
+      icon: "institutions",
       title: "Leggi e istituzioni",
       lead: "Quanto costano e come funzionano leggi, Parlamento e giustizia.",
       entries: [
+        {
+          id: "leggi-di-bilancio",
+          kind: "Studio",
+          topic: "Legge di bilancio",
+          title: "Dieci leggi di bilancio: quanto ognuna riscrive le precedenti",
+          href: "/studi/leggi-di-bilancio",
+          summary:
+            "Le leggi di bilancio dal 2017 al 2026 lette comma per comma: chi richiama chi, quali commi modificano, prorogano o rifinanziano le vecchie manovre e quali misure tornano ogni anno.",
+          cta: "Leggi lo studio",
+        },
         {
           id: "leggi-alla-prova",
           kind: "Studio",
@@ -272,10 +411,20 @@ export default function StudiesPage() {
           id: "dvns-law",
           kind: "Studio",
           topic: "Esperimento",
-          title: "DVNS Law: errori logici nel diritto italiano",
-          href: "/studi/dvns-law",
+          title: "DVNS Law: errori e storia delle leggi italiane",
+          href: "/dvns-law",
           summary:
-            "Rinvii a norme abrogate, date sbagliate e refusi nelle leggi dello Stato e delle Regioni, verificati in due analisi su Normattiva. Ogni errore con la frase esatta e il link alla fonte ufficiale.",
+            "Due studi sulle leggi italiane: gli errori nei testi, con la frase esatta e il link alla fonte, e la storia di 205.125 atti dello Stato, versione per versione.",
+          cta: "Leggi lo studio",
+        },
+        {
+          id: "redditi-parlamentari",
+          kind: "Studio",
+          topic: "Parlamento e trasparenza",
+          title: "Redditi dei parlamentari: cosa dicono le dichiarazioni",
+          href: "/studi/redditi-parlamentari",
+          summary:
+            "Top 10, Governo Meloni e confronti tra gruppi dai documenti ufficiali, con rimando alla banca dati completa dei 676 profili.",
           cta: "Leggi lo studio",
         },
         ...paper("presenze-camera", "Parlamento"),
@@ -297,6 +446,7 @@ export default function StudiesPage() {
   if (otherPapers.length > 0) {
     themes.push({
       id: "altri-paper",
+      icon: "file",
       title: "Altri paper",
       lead: "Paper pubblicati non ancora assegnati a un tema.",
       entries: otherPapers.map((item) => paperEntry(item, "Paper")),
@@ -305,6 +455,7 @@ export default function StudiesPage() {
   themes.push(
     {
       id: "mensili",
+      icon: "calendar",
       title: MONTHLY_REPORT_SERIES.title,
       lead: "Un'edizione al mese sui dati pubblici del periodo.",
       entries: monthly.map((report) => ({
@@ -319,6 +470,7 @@ export default function StudiesPage() {
     },
     {
       id: "cataloghi",
+      icon: "research",
       title: "Cataloghi di ricerca",
       lead: "Temi da approfondire, non risultati accertati.",
       entries: [
@@ -339,7 +491,7 @@ export default function StudiesPage() {
 
   return (
     <main className={`shell page ${styles.page}`}>
-      <header className={`page-intro ${styles.intro}`}>
+      <header className="page-intro">
         <span className={styles.eyebrow}>Ricerca civica · Pubblicazioni</span>
         <h1>Studi</h1>
         <p>
@@ -348,13 +500,13 @@ export default function StudiesPage() {
         </p>
       </header>
 
-      <nav className={styles.index} aria-label="Temi degli studi">
-        <ul>
+      <nav aria-label="Temi degli studi">
+        <ul className={`count-index ${styles.themes}`}>
           {themes.map((theme) => (
             <li key={theme.id}>
               <a href={`#${theme.id}`}>
                 {theme.title}
-                <span className={styles.count} aria-label={`${theme.entries.length} voci`}>
+                <span aria-label={`${theme.entries.length} voci`}>
                   {theme.entries.length}
                 </span>
               </a>
@@ -374,7 +526,7 @@ export default function StudiesPage() {
           ) : (
             <div className={styles.grid} data-columns={theme.entries.length % 3 === 1 && theme.entries.length > 1 ? 2 : 3}>
               {theme.entries.map((entry) => (
-                <EntryCard entry={entry} key={entry.id} />
+                <EntryCard entry={entry} icon={theme.icon} key={entry.id} />
               ))}
             </div>
           )}

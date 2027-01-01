@@ -14,8 +14,8 @@ function assertInvalid(mutator, pattern) {
 }
 
 test("public debt snapshot validates and derived values reconcile", () => {
-  assert.equal(parsePublicDebtSnapshot(snapshot).stock.totalCents, 320_084_770_000_000);
-  const view = getPublicDebtView(new Date("2026-10-24T09:00:00Z"));
+  assert.equal(parsePublicDebtSnapshot(snapshot).stock.totalCents, 325_284_430_000_000);
+  const view = getPublicDebtView(new Date("2026-12-19T09:00:00Z"));
   const expectedEuroPerHundred = basisPointsToEuroPerHundred(
     shareBasisPoints(
       snapshot.annualInterest.interestExpenseCents,
@@ -23,10 +23,10 @@ test("public debt snapshot validates and derived values reconcile", () => {
     ),
   );
   assert.equal(view.citizenImpact.annualInterest.euroPerHundredEuro, expectedEuroPerHundred);
-  assert.equal(expectedEuroPerHundred, 7.54);
-  assert.equal(view.citizenImpact.refinancingExposure.upToOneYearShareBasisPoints, 1833);
-  assert.equal(view.stock.instrumentShares.currencyAndDepositsBasisPoints, 581);
-  assert.equal(view.residualMaturity.shares.upToOneYearBasisPoints, 1833);
+  assert.equal(expectedEuroPerHundred, 7.53);
+  assert.equal(view.citizenImpact.refinancingExposure.upToOneYearShareBasisPoints, 1887);
+  assert.equal(view.stock.instrumentShares.currencyAndDepositsBasisPoints, 627);
+  assert.equal(view.residualMaturity.shares.upToOneYearBasisPoints, 1887);
   assert.equal(view.measurement.bancaditaliaSourceUnit, "milioni di euro");
   assert.match(view.measurement.precisionNote, /non misure osservate con precisione al centesimo/);
   assert.equal(view.sources.bancaditalia.accessedAt, view.sources.bancaditalia.retrievedAt);
@@ -35,7 +35,8 @@ test("public debt snapshot validates and derived values reconcile", () => {
 test("runtime contract fails closed on every monetary reconciliation", () => {
   assertInvalid((value) => { value.stock.instruments.currencyAndDepositsCents += 10_000_001; }, /strumenti/);
   assertInvalid((value) => { value.stock.changeCents += 1; }, /variazione stock/);
-  assertInvalid((value) => { value.change.borrowingRequirementCents += 1; }, /fabbisogno/);
+  // The October 2026 release already uses the one-unit rounding allowance.
+  assertInvalid((value) => { value.change.borrowingRequirementCents += 20_000_001; }, /fabbisogno/);
   assertInvalid((value) => { value.change.liquidityContributionCents += 1; }, /liquidità/);
   assertInvalid((value) => { value.change.otherEffectsCents += 1; }, /altri effetti/);
   // Snapshot may already sit near MONEY_TOLERANCE_CENTS; exceed the remaining headroom.
@@ -88,7 +89,7 @@ test("runtime contract rejects malformed provenance and unsafe integers", () => 
 });
 
 test("derived freshness exposes stale monthly and annual data independently", () => {
-  const current = getPublicDebtView(new Date("2026-10-24T09:00:00Z"));
+  const current = getPublicDebtView(new Date("2026-12-19T09:00:00Z"));
   assert.equal(current.stock.freshness.state, "fresh");
   assert.equal(current.citizenImpact.annualInterest.freshness.state, "fresh");
 

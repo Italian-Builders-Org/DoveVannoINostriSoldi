@@ -506,13 +506,23 @@ class PublicDebtSnapshotTests(unittest.TestCase):
             with self.assertRaisesRegex(ETL.SnapshotError, "anni|positivo|valore|sicuro"):
                 ETL.parse_eurostat(json.dumps(candidate).encode(), lock)
 
+    def test_borrowing_requirement_accepts_one_source_rounding_unit(self):
+        # Banca d'Italia publishes tenths of a million: in October 2026 transactions
+        # plus liquidity missed the borrowing requirement by exactly one such unit.
+        lock = load_lock()
+        value = valid_snapshot(lock)
+        value["change"]["rawLiquidityChangeCents"] -= 10_000_000
+        value["change"]["liquidityContributionCents"] += 10_000_000
+        value["change"]["otherEffectsCents"] -= 10_000_000
+        ETL.validate_snapshot(value)
+
     def test_all_snapshot_reconciliations_fail_closed_on_single_mutations(self):
         lock = load_lock()
         original = valid_snapshot(lock)
         mutations = [
             (lambda value: value["stock"]["instruments"].__setitem__("currencyAndDepositsCents", value["stock"]["instruments"]["currencyAndDepositsCents"] + 10_000_001), "strument"),
             (lambda value: value["stock"].__setitem__("changeCents", value["stock"]["changeCents"] + 1), "variazione"),
-            (lambda value: value["change"].__setitem__("borrowingRequirementCents", value["change"]["borrowingRequirementCents"] + 1), "fabbisogno"),
+            (lambda value: value["change"].__setitem__("borrowingRequirementCents", value["change"]["borrowingRequirementCents"] + 10_000_001), "fabbisogno"),
             (lambda value: value["change"].__setitem__("liquidityContributionCents", value["change"]["liquidityContributionCents"] + 1), "liquid"),
             (lambda value: value["change"].__setitem__("otherEffectsCents", value["change"]["otherEffectsCents"] + 1), "altri effetti"),
             (lambda value: value["holders"]["sectors"][0].__setitem__("amountCents", value["holders"]["sectors"][0]["amountCents"] + 100_000_001), "detentor"),

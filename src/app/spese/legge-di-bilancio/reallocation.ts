@@ -1,6 +1,6 @@
 /**
  * Logica pura del piano di riallocazione: saldo, verso delle voci toccate e
- * "verdetto" sintetico. Isolata qui perché la usano sia il treemap
+ * "verdetto" sintetico. Isolata qui perché la usano sia il selettore
  * (`MissionPicker`) sia il resto della pagina (`SimulatoreClient`, HUD, share
  * card) ed è l'unico pezzo con test unitari.
  */
@@ -32,14 +32,6 @@ export type Plan = {
   increasesCount: number;
   cutsCount: number;
 };
-
-/**
- * Missioni sotto questa quota dello stanziamento dell'ultimo anno restano fuori
- * dal treemap (diventerebbero riquadri di pochi pixel) e vanno nella striscia di
- * chip. La soglia è ancorata al dato osservato, così un riquadro non salta
- * nell'elenco quando lo ridimensioni.
- */
-export const MAJOR_SHARE_THRESHOLD = 0.007;
 
 /** Etichette brevi per la tassonomia RGS delle missioni (nomi stabili dal 2017). */
 export const SHORT_LABELS: Readonly<Record<string, string>> = {

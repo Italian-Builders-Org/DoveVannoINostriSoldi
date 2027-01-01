@@ -107,3 +107,9 @@ test("CI keeps the pull request required check independent of operational jobs",
     ["static", "security", "node", "etl", "etl-snapshots", "production", "production-core"],
   );
 });
+
+test("the civic access recheck only runs for canonical main and never writes", () => {
+  const recheck = workflow("accesso-civico-check.yml");
+  assert.equal(recheck.permissions.contents, "read");
+  assert.equal(recheck.jobs.recheck.if, `${CANONICAL} && ${SCHEDULE_OR_DISPATCH}`);
+});

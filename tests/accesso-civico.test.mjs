@@ -104,3 +104,30 @@ test("l'obbligo si dà per certo solo per le pubbliche amministrazioni", () => {
   assert.equal(obligationCertain("Pubbliche Amministrazioni"), true);
   for (const value of ["Gestori di Pubblici Servizi", "Stazioni Appaltanti", null]) assert.equal(obligationCertain(value), false, String(value));
 });
+
+const { hasAddress, verdict, needsAttention } = await import("../scripts/etl/accesso_civico_check.mjs");
+
+test("il controllo riconosce un indirizzo spezzato su due righe, non uno più lungo che lo contiene", () => {
+  assert.equal(hasAddress("scrivi a accesso \nMLPS@pec.lavoro.gov\n.it entro", "accessoMLPS@pec.lavoro.gov.it"), true);
+  assert.equal(hasAddress("PEC: URP (at) comune.esempio.it.", "urp@comune.esempio.it"), true);
+  for (const text of ["xurp@comune.esempio.it", "urp@comune.esempio.item", "urp@comune.esempio.it.example.org", "urp@pec.comune.esempio.it"]) {
+    assert.equal(hasAddress(text, "urp@comune.esempio.it"), false, text);
+  }
+});
+
+test("una pagina bloccata non passa per cambiata, e una sparita non passa per bloccata", () => {
+  assert.equal(verdict({ status: 200, addresses: 2, missing: 0, gone: 0 }), "confermata");
+  assert.equal(verdict({ status: 200, addresses: 0, missing: 0, gone: 0 }), "raggiungibile");
+  assert.equal(verdict({ status: 200, addresses: 2, missing: 1, gone: 0 }), "cambiata");
+  assert.equal(verdict({ status: 200, addresses: 0, missing: 0, gone: 1 }), "cambiata");
+  for (const status of [404, 410]) assert.equal(verdict({ status }), "cambiata", String(status));
+  for (const status of [0, 403, 428, 429, 500, 503]) assert.equal(verdict({ status }), "illeggibile", String(status));
+});
+
+test("il controllo fallisce per un cambio, o per una fonte illeggibile non rivista da sei mesi", () => {
+  const today = new Date("2027-01-01T00:00:00Z");
+  assert.equal(needsAttention({ state: "confermata", verificatoIl: "2025-01-01" }, today), false);
+  assert.equal(needsAttention({ state: "cambiata", verificatoIl: "2027-01-01" }, today), true);
+  assert.equal(needsAttention({ state: "illeggibile", verificatoIl: "2026-12-31" }, today), false);
+  assert.equal(needsAttention({ state: "illeggibile", verificatoIl: "2026-06-01" }, today), true);
+});

@@ -24,9 +24,9 @@ workflow scrive su `main`.
 
 - Artefatti nel registro: 193
 - PR automatica: 11 (data bot, branch `automation/data/*`, PR)
-- solo rilevamento: 3 (controlla l'upstream, non pubblica)
+- solo rilevamento: 4 (controlla l'upstream, non pubblica)
 - invalidazione cache: 3 (invalida tag, non tocca gli snapshot)
-- manuale: 176 (PR umana dopo revisione)
+- manuale: 175 (PR umana dopo revisione)
 
 ## Rollback per modo
 
@@ -62,7 +62,7 @@ La revisione e il merge restano umani.
 | `consulenti-pubblici` | 2026 | 2026-12-29T16:30:05Z | https://consulentipubblici.dfp.gov.it/progetto | `37 */6 * * *` | `.github/workflows/consulenti-refresh.yml` | PR automatica | `bash scripts/etl/consulenti_pubblici_check.sh` |
 | `cpt-regional-fiscal` | non dichiarato nello snapshot | non dichiarato | non dichiarato nel registro | nessuno | nessuno | manuale | suite ETL |
 | `indire-pnrr-assignments` | aggiornamento aprile 2026 | 2026-08-23 | non dichiarato nel registro | nessuno | nessuno | manuale | `python scripts/etl/indire_pnrr_assignments.py --validate-committed` |
-| `accesso-civico-procedure` | non dichiarato nello snapshot | non dichiarato | non dichiarato nel registro | nessuno | nessuno | manuale | test Node |
+| `accesso-civico-procedure` | non dichiarato nello snapshot | non dichiarato | non dichiarato nel registro | `41 6 * * 1` | `.github/workflows/accesso-civico-check.yml` | solo rilevamento | test Node |
 | `inps-civil-invalidity` | non dichiarato nello snapshot | 2026-08-20T22:30:00+02:00 | non dichiarato nel registro | nessuno | nessuno | manuale | test Node |
 | `inps-pensions-osservatorio` | non dichiarato nello snapshot | 2026-09-01T12:00:00+02:00 | non dichiarato nel registro | nessuno | nessuno | manuale | test Node |
 | `inps-casellario-sistema` | 2023-2024 | 2026-10-09T21:15:00+02:00 | https://servizi2.inps.it/servizi/osservatoristatistici/4 | nessuno | nessuno | manuale | `python3 scripts/etl/inps_casellario_sistema_snapshot.py --check` |

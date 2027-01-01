@@ -1,0 +1,33 @@
+name: Accesso civico source check
+
+on:
+  schedule:
+    - cron: "41 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: accesso-civico-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  recheck:
+    name: recheck
+    if: github.repository == 'Italian-Builders-Org/DoveVannoINostriSoldi' && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      PUPPETEER_SKIP_DOWNLOAD: "true"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Check every published procedure against its official source
+        run: node scripts/etl/accesso_civico_check.mjs

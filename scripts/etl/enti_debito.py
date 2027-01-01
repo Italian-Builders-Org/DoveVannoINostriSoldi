@@ -134,6 +134,7 @@ def compose(rows: Iterable[dict[str, str]], detail: dict[str, Any], provenance: 
         raise EntiDebitoError("gli anni dei pagamenti non coincidono con quelli delle fonti")
     return {
         "schemaVersion": 1, "datasetId": "enti-debito", "version": provenance["releaseId"], "observedAt": provenance["acquiredAt"][:10],
+        "unita": "centesimi di euro; interessi e rimborsi non si sommano: i primi sono un costo, i secondi riducono il debito",
         # A year is whole only when the file was taken after its end.
         "periodi": [{"anno": year, "completo": sources[str(year)]["acquisitionDate"][:4] > str(year), "scaricato": sources[str(year)]["acquisitionDate"][:10]} for year in years],
         "voci": [{"codice": code, "gruppo": group, "tipo": kind, "nome": name} for code, (group, kind, name) in sorted(labels.items())],

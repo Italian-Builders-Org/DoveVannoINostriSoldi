@@ -3,6 +3,7 @@
  "datasetId": "enti-debito",
  "version": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
  "observedAt": "2026-09-07",
+ "unita": "centesimi di euro; interessi e rimborsi non si sommano: i primi sono un costo, i secondi riducono il debito",
  "periodi": [
   {
    "anno": 2025,

@@ -55,6 +55,7 @@ function Pagina({ data }: Readonly<{ data: EntiDebito }>) {
       <Sezione id="enti" titolo="Cerca un ente">
         <p>Gli interessi sono il costo del debito. I rimborsi restituiscono una parte dei soldi presi in prestito e riducono il debito, quindi le due cifre restano separate.</p>
         <Esplora enti={data.enti} periodi={data.periodi.map((p) => ({ anno: p.anno, completo: p.completo, nome: periodo(p) }))} ultimo={ultimo} />
+        <p className={dossier.nota} data-confronto>Le quote di due Regioni si confrontano male. In Sardegna, Friuli-Venezia Giulia, Valle d&apos;Aosta, Trento e Bolzano questi conti comprendono anche i soldi per la sanità; nelle altre non ci sono quasi. Un totale più grande fa scendere la quota.</p>
       </Sezione>
 
       <Sezione id="tipi" titolo="Regioni, Province e Città metropolitane">
@@ -67,7 +68,7 @@ function Pagina({ data }: Readonly<{ data: EntiDebito }>) {
             </figure>
           ))}
         </div>
-        <p className={dossier.nota}>I pagamenti delle Regioni comprendono i soldi girati alle aziende sanitarie. Per questo la stessa quota non pesa allo stesso modo su una Regione e su una Provincia.</p>
+        <p className={dossier.nota}>Gli enti hanno compiti diversi: la stessa quota non pesa allo stesso modo su una Regione e su una Provincia.</p>
         <Tabella titolo="Tutti i numeri" etichetta="Interessi, rimborsi e pagamenti per tipo di ente e anno" colonne={["Enti e periodo", "Numero di enti", "Interessi", "Prestiti rimborsati", "Totale dei pagamenti"]}
           righe={FAMIGLIE.flatMap((tipo) => data.periodi.map((p) => { const t = di(tipo, p.anno); return [`${FAMIGLIE_NOMI[tipo]}, ${periodo(p)}`, numero(t.enti), `${importo(t.interessi)} €`, `${importo(t.rimborsi)} €`, `${importo(t.totale)} €`]; }))} />
       </Sezione>

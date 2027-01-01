@@ -1856,7 +1856,8 @@ con `--check`.
 - **Pagina:** `/debito/enti-territoriali`.
 - **Che cosa misura:** interessi, codici `1.07`, e rimborso di prestiti, titolo 4, per ente, anno e
   codice. Le due voci non si sommano: la prima è un costo, la seconda riduce il debito. La quota è sul
-  totale dei pagamenti dell'ente. I derivati sono una voce a parte e mostrano solo le uscite.
+  totale dei pagamenti dell'ente: tra Regioni si confronta male, perché solo Sardegna, Friuli-Venezia
+  Giulia, Valle d'Aosta, Trento e Bolzano pagano da questi conti anche la sanità. I derivati sono una voce a parte e mostrano solo le uscite.
 - **Limiti:** non è il debito residuo. Il 2026 è parziale e non si confronta con un anno intero. Un
   codice senza righe è assente, non zero. Comuni e società partecipate non sono compresi. Le
   anticipazioni di tesoreria rimborsate nel titolo 5 non sono contate. I pagamenti tra enti non sono

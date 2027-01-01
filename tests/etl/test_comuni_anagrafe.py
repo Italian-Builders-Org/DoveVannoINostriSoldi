@@ -134,6 +134,30 @@ class ComparabilityTests(unittest.TestCase):
             self.assertEqual(etl.comparability(latest, base, 2025, 2023), expected)
 
 
+def posas(year: int, comuni: dict[str, list[int]], totals: dict[str, int] | None = None) -> io.StringIO:
+    rows = [[code, "Comune", str(age), str(value)] for code, ages in comuni.items() for age, value in enumerate(ages)]
+    rows += [[code, "Comune", "999", str((totals or {}).get(code, sum(ages)))] for code, ages in comuni.items()]
+    title = f"\ufeff\"Popolazione residente per età, sesso e stato civile al 1° gennaio {year}\"\n"
+    lines = [("Codice comune", "Comune", "Età", "Totale"), *rows]
+    return io.StringIO(title + "".join(";".join(f'"{cell}"' for cell in line) + "\n" for line in lines))
+
+
+class PopulationTests(unittest.TestCase):
+    def test_the_population_of_a_comune_is_its_total_row(self) -> None:
+        self.assertEqual(etl.read_population(posas(2026, {"001001": [10, 20], "001002": [0, 5]}), 2026), {"001001": 30, "001002": 5})
+
+    def test_another_year_or_ages_that_do_not_add_up_stop_the_build(self) -> None:
+        with self.assertRaises(etl.AnagrafeError):
+            etl.read_population(posas(2025, {"001001": [10]}), 2026)
+        with self.assertRaises(etl.AnagrafeError):
+            etl.read_population(posas(2026, {"001001": [10, 20]}, {"001001": 31}), 2026)
+
+    def test_a_changed_header_stops_the_build(self) -> None:
+        text = posas(2026, {"001001": [10]}).getvalue().replace("Codice comune", "Codice")
+        with self.assertRaises(etl.AnagrafeError):
+            etl.read_population(io.StringIO(text), 2026)
+
+
 class MatchTests(unittest.TestCase):
     GEOGRAPHY = [geography_row("001001", "CF1"), geography_row("001002", "CF2"), geography_row("095001", "CF3")]
 
@@ -173,8 +197,9 @@ class AssociatedTests(unittest.TestCase):
 
 
 class ComposeTests(unittest.TestCase):
-    SPEC = {"version": "t", "observedAt": "2026-12-31", "latestYear": 2025, "baseYear": 2023, "voteYears": [2025], "voteSource": "https://example.org/", "populationYear": 2024}
-    GEOGRAPHY = [geography_row(f"00100{i}", f"CF{i}", 1_000) for i in range(1, 8)]
+    SPEC = {"version": "t", "observedAt": "2026-12-31", "latestYear": 2025, "baseYear": 2023, "voteYears": [2025], "voteSource": "https://example.org/"}
+    GEOGRAPHY = [geography_row(f"00100{i}", f"CF{i}") for i in range(1, 8)]
+    POPULATIONS = {2023: {f"00100{i}": 1_200 for i in range(1, 7)}, 2025: {f"00100{i}": 1_000 for i in range(1, 8)}}
 
     def year(self, year: int, spending: dict[int, tuple[str, str]]):
         rows = [spese_row(f"B{i}", "01", total, cf=f"CF{i}", year=str(year), comune=f"00{i}") for i, (total, _) in spending.items()]
@@ -184,15 +209,23 @@ class ComposeTests(unittest.TestCase):
         subjects, programme = read_spese(*rows, year=year)
         return subjects, programme, read_macro(*macros, year=year)
 
-    def compose(self) -> dict:
-        latest = {1: ("10000", "8000"), 2: ("20000", "8000"), 3: ("30000", "8000"), 4: ("40000", "8000"), 5: ("50000", "8000"),
-                  6: ("900000", "0")}
+    def compose(self, populations: dict | None = None) -> dict:
+        latest = {i: (f"{i}0000", f"{i}000") for i in range(1, 6)} | {6: ("900000", "0")}
         base = {i: ("1000", "900") for i in range(1, 7)}
         return etl.compose(self.SPEC, self.GEOGRAPHY, {}, {2023: self.year(2023, base), 2025: self.year(2025, latest)},
-                           {"001001": True}, sources=[])
+                           populations or self.POPULATIONS, {"001001": True}, sources=[])
 
     def rows(self, table: dict) -> list[dict]:
         return [dict(zip(table["columns"], row)) for row in table["rows"]]
+
+    def median(self, data: dict, year: int) -> tuple:
+        row = next(row for row in self.rows(data["mediane"]) if row["anno"] == year and row["fascia"] == "1.000–4.999 abitanti")
+        return row["comuni"], row["stipendiPerAbitante"]
+
+    def test_the_median_is_of_salaries_over_the_population_of_that_year(self) -> None:
+        data = self.compose()
+        self.assertEqual(self.median(data, 2025), (5, 3.0))
+        self.assertEqual(self.median(data, 2023), (5, 0.75))
 
     def test_a_comune_without_salaries_is_shown_but_stays_out_of_the_median(self) -> None:
         data = self.compose()
@@ -201,8 +234,7 @@ class ComposeTests(unittest.TestCase):
         self.assertEqual(comuni["001007"]["esito"], "Rendiconto mancante")
         self.assertEqual((comuni["001001"]["codiceFiscale"], comuni["001007"]["codiceFiscale"]), ("CF1", None))
         self.assertEqual((comuni["001001"]["gestioneAssociata"], comuni["001002"]["gestioneAssociata"]), (True, None))
-        median = next(row for row in self.rows(data["mediane"]) if row["anno"] == 2025 and row["fascia"] == "1.000–4.999 abitanti")
-        self.assertEqual((median["comuni"], median["spesaPerAbitante"]), (5, 30.0))
+        self.assertEqual((comuni["001001"]["abitanti"], comuni["001001"]["fascia"]), (1_000, "1.000–4.999 abitanti"))
 
     def test_every_comune_has_a_row_for_every_year_and_missing_is_not_zero(self) -> None:
         data = self.compose()
@@ -210,9 +242,17 @@ class ComposeTests(unittest.TestCase):
         self.assertEqual(len(spending), 7 * 2)
         missing = next(row for row in spending if row["codiceIstat"] == "001007" and row["anno"] == 2025)
         self.assertEqual((missing["stato"], missing["correnti"]), ("Rendiconto mancante", None))
+        unknown = next(row for row in spending if row["codiceIstat"] == "001007" and row["anno"] == 2023)
+        self.assertIsNone(unknown["abitanti"])
         totals = {row["anno"]: row for row in self.rows(data["totali"])}
-        self.assertEqual((totals[2025]["correnti"], totals[2025]["personale"]), (1_050_000, 40_000))
+        self.assertEqual((totals[2025]["correnti"], totals[2025]["personale"]), (1_050_000, 15_000))
         self.assertEqual((totals[2025]["conRendiconto"], totals[2025]["senzaStipendi"]), (6, 1))
+
+    def test_a_rendiconto_without_the_population_of_that_year_stops_the_build(self) -> None:
+        populations = {2023: dict(self.POPULATIONS[2023]), 2025: self.POPULATIONS[2025]}
+        del populations[2023]["001002"]
+        with self.assertRaises(etl.AnagrafeError):
+            self.compose(populations)
 
     def test_a_band_with_fewer_than_five_comuni_has_no_median(self) -> None:
         median = etl.median_row(2025, "500.000 abitanti o più", [1.0, 2.0, 3.0, 4.0])

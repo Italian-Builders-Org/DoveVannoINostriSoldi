@@ -119,6 +119,29 @@ def read_macro(stream: TextIO, year: int) -> dict[str, dict[str, int]]:
     return macro
 
 
+def read_population(stream: TextIO, year: int) -> dict[str, int]:
+    rows = csv.reader(stream, delimiter=";")
+    title = "".join(next(rows, []))
+    header = next(rows, [])
+    if f"1° gennaio {year}" not in title or header[:3] != ["Codice comune", "Comune", "Età"] or header[-1:] != ["Totale"]:
+        raise AnagrafeError(f"popolazione {year}: file diverso da quello atteso")
+    totals: dict[str, int] = {}
+    ages: dict[str, int] = {}
+    for row in rows:
+        if not row:
+            continue
+        code, age, value = row[0], row[2], int(row[-1])
+        if age != "999":
+            ages[code] = ages.get(code, 0) + value
+        elif code in totals:
+            raise AnagrafeError(f"popolazione {year}: totale ripetuto per {row[1]}")
+        else:
+            totals[code] = value
+    if not totals or totals != ages:
+        raise AnagrafeError(f"popolazione {year}: le età non tornano con i totali")
+    return totals
+
+
 def plain_name(value: str) -> str:
     decomposed = unicodedata.normalize("NFD", value.lower().removeprefix("comune di "))
     return "".join(character for character in decomposed if character.isalnum() and not unicodedata.combining(character))
@@ -224,7 +247,8 @@ def read_associated(indicators: TextIO, entities: Iterable[Sequence[Any]]) -> di
 
 
 def compose(spec: dict[str, Any], geography: Sequence[Sequence[Any]], aliases: dict[str, str],
-            data_by_year: dict[int, tuple[dict, dict, dict]], associated: dict[str, bool],
+            data_by_year: dict[int, tuple[dict, dict, dict]], populations: dict[int, dict[str, int]],
+            associated: dict[str, bool],
             sources: list[dict[str, Any]]) -> dict[str, Any]:
     years = sorted(data_by_year)
     latest, base = spec["latestYear"], spec["baseYear"]
@@ -248,17 +272,21 @@ def compose(spec: dict[str, Any], geography: Sequence[Sequence[Any]], aliases: d
 
     comuni, spending, per_resident = [], [], {}
     for row in sorted(geography, key=lambda item: item[0]):
-        istat, region, name, population = row[0], row[2], row[3], row[5]
-        if not population or population <= 0:
-            raise AnagrafeError(f"popolazione mancante per {name}")
+        istat, region, name = row[0], row[2], row[3]
+        population = populations[latest].get(istat)
+        if not population:
+            raise AnagrafeError(f"popolazione {latest} mancante per {name}")
         outcome = comparability(records[latest][istat], records[base][istat], latest, base)
         band = band_of(population)
         comuni.append([istat, tax_codes.get(istat), name, REGION_NAMES[region], population, band, associated.get(istat), outcome])
         for year in years:
             record = records[year][istat]
-            spending.append([istat, year, record["stato"], *(euros(record[column]) for column in MONEY_COLUMNS)])
+            residents = populations[year].get(istat)
+            if not residents and record["stato"] != "Rendiconto mancante":
+                raise AnagrafeError(f"popolazione {year} mancante per {name}")
+            spending.append([istat, year, residents, record["stato"], *(euros(record[column]) for column in MONEY_COLUMNS)])
             if outcome == "Confrontabile" and record["stato"] == "Presente" and record["personale"] > 0:
-                per_resident.setdefault((year, band), []).append(record["correnti"] / 100 / population)
+                per_resident.setdefault((year, band), []).append(record["personale"] / 100 / residents)
 
     totals = []
     for year in years:
@@ -283,14 +311,13 @@ def compose(spec: dict[str, Any], geography: Sequence[Sequence[Any]], aliases: d
         "years": years,
         "voteYears": spec["voteYears"],
         "voteSource": spec["voteSource"],
-        "populationYear": spec["populationYear"],
         "comuni": {
             "columns": ["codiceIstat", "codiceFiscale", "comune", "regione", "abitanti", "fascia", "gestioneAssociata", "esito"],
             "rows": comuni,
         },
-        "spese": {"columns": ["codiceIstat", "anno", "stato", *MONEY_COLUMNS], "rows": spending},
+        "spese": {"columns": ["codiceIstat", "anno", "abitanti", "stato", *MONEY_COLUMNS], "rows": spending},
         "mediane": {
-            "columns": ["anno", "fascia", "comuni", "spesaPerAbitante"],
+            "columns": ["anno", "fascia", "comuni", "stipendiPerAbitante"],
             "rows": [median_row(year, band, per_resident.get((year, band), [])) for year in years for _, band in BANDS],
         },
         "totali": {
@@ -338,6 +365,7 @@ def locked(entry: dict[str, Any], label: str) -> Path:
 
 def downloads(spec: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
     return [*((f"rendiconto {year}", entry) for year, entry in spec["rendiconti"].items()),
+            *((f"popolazione {year}", entry) for year, entry in spec["population"].items()),
             *((f"OpenCivitas {name}", spec["opencivitas"][name]) for name in ("indicators", "entities"))]
 
 
@@ -372,6 +400,12 @@ def read_year(entry: dict[str, Any], year: int) -> tuple[dict, dict, dict]:
     return subjects, programme, macro
 
 
+def read_residents(entry: dict[str, Any], year: int) -> dict[str, int]:
+    with zipfile.ZipFile(locked(entry, f"popolazione {year}")) as archive:
+        with archive.open(member(archive, "_it_Comuni.csv")) as raw:
+            return read_population(io.TextIOWrapper(raw, encoding="utf-8", newline=""), year + 1)
+
+
 def associated_flags(spec: dict[str, Any]) -> dict[str, bool]:
     import openpyxl
 
@@ -391,7 +425,9 @@ def source_list(spec: dict[str, Any]) -> list[dict[str, Any]]:
     return [
         *({"id": f"rendiconto-{year}", "label": f"Rendiconti dei Comuni {year}, spese", "owner": owner,
            "url": entry["url"], "sha256": entry["sha256"]} for year, entry in spec["rendiconti"].items()),
-        {"id": "popolazione", "label": f"Comuni e popolazione residente {spec['populationYear']}", "owner": "ISTAT",
+        *({"id": f"popolazione-{year}", "label": f"Popolazione residente al 1° gennaio {int(year) + 1}", "owner": "ISTAT",
+           "url": entry["url"], "sha256": entry["sha256"]} for year, entry in spec["population"].items()),
+        {"id": "comuni", "label": "Elenco dei Comuni", "owner": "ISTAT",
          "url": spec["geography"]["url"], "sha256": spec["geography"]["sha256"]},
         {"id": "gestione-associata", "label": "Fabbisogni standard 2023, funzione amministrazione", "owner": "OpenCivitas",
          "url": spec["opencivitas"]["indicators"]["url"], "sha256": spec["opencivitas"]["indicators"]["sha256"]},
@@ -404,7 +440,8 @@ def build(spec: dict[str, Any]) -> dict[str, Any]:
     crosswalk = json.loads(locked(spec["recoding"], "codici sardi").read_text(encoding="utf-8"))["rows"]
     aliases = {**{row[0]: row[1] for row in crosswalk}, **{row[1]: row[0] for row in crosswalk}}
     data_by_year = {int(year): read_year(entry, int(year)) for year, entry in spec["rendiconti"].items()}
-    data = compose(spec, geography, aliases, data_by_year, associated_flags(spec), source_list(spec))
+    populations = {int(year): read_residents(entry, int(year)) for year, entry in spec["population"].items()}
+    data = compose(spec, geography, aliases, data_by_year, populations, associated_flags(spec), source_list(spec))
     found = {str(row[0]): row[1] for row in data["totali"]["rows"]}
     if len(data["comuni"]["rows"]) != spec["expectedComuni"] or found != spec["expectedReported"]:
         raise AnagrafeError(f"copertura inattesa: {len(data['comuni']['rows'])} Comuni, rendiconti {found}")
@@ -414,11 +451,11 @@ def build(spec: dict[str, Any]) -> dict[str, Any]:
 def validate_committed(spec: dict[str, Any], payload: bytes) -> dict[str, Any]:
     data = json.loads(payload)
     reconcile(data)
-    locked_shas = [entry["sha256"] for entry in spec["rendiconti"].values()] + [
+    locked_shas = [entry["sha256"] for entry in (*spec["rendiconti"].values(), *spec["population"].values())] + [
         spec["geography"]["sha256"], spec["opencivitas"]["indicators"]["sha256"]]
     if [source["sha256"] for source in data["sources"]] != locked_shas:
         raise AnagrafeError("le fonti dello snapshot non sono quelle del source lock")
-    for field in ("version", "observedAt", "latestYear", "baseYear", "voteYears", "voteSource", "populationYear"):
+    for field in ("version", "observedAt", "latestYear", "baseYear", "voteYears", "voteSource"):
         if data[field] != spec[field]:
             raise AnagrafeError(f"{field} diverso dal source lock")
     found = {str(row[0]): row[1] for row in data["totali"]["rows"]}

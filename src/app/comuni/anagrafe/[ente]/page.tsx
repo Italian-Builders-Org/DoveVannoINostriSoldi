@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return publicPageMetadata({
     path: `/comuni/anagrafe/${ente}`,
     title: `${comune.comune}: spesa per anagrafe e stato civile`,
-    description: `Spesa per abitante di ${comune.comune} per elezioni, anagrafe e stato civile, a confronto con i Comuni di dimensione simile.`,
+    description: `Stipendi e spesa per abitante di ${comune.comune} per elezioni, anagrafe e stato civile, tra Comuni di dimensione simile.`,
     robots: { index: false, follow: true },
   });
 }
@@ -45,12 +45,12 @@ export default async function AnagrafeComunePage({ params }: PageProps) {
   const latest = comune.anni.find((item) => item.anno === year)!;
   const median = medianFor(data, year, comune.fascia);
   const values = peerValues(data, year, comune.fascia);
-  const own = latest.perAbitante;
+  const own = latest.stipendiPerAbitante;
   const max = scaleMax(values);
   const gap = comune.confrontabile && own !== null && median ? difference(own, median) : null;
   const near = own === null ? [] : neighbours(data, comune, NEIGHBOURS);
   const ranked = [comune, ...near]
-    .map((item) => ({ item, value: item.anni.find((entry) => entry.anno === year)!.perAbitante! }))
+    .map((item) => ({ item, value: item.anni.find((entry) => entry.anno === year)!.stipendiPerAbitante! }))
     .sort((a, b) => b.value - a.value);
 
   return (
@@ -72,11 +72,12 @@ export default async function AnagrafeComunePage({ params }: PageProps) {
       </header>
 
       <section className={styles.block} aria-labelledby="simili-title">
-        <h2 id="simili-title" className="sr-only">Per abitante, {year}</h2>
+        <h2 id="simili-title" className="sr-only">Stipendi per abitante, {year}</h2>
         <dl className={styles.headline}>
           <div>
-            <dt>Per abitante {year}</dt>
+            <dt>Stipendi per abitante {year}</dt>
             <dd>{euroPerResident(own)}</dd>
+            {latest.personale === null ? null : <small>{euro(latest.personale)}</small>}
           </div>
           <div>
             <dt>Mediana simili</dt>
@@ -88,6 +89,10 @@ export default async function AnagrafeComunePage({ params }: PageProps) {
               <dd>{gap}</dd>
             </div>
           )}
+          <div>
+            <dt>Spesa totale per abitante</dt>
+            <dd>{euroPerResident(latest.perAbitante)}</dd>
+          </div>
         </dl>
         <Distribution
           values={values}
@@ -107,14 +112,14 @@ export default async function AnagrafeComunePage({ params }: PageProps) {
       <div className={styles.pair}>
         <section className={styles.block} aria-labelledby="serie-title">
           <div className={styles.blockHead}>
-            <h2 id="serie-title">{data.years[0]}-{year}</h2>
+            <h2 id="serie-title">Stipendi {data.years[0]}-{year}</h2>
             <ul className={styles.legend}>
               <li><i data-key="own" aria-hidden="true" />{comune.comune}</li>
               <li><i data-key="tick" aria-hidden="true" />Mediana</li>
             </ul>
           </div>
           <YearColumns
-            points={comune.anni.map((item) => ({ year: item.anno, value: item.perAbitante, median: medianFor(data, item.anno, comune.fascia) }))}
+            points={comune.anni.map((item) => ({ year: item.anno, value: item.stipendiPerAbitante, median: medianFor(data, item.anno, comune.fascia) }))}
             voteYears={data.voteYears}
             format={euroPerResident}
           />
@@ -126,7 +131,7 @@ export default async function AnagrafeComunePage({ params }: PageProps) {
           </div>
           <p className={styles.figure}>{euro(latest.correnti)}</p>
           {latest.correnti !== null && latest.personale !== null && latest.beniServizi !== null ? (
-            <Composition total={latest.correnti} personale={latest.personale} beniServizi={latest.beniServizi} />
+            <Composition total={latest.correnti} personale={latest.personale} beniServizi={latest.beniServizi} format={euro} />
           ) : null}
         </section>
       </div>
@@ -135,7 +140,7 @@ export default async function AnagrafeComunePage({ params }: PageProps) {
         <section className={styles.block} aria-labelledby="vicini-title">
           <div className={styles.blockHead}>
             <h2 id="vicini-title">Simili in {comune.regione}</h2>
-            <p>{year}</p>
+            <p>stipendi per abitante, {year}</p>
           </div>
           <BarList
             rows={ranked.map(({ item, value }) => {
@@ -166,8 +171,9 @@ export default async function AnagrafeComunePage({ params }: PageProps) {
             <thead>
               <tr>
                 <th scope="col">Anno</th>
+                <th scope="col" className={base.num}>Abitanti</th>
                 <th scope="col" className={base.num}>Spesa corrente</th>
-                <th scope="col" className={base.num}>Personale</th>
+                <th scope="col" className={base.num}>Stipendi</th>
                 <th scope="col" className={base.num}>Beni e servizi</th>
                 <th scope="col" className={base.num}>Investimenti</th>
                 <th scope="col">Stato</th>
@@ -177,6 +183,7 @@ export default async function AnagrafeComunePage({ params }: PageProps) {
               {comune.anni.map((item) => (
                 <tr key={item.anno}>
                   <th scope="row">{item.anno}</th>
+                  <td className={base.num}>{item.abitanti === null ? "n.d." : integer(item.abitanti)}</td>
                   <td className={base.num}>{euro(item.correnti)}</td>
                   <td className={base.num}>{euro(item.personale)}</td>
                   <td className={base.num}>{euro(item.beniServizi)}</td>
@@ -190,7 +197,7 @@ export default async function AnagrafeComunePage({ params }: PageProps) {
       </details>
 
       <p className={base.note}>
-        <a href={data.sources.find((source) => source.id === `rendiconto-${year}`)?.url} target="_blank" rel="noreferrer">OpenBDAP {data.years[0]}-{year}</a>, letti il {date(data.observedAt)}. Popolazione ISTAT {data.populationYear}. La spesa non misura la produttività.
+        <a href={data.sources.find((source) => source.id === `rendiconto-${year}`)?.url} target="_blank" rel="noreferrer">OpenBDAP {data.years[0]}-{year}</a>, letti il {date(data.observedAt)}. Popolazione ISTAT al 31 dicembre di ogni anno. La spesa non misura la produttività.
       </p>
     </main>
   );

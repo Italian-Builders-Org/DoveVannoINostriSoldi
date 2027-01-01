@@ -55,11 +55,14 @@ export function anagrafeSummaryByIpa(codiceIpa: string) {
   if (!comune) return null;
   const data = comuniAnagrafe();
   const year = data.latestYear;
+  const latest = comune.anni.find((item) => item.anno === year);
   return {
     name: comune.comune,
     year,
     band: comune.fascia,
-    value: comune.anni.find((item) => item.anno === year)?.perAbitante ?? null,
+    value: latest?.stipendiPerAbitante ?? null,
+    salaries: latest?.personale ?? null,
+    total: latest?.perAbitante ?? null,
     median: medianFor(data, year, comune.fascia),
     cause: comune.confrontabile ? null : comune.esito,
     peers: peerValues(data, year, comune.fascia),
@@ -74,5 +77,5 @@ export function ipaFor(codiceIstat: string): string | null {
 }
 
 export function medianFor(data: ComuniAnagrafeSnapshot, year: number, band: string): number | null {
-  return data.medians.find((row) => row.anno === year && row.fascia === band)?.spesaPerAbitante ?? null;
+  return data.medians.find((row) => row.anno === year && row.fascia === band)?.stipendiPerAbitante ?? null;
 }

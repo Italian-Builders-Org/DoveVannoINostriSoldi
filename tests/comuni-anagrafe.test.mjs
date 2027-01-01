@@ -26,7 +26,7 @@ test("un importo, un totale o una mediana cambiati bloccano i dati", () => {
   assert.throws(() => assertComuniAnagrafeSnapshot(amount), /macroaggregati|totale/u);
 
   const median = payload();
-  const at = column(median.mediane, "spesaPerAbitante");
+  const at = column(median.mediane, "stipendiPerAbitante");
   median.mediane.rows.find((row) => row[at] !== null)[at] += 1;
   assert.throws(() => assertComuniAnagrafeSnapshot(median), /mediana/u);
 });
@@ -49,10 +49,22 @@ test("il valore per abitante resta visibile anche quando il Comune non è confro
   const all = [...data.comuni.values()];
   const excluded = all.find((comune) => comune.esito === "Senza stipendi 2025");
   const year = excluded.anni.at(-1);
-  assert.equal(year.perAbitante, year.correnti / excluded.abitanti);
+  assert.equal(year.perAbitante, year.correnti / year.abitanti);
+  assert.equal(year.stipendiPerAbitante, year.personale / year.abitanti);
   const missing = all.find((comune) => comune.esito === "Rendiconto mancante").anni.at(-1);
   assert.equal(missing.perAbitante, null);
+  assert.equal(missing.stipendiPerAbitante, null);
   assert.equal(medianOf([3, 1, 2, 10]), 2.5);
+});
+
+test("ogni anno si divide per i propri abitanti, e senza abitanti non ci sono dati", () => {
+  const data = assertComuniAnagrafeSnapshot(payload());
+  const mantova = data.comuni.get("020030");
+  assert.deepEqual([mantova.anni[0].abitanti, mantova.anni.at(-1).abitanti, mantova.abitanti], [48441, 50013, 50013]);
+  assert.equal(mantova.anni[0].stipendiPerAbitante.toFixed(2), "12.82");
+  const broken = payload();
+  spendingRow(broken, "020030", 2021)[column(broken.spese, "abitanti")] = null;
+  assert.throws(() => assertComuniAnagrafeSnapshot(broken), /popolazione/u);
 });
 
 test("nel confronto un Comune non confrontabile mostra il valore ma non entra nel gruppo", async () => {
@@ -90,7 +102,7 @@ test("la distribuzione usa gli stessi Comuni della mediana", async () => {
   for (const row of data.medians) {
     const values = peerValues(data, row.anno, row.fascia);
     assert.equal(values.length, row.comuni, `${row.anno} ${row.fascia}`);
-    if (row.spesaPerAbitante !== null) assert.ok(Math.abs(medianOf(values) - row.spesaPerAbitante) < 0.006);
+    if (row.stipendiPerAbitante !== null) assert.ok(Math.abs(medianOf(values) - row.stipendiPerAbitante) < 0.006);
   }
 });
 
@@ -109,18 +121,27 @@ test("i Comuni vicini sono confrontabili, della stessa Regione e fascia, i più 
   assert.ok(left.every((item) => gap(item) >= farthest));
 });
 
-test("il riquadro della scheda confronta solo i Comuni confrontabili", async () => {
+test("il riquadro mostra stipendi per abitante, importo e spesa totale", async () => {
   const { anagrafeSummaryByIpa } = await import("../src/lib/comuni-anagrafe-store.ts");
   const mantova = anagrafeSummaryByIpa("c_e897");
   assert.equal(mantova.year, 2025);
-  assert.equal(mantova.value.toFixed(2), "19.98");
-  assert.equal(mantova.median.toFixed(2), "16.55");
+  assert.equal(mantova.value.toFixed(2), "15.48");
+  assert.equal(mantova.salaries, 774000.28);
+  assert.equal(mantova.total.toFixed(2), "19.82");
   assert.equal(mantova.cause, null);
   assert.ok(mantova.peers.includes(mantova.value));
   const excluded = anagrafeSummaryByIpa("c_f979");
   assert.notEqual(excluded.cause, null);
   const missing = anagrafeSummaryByIpa("c_l086");
   assert.equal(missing.value, null);
+  assert.equal(missing.salaries, null);
+  assert.equal(missing.total, null);
   assert.notEqual(missing.cause, null);
   assert.equal(anagrafeSummaryByIpa("non_esiste"), null);
+});
+
+test("il confronto usa gli stipendi per abitante", async () => {
+  const { buildComuniComparison, parseCompareParams } = await import("../src/lib/comuni-compare.ts");
+  const { base } = buildComuniComparison(parseCompareParams({ ente: "c_e897" }));
+  assert.equal(base.values.anagrafe.toFixed(2), "15.48");
 });

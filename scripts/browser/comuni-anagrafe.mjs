@@ -17,10 +17,11 @@ const year = data.latestYear;
 const money = (value) => new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR", minimumFractionDigits: 2, useGrouping: "always" }).format(value);
 const flat = (text) => text.replace(/\s+/gu, " ");
 const has = (text, needle, message) => assert.ok(flat(text).includes(flat(needle)), `${message}: atteso «${needle}» in «${flat(text).slice(0, 200)}»`);
-const perResident = (comune, item = year) => {
-  const row = spending.find((entry) => entry.codiceIstat === comune.codiceIstat && entry.anno === item);
-  return row.correnti === null ? null : row.correnti / comune.abitanti;
-};
+const rowOf = (comune, item = year) => spending.find((entry) => entry.codiceIstat === comune.codiceIstat && entry.anno === item);
+const over = (row, column) => (row[column] === null ? null : row[column] / row.abitanti);
+const perResident = (comune, item = year) => over(rowOf(comune, item), "personale");
+const totalPerResident = (comune) => over(rowOf(comune), "correnti");
+const euro = (value) => new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR", maximumFractionDigits: 0, useGrouping: "always" }).format(value);
 const median = (values) => {
   const sorted = [...values].sort((a, b) => a - b);
   const middle = sorted.length >> 1;
@@ -89,6 +90,8 @@ try {
       const stats = await text(page, "main dl");
       has(stats, money(perResident(mantova)), "per abitante");
       has(stats, money(bandMedian(mantova.fascia)), "mediana dei simili");
+      has(stats, euro(rowOf(mantova).personale), "importo degli stipendi");
+      has(stats, money(totalPerResident(mantova)), "spesa totale per abitante");
       assert.equal(await page.$("main [data-excluded]"), null, "Mantova è confrontabile");
       has(stats, new Intl.NumberFormat("it-IT", { style: "percent", maximumFractionDigits: 0, signDisplay: "exceptZero" }).format(perResident(mantova) / bandMedian(mantova.fascia) - 1), "differenza dalla mediana");
       has(await text(page, "#simili-title ~ [role=img] b"), "Mantova", "il Comune è segnato nella distribuzione");
@@ -106,7 +109,18 @@ try {
       has(await text(page, "main header"), nuoro.esito, "motivo");
       assert.doesNotMatch(await text(page, "main dl"), /Differenza/u, "nessuna differenza per un Comune escluso");
       has(await text(page, "main dl"), perResident(nuoro) === null ? "n.d." : money(perResident(nuoro)), "il valore resta visibile");
+      has(await text(page, "main dl"), money(totalPerResident(nuoro)), "la spesa totale resta visibile");
       await page.screenshot({ path: `${screenshots}/escluso-${width}.png`, fullPage: true });
+    });
+
+    await scenario("Scheda del Comune", `/comuni?ente=${EXAMPLES.confrontabile}`, async (page) => {
+      await page.waitForSelector("#dossier-anagrafe dd");
+      const panel = await text(page, "#dossier-anagrafe");
+      has(panel, money(perResident(mantova)), "stipendi per abitante nel riquadro");
+      has(panel, euro(rowOf(mantova).personale), "importo nel riquadro");
+      has(panel, money(totalPerResident(mantova)), "spesa totale nel riquadro");
+      await page.$eval("#dossier-anagrafe", (el) => el.scrollIntoView());
+      await (await page.$("#dossier-anagrafe")).screenshot({ path: `${screenshots}/riquadro-${width}.png` });
     });
 
     await scenario("Rendiconto mancante", `${PAGE}/${EXAMPLES.mancante}`, async (page) => {

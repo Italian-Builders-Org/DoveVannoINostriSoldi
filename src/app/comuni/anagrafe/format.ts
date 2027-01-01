@@ -5,6 +5,8 @@ const count = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 0, useGrou
 export const euroPerResident = (value: number | null) => (value === null ? "n.d." : perResident.format(value));
 export const euro = (value: number | null) => (value === null ? "n.d." : whole.format(value));
 export const integer = (value: number) => count.format(value);
+const decimal = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 1, useGrouping: "always" });
+export const tick = (value: number) => decimal.format(value);
 export const millions = (value: number) =>
   `${new Intl.NumberFormat("it-IT", { maximumFractionDigits: 0, useGrouping: "always" }).format(value / 1e6)} mln €`;
 export const date = (iso: string) => iso.split("-").reverse().join("/");

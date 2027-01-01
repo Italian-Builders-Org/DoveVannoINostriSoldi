@@ -12,9 +12,9 @@ import { date, euroPerResident, integer, millions, wholeNumber } from "./format"
 
 const title = "Anagrafe e stato civile: quanto spendono i Comuni";
 const description =
-  "Spesa per abitante dei Comuni per anagrafe, stato civile ed elezioni, dai rendiconti 2021-2025, a confronto con i Comuni di dimensione simile.";
-const MAX = 120;
-const BINS = 48;
+  "Stipendi e spesa per abitante dei Comuni per anagrafe, stato civile ed elezioni, dai rendiconti 2021-2025, tra Comuni di dimensione simile.";
+const MAX = 100;
+const BINS = 50;
 
 export const metadata = publicPageMetadata({ path: "/comuni/anagrafe", image: "/og/comuni-anagrafe.jpg", title, description });
 
@@ -45,7 +45,7 @@ export default function AnagrafePage() {
 
       <section id="simili" className={styles.block} aria-labelledby="simili-title">
         <div className={styles.blockHead}>
-          <h2 id="simili-title">Per abitante, {year}</h2>
+          <h2 id="simili-title">Stipendi per abitante, {year}</h2>
           <p>{integer(comparable)} Comuni</p>
         </div>
         <ol className={styles.ridge}>
@@ -70,8 +70,8 @@ export default function AnagrafePage() {
 
       <section className={styles.block} aria-labelledby="anni-title">
         <div className={styles.blockHead}>
-          <h2 id="anni-title">Mediana {data.years[0]}-{year}</h2>
-          <p>€ per abitante</p>
+          <h2 id="anni-title">Stipendi {data.years[0]}-{year}</h2>
+          <p>mediana, € per abitante</p>
         </div>
         <ul className={styles.multiples}>
           {bands.map((band) => (
@@ -115,7 +115,7 @@ export default function AnagrafePage() {
             <p>{integer(total.conRendiconto)} rendiconti</p>
           </div>
           <p className={styles.figure}>{millions(total.correnti)}</p>
-          <Composition total={total.correnti} personale={total.personale} beniServizi={total.beniServizi} />
+          <Composition total={total.correnti} personale={total.personale} beniServizi={total.beniServizi} format={millions} />
         </section>
 
         <section id="esclusi" className={styles.block} aria-labelledby="esclusi-title">
@@ -132,11 +132,12 @@ export default function AnagrafePage() {
         <div className={base.prose}>
           <ul>
             <li>Impegni correnti del Programma 07, Missione 1: elezioni, anagrafe e stato civile insieme.</li>
-            <li>La spesa per abitante non misura la produttività degli uffici.</li>
+            <li>Stipendi: redditi da lavoro dipendente del programma. Risentono delle elezioni meno della spesa totale.</li>
+            <li>Stipendi e spesa per abitante non misurano la produttività degli uffici.</li>
             <li>Carte d&apos;identità per Comune, addetti all&apos;anagrafe e pratiche per addetto: non pubblicati.</li>
             <li>Confrontabile: stipendi nel programma sia nel {year} sia nel {data.baseYear}, anno senza voto nazionale.</li>
             <li>Voto nazionale: {data.voteYears.join(", ")} (<a href={data.voteSource} target="_blank" rel="noreferrer">Eligendo</a>).</li>
-            <li>Popolazione ISTAT {data.populationYear} per tutti gli anni.</li>
+            <li>Popolazione ISTAT al 31 dicembre di ogni anno.</li>
             <li>Mediana dei confrontabili della stessa fascia, almeno cinque.</li>
             <li>Gestione associata: rilevazione OpenCivitas 2023, solo Regioni a statuto ordinario.</li>
           </ul>

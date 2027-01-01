@@ -154,8 +154,8 @@ export const COMPARE_METRICS: readonly CompareMetric[] = [
     description: "Spesa storica per servizi sociali e asili nido." },
   { id: "ocAmministrazione", group: "Spesa per servizio", label: "Amministrazione generale", unit: "euroPerCapita", source: OC_SOURCE,
     description: "Spesa storica per uffici, organi istituzionali e gestione generale." },
-  { id: "anagrafe", group: "Spesa per servizio", label: "Anagrafe, stato civile, elezioni", unit: "euroPerCapita",
-    source: `OpenBDAP, rendiconti ${COMPARE_YEAR}`, description: "Spesa corrente impegnata per abitante. Comprende le elezioni." },
+  { id: "anagrafe", group: "Spesa per servizio", label: "Anagrafe: stipendi", unit: "euroPerCapita",
+    source: `OpenBDAP, rendiconti ${COMPARE_YEAR}`, description: "Stipendi per abitante di anagrafe, stato civile ed elezioni." },
   { id: "redditoMedio", group: "Contesto", label: "Reddito medio dichiarato", unit: "euro", source: IRPEF_SOURCE,
     description: "Reddito complessivo dichiarato diviso per chi lo dichiara. Non è il reddito di una famiglia tipo." },
   { id: "contribuenti", group: "Contesto", label: "Contribuenti ogni 100 abitanti", unit: "perHundred", source: IRPEF_SOURCE,
@@ -252,7 +252,7 @@ function buildIndex(): Index {
     const incomeAvailable = irpef && irpef.comprehensiveIncomeFrequency && irpef.comprehensiveIncomeAmountCents !== null;
     const population = geography.residentPopulation;
     const registry = anagrafe.get(geography.istatCode);
-    const registryValue = registry?.anni.find((item) => item.anno === COMPARE_YEAR)?.perAbitante ?? null;
+    const registryValue = registry?.anni.find((item) => item.anno === COMPARE_YEAR)?.stipendiPerAbitante ?? null;
     const values: CompareValues = {
       spesaTotale: per(row.totalCents, row.population),
       spesaCorrente: per(t(1), row.population),

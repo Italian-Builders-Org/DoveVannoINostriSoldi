@@ -4,7 +4,7 @@ import type { CSSProperties } from "react";
 import { binIndex, histogram } from "@/lib/comuni-anagrafe-distribution";
 
 import styles from "./anagrafe.module.css";
-import { euro, integer } from "./format";
+import { euro, integer, tick } from "./format";
 
 const share = (value: number, max: number) => `${Math.min(100, Math.max(0, (value / max) * 100))}%`;
 const percent = (value: number, max: number): CSSProperties => ({ left: share(value, max) });
@@ -54,8 +54,8 @@ export function Distribution({ values, max, bins, median, own, label }: Readonly
 export function Axis({ max }: Readonly<{ max: number }>) {
   return (
     <div className={styles.axis} aria-hidden="true">
-      {[0, 0.25, 0.5, 0.75].map((part) => <span key={part}>{integer(max * part)}</span>)}
-      <span>{integer(max)}+ €</span>
+      {[0, 0.25, 0.5, 0.75].map((part) => <span key={part}>{tick(max * part)}</span>)}
+      <span>{tick(max)}+ €</span>
     </div>
   );
 }
@@ -89,9 +89,14 @@ export function YearColumns({ points, voteYears, format }: Readonly<{
   );
 }
 
-export function Composition({ total, personale, beniServizi }: Readonly<{ total: number; personale: number; beniServizi: number }>) {
+export function Composition({ total, personale, beniServizi, format }: Readonly<{
+  total: number;
+  personale: number;
+  beniServizi: number;
+  format: (value: number) => string;
+}>) {
   const parts = [
-    { name: "Personale", value: personale },
+    { name: "Stipendi", value: personale },
     { name: "Beni e servizi", value: beniServizi },
     { name: "Altro", value: Math.max(0, total - personale - beniServizi) },
   ];
@@ -105,7 +110,8 @@ export function Composition({ total, personale, beniServizi }: Readonly<{ total:
         {parts.map((part) => (
           <li key={part.name}>
             <span>{part.name}</span>
-            <strong>{total > 0 ? `${Math.round((part.value / total) * 100)}%` : "n.d."}</strong>
+            <strong>{format(part.value)}</strong>
+            <small>{total > 0 ? `${Math.round((part.value / total) * 100)}%` : "n.d."}</small>
           </li>
         ))}
       </ul>

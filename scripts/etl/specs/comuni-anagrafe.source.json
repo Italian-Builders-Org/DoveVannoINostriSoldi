@@ -5,9 +5,12 @@
   "observedAt": "2026-12-31",
   "latestYear": 2025,
   "baseYear": 2023,
-  "voteYears": [2022, 2024, 2025],
+  "voteYears": [
+    2022,
+    2024,
+    2025
+  ],
   "voteSource": "https://elezionistorico.interno.gov.it/",
-  "populationYear": 2024,
   "expectedComuni": 7896,
   "expectedReported": {
     "2021": 7872,
@@ -46,6 +49,38 @@
       "url": "https://openbdap.rgs.mef.gov.it/Datasets_FET/Rendiconto/2025/2025_Rendiconto%20-%20Schemi%20di%20bilancio.zip",
       "bytes": 352539204,
       "sha256": "ec6ec4ddc9e0da1fbf505202f7193a7e57472712bcb7ea9eb1a795b3e81f8284"
+    }
+  },
+  "population": {
+    "2021": {
+      "path": ".cache/comuni-anagrafe/POSAS_2022_it_Comuni.zip",
+      "url": "https://demo.istat.it/data/posas/POSAS_2022_it_Comuni.zip",
+      "bytes": 8494380,
+      "sha256": "f170818902a1e653b920f4b8874e81f6ff72b0eebd80dae6e6ec9dd9c8805207"
+    },
+    "2022": {
+      "path": ".cache/comuni-anagrafe/POSAS_2023_it_Comuni.zip",
+      "url": "https://demo.istat.it/data/posas/POSAS_2023_it_Comuni.zip",
+      "bytes": 8508089,
+      "sha256": "b688e6e3147b1d0912e08aae6be10ad9a25efc05cd49377c7885096b117a4f69"
+    },
+    "2023": {
+      "path": ".cache/comuni-anagrafe/POSAS_2024_it_Comuni.zip",
+      "url": "https://demo.istat.it/data/posas/POSAS_2024_it_Comuni.zip",
+      "bytes": 8517397,
+      "sha256": "67ee1f4c9b8ad8db57f671e75d0e78c5fccd7e447c97e22835c4f03ada28a6b0"
+    },
+    "2024": {
+      "path": ".cache/comuni-anagrafe/POSAS_2025_it_Comuni.zip",
+      "url": "https://demo.istat.it/data/posas/POSAS_2025_it_Comuni.zip",
+      "bytes": 8522158,
+      "sha256": "5f549156a3057ca7d4be6dc49cf0e861807ec66e15fda1f9a41fc5aa7271b700"
+    },
+    "2025": {
+      "path": ".cache/comuni-anagrafe/POSAS_2026_it_Comuni.zip",
+      "url": "https://demo.istat.it/data/posas/POSAS_2026_it_Comuni.zip",
+      "bytes": 8530405,
+      "sha256": "398fb24dda25871cfdc328d25294ecfe4d7fe94ee293431c67c52dfdb085c697"
     }
   },
   "geography": {

@@ -1,10 +1,10 @@
 export const SPENDING_COLUMNS = [
-  "codiceIstat", "anno", "stato", "correnti", "personale", "imposte", "beniServizi", "trasferimenti", "rimborsi",
+  "codiceIstat", "anno", "abitanti", "stato", "correnti", "personale", "imposte", "beniServizi", "trasferimenti", "rimborsi",
   "altreCorrenti", "previsioniCorrenti", "fpvCorrenti", "pagamentiCorrenti", "residuiCorrenti", "capitale",
   "previsioniCapitale", "fpvCapitale", "pagamentiCapitale", "residuiCapitale", "altriTitoli",
 ] as const;
 const COMUNE_COLUMNS = ["codiceIstat", "codiceFiscale", "comune", "regione", "abitanti", "fascia", "gestioneAssociata", "esito"] as const;
-const MEDIAN_COLUMNS = ["anno", "fascia", "comuni", "spesaPerAbitante"] as const;
+const MEDIAN_COLUMNS = ["anno", "fascia", "comuni", "stipendiPerAbitante"] as const;
 const TOTAL_COLUMNS = ["anno", "conRendiconto", "conVoce", "senzaStipendi", "correnti", "personale", "beniServizi", "capitale"] as const;
 const MACRO_COLUMNS = ["personale", "imposte", "beniServizi", "trasferimenti", "rimborsi", "altreCorrenti"] as const;
 const STATES = ["Presente", "Rendiconto mancante", "Voce assente", "Ripartizione incoerente"] as const;
@@ -14,12 +14,14 @@ export type StatoAnno = (typeof STATES)[number];
 
 export type SpesaAnno = Readonly<{
   anno: number;
+  abitanti: number | null;
   stato: StatoAnno;
   correnti: number | null;
   personale: number | null;
   beniServizi: number | null;
   capitale: number | null;
   perAbitante: number | null;
+  stipendiPerAbitante: number | null;
 }>;
 
 export type ComuneAnagrafe = Readonly<{
@@ -35,7 +37,7 @@ export type ComuneAnagrafe = Readonly<{
   anni: readonly SpesaAnno[];
 }>;
 
-export type MedianaAnagrafe = Readonly<{ anno: number; fascia: string; comuni: number; spesaPerAbitante: number | null }>;
+export type MedianaAnagrafe = Readonly<{ anno: number; fascia: string; comuni: number; stipendiPerAbitante: number | null }>;
 
 export type TotaleAnagrafe = Readonly<Record<(typeof TOTAL_COLUMNS)[number], number>>;
 
@@ -46,7 +48,6 @@ export type ComuniAnagrafeSnapshot = Readonly<{
   voteSource: string;
   latestYear: number;
   baseYear: number;
-  populationYear: number;
   comuni: ReadonlyMap<string, ComuneAnagrafe>;
   medians: readonly MedianaAnagrafe[];
   totals: readonly TotaleAnagrafe[];
@@ -80,7 +81,12 @@ const close = (a: number, b: number, tolerance: number) => Math.abs(a - b) <= to
 function assertSpending(row: Record<string, unknown>): void {
   const label = `${row.codiceIstat} ${row.anno}`;
   invariant(STATES.includes(row.stato as StatoAnno), `stato ${label}`);
-  invariant(SPENDING_COLUMNS.slice(3).every((column) => amount(row[column])), `importo ${label}`);
+  invariant(SPENDING_COLUMNS.slice(4).every((column) => amount(row[column])), `importo ${label}`);
+  const residents = row.abitanti;
+  invariant(
+    residents === null ? row.stato === "Rendiconto mancante" : Number.isInteger(residents) && (residents as number) > 0,
+    `popolazione ${label}`,
+  );
   const broken = row.stato === "Ripartizione incoerente";
   const present = row.stato === "Presente";
   invariant(present || broken ? row.correnti !== null : row.correnti === null, `dato mancante incoerente ${label}`);
@@ -117,19 +123,22 @@ export function assertComuniAnagrafeSnapshot(payload: unknown): ComuniAnagrafeSn
   for (const row of records(data.spese, SPENDING_COLUMNS, "spese")) {
     assertSpending(row);
     const istat = row.codiceIstat as string;
-    const residents = population.get(istat);
-    invariant(residents && residents > 0, `popolazione ${istat}`);
+    invariant(population.has(istat), `popolazione ${istat}`);
+    const residents = row.abitanti as number | null;
     const list = spending.get(istat) ?? [];
     invariant(row.anno === years[list.length], `anni di ${istat}`);
     const current = row.correnti as number | null;
+    const staff = row.personale as number | null;
     list.push({
       anno: row.anno as number,
+      abitanti: residents,
       stato: row.stato as StatoAnno,
       correnti: current,
-      personale: row.personale as number | null,
+      personale: staff,
       beniServizi: row.beniServizi as number | null,
       capitale: row.capitale as number | null,
-      perAbitante: current === null ? null : current / residents,
+      perAbitante: current === null ? null : current / residents!,
+      stipendiPerAbitante: staff === null ? null : staff / residents!,
     });
     spending.set(istat, list);
     sums.set(row.anno as number, (sums.get(row.anno as number) ?? 0) + (current ?? 0));
@@ -141,6 +150,8 @@ export function assertComuniAnagrafeSnapshot(payload: unknown): ComuniAnagrafeSn
     const codiceIstat = row.codiceIstat as string;
     const anni = spending.get(codiceIstat);
     invariant(anni?.length === years.length, `serie di ${codiceIstat}`);
+    invariant(row.abitanti === anni[years.indexOf(latestYear)]!.abitanti || anni[years.indexOf(latestYear)]!.abitanti === null,
+      `popolazione ${codiceIstat}`);
     const outcome = outcomeOf(anni[years.indexOf(latestYear)]!, anni[years.indexOf(baseYear)]!);
     invariant(row.esito === outcome, `esito di ${codiceIstat}`);
     const comune: ComuneAnagrafe = {
@@ -161,7 +172,7 @@ export function assertComuniAnagrafeSnapshot(payload: unknown): ComuniAnagrafeSn
       if (item.stato !== "Presente" || item.personale! <= 0) continue;
       const key = `${item.anno}|${comune.fascia}`;
       const values = peers.get(key) ?? [];
-      values.push(item.perAbitante!);
+      values.push(item.stipendiPerAbitante!);
       peers.set(key, values);
     }
   }
@@ -174,8 +185,8 @@ export function assertComuniAnagrafeSnapshot(payload: unknown): ComuniAnagrafeSn
     invariant(row.comuni === values.length, `Comuni della mediana ${row.anno} ${row.fascia}`);
     invariant(
       values.length < MINIMUM_PEERS
-        ? row.spesaPerAbitante === null
-        : row.spesaPerAbitante !== null && close(row.spesaPerAbitante, medianOf(values), 0.006),
+        ? row.stipendiPerAbitante === null
+        : row.stipendiPerAbitante !== null && close(row.stipendiPerAbitante, medianOf(values), 0.006),
       `mediana ${row.anno} ${row.fascia}`,
     );
   }
@@ -192,7 +203,6 @@ export function assertComuniAnagrafeSnapshot(payload: unknown): ComuniAnagrafeSn
     voteSource: data.voteSource as string,
     latestYear,
     baseYear,
-    populationYear: data.populationYear as number,
     comuni,
     medians,
     totals,

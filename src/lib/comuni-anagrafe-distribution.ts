@@ -23,7 +23,7 @@ export function peerValues(data: ComuniAnagrafeSnapshot, year: number, band: str
   for (const comune of data.comuni.values()) {
     if (!comune.confrontabile || comune.fascia !== band) continue;
     const item = comune.anni.find((entry) => entry.anno === year);
-    if (item?.stato === "Presente" && item.personale! > 0) values.push(item.perAbitante!);
+    if (item?.stato === "Presente" && item.personale! > 0) values.push(item.stipendiPerAbitante!);
   }
   return values;
 }

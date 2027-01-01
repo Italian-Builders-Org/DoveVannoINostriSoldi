@@ -5,6 +5,7 @@
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
+import { englishPage } from "../../src/lib/i18n/pages.ts";
 import { hasWords, normalize, Translator } from "../../src/lib/i18n/text.ts";
 import { defaultBaseUrl, launchBrowser } from "../browser/harness.mjs";
 
@@ -45,8 +46,9 @@ export function uncovered(sentences, translator) {
   return [...missing];
 }
 
-export function pageTranslator(path) {
+export function pageTranslator(address) {
   const translator = new Translator();
+  const path = englishPage(address) ?? address;
   for (const group of ["common", path === "/" ? "home" : path.slice(1).replaceAll("/", "--"), "rest"]) {
     const file = new URL(`${group}.json`, folder);
     if (fs.existsSync(file)) translator.add(JSON.parse(fs.readFileSync(file, "utf8")));

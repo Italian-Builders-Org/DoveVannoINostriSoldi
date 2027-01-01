@@ -25,8 +25,9 @@ URL, byte e SHA-256 sono in `scripts/etl/specs/comuni-anagrafe.source.json`.
 - Confrontabile: stipendi nel programma sia nel 2025 sia nel 2023. Il 2023 è l'anno senza voto nazionale: chi
   ha stipendi solo negli anni di voto sta registrando le elezioni, non l'ufficio anagrafe.
 - Mediana degli stipendi per abitante per fascia, tra i soli confrontabili, con almeno cinque Comuni.
-- Il Comune si abbina per codice fiscale, poi per codice ISTAT. I codici ISTAT dei rendiconti non sempre
-  coincidono con quelli ufficiali.
+- Il Comune si abbina per codice fiscale e nome; se il codice fiscale porta a un Comune con un altro nome,
+  vale il codice ISTAT con lo stesso nome. Né i codici ISTAT dei rendiconti né i codici fiscali dell'elenco
+  ISTAT sono sempre giusti (in provincia di Fermo risultano scambiati).
 
 ## Cosa non c'è
 

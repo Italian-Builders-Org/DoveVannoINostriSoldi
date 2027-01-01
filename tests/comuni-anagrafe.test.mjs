@@ -67,6 +67,12 @@ test("ogni anno si divide per i propri abitanti, e senza abitanti non ci sono da
   assert.throws(() => assertComuniAnagrafeSnapshot(broken), /popolazione/u);
 });
 
+test("ogni Comune ha i conti del proprio codice fiscale, non di un vicino", () => {
+  const data = assertComuniAnagrafeSnapshot(payload());
+  const codes = ["109014", "109016", "065036", "065121"].map((istat) => data.comuni.get(istat).codiceFiscale);
+  assert.deepEqual(codes, ["00357180447", "81001970441", "80018790651", "80018830655"]);
+});
+
 test("nel confronto un Comune non confrontabile mostra il valore ma non entra nel gruppo", async () => {
   const { buildComuniComparison, parseCompareParams } = await import("../src/lib/comuni-compare.ts");
   const { group, base } = buildComuniComparison(parseCompareParams({ ente: "c_e897" }));

@@ -166,7 +166,8 @@ class MatchTests(unittest.TestCase):
 
     def test_tax_code_wins_over_a_wrong_istat_code_and_istat_is_the_fallback(self) -> None:
         matched, unmatched = etl.match(
-            {"a": self.subject("CF1", "001002"), "b": self.subject("", "001002"), "c": self.subject("X", "999999")}, self.GEOGRAPHY, {})
+            {"a": self.subject("CF1", "001002", "COMUNE DI COMUNE 001001"), "b": self.subject("", "001002"),
+             "c": self.subject("X", "999999")}, self.GEOGRAPHY, {})
         self.assertEqual(matched, {"001001": "a", "001002": "b"})
         self.assertEqual(unmatched, ["c"])
 
@@ -181,8 +182,20 @@ class MatchTests(unittest.TestCase):
         self.assertEqual(etl.match({"a": subject}, self.GEOGRAPHY, {"090001": "095001"}), ({"095001": "a"}, []))
 
     def test_two_bodies_with_the_same_tax_code_stop_the_build(self) -> None:
+        twin = self.subject("CF1", "001001", "COMUNE DI COMUNE 001001")
         with self.assertRaises(etl.AnagrafeError):
-            etl.match({"a": self.subject("CF1", "001001"), "b": self.subject("CF1", "001001")}, self.GEOGRAPHY, {})
+            etl.match({"a": twin, "b": dict(twin)}, self.GEOGRAPHY, {})
+
+    def test_a_tax_code_listed_on_the_wrong_comune_does_not_move_the_accounts(self) -> None:
+        subjects = {"a": self.subject("CF2", "001001", "COMUNE DI COMUNE 001001"),
+                    "b": self.subject("CF1", "001002", "COMUNE DI COMUNE 001002")}
+        self.assertEqual(etl.match(subjects, self.GEOGRAPHY, {}), ({"001001": "a", "001002": "b"}, []))
+        lost = {"a": self.subject("CF2", "999999", "COMUNE DI COMUNE 001001")}
+        self.assertEqual(etl.match(lost, self.GEOGRAPHY, {}), ({}, ["a"]))
+
+    def test_the_tax_code_still_covers_a_name_written_differently(self) -> None:
+        subject = self.subject("CF1", "999999", "COMUNE DI COMUNE 001001 / GEMEINDE")
+        self.assertEqual(etl.match({"a": subject}, self.GEOGRAPHY, {}), ({"001001": "a"}, []))
 
 
 class AssociatedTests(unittest.TestCase):

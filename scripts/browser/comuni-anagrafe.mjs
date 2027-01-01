@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { mkdirSync, readFileSync } from "node:fs";
+import { collectorSource, pageTranslator, uncovered } from "../i18n/missing.mjs";
 import { closeBrowser, defaultArtifactsDir, defaultBaseUrl, launchBrowser, runScenario, waitForServer } from "./harness.mjs";
 
 const baseUrl = defaultBaseUrl();
@@ -30,6 +31,14 @@ const median = (values) => {
 const bandMedian = (band) => median(comuni.filter((comune) => comune.fascia === band && comune.esito === "Confrontabile").map((comune) => perResident(comune)));
 
 const EXAMPLES = { confrontabile: "c_e897", escluso: "c_f979", mancante: "c_l086" };
+const collector = await collectorSource();
+const placeNames = new Set(comuni.map((comune) => comune.comune));
+const ENGLISH = [
+  ["Panoramica", PAGE, ["Civil registry, civil status, elections", "Salaries per resident, 2025", "No salaries 2025"]],
+  ["Comune", `${PAGE}/c_e897`, ["Median of similar", "Total spending per resident", "Similar in Lombardy"]],
+  ["Escluso", `${PAGE}/c_f979`, ["Not comparable", "No salaries 2023", "Municipality profile"]],
+  ["Mancante", `${PAGE}/c_l086`, ["Final accounts missing"]],
+];
 const byName = (name, region) => comuni.find((comune) => comune.comune === name && comune.regione === region);
 const mantova = byName("Mantova", "Lombardia");
 const nuoro = byName("Nuoro", "Sardegna");
@@ -128,6 +137,25 @@ try {
       has(await text(page, "main dl"), "n.d.", "nessuno zero inventato");
       has(await text(page, "main"), "Rendiconto mancante", "stato");
     });
+
+    for (const [label, pathname, expected] of ENGLISH) {
+      await scenario(`Inglese ${label}`, pathname, async (page) => {
+        await hydrated(page, "[data-language-toggle] button");
+        await page.evaluate(collector);
+        const left = uncovered(await page.evaluate(() => window.sentences()), pageTranslator(pathname))
+          .filter((key) => !placeNames.has(key.replace(/^<1\/>/u, "")));
+        assert.deepEqual(left, [], "frasi senza traduzione");
+        await page.goto(new URL(`${pathname}?lang=en`, baseUrl).href, { waitUntil: "load" });
+        await page.waitForFunction(() => document.documentElement.lang === "en" && !document.documentElement.dataset.translating);
+        await page.waitForFunction((needle) => document.querySelector("main").textContent.includes(needle), {}, expected[0]);
+        const main = await page.$eval("main", (el) => el.textContent);
+        for (const needle of expected) has(main, needle, "testo in inglese");
+        assert.equal(await page.$('[role="note"][lang="en"]'), null, "nessun avviso di pagina solo in italiano");
+        await assertLayout(page, `inglese ${label} ${width}px`);
+        await page.screenshot({ path: `${screenshots}/en-${label.toLowerCase()}-${width}.png`, fullPage: true });
+        await page.goto(new URL(`${pathname}?lang=it`, baseUrl).href, { waitUntil: "load" });
+      });
+    }
 
     await scenario("Confronta", `/comuni/confronta?ente=${EXAMPLES.confrontabile}&con=${EXAMPLES.escluso}`, async (page) => {
       const table = await page.$$eval("main table tbody tr", (els) => els.map((el) => el.innerText).find((row) => row.startsWith("Anagrafe")));

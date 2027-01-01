@@ -151,13 +151,20 @@ def match(subjects: dict[str, dict[str, str]], geography: Sequence[Sequence[Any]
           aliases: dict[str, str]) -> tuple[dict[str, str], list[str]]:
     by_tax = {row[1]: row[0] for row in geography if row[1]}
     names = {row[0]: plain_name(row[3]) for row in geography}
+    known = set(names.values())
     matched: dict[str, str] = {}
     fallback: dict[str, list[str]] = {}
     unmatched: list[str] = []
     for code, subject in subjects.items():
+        name = plain_name(subject["name"])
+        candidate = subject["istat"] if subject["istat"] in names else aliases.get(subject["istat"])
         istat = by_tax.get(subject["cf"])
+        if istat is not None and names[istat] != name:
+            if names.get(candidate) == name:
+                istat = candidate
+            elif name in known:
+                istat = None
         if istat is None:
-            candidate = subject["istat"] if subject["istat"] in names else aliases.get(subject["istat"])
             if candidate in names:
                 fallback.setdefault(candidate, []).append(code)
             else:

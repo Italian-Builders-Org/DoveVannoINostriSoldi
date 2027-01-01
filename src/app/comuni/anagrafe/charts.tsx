@@ -29,7 +29,7 @@ export function Distribution({ values, max, bins, median, own, label }: Readonly
           <span
             key={index}
             data-own={index === ownBin && own?.compared ? "" : undefined}
-            data-tip={`${index === bins - 1 ? `da ${integer(max - step)} €` : `${euro(index * step)} - ${euro((index + 1) * step)}`}: ${integer(count)}`}
+            data-tip={`${index === bins - 1 ? `${euro(max - step)}+` : `${euro(index * step)} - ${euro((index + 1) * step)}`}: ${integer(count)}`}
           >
             <i style={{ height: count ? `max(2px, ${(count / peak) * 100}%)` : 0 }} />
           </span>

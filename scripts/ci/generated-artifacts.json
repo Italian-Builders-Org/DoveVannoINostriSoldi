@@ -5344,6 +5344,32 @@
       "sourceSpec": "scripts/etl/specs/deficit-prestiti.source.json",
       "trustModel": "Sei serie della BCE e tre tavole Eurostat bloccate per byte e SHA-256. La crescita annua dei prestiti ricalcolata da flussi e consistenze deve coincidere con quella pubblicata dalla BCE, il deficit sul PIL con quello di Eurostat; un mese mancante è un errore, mai uno zero; il reader ricalcola ogni anno dai suoi dodici mesi.",
       "publication": null
+    },
+    {
+      "id": "centri-impiego",
+      "owner": "Centri per l'Impiego e programma GOL (/studi/centri-impiego): fondi, assunzioni e persone seguite per Regione, da decreti, report del Ministero del Lavoro, INAPP, Camera e Corte dei conti",
+      "files": [
+        "src/data/generated/centri-impiego.json"
+      ],
+      "verificationMode": "source-lock",
+      "offlineCheck": {
+        "command": "python3 scripts/etl/centri_impiego.py --check",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_centri_impiego.py"
+      ],
+      "nodeTests": [
+        "tests/centri-impiego.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/centri_impiego.py --write",
+        "requiresNetworkInput": false
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/centri-impiego.source.json",
+      "trustModel": "Quattordici tavole trascritte da documenti bloccati per byte e SHA-256 e lette due volte. Ogni colonna deve dare il totale stampato, i tre riparti di GOL le risorse del report del Ministero, i pagamenti PNRR quelli di /pnrr; un dato assente resta nullo, mai zero.",
+      "publication": null
     }
   ]
 }

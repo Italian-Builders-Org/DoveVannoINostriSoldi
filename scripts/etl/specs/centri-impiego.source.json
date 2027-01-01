@@ -1,0 +1,1995 @@
+{
+ "schemaVersion": 1,
+ "datasetId": "centri-impiego",
+ "version": "2026.1",
+ "observedAt": "2027-01-01",
+ "documents": {
+  "dm-cpi-2025": {
+   "ente": "Gazzetta Ufficiale",
+   "nome": "DM 29 dicembre 2025, rimodulazione del Piano di potenziamento dei Centri per l'Impiego",
+   "path": "fondi/GU_2026-03-28_73_DM_29dic2025_CPI.pdf",
+   "url": "https://www.gazzettaufficiale.it/eli/gu/2026/03/28/73/sg/pdf",
+   "publicationDate": "2026-03-28",
+   "periodo": "decreto del 29 dicembre 2025",
+   "licenza": "testo ufficiale di legge, pubblico dominio (art. 5 legge 633/1941)",
+   "bytes": 2563687,
+   "sha256": "d5e8df8fb915aecc6fdff7f7ef08f7677b843a29aaf1602715c56e31356659ec"
+  },
+  "dm-personale-2025": {
+   "ente": "Ministero del Lavoro e delle Politiche Sociali",
+   "nome": "DM 133 del 17 settembre 2025, fondi per il personale dei Centri",
+   "path": "fondi/MLPS_DM133_17set2025.pdf",
+   "url": "https://lavoro.gov.it/documenti-e-norme/normativa/DM-133-del-17092025",
+   "publicationDate": "2025-09-17",
+   "periodo": "annualità 2025 e seguenti",
+   "licenza": "testo ufficiale di legge, pubblico dominio (art. 5 legge 633/1941)",
+   "bytes": 557243,
+   "sha256": "8f03712b6d0d7555e24adeaa33a001c00f7ccffe225f631e50746f338e8aa6c6"
+  },
+  "gol-2021": {
+   "ente": "Gazzetta Ufficiale",
+   "nome": "Decreto 5 novembre 2021, programma GOL e primo riparto",
+   "path": "fondi/GU_2021-12-27_306_DI_5nov2021_GOL.pdf",
+   "url": "https://www.gazzettaufficiale.it/eli/gu/2021/12/27/306/sg/pdf",
+   "publicationDate": "2021-12-27",
+   "periodo": "decreto del 5 novembre 2021",
+   "licenza": "testo ufficiale di legge, pubblico dominio (art. 5 legge 633/1941)",
+   "bytes": 3224372,
+   "sha256": "386715195f4abc404c8ed4778dc6832657959dafed5fc1ccb9f2e1e0abd9e81c"
+  },
+  "gol-2023": {
+   "ente": "Gazzetta Ufficiale",
+   "nome": "Decreto 24 agosto 2023, riparto GOL",
+   "path": "fondi/GU_2023-10-10_237_DI_24ago2023_GOL.pdf",
+   "url": "https://www.gazzettaufficiale.it/eli/gu/2023/10/10/237/sg/pdf",
+   "publicationDate": "2023-10-10",
+   "periodo": "decreto del 24 agosto 2023",
+   "licenza": "testo ufficiale di legge, pubblico dominio (art. 5 legge 633/1941)",
+   "bytes": 3297876,
+   "sha256": "d54fba536689729b407b590d23a873bf6b067ecbadc8ef9b65c2890de4e77f6e"
+  },
+  "gol-2025": {
+   "ente": "Gazzetta Ufficiale",
+   "nome": "DM 171 del 4 dicembre 2025, riparto GOL 2024-2026",
+   "path": "fondi/GU_2026-01-13_9_DI_4dic2025_GOL.pdf",
+   "url": "https://www.gazzettaufficiale.it/eli/gu/2026/01/13/9/sg/pdf",
+   "publicationDate": "2026-01-13",
+   "periodo": "decreto del 4 dicembre 2025",
+   "licenza": "testo ufficiale di legge, pubblico dominio (art. 5 legge 633/1941)",
+   "bytes": 4244155,
+   "sha256": "fb4d8acb9716ca600b74924bafb5747af64c8af3377088ca371c66dda2f368d1"
+  },
+  "report-gol": {
+   "ente": "Ministero del Lavoro e delle Politiche Sociali",
+   "nome": "Report di monitoraggio del programma GOL, ottobre 2026",
+   "path": "fondi/MLPS_report_GOL_ott2026.pdf",
+   "url": "https://www.lavoro.gov.it/strumenti-e-servizi/report-monitoraggio-programma-gol-ottobre-2026",
+   "publicationDate": null,
+   "periodo": "persone al 31 agosto 2026, soldi al 5 ottobre 2026",
+   "licenza": "nessuna licenza indicata; citazione della fonte",
+   "bytes": 674690,
+   "sha256": "8b93b67eb6a85f0edf300fb1eeaca0235369e9354d54d9a6d963f23b6f6b9542"
+  },
+  "report-cpi": {
+   "ente": "Ministero del Lavoro e delle Politiche Sociali",
+   "nome": "Report di monitoraggio del potenziamento dei Centri, ottobre 2026",
+   "path": "fondi/MLPS_report_M5C1I1.1_ott2026.pdf",
+   "url": "https://www.lavoro.gov.it/strumenti-e-servizi/report-m5c1i1.1-ottobre-2026",
+   "publicationDate": null,
+   "periodo": "interventi al 31 ottobre 2026, soldi al 20 ottobre 2026",
+   "licenza": "nessuna licenza indicata; citazione della fonte",
+   "bytes": 968686,
+   "sha256": "862b6407219440fe319a0a6fa952206f4f5ce1a02b6fda546b78ea8ea2825fc5"
+  },
+  "inapp-2026": {
+   "ente": "INAPP",
+   "nome": "Programma GOL, nota di monitoraggio 24",
+   "path": "risultati/INAPP_nota24_apr2026.pdf",
+   "url": "https://oa.inapp.gov.it/server/api/core/bitstreams/ff630130-c4d2-49c6-a730-f3999cb4a202/content",
+   "publicationDate": null,
+   "periodo": "dati al 30 aprile 2026",
+   "licenza": "CC BY-NC-SA 4.0",
+   "bytes": 1449235,
+   "sha256": "468ff380281f0fdb385e0a786b8f2ce57d73659bf341b572d31e89984e192bcd"
+  },
+  "anpal-2023": {
+   "ente": "ANPAL",
+   "nome": "Programma GOL, nota di monitoraggio 14/2023",
+   "path": "risultati/ANPAL_nota14_2023.pdf",
+   "url": "https://oa.inapp.gov.it/server/api/core/bitstreams/f715430c-e3b1-4374-b4e9-e48f6fa3c9a2/content",
+   "publicationDate": null,
+   "periodo": "dati al 31 dicembre 2023",
+   "licenza": "CC BY-NC-SA 4.0",
+   "bytes": 1376659,
+   "sha256": "1e101f7425a76343522b476b7eba508249d96c77323152470d586d59f86b531c"
+  },
+  "anpal-2022": {
+   "ente": "ANPAL",
+   "nome": "Programma GOL, nota di monitoraggio 5/2022",
+   "path": "risultati/ANPAL_nota5_2022.pdf",
+   "url": "https://oa.inapp.gov.it/server/api/core/bitstreams/461b6ca3-ac6c-4d9e-b73d-9642520371cc/content",
+   "publicationDate": null,
+   "periodo": "dati al 31 dicembre 2022",
+   "licenza": "CC BY-NC-SA 4.0",
+   "bytes": 1264827,
+   "sha256": "3c891ca36b93bea21c9da95a5d86c1ec54fc1474a0fa53e7ca4c0a4f22889891"
+  },
+  "camera-2022": {
+   "ente": "Camera dei deputati",
+   "nome": "Risposta 5-00542, assunzioni nei Centri per l'Impiego",
+   "path": "risultati/camera_2023-03-22_allegato4_tab1.jpg",
+   "url": "https://documenti.camera.it/leg19/resoconti/commissioni/bollettini/html/2023/03/22/11/allegato.htm",
+   "publicationDate": "2023-03-22",
+   "periodo": "dati al 31 dicembre 2022",
+   "licenza": "avviso legale della Camera, CC BY-NC-ND 4.0; citazione della fonte",
+   "bytes": 35912,
+   "sha256": "5a06f27edc5f9f1f463f3800b65cbeca1891bbbc216284c7ce780beeaadab98f"
+  },
+  "camera-2023": {
+   "ente": "Camera dei deputati",
+   "nome": "Risposta 5-01573, assunzioni nei Centri per l'Impiego",
+   "path": "risultati/camera_XI_2023-11-15_allegato.htm",
+   "url": "https://documenti.camera.it/leg19/resoconti/commissioni/bollettini/html/2023/11/15/11/allegato.htm",
+   "publicationDate": "2023-11-15",
+   "periodo": "dati al 30 settembre 2023",
+   "licenza": "avviso legale della Camera, CC BY-NC-ND 4.0; citazione della fonte",
+   "bytes": 24736,
+   "sha256": "0f08d2161ed56065546090de7c178f61cb5ae976a09e45fe816491e4428771bc"
+  },
+  "camera-2025": {
+   "ente": "Camera dei deputati",
+   "nome": "Risposta 5-04450, attuazione del Piano di potenziamento",
+   "path": "risultati/camera_XI_2025-09-24_allegato.htm",
+   "url": "https://documenti.camera.it/leg19/resoconti/commissioni/bollettini/html/2025/09/24/11/allegato.htm",
+   "publicationDate": "2025-09-24",
+   "periodo": "dati al 30 giugno 2025",
+   "licenza": "avviso legale della Camera, CC BY-NC-ND 4.0; citazione della fonte",
+   "bytes": 24807,
+   "sha256": "5eb70fc21a29df5b2bd7d28011c112d577c484cb44357eac53b3b79a17bfa137"
+  },
+  "province-2019": {
+   "ente": "Ministero del Lavoro e delle Politiche Sociali",
+   "nome": "Decreto 5 luglio 2019, fondi per il personale passato dalle Province",
+   "path": "regioni/raw/DI-2807-del-5-7-2019-centri-per-impiego.pdf",
+   "url": "https://lavoro.gov.it/documenti-e-norme/normative/Documents/2019/DI-2807-del-5-7-2019-centri-per-impiego.pdf",
+   "publicationDate": "2019-07-05",
+   "periodo": "dal 2019",
+   "licenza": "testo ufficiale di legge, pubblico dominio (art. 5 legge 633/1941)",
+   "bytes": 3694971,
+   "sha256": "54645728abce6417034e59522afca3dde31cbef84a7645516e621157a55d76f4"
+  },
+  "cdc-2021": {
+   "ente": "Corte dei conti",
+   "nome": "Deliberazione 16/2021/G, funzionamento dei Centri per l'Impiego",
+   "path": "risultati/CDC_208c69e8.pdf",
+   "url": "https://www.corteconti.it/Download?id=208c69e8-4bd3-4b04-95a7-235af0bbc28f",
+   "publicationDate": "2021-09-15",
+   "periodo": "fondi del 2019",
+   "licenza": "note legali della Corte dei conti; citazione della fonte",
+   "bytes": 6199918,
+   "sha256": "35de05d128329f4fa978264ef9bdec771b1a081ba263c6ac96558e24d0c46d8a"
+  },
+  "cdc-2024": {
+   "ente": "Corte dei conti",
+   "nome": "Relazione sullo stato di attuazione del PNRR, maggio 2024",
+   "path": "fondi/CdC_relazione_PNRR_mag2024_Camera.pdf",
+   "url": "https://documenti.camera.it/_dati/leg19/lavori/documentiparlamentari/indiceetesti/013bis/003_RS/INTERO_COM.pdf",
+   "publicationDate": null,
+   "periodo": "revisione di dicembre 2023",
+   "licenza": "avviso legale della Camera, CC BY-NC-ND 4.0; citazione della fonte",
+   "bytes": 11924502,
+   "sha256": "621f35cda6c8a24c0b799c64b68fa355879c6442ca36797f56245ae6ef3c8236"
+  },
+  "dm-59-2020": {
+   "ente": "Gazzetta Ufficiale",
+   "nome": "Decreto 22 maggio 2020, piano di potenziamento aggiornato e posti per Regione",
+   "path": "fondi/GU_2020-08-06_196_DM59_2020.pdf",
+   "url": "https://www.gazzettaufficiale.it/eli/gu/2020/08/06/196/sg/pdf",
+   "publicationDate": "2020-08-06",
+   "periodo": "fondi del 2019 e del 2020",
+   "licenza": "testo ufficiale di legge, pubblico dominio (art. 5 legge 633/1941)",
+   "bytes": 8180550,
+   "sha256": "bfe838ee4a5c99c0020a555bbac9ad97fa7cf454a5775a155e3e0e8a7d3f7848"
+  },
+  "piemonte-2026": {
+   "ente": "Regione Piemonte",
+   "nome": "Determinazione 204 del 2026, fondi per il personale passato dalle Province",
+   "path": "regioni/raw/Piemonte_dda1500000204_2026.pdf",
+   "url": "https://www.regione.piemonte.it/governo/bollettino/abbonati/2026/18/attach/dda1500000204_11600.pdf",
+   "publicationDate": null,
+   "periodo": "annualità 2025",
+   "licenza": "testo ufficiale di legge, pubblico dominio (art. 5 legge 633/1941)",
+   "bytes": 35801,
+   "sha256": "19a02a9e869da4672f1c3621fac321fa7ef7d644b2d952d3376c1cf8b578cf51"
+  },
+  "lombardia": {
+   "ente": "Regione Lombardia",
+   "nome": "Centri per l'Impiego, chi li gestisce",
+   "path": "regioni/raw/Lombardia_pagina_CPI.html",
+   "url": "https://www.regione.lombardia.it/istruzione-formazione-e-lavoro/cpi-centri-per-l-impiego/centri-per-l-impiego",
+   "publicationDate": null,
+   "periodo": "pagina letta il 1° gennaio 2027",
+   "licenza": "nessuna licenza indicata; citazione della fonte",
+   "bytes": 433576,
+   "sha256": "d746cdbc68870c2c1007edb0150d4f8739bcc164317094325cffc00e2b53f343"
+  },
+  "legge-234-2021": {
+   "ente": "Normattiva",
+   "nome": "Legge 234 del 2021, articolo 1, commi 85 e 86",
+   "path": "fondi/pagine_html/normattiva_L234_art1_c85.html",
+   "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2021-12-30;234",
+   "publicationDate": "2021-12-31",
+   "periodo": "dal 2022",
+   "licenza": "testo ufficiale di legge, pubblico dominio (art. 5 legge 633/1941)",
+   "bytes": 146695,
+   "sha256": "d171a2fd4aa203543500b1da274c663e6f422b5778999ab04a8503a8e2e01506"
+  }
+ },
+ "tables": {
+  "potenziamento": {
+   "document": "dm-cpi-2025",
+   "page": 12,
+   "table": "Tabella 1",
+   "unit": "euro",
+   "tolerance": "0",
+   "columns": [
+    "regione",
+    "potNazionali",
+    "potPnrr"
+   ],
+   "rows": [
+    [
+     "Abruzzo",
+     "16414058.03",
+     "8746010.57"
+    ],
+    [
+     "Basilicata",
+     "4389417.00",
+     "3767719.24"
+    ],
+    [
+     "Calabria",
+     "29318133.34",
+     "20547150.22"
+    ],
+    [
+     "Campania",
+     "75193190.43",
+     "70214626.69"
+    ],
+    [
+     "Emilia-Romagna",
+     "27208865.17",
+     "34369983.95"
+    ],
+    [
+     "Friuli-Venezia Giulia",
+     "6145764.90",
+     "8366773.68"
+    ],
+    [
+     "Lazio",
+     "48853964.52",
+     "38017081.91"
+    ],
+    [
+     "Liguria",
+     "10533002.84",
+     "13483146.06"
+    ],
+    [
+     "Lombardia",
+     "60261327.94",
+     "73555377.21"
+    ],
+    [
+     "Marche",
+     "7024302.03",
+     "9751203.85"
+    ],
+    [
+     "Molise",
+     "4093423.75",
+     "2627527.82"
+    ],
+    [
+     "P.A. Bolzano",
+     "1810774.10",
+     null
+    ],
+    [
+     "P.A. Trento",
+     "1810774.10",
+     null
+    ],
+    [
+     "Piemonte",
+     "30425385.03",
+     "37861155.70"
+    ],
+    [
+     "Puglia",
+     "42419194.57",
+     "38534010.11"
+    ],
+    [
+     "Sardegna",
+     "9667903.32",
+     "16552969.50"
+    ],
+    [
+     "Sicilia",
+     "32524214.05",
+     "30243561.75"
+    ],
+    [
+     "Toscana",
+     "28374860.96",
+     "34430176.57"
+    ],
+    [
+     "Umbria",
+     "6041669.21",
+     "6741573.03"
+    ],
+    [
+     "Valle d'Aosta",
+     "877810.77",
+     "1143659.71"
+    ],
+    [
+     "Veneto",
+     "26911963.94",
+     "32564205.45"
+    ]
+   ],
+   "total": [
+    "470300000.00",
+    "481517913.02"
+   ]
+  },
+  "personale": {
+   "document": "dm-personale-2025",
+   "page": [
+    6,
+    7
+   ],
+   "table": "Allegati D ed E",
+   "unit": "euro",
+   "tolerance": "0.02",
+   "columns": [
+    "regione",
+    "personaleD",
+    "personaleE"
+   ],
+   "rows": [
+    [
+     "Abruzzo",
+     "3988033.36",
+     "5796592.41"
+    ],
+    [
+     "Basilicata",
+     "1509125.21",
+     "3200900.34"
+    ],
+    [
+     "Calabria",
+     "7916384.39",
+     "16653945.61"
+    ],
+    [
+     "Campania",
+     "24992224.27",
+     "47030013.44"
+    ],
+    [
+     "Emilia-Romagna",
+     "9634582.91",
+     "17720814.37"
+    ],
+    [
+     "Friuli-Venezia Giulia",
+     "2147434.36",
+     "4737792.25"
+    ],
+    [
+     "Lazio",
+     "16079973.63",
+     "27713496.38"
+    ],
+    [
+     "Liguria",
+     "3652361.98",
+     "6939559.88"
+    ],
+    [
+     "Lombardia",
+     "21068923.97",
+     "35648916.26"
+    ],
+    [
+     "Marche",
+     "2392434.21",
+     "5466303.92"
+    ],
+    [
+     "Molise",
+     "1272742.63",
+     "1519240.23"
+    ],
+    [
+     "P.A. Bolzano",
+     "399251.40",
+     "159700.56"
+    ],
+    [
+     "P.A. Trento",
+     "399251.40",
+     "159700.56"
+    ],
+    [
+     "Piemonte",
+     "10567864.65",
+     "18730197.49"
+    ],
+    [
+     "Puglia",
+     "18673894.68",
+     "28180557.75"
+    ],
+    [
+     "Sardegna",
+     "3321809.69",
+     "11271162.03"
+    ],
+    [
+     "Sicilia",
+     "10310090.04",
+     "36394718.07"
+    ],
+    [
+     "Toscana",
+     "10231432.97",
+     "17099175.11"
+    ],
+    [
+     "Umbria",
+     "1796536.59",
+     "3451947.14"
+    ],
+    [
+     "Valle d'Aosta",
+     "286186.00",
+     "655602.19"
+    ],
+    [
+     "Veneto",
+     "9359461.66",
+     "15469663.99"
+    ]
+   ],
+   "total": [
+    "160000000.00",
+    "304000000.00"
+   ]
+  },
+  "gol-riparto-2021": {
+   "document": "gol-2021",
+   "page": 61,
+   "table": "Tabella 1",
+   "unit": "euro",
+   "tolerance": "0",
+   "columns": [
+    "regione",
+    "golRiparto2021"
+   ],
+   "rows": [
+    [
+     "Abruzzo",
+     "20944000.00"
+    ],
+    [
+     "Basilicata",
+     "9680000.00"
+    ],
+    [
+     "Calabria",
+     "39776000.00"
+    ],
+    [
+     "Campania",
+     "119416000.00"
+    ],
+    [
+     "Emilia-Romagna",
+     "55792000.00"
+    ],
+    [
+     "Friuli-Venezia Giulia",
+     "14344000.00"
+    ],
+    [
+     "Lazio",
+     "83776000.00"
+    ],
+    [
+     "Liguria",
+     "21296000.00"
+    ],
+    [
+     "Lombardia",
+     "101288000.00"
+    ],
+    [
+     "Marche",
+     "21384000.00"
+    ],
+    [
+     "Molise",
+     "4488000.00"
+    ],
+    [
+     "P.A. Bolzano",
+     "6688000.00"
+    ],
+    [
+     "P.A. Trento",
+     "8624000.00"
+    ],
+    [
+     "Piemonte",
+     "56496000.00"
+    ],
+    [
+     "Puglia",
+     "69080000.00"
+    ],
+    [
+     "Sardegna",
+     "32824000.00"
+    ],
+    [
+     "Sicilia",
+     "94864000.00"
+    ],
+    [
+     "Toscana",
+     "50688000.00"
+    ],
+    [
+     "Umbria",
+     "11264000.00"
+    ],
+    [
+     "Valle d'Aosta",
+     "1848000.00"
+    ],
+    [
+     "Veneto",
+     "55440000.00"
+    ]
+   ],
+   "total": [
+    "880000000.00"
+   ]
+  },
+  "gol-riparto-2023": {
+   "document": "gol-2023",
+   "page": 14,
+   "table": "Tabella 1",
+   "unit": "euro",
+   "tolerance": "0",
+   "columns": [
+    "regione",
+    "golRiparto2023"
+   ],
+   "rows": [
+    [
+     "Abruzzo",
+     "19680000"
+    ],
+    [
+     "Basilicata",
+     "13080000"
+    ],
+    [
+     "Calabria",
+     "55920000"
+    ],
+    [
+     "Campania",
+     "172560000"
+    ],
+    [
+     "Emilia-Romagna",
+     "70200000"
+    ],
+    [
+     "Friuli-Venezia Giulia",
+     "30240000"
+    ],
+    [
+     "Lazio",
+     "102240000"
+    ],
+    [
+     "Liguria",
+     "20880000"
+    ],
+    [
+     "Lombardia",
+     "131040000"
+    ],
+    [
+     "Marche",
+     "28320000"
+    ],
+    [
+     "Molise",
+     "3600000"
+    ],
+    [
+     "P.A. Bolzano",
+     "4920000"
+    ],
+    [
+     "P.A. Trento",
+     "8760000"
+    ],
+    [
+     "Piemonte",
+     "75840000"
+    ],
+    [
+     "Puglia",
+     "114720000"
+    ],
+    [
+     "Sardegna",
+     "62880000"
+    ],
+    [
+     "Sicilia",
+     "129480000"
+    ],
+    [
+     "Toscana",
+     "69720000"
+    ],
+    [
+     "Umbria",
+     "17400000"
+    ],
+    [
+     "Valle d'Aosta",
+     "2640000"
+    ],
+    [
+     "Veneto",
+     "65880000"
+    ]
+   ],
+   "total": [
+    "1200000000"
+   ]
+  },
+  "gol-riparto-2025": {
+   "document": "gol-2025",
+   "page": 19,
+   "table": "Tabella 1",
+   "unit": "euro",
+   "tolerance": "0",
+   "columns": [
+    "regione",
+    "golRiparto2025"
+   ],
+   "rows": [
+    [
+     "Abruzzo",
+     "8241365.88"
+    ],
+    [
+     "Basilicata",
+     "30747414.31"
+    ],
+    [
+     "Calabria",
+     "41730721.20"
+    ],
+    [
+     "Campania",
+     "452700834.19"
+    ],
+    [
+     "Emilia-Romagna",
+     "177959876.68"
+    ],
+    [
+     "Friuli-Venezia Giulia",
+     "60833686.96"
+    ],
+    [
+     "Lazio",
+     "196527998.90"
+    ],
+    [
+     "Liguria",
+     "61945989.03"
+    ],
+    [
+     "Lombardia",
+     "346594438.49"
+    ],
+    [
+     "Marche",
+     "73877941.93"
+    ],
+    [
+     "Molise",
+     "2577181.70"
+    ],
+    [
+     "P.A. Bolzano",
+     "-4713366.85"
+    ],
+    [
+     "P.A. Trento",
+     "22517154.54"
+    ],
+    [
+     "Piemonte",
+     "176567948.06"
+    ],
+    [
+     "Puglia",
+     "126385527.24"
+    ],
+    [
+     "Sardegna",
+     "5869699.00"
+    ],
+    [
+     "Sicilia",
+     "52396801.20"
+    ],
+    [
+     "Toscana",
+     "174891104.54"
+    ],
+    [
+     "Umbria",
+     "37442540.77"
+    ],
+    [
+     "Valle d'Aosta",
+     "6585444.11"
+    ],
+    [
+     "Veneto",
+     "210758580.48"
+    ]
+   ],
+   "total": [
+    "2262438882.36"
+   ]
+  },
+  "gol-avanzamento": {
+   "document": "report-gol",
+   "page": [
+    5,
+    6
+   ],
+   "table": "Tabella 3.1",
+   "unit": "euro",
+   "tolerance": "10",
+   "columns": [
+    "regione",
+    "golAssegnate",
+    "golImpegni",
+    "golSpesa"
+   ],
+   "rows": [
+    [
+     "Abruzzo",
+     "48865366",
+     "48684077",
+     "20070670"
+    ],
+    [
+     "Basilicata",
+     "53507414",
+     "52293584",
+     "17752321"
+    ],
+    [
+     "Calabria",
+     "137426721",
+     "137429648",
+     "63469789"
+    ],
+    [
+     "Campania",
+     "744676834",
+     "744676834",
+     "480893281"
+    ],
+    [
+     "Emilia-Romagna",
+     "303951877",
+     "303951873",
+     "94470463"
+    ],
+    [
+     "Friuli-Venezia Giulia",
+     "105417687",
+     "105388267",
+     "37295501"
+    ],
+    [
+     "Lazio",
+     "382543999",
+     "382543999",
+     "170195824"
+    ],
+    [
+     "Liguria",
+     "104121989",
+     "104121508",
+     "38631806"
+    ],
+    [
+     "Lombardia",
+     "578922438",
+     "578922438",
+     "290439668"
+    ],
+    [
+     "Marche",
+     "123581942",
+     "123581942",
+     "30095969"
+    ],
+    [
+     "Molise",
+     "10665182",
+     "7869622",
+     "3463358"
+    ],
+    [
+     "P.A. Bolzano",
+     "6894633",
+     "6894633",
+     "2538161"
+    ],
+    [
+     "P.A. Trento",
+     "39901155",
+     "39848280",
+     "13223236"
+    ],
+    [
+     "Piemonte",
+     "308903948",
+     "308235076",
+     "163236556"
+    ],
+    [
+     "Puglia",
+     "310185527",
+     "309928758",
+     "153843431"
+    ],
+    [
+     "Sardegna",
+     "101573699",
+     "101573699",
+     "31510246"
+    ],
+    [
+     "Sicilia",
+     "276740801",
+     "272440741",
+     "117803930"
+    ],
+    [
+     "Toscana",
+     "295299105",
+     "295268940",
+     "63334246"
+    ],
+    [
+     "Umbria",
+     "66106541",
+     "66106407",
+     "38862847"
+    ],
+    [
+     "Valle d'Aosta",
+     "11073444",
+     "6252162",
+     "2895273"
+    ],
+    [
+     "Veneto",
+     "332078580",
+     "331434562",
+     "206284644"
+    ]
+   ],
+   "total": [
+    "4342438882",
+    "4327447050",
+    "2040311220"
+   ]
+  },
+  "gol-persone": {
+   "document": "report-gol",
+   "page": [
+    8,
+    19
+   ],
+   "table": "Tabelle 4.1.1 e 4.3.1",
+   "unit": "persone",
+   "tolerance": "0",
+   "columns": [
+    "regione",
+    "presiInCarico",
+    "beneficiari",
+    "formati"
+   ],
+   "rows": [
+    [
+     "Abruzzo",
+     "80361",
+     "57805",
+     "13251"
+    ],
+    [
+     "Basilicata",
+     "59165",
+     "36794",
+     "10813"
+    ],
+    [
+     "Calabria",
+     "209861",
+     "151990",
+     "35821"
+    ],
+    [
+     "Campania",
+     "627049",
+     "566887",
+     "151733"
+    ],
+    [
+     "Emilia-Romagna",
+     "328680",
+     "272499",
+     "78767"
+    ],
+    [
+     "Friuli-Venezia Giulia",
+     "125629",
+     "116636",
+     "30385"
+    ],
+    [
+     "Lazio",
+     "365917",
+     "281157",
+     "88758"
+    ],
+    [
+     "Liguria",
+     "83666",
+     "69444",
+     "17967"
+    ],
+    [
+     "Lombardia",
+     "656210",
+     "431521",
+     "112163"
+    ],
+    [
+     "Marche",
+     "129563",
+     "104488",
+     "24532"
+    ],
+    [
+     "Molise",
+     "19482",
+     "11875",
+     "1962"
+    ],
+    [
+     "P.A. Bolzano",
+     "18714",
+     "17341",
+     "1669"
+    ],
+    [
+     "P.A. Trento",
+     "34190",
+     "32358",
+     "9043"
+    ],
+    [
+     "Piemonte",
+     "342016",
+     "283615",
+     "78269"
+    ],
+    [
+     "Puglia",
+     "474204",
+     "341721",
+     "71221"
+    ],
+    [
+     "Sardegna",
+     "198385",
+     "134544",
+     "26026"
+    ],
+    [
+     "Sicilia",
+     "643601",
+     "293233",
+     "83406"
+    ],
+    [
+     "Toscana",
+     "334745",
+     "288180",
+     "93137"
+    ],
+    [
+     "Umbria",
+     "75127",
+     "64070",
+     "19256"
+    ],
+    [
+     "Valle d'Aosta",
+     "8588",
+     "7657",
+     "2192"
+    ],
+    [
+     "Veneto",
+     "375735",
+     "311384",
+     "106906"
+    ]
+   ],
+   "total": [
+    "5190888",
+    "3875199",
+    "1057277"
+   ]
+  },
+  "gol-occupati-2026": {
+   "document": "inapp-2026",
+   "page": [
+    18,
+    26
+   ],
+   "table": "Tabelle 2.1 e 2.5",
+   "unit": "persone",
+   "tolerance": "0",
+   "columns": [
+    "regione",
+    "raggiunti",
+    "conPolitica",
+    "baseOccupati",
+    "occupati",
+    "nuoviOccupati"
+   ],
+   "rows": [
+    [
+     "Abruzzo",
+     "76792",
+     "66708",
+     "76792",
+     "35305",
+     "32094"
+    ],
+    [
+     "Basilicata",
+     "51647",
+     "23470",
+     "51035",
+     "20453",
+     "18613"
+    ],
+    [
+     "Calabria",
+     "198315",
+     "140446",
+     "197095",
+     "63477",
+     "58065"
+    ],
+    [
+     "Campania",
+     "597139",
+     "514903",
+     "594554",
+     "197668",
+     "179823"
+    ],
+    [
+     "Emilia-Romagna",
+     "307466",
+     "261942",
+     "307424",
+     "143674",
+     "129736"
+    ],
+    [
+     "Friuli-Venezia Giulia",
+     "118998",
+     "114421",
+     "118556",
+     "60939",
+     "57873"
+    ],
+    [
+     "Lazio",
+     "330999",
+     "213857",
+     "330207",
+     "142613",
+     "123779"
+    ],
+    [
+     "Liguria",
+     "76755",
+     "61657",
+     "76747",
+     "37292",
+     "33742"
+    ],
+    [
+     "Lombardia",
+     "607995",
+     "425415",
+     "607865",
+     "270644",
+     "240345"
+    ],
+    [
+     "Marche",
+     "122394",
+     "106428",
+     "120585",
+     "55162",
+     "49959"
+    ],
+    [
+     "Molise",
+     "17456",
+     "6356",
+     "17195",
+     "6527",
+     "5864"
+    ],
+    [
+     "P.A. Bolzano",
+     "17733",
+     "17558",
+     "17733",
+     "9578",
+     "9061"
+    ],
+    [
+     "P.A. Trento",
+     "31738",
+     "30827",
+     "31738",
+     "14648",
+     "13772"
+    ],
+    [
+     "Piemonte",
+     "306621",
+     "227730",
+     "304746",
+     "130499",
+     "116806"
+    ],
+    [
+     "Puglia",
+     "436085",
+     "234520",
+     "436085",
+     "171792",
+     "158853"
+    ],
+    [
+     "Sardegna",
+     "188804",
+     "160812",
+     "187602",
+     "75918",
+     "69077"
+    ],
+    [
+     "Sicilia",
+     "606444",
+     "255568",
+     "604967",
+     "223582",
+     "208318"
+    ],
+    [
+     "Toscana",
+     "314890",
+     "287815",
+     "313993",
+     "162383",
+     "148660"
+    ],
+    [
+     "Umbria",
+     "70786",
+     "55783",
+     "70387",
+     "35229",
+     "32128"
+    ],
+    [
+     "Valle d'Aosta",
+     "7841",
+     "7062",
+     "7839",
+     "3722",
+     "3408"
+    ],
+    [
+     "Veneto",
+     "350779",
+     "350695",
+     "349678",
+     "167390",
+     "156505"
+    ]
+   ],
+   "total": [
+    "4837677",
+    "3563973",
+    "4822823",
+    "2028495",
+    "1846481"
+   ]
+  },
+  "gol-occupati-180": {
+   "document": "anpal-2023",
+   "page": 22,
+   "table": "Tavola 2.5",
+   "unit": "persone",
+   "tolerance": "0",
+   "columns": [
+    "regione",
+    "base180",
+    "occupati180"
+   ],
+   "rows": [
+    [
+     "Abruzzo",
+     "20162",
+     "6680"
+    ],
+    [
+     "Basilicata",
+     "11490",
+     "3007"
+    ],
+    [
+     "Calabria",
+     "46816",
+     "11003"
+    ],
+    [
+     "Campania",
+     "166465",
+     "45036"
+    ],
+    [
+     "Emilia-Romagna",
+     "85275",
+     "33616"
+    ],
+    [
+     "Friuli-Venezia Giulia",
+     "32330",
+     "11270"
+    ],
+    [
+     "Lazio",
+     "86297",
+     "27771"
+    ],
+    [
+     "Liguria",
+     "19540",
+     "6513"
+    ],
+    [
+     "Lombardia",
+     "143044",
+     "52931"
+    ],
+    [
+     "Marche",
+     "31121",
+     "11568"
+    ],
+    [
+     "Molise",
+     "2977",
+     "1071"
+    ],
+    [
+     "P.A. Bolzano",
+     "4302",
+     "2071"
+    ],
+    [
+     "P.A. Trento",
+     "8686",
+     "3599"
+    ],
+    [
+     "Piemonte",
+     "80525",
+     "26893"
+    ],
+    [
+     "Puglia",
+     "121369",
+     "37037"
+    ],
+    [
+     "Sardegna",
+     "59701",
+     "21762"
+    ],
+    [
+     "Sicilia",
+     "148526",
+     "35296"
+    ],
+    [
+     "Toscana",
+     "80373",
+     "33802"
+    ],
+    [
+     "Umbria",
+     "21017",
+     "7918"
+    ],
+    [
+     "Valle d'Aosta",
+     "1971",
+     "733"
+    ],
+    [
+     "Veneto",
+     "89450",
+     "35286"
+    ]
+   ],
+   "total": [
+    "1261437",
+    "414863"
+   ]
+  },
+  "gol-occupati-60": {
+   "document": "anpal-2022",
+   "page": 14,
+   "table": "Tavola 6",
+   "unit": "persone",
+   "tolerance": "0",
+   "columns": [
+    "regione",
+    "base60",
+    "occupati60"
+   ],
+   "rows": [
+    [
+     "Abruzzo",
+     "6797",
+     "1256"
+    ],
+    [
+     "Basilicata",
+     "5185",
+     "737"
+    ],
+    [
+     "Calabria",
+     "20176",
+     "2971"
+    ],
+    [
+     "Campania",
+     "59758",
+     "11234"
+    ],
+    [
+     "Emilia-Romagna",
+     "24953",
+     "6019"
+    ],
+    [
+     "Friuli-Venezia Giulia",
+     "14656",
+     "4393"
+    ],
+    [
+     "Lazio",
+     "31209",
+     "6656"
+    ],
+    [
+     "Liguria",
+     "6531",
+     "1345"
+    ],
+    [
+     "Lombardia",
+     "51280",
+     "11655"
+    ],
+    [
+     "Marche",
+     "11902",
+     "2777"
+    ],
+    [
+     "Molise",
+     "798",
+     "158"
+    ],
+    [
+     "P.A. Bolzano",
+     "1281",
+     "360"
+    ],
+    [
+     "P.A. Trento",
+     "3198",
+     "723"
+    ],
+    [
+     "Piemonte",
+     "30652",
+     "6770"
+    ],
+    [
+     "Puglia",
+     "45955",
+     "8166"
+    ],
+    [
+     "Sardegna",
+     "27797",
+     "6007"
+    ],
+    [
+     "Sicilia",
+     "37091",
+     "4791"
+    ],
+    [
+     "Toscana",
+     "27608",
+     "6925"
+    ],
+    [
+     "Umbria",
+     "7882",
+     "1902"
+    ],
+    [
+     "Valle d'Aosta",
+     "745",
+     "177"
+    ],
+    [
+     "Veneto",
+     "19545",
+     "4697"
+    ]
+   ],
+   "total": [
+    "434999",
+    "89719"
+   ]
+  },
+  "assunti-2022": {
+   "document": "camera-2022",
+   "page": null,
+   "table": "Allegato 4",
+   "unit": "persone",
+   "tolerance": "0",
+   "columns": [
+    "regione",
+    "posti",
+    "assunti2022"
+   ],
+   "rows": [
+    [
+     "Abruzzo",
+     "255",
+     "13"
+    ],
+    [
+     "Basilicata",
+     "114",
+     "0"
+    ],
+    [
+     "Calabria",
+     "623",
+     "0"
+    ],
+    [
+     "Campania",
+     "1840",
+     "548"
+    ],
+    [
+     "Emilia-Romagna",
+     "655",
+     "370"
+    ],
+    [
+     "Friuli-Venezia Giulia",
+     "165",
+     "46"
+    ],
+    [
+     "Lazio",
+     "1130",
+     "364"
+    ],
+    [
+     "Liguria",
+     "258",
+     "205"
+    ],
+    [
+     "Lombardia",
+     "1378",
+     "709"
+    ],
+    [
+     "Marche",
+     "194",
+     "71"
+    ],
+    [
+     "Molise",
+     "75",
+     "0"
+    ],
+    [
+     "Piemonte",
+     "716",
+     "206"
+    ],
+    [
+     "Puglia",
+     "1129",
+     "881"
+    ],
+    [
+     "Sardegna",
+     "357",
+     "232"
+    ],
+    [
+     "Sicilia",
+     "1246",
+     "0"
+    ],
+    [
+     "Toscana",
+     "643",
+     "408"
+    ],
+    [
+     "Umbria",
+     "129",
+     "35"
+    ],
+    [
+     "Valle d'Aosta",
+     "22",
+     "21"
+    ],
+    [
+     "Veneto",
+     "606",
+     "218"
+    ]
+   ],
+   "total": [
+    "11535",
+    "4327"
+   ]
+  },
+  "assunti-2023": {
+   "document": "camera-2023",
+   "page": null,
+   "table": "Allegato, pagina 181",
+   "unit": "persone",
+   "tolerance": "0",
+   "columns": [
+    "regione",
+    "assunti2023"
+   ],
+   "rows": [
+    [
+     "Abruzzo",
+     "63"
+    ],
+    [
+     "Basilicata",
+     "53"
+    ],
+    [
+     "Calabria",
+     "367"
+    ],
+    [
+     "Campania",
+     "572"
+    ],
+    [
+     "Emilia-Romagna",
+     "481"
+    ],
+    [
+     "Friuli-Venezia Giulia",
+     "120"
+    ],
+    [
+     "Lazio",
+     "348"
+    ],
+    [
+     "Liguria",
+     "207"
+    ],
+    [
+     "Lombardia",
+     "741"
+    ],
+    [
+     "Marche",
+     "124"
+    ],
+    [
+     "Molise",
+     "0"
+    ],
+    [
+     "Piemonte",
+     "361"
+    ],
+    [
+     "Puglia",
+     "798"
+    ],
+    [
+     "Sardegna",
+     "232"
+    ],
+    [
+     "Sicilia",
+     "137"
+    ],
+    [
+     "Toscana",
+     "488"
+    ],
+    [
+     "Umbria",
+     "91"
+    ],
+    [
+     "Valle d'Aosta",
+     "21"
+    ],
+    [
+     "Veneto",
+     "344"
+    ]
+   ],
+   "total": null
+  },
+  "assunti-2025": {
+   "document": "camera-2025",
+   "page": null,
+   "table": "Allegato, pagine 257-258",
+   "unit": "percentuale",
+   "tolerance": "0",
+   "columns": [
+    "regione",
+    "quota2025"
+   ],
+   "rows": [
+    [
+     "Abruzzo",
+     null
+    ],
+    [
+     "Basilicata",
+     null
+    ],
+    [
+     "Calabria",
+     null
+    ],
+    [
+     "Campania",
+     null
+    ],
+    [
+     "Emilia-Romagna",
+     "78.78"
+    ],
+    [
+     "Friuli-Venezia Giulia",
+     "95.76"
+    ],
+    [
+     "Lazio",
+     null
+    ],
+    [
+     "Liguria",
+     "80.62"
+    ],
+    [
+     "Lombardia",
+     "79.90"
+    ],
+    [
+     "Marche",
+     "97.42"
+    ],
+    [
+     "Molise",
+     null
+    ],
+    [
+     "Piemonte",
+     "72.49"
+    ],
+    [
+     "Puglia",
+     null
+    ],
+    [
+     "Sardegna",
+     "73.95"
+    ],
+    [
+     "Sicilia",
+     null
+    ],
+    [
+     "Toscana",
+     "87.56"
+    ],
+    [
+     "Umbria",
+     "77.52"
+    ],
+    [
+     "Valle d'Aosta",
+     "81.82"
+    ],
+    [
+     "Veneto",
+     "71.95"
+    ]
+   ],
+   "total": null
+  },
+  "personale-province": {
+   "document": "province-2019",
+   "page": 7,
+   "table": "Tabella di riparto",
+   "unit": "euro",
+   "tolerance": "0",
+   "columns": [
+    "regione",
+    "provinceIndeterminato",
+    "provinceDeterminato"
+   ],
+   "rows": [
+    [
+     "Abruzzo",
+     "7901618.93",
+     "1306122.45"
+    ],
+    [
+     "Basilicata",
+     "6020281.09",
+     "0.00"
+    ],
+    [
+     "Calabria",
+     "16513965.48",
+     "2472303.21"
+    ],
+    [
+     "Campania",
+     "29223447.79",
+     "46647.23"
+    ],
+    [
+     "Emilia-Romagna",
+     "19064223.45",
+     "1772594.75"
+    ],
+    [
+     "Lazio",
+     "25209927.06",
+     "279883.38"
+    ],
+    [
+     "Liguria",
+     "8570539.05",
+     "326530.61"
+    ],
+    [
+     "Lombardia",
+     "25502579.60",
+     "839650.15"
+    ],
+    [
+     "Marche",
+     "13963707.53",
+     "373177.84"
+    ],
+    [
+     "Molise",
+     "1755915.32",
+     "466472.30"
+    ],
+    [
+     "Piemonte",
+     "19315068.49",
+     "979591.84"
+    ],
+    [
+     "Puglia",
+     "19942181.11",
+     "0.00"
+    ],
+    [
+     "Toscana",
+     "17809998.22",
+     "4571428.57"
+    ],
+    [
+     "Umbria",
+     "5560398.51",
+     "2192419.83"
+    ],
+    [
+     "Veneto",
+     "18646148.37",
+     "373177.84"
+    ]
+   ],
+   "total": [
+    "235000000.00",
+    "16000000.00"
+   ]
+  }
+ },
+ "national": {
+  "potenziamentoNazionale": {
+   "euro": "870300000",
+   "documento": "cdc-2021"
+  },
+  "golDotazione": [
+   {
+    "da": "2021-11",
+    "euro": "4400000000",
+    "documento": "gol-2021"
+   },
+   {
+    "da": "2023-12",
+    "euro": "5454000000",
+    "documento": "cdc-2024"
+   },
+   {
+    "da": "2025-11",
+    "euro": "4577838882.36",
+    "documento": "gol-2025"
+   }
+  ],
+  "golMisureNazionali": "235400000",
+  "potenziamentoPnrrIniziale": "600000000",
+  "potenziamentoPnrrInEssere": "400000000",
+  "potenziamento2019": {
+   "stanziato": "467200000",
+   "impegnato": "464868371.80",
+   "pagato": "232434185.90",
+   "documento": "cdc-2021"
+  },
+  "potenziamentoSpesaDichiarata": {
+   "euro": "311475157.08",
+   "al": "2026-10-20",
+   "documento": "report-cpi"
+  },
+  "funzionamentoAnnuo": "90000000",
+  "obiettivi": [
+   {
+    "id": "M5C1-3",
+    "previsto": 3000000,
+    "raggiunto": 3076507,
+    "documento": "report-gol"
+   },
+   {
+    "id": "M5C1-4",
+    "previsto": 600000,
+    "raggiunto": 692988,
+    "documento": "report-gol"
+   },
+   {
+    "id": "M5C1-7",
+    "previsto": 326,
+    "raggiunto": 347,
+    "documento": "report-cpi"
+   },
+   {
+    "id": "M5C1-7bis",
+    "previsto": 270,
+    "raggiunto": 279,
+    "documento": "report-cpi"
+   }
+  ],
+  "golSpesaDichiarata": {
+   "euro": "2300840849",
+   "al": "2026-06-30",
+   "documento": "report-gol"
+  },
+  "personaleSpesa2024": {
+   "quota": 61.57,
+   "documento": "dm-personale-2025"
+  },
+  "piemonteProvince": {
+   "ricevuti": "20294660.33",
+   "agenzia": "18456187.55",
+   "documento": "piemonte-2026"
+  }
+ },
+ "corpus": {
+  "datasetId": "pnrr-progetti",
+  "measure": "M5C1I1.01",
+  "referenceDate": "2026-06-13",
+  "registrations": 643,
+  "fundingCents": 46444844562,
+  "paidCents": 22804223939
+ },
+ "output": {
+  "path": "src/data/generated/centri-impiego.json",
+  "bytes": 17465,
+  "sha256": "68f434f519bfd79358e48905fc84b5e3ce261925e4ae363f185142d986b5995c"
+ }
+}

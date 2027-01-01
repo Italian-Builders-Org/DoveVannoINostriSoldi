@@ -263,6 +263,16 @@ export default function StudiesPage() {
           cta: "Leggi lo studio",
         },
         {
+          id: "centri-impiego",
+          kind: "Studio",
+          topic: "Lavoro",
+          title: "Centri per l'Impiego: fondi, personale e risultati di GOL",
+          href: "/studi/centri-impiego",
+          summary:
+            "I soldi stanziati e spesi per rafforzare i Centri per l'Impiego, le persone assunte e quelle seguite dal programma GOL, Regione per Regione.",
+          cta: "Leggi lo studio",
+        },
+        {
           id: "superbonus",
           kind: "Studio",
           topic: "Casa e bonus edilizi",

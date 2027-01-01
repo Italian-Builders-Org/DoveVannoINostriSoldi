@@ -1845,6 +1845,22 @@ con `--check`.
 - **Controlli:** la crescita annua ricalcolata dai flussi coincide con quella della BCE, il deficit sul PIL con quello di Eurostat. Un mese
   mancante ferma la generazione. Il 2003 ha undici mesi e resta fuori dagli anni.
 
+### Ministero del Lavoro, INAPP e Camera · Centri per l'Impiego e programma GOL
+
+- **Fonti:** decreti di riparto in Gazzetta Ufficiale (5 novembre 2021, 24 agosto 2023, 4 e 29 dicembre 2025) e del Ministero del
+  Lavoro (5 luglio 2019, 17 settembre 2025); report ministeriali di ottobre 2026 su GOL e sui Centri; note INAPP e ANPAL (CC BY-NC-SA 4.0);
+  risposte del Ministero alla Camera (2023 e 2025); relazioni della Corte dei conti (2021 e 2024). Indirizzi, pagine, byte e SHA-256 in
+  `scripts/etl/specs/centri-impiego.source.json`. I report del Ministero non indicano una licenza: si citano con ente e data.
+- **Snapshot:** `src/data/generated/centri-impiego.json`, prodotto da `scripts/etl/centri_impiego.py` dalle tavole trascritte e dai
+  pagamenti PNRR già nel corpus (`pnrr-progetti`, misura M5C1I1.01).
+- **Pagina:** `/studi/centri-impiego`, statica.
+- **Che cosa misura:** assegnato, impegnato e speso restano separati, come i fondi per i Centri, quelli per il personale e quelli di GOL.
+  I 600 milioni iniziali del PNRR comprendono 400 milioni già stanziati dal piano nazionale e si contano una volta sola. La spesa di GOL è quella di ReGiS, in ritardo su quella dichiarata dalle Regioni. La quota di
+  occupati non è l'effetto di GOL e le tre misure (60 giorni, 180 giorni, a una data) non formano una serie.
+- **Non incluso:** la spesa ordinaria dei Centri. Il programma 15.01 dei bilanci regionali comprende altro e non si somma con le agenzie.
+- **Controlli:** due letture indipendenti di ogni tavola, totali stampati, tre riparti di GOL uguali alle risorse del report, pagamenti
+  PNRR uguali a quelli di `/pnrr`. Un dato assente nella fonte resta nullo.
+
 ### Ministero della Giustizia · tempi dei tribunali
 
 - **Fonte:** [DG Statistica del Ministero della Giustizia](https://datiestatistiche.giustizia.it/), tre

@@ -15,6 +15,7 @@ export const ENGLISH_PAGES: readonly string[] = [
   "/dvns-law",
   "/dvns-law/errori",
   "/dvns-law/normativa",
+  "/editoria",
   "/manovra",
   "/manovra/2027",
   "/manovra/2027/bonus",

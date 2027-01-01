@@ -1,0 +1,223 @@
+{
+ "version": "2027-01-01",
+ "observedAt": "2027-01-01",
+ "risorseFasciaB": 525965758,
+ "artefacts": {
+  "consumatori-2022": {
+   "path": ".cache/editoria-beneficiari/locked/consumatori-2022.xlsx",
+   "sha256": "95b0524e25904d4a309d8179fab3edba1453e04c6fc403e9ea1fef804d828956",
+   "url": "https://www.informazioneeditoria.gov.it/media/r32ffkt1/sito_consumat_contributo-2022.xlsx",
+   "label": "Dipartimento editoria, periodici dei consumatori 2022"
+  },
+  "consumatori-2023": {
+   "path": ".cache/editoria-beneficiari/locked/consumatori-2023.xlsx",
+   "sha256": "2e5695530cdea4a5e3c55d39bc8fa95f05a0ca86efe065f8b7a9db8183d0a57c",
+   "url": "https://www.informazioneeditoria.gov.it/media/2xdko54x/sito_consumat_contributo-2023.xlsx",
+   "label": "Dipartimento editoria, periodici dei consumatori 2023"
+  },
+  "consumatori-2024": {
+   "path": ".cache/editoria-beneficiari/locked/consumatori-2024.xlsx",
+   "sha256": "7ea9f7b04f7348536c74b4156ddbbfbb7ef91234243874caba457dd54bad5deb",
+   "url": "https://www.informazioneeditoria.gov.it/media/ci4fomih/sito_consumat_contributo-2024.xlsx",
+   "label": "Dipartimento editoria, periodici dei consumatori 2024"
+  },
+  "estero-2022": {
+   "path": ".cache/editoria-beneficiari/locked/estero-2022.xlsx",
+   "sha256": "8b5f22bf2ff7ed61d7b5b9c9cf5c9e1d57ff4b418fda573f289f745c20ca8b72",
+   "url": "https://www.informazioneeditoria.gov.it/media/nsyhxymz/contributi-quotidiani-estero_2022.xlsx",
+   "label": "Dipartimento editoria, quotidiani all'estero 2022"
+  },
+  "estero-2023": {
+   "path": ".cache/editoria-beneficiari/locked/estero-2023.xlsx",
+   "sha256": "2d7f950578f0bd08815433b432cd239f36c5e5b3ae869c86a42f54c33833b4ff",
+   "url": "https://www.informazioneeditoria.gov.it/media/5vgfokyu/saldo-contributi-estere_-2023-al-20-2-25.xlsx",
+   "label": "Dipartimento editoria, quotidiani all'estero 2023"
+  },
+  "estero-2024": {
+   "path": ".cache/editoria-beneficiari/locked/estero-2024.xlsx",
+   "sha256": "f2b9ac6e9364550750d0c1e5e33f68d1b4a27573b9eb1913f0237cfce8580b8e",
+   "url": "https://www.informazioneeditoria.gov.it/media/czfjnb3w/saldo-contributi-estere_-2024.xlsx",
+   "label": "Dipartimento editoria, quotidiani all'estero 2024"
+  },
+  "estero-2025": {
+   "path": ".cache/editoria-beneficiari/locked/estero-2025.xlsx",
+   "sha256": "5c95faeaff6ad8d391de8db7708c5a6f4fb36ff02520cf75d5579274cb7658cb",
+   "url": "https://www.informazioneeditoria.gov.it/media/2jsen3j0/anticipo-contributi-estere_-2025.xlsx",
+   "label": "Dipartimento editoria, quotidiani all'estero 2025"
+  },
+  "minoranze-2022": {
+   "path": ".cache/editoria-beneficiari/locked/minoranze-2022.xlsx",
+   "sha256": "03569977545836cd672f9b91e1a58db6c4d026e874fe5a166e95736b82b3ef55",
+   "url": "https://www.informazioneeditoria.gov.it/media/tazjocbh/contributi-minoranze-linguistiche_2022.xlsx",
+   "label": "Dipartimento editoria, minoranze linguistiche 2022"
+  },
+  "minoranze-2023": {
+   "path": ".cache/editoria-beneficiari/locked/minoranze-2023.xlsx",
+   "sha256": "356125388986db847fa93bc6a2567954272210de7f681344ff26f61fc92371db",
+   "url": "https://www.informazioneeditoria.gov.it/media/k5zjocjs/saldo-contributi-minoranze-linguistiche_2023-al-20-2-25.xlsx",
+   "label": "Dipartimento editoria, minoranze linguistiche 2023"
+  },
+  "minoranze-2024": {
+   "path": ".cache/editoria-beneficiari/locked/minoranze-2024.xlsx",
+   "sha256": "c02e7e2e792a6c57a44d7939feb741ab59678afb552142ff13abdd42e2c71cbe",
+   "url": "https://www.informazioneeditoria.gov.it/media/gqahwt5k/saldo-contributi-minoranze-linguistiche_2024.xlsx",
+   "label": "Dipartimento editoria, minoranze linguistiche 2024"
+  },
+  "minoranze-2025": {
+   "path": ".cache/editoria-beneficiari/locked/minoranze-2025.xlsx",
+   "sha256": "313fb73ac2f6116f7eee688c60f73b5ef637a4c8534f0d96e088629ac18c5b6e",
+   "url": "https://www.informazioneeditoria.gov.it/media/kaajfe1q/anticipo-contributi-minoranze-linguistiche_2025.xlsx",
+   "label": "Dipartimento editoria, minoranze linguistiche 2025"
+  },
+  "nazionali-2022": {
+   "path": ".cache/editoria-beneficiari/locked/nazionali-2022.xlsx",
+   "sha256": "04905ab065dcc227e0e8fae626b15b97e4ff7201c7be5ef5932a7d2959908ea1",
+   "url": "https://www.informazioneeditoria.gov.it/media/d55ps2df/contributi-imprese-italiane_2022.xlsx",
+   "label": "Dipartimento editoria, quotidiani e periodici 2022"
+  },
+  "nazionali-2023": {
+   "path": ".cache/editoria-beneficiari/locked/nazionali-2023.xlsx",
+   "sha256": "ee128e7839d4049ac5e890b79b34b034524fdc12d1146a29bbb5e46cfff9bb9e",
+   "url": "https://www.informazioneeditoria.gov.it/media/ssalchh2/saldo-contributi-imprese-nazionali_2023.xlsx",
+   "label": "Dipartimento editoria, quotidiani e periodici 2023"
+  },
+  "nazionali-2024": {
+   "path": ".cache/editoria-beneficiari/locked/nazionali-2024.xlsx",
+   "sha256": "ea13864e3dbadd90304a4fc61047a78dd0f9a1b655d5461d3a7e3063b4ba32fc",
+   "url": "https://www.informazioneeditoria.gov.it/media/3fcfcgvy/saldo-contributi-imprese-italiane_2024.xlsx",
+   "label": "Dipartimento editoria, quotidiani e periodici 2024"
+  },
+  "nazionali-2025": {
+   "path": ".cache/editoria-beneficiari/locked/nazionali-2025.xlsx",
+   "sha256": "e5d9b9342d5dd974cb4b23c06d7923828754289aeef4ea19b4ba6923ccf206b8",
+   "url": "https://www.informazioneeditoria.gov.it/media/d3rli1xs/anticipo-contributi-imprese-italiane_2025.xlsx",
+   "label": "Dipartimento editoria, quotidiani e periodici 2025"
+  },
+  "non-vedenti-2022": {
+   "path": ".cache/editoria-beneficiari/locked/non-vedenti-2022.xlsx",
+   "sha256": "c38ee9be5c855664a824ca929d4dcafa37966ed0313fb659362b63fbaf86f39f",
+   "url": "https://www.informazioneeditoria.gov.it/media/1yspjy5u/2022-contributi-erogati-non-vedenti_-anno-2022.xlsx",
+   "label": "Dipartimento editoria, editoria per non vedenti 2022"
+  },
+  "non-vedenti-2023": {
+   "path": ".cache/editoria-beneficiari/locked/non-vedenti-2023.xlsx",
+   "sha256": "186545bf0f2acb7eb50c57d26922883a2506ad420abe835e2426bac1a80dab9f",
+   "url": "https://www.informazioneeditoria.gov.it/media/44pjpfpv/contributi-2023_editoria-speciale-periodica-per-non-vedenti-e-ipovedenti.xlsx",
+   "label": "Dipartimento editoria, editoria per non vedenti 2023"
+  },
+  "non-vedenti-2024": {
+   "path": ".cache/editoria-beneficiari/locked/non-vedenti-2024.xlsx",
+   "sha256": "11425b6c6e24f50a4ab52ff7100e31dd6d0a60f3eac5ce9604c9fdc988f21e62",
+   "url": "https://www.informazioneeditoria.gov.it/media/fmlmgfvt/contributi-erogati-non-vedenti_-anno-2024.xlsx",
+   "label": "Dipartimento editoria, editoria per non vedenti 2024"
+  },
+  "periodici-estero-2022": {
+   "path": ".cache/editoria-beneficiari/locked/periodici-estero-2022.xlsx",
+   "sha256": "50d31c118dbdb797fe9bc4b378176ea5e6410c6cd85f90660ebf838252fa631a",
+   "url": "https://www.informazioneeditoria.gov.it/media/y4aflw4h/contributi-a-periodici-italiani-editi-e-diffusi-allestero.xlsx",
+   "label": "Dipartimento editoria, periodici editi all'estero 2022"
+  },
+  "periodici-estero-2023": {
+   "path": ".cache/editoria-beneficiari/locked/periodici-estero-2023.pdf",
+   "sha256": "42c4f1f10884ea45206af2d6ca638f7a3bd9c6da97167b67bb669d8d30194e2b",
+   "url": "https://www.informazioneeditoria.gov.it/media/ihpjgdgo/contributi-2023_tabella-per-sito_periodici-editi-e-diffusi-allestero.pdf",
+   "label": "Dipartimento editoria, periodici editi all'estero 2023"
+  },
+  "periodici-estero-2024": {
+   "path": ".cache/editoria-beneficiari/locked/periodici-estero-2024.xlsx",
+   "sha256": "70256fcfca249609ee8646b25d7be7a11140c4897d760c352909bb41df56620c",
+   "url": "https://www.informazioneeditoria.gov.it/media/s3an210w/contributi-2024_tabella-per-sito_periodici-editi-e-diffusi-allestero.xlsx",
+   "label": "Dipartimento editoria, periodici editi all'estero 2024"
+  },
+  "periodici-italia-2022": {
+   "path": ".cache/editoria-beneficiari/locked/periodici-italia-2022.xlsx",
+   "sha256": "716e2eb95db8701dd61c7342916fe620bd0e352a5e601b2d91eb5bf9332cd4e4",
+   "url": "https://www.informazioneeditoria.gov.it/media/lmap2blh/contributi-2022_tabella-per-sito_periodici-editi-in-italia-e-diffusi-allestero.xlsx",
+   "label": "Dipartimento editoria, periodici diffusi all'estero 2022"
+  },
+  "periodici-italia-2023": {
+   "path": ".cache/editoria-beneficiari/locked/periodici-italia-2023.xlsx",
+   "sha256": "138de7e510b204afb1e329980eb3dfaabea2ac7766c7b451c962a91f488c01fb",
+   "url": "https://www.informazioneeditoria.gov.it/media/1filjmnr/contributi-2023_tabella-per-sito_periodici-editi-in-italia-e-diffusi-allestero.xlsx",
+   "label": "Dipartimento editoria, periodici diffusi all'estero 2023"
+  },
+  "periodici-italia-2024": {
+   "path": ".cache/editoria-beneficiari/locked/periodici-italia-2024.xlsx",
+   "sha256": "99aa2ee0a12d4cdbbde6db4b7505166d5450755520b3250db8b50207f42d617e",
+   "url": "https://www.informazioneeditoria.gov.it/media/gf2k35r5/contributi-2024_tabella-per-sito_periodici-editi-in-italia-e-diffusi-allestero.xlsx",
+   "label": "Dipartimento editoria, periodici diffusi all'estero 2024"
+  },
+  "poste-2022": {
+   "path": ".cache/editoria-beneficiari/locked/poste-2022.xlsx",
+   "sha256": "9a464a7c204be9995576ed68f4872512492482d8170b87d2c22ed08bca98e41f",
+   "url": "https://www.informazioneeditoria.gov.it/media/pn0pqkbc/2022-compensazioni-a-poste-italiane-erogate-nel-2022.xlsx",
+   "label": "Dipartimento editoria, compensazioni a Poste 2022"
+  },
+  "poste-2023": {
+   "path": ".cache/editoria-beneficiari/locked/poste-2023.xlsx",
+   "sha256": "b87b5defb794d7771fb34d93196ae015bdff66b90622a134e136cf1eb9cca442",
+   "url": "https://www.informazioneeditoria.gov.it/media/gw2lnntt/2023-compensazioni-a-poste-italiane-erogate-nel-2023.xlsx",
+   "label": "Dipartimento editoria, compensazioni a Poste 2023"
+  },
+  "poste-2024": {
+   "path": ".cache/editoria-beneficiari/locked/poste-2024.xlsx",
+   "sha256": "5376710d5b4718c0e7b2fcc99ad64bb00b232db4c0135750176432f6370c1264",
+   "url": "https://www.informazioneeditoria.gov.it/media/yxsnxpor/2024-compensazioni-a-poste-italiane-erogate-nel-2024.xlsx",
+   "label": "Dipartimento editoria, compensazioni a Poste 2024"
+  },
+  "poste-2025": {
+   "path": ".cache/editoria-beneficiari/locked/poste-2025.xlsx",
+   "sha256": "898e91ee8a8582ba13be05245daf3292f67a3f348e92c349cf21392ac6d825b4",
+   "url": "https://www.informazioneeditoria.gov.it/media/odiabcbf/2025-compensazioni-a-poste-italiane-erogate-nel-2025.xlsx",
+   "label": "Dipartimento editoria, compensazioni a Poste 2025"
+  },
+  "radio-2022": {
+   "path": ".cache/editoria-beneficiari/locked/radio-2022.xlsx",
+   "sha256": "e5d2322373d53104dc0633e3d144a36384d46cbba7985a7c3158a559fd755d41",
+   "url": "https://www.informazioneeditoria.gov.it/media/cuulxpv3/contributi-diretti-alle-imprese-radiofoniche-di-informazione-di-interesse-generale_2022.xlsx",
+   "label": "Dipartimento editoria, radio di informazione generale 2022"
+  },
+  "radio-2023": {
+   "path": ".cache/editoria-beneficiari/locked/radio-2023.xlsx",
+   "sha256": "7d302f9794126226ec224d17521e62639656a487289fea8c9c8bddfd141d4b3f",
+   "url": "https://www.informazioneeditoria.gov.it/media/lc4ahsjz/1_contributi-diretti-alle-imprese-radiofoniche-di-informazione-di-interesse-generale_2023.xlsx",
+   "label": "Dipartimento editoria, radio di informazione generale 2023"
+  },
+  "radio-2024": {
+   "path": ".cache/editoria-beneficiari/locked/radio-2024.xlsx",
+   "sha256": "cbf1e85c129c6ce39b492d94d94f70940da17ec852da35187ec905293b7c1ee4",
+   "url": "https://www.informazioneeditoria.gov.it/media/1ubequ13/contributi-diretti-alle-imprese-radiofoniche-di-informazione-di-interesse-generale_2024.xlsx",
+   "label": "Dipartimento editoria, radio di informazione generale 2024"
+  },
+  "radio-commerciali": {
+   "path": ".cache/editoria-beneficiari/locked/radio-commerciali.pdf",
+   "sha256": "4d5c09767b411a90fa56b75b4e5e60c059eae8ee2792b15335d0a720c50d47ed",
+   "url": "https://www.mimit.gov.it/images/stories/normativa/allegati/Elenco_importi_-_allegato_B_pdf_2.pdf",
+   "label": "Ministero delle imprese, importi 2026 radio commerciali"
+  },
+  "radio-comunitarie": {
+   "path": ".cache/editoria-beneficiari/locked/radio-comunitarie.pdf",
+   "sha256": "ad48475a2823bbb04de20a0f182d87fdc7dc48a2bf6b27744a6db2170435777c",
+   "url": "https://www.mimit.gov.it/images/stories/normativa/allegati/Elenco_importi_allegato_-_B_pdf.pdf",
+   "label": "Ministero delle imprese, importi 2026 radio comunitarie"
+  },
+  "tv-a": {
+   "path": ".cache/editoria-beneficiari/locked/tv-a.pdf",
+   "sha256": "b88fb66e235c76e4bf67b5c4f07f1d68dec63b96755c0ee00b56a426c0697ade",
+   "url": "https://www.mimit.gov.it/images/stories/normativa/allegati/Elenco-importi-Allegato-Bfascia-A-25112026.pdf",
+   "label": "Ministero delle imprese, importi 2026 TV commerciali, fascia A"
+  },
+  "tv-b": {
+   "path": ".cache/editoria-beneficiari/locked/tv-b.pdf",
+   "sha256": "59234637bc5cf4c5bc8a753243f134334b0c50219d32185f0bfa35ec70e9cd71",
+   "url": "https://www.mimit.gov.it/images/stories/normativa/allegati/Elenco-importi_Allegato-B-_fascia-B-25112026.pdf",
+   "label": "Ministero delle imprese, importi 2026 TV commerciali, fascia B"
+  },
+  "tv-comunitarie": {
+   "path": ".cache/editoria-beneficiari/locked/tv-comunitarie.pdf",
+   "sha256": "228e673689f6e16d347819684fbb8a4ff29ec3420dbab67eb0db247bc3eb8b1f",
+   "url": "https://www.mimit.gov.it/images/stories/normativa/allegati/Elenco_importi_-_allegato_B_pdf.pdf",
+   "label": "Ministero delle imprese, importi 2026 TV comunitarie"
+  }
+ }
+}

@@ -52,6 +52,7 @@ export const PRIMARY_NAV: readonly NavSection[] = [
       { href: "/spese/servizi-generali", label: "Servizi generali PA", group: "Per settore" },
       { href: "/spese/cultura", label: "Cultura e tempo libero", group: "Per settore" },
       { href: "/spese/sport", label: "Sport", group: "Per settore" },
+      { href: "/editoria", label: "Giornali, radio e TV", group: "Per settore" },
       { href: "/spese/difesa", label: "Difesa", group: "Per settore" },
       { href: "/spese/ambiente", label: "Protezione dell’ambiente", group: "Per settore" },
       { href: "/spese/sicurezza", label: "Ordine pubblico e sicurezza", group: "Per settore" },

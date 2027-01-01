@@ -5005,6 +5005,31 @@
       "publication": null
     },
     {
+      "id": "editoria-beneficiari",
+      "owner": "Contributi a giornali, radio e TV: beneficiari diretti 2022-2025, emittenti locali 2026, compensazioni a Poste 2022-2025",
+      "files": [
+        "src/data/generated/editoria-beneficiari.json"
+      ],
+      "verificationMode": "source-lock",
+      "generator": {
+        "command": "python3 scripts/etl/editoria_beneficiari.py --fetch --write",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "offlineCheck": {
+        "command": "python3 scripts/etl/editoria_beneficiari.py --check",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_editoria_beneficiari.py"
+      ],
+      "nodeTests": [
+        "tests/editoria-beneficiari.test.mjs"
+      ],
+      "sourceSpec": "scripts/etl/specs/editoria-beneficiari.source.json",
+      "trustModel": "Elenchi del Dipartimento per l'informazione e l'editoria e del Ministero delle imprese fissati per SHA-256. Le liste numerate non possono avere buchi, anticipo e saldo devono dare il totale, le posizioni delle graduatorie devono essere consecutive e le righe devono sommare alle risorse stampate. Gli importi dei giornali sono per anno di competenza; quelli di radio e TV locali sono assegnati, non pagati."
+    },
+    {
       "id": "manovra-2027-editoria",
       "owner": "Manovra 2027: editoria, emittenti locali e Rai, 2022-2029, con impegnato e pagato 2022-2025",
       "files": [

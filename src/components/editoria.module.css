@@ -11,6 +11,9 @@
 .chip[data-segno="su"] { color: var(--series-1); }
 .chip[data-segno="giu"] { color: var(--series-2); }
 
+.rinvio { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .2rem 1rem; align-items: center; max-width: 34rem; padding: 1.1rem 1.3rem; background: var(--color-surface); text-decoration: none; }
+.rinvio span { grid-column: 1; font-size: var(--text-sm); color: var(--color-neutral-600); }
+.rinvio b { grid-column: 2; grid-row: 1 / span 2; font-size: var(--text-xl); }
 .piega summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
 
 @media (max-width: 620px) {

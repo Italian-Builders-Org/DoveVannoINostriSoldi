@@ -1,6 +1,8 @@
 import Link from "next/link";
 
 import { BarreSoldi, Legenda } from "@/components/barre-soldi";
+import { loadBeneficiari } from "@/lib/editoria-beneficiari-store";
+import { presenti, vociClassifica } from "@/lib/editoria-beneficiari";
 import { MANOVRA_2027_PATH } from "@/lib/manovra-pagine";
 import { confronto, type Editoria, type Gruppo, type Serie, type Voce } from "@/lib/manovra-editoria";
 import { loadEditoria } from "@/lib/manovra-editoria-store";
@@ -161,6 +163,7 @@ function importoNorma(importi: Readonly<Record<string, number>>): Readonly<{ val
 
 export default function EditoriaPage() {
   const data = loadEditoria();
+  const beneficiari = loadBeneficiari();
   const { anni, gruppi, legge } = data;
   const uniti = confronto(data, UNITI), rai = confronto(data, ["rai"]);
   const futuri = [2028, 2029] as const;
@@ -168,6 +171,8 @@ export default function EditoriaPage() {
   const serie = (gruppo: Gruppo) => [...gruppi[gruppo].totale, ...futuri.map((y) => gruppi[gruppo].successivi[`${y}`])];
   const serieUniti = anni.map((_, i) => somma(UNITI.map((g) => gruppi[g].totale[i])));
   const webTax = gruppi.editoria.voci.find((v) => v.id === "web-tax")!.valori.at(-1)!;
+  const ultimoAnno = beneficiari.diretti.anni.length - 1;
+  const primi = presenti(vociClassifica(beneficiari, "testate"), ultimoAnno).slice(0, 3);
   const raiManovra = data.bilancio2027.rai.governo + data.bilancio2027.rai.camera;
   const fonte = (id: string) => data.fonti.find((f) => f.id === id)!;
   const link = (id: string, label: string) => <a href={fonte(id).url} target="_blank" rel="noreferrer" aria-label={fonte(id).label}>{label}</a>;
@@ -235,9 +240,17 @@ export default function EditoriaPage() {
         </ul>
       </section>
 
+      <section className={styles.section} id="chi" aria-labelledby="chi-title">
+        <h2 id="chi-title">Chi riceve</h2>
+        <Link className={shared.rinvio} href="/editoria" prefetch={false}>
+          <strong translate="no">{primi.map((p) => p.nome).join(" · ")}</strong>
+          <span>Classifica di testate, radio e TV</span>
+          <b aria-hidden="true">→</b>
+        </Link>
+      </section>
+
       <section className={styles.section} id="voci" aria-labelledby="voci-title">
         <h2 id="voci-title">Dettaglio</h2>
-        <p className={styles.note}>Beneficiari non inclusi</p>
         <details className={shared.piega}>
           <summary>Voce per voce</summary>
           {(Object.keys(NOMI) as Gruppo[]).map((group) => <Voci key={group} caption={`${NOMI[group]}, mln €`} anni={anni} voci={gruppi[group].voci} totale={gruppi[group].totale} />)}

@@ -72,6 +72,7 @@ export const PUBLIC_INDEXABLE_PATHS = [
   "/analisi/immobili-italia-2026",
   "/economia",
   "/edilizia",
+  "/editoria",
   "/cuneo-fiscale",
   "/busta-paga",
   "/pil",

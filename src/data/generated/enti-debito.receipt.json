@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "documentPath": "src/data/generated/enti-debito.json",
-  "codeSha": "df78544dcac257eae5baa6e987848803a41618b9",
-  "sourceSha256": "a60147913023c21527b7e4491a77cdddd819de8120f475a9c5e437af2a20dbfe",
-  "sourceBytes": 122634,
+  "codeSha": "88ae4af823ec5d3a1b234d52f08c9cd539a7aa00",
+  "sourceSha256": "915de36b11a7e76d5eaf753a47e69fa2876eabe8eb864920cf617026d8d019c1",
+  "sourceBytes": 122752,
   "version": "0a83270d42788792628a578b9622c0e621e6ebb2a452fb6e456fb77ed38bed16"
 }

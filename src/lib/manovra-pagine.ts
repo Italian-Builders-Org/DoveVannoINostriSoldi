@@ -10,6 +10,7 @@ export const MANOVRA_2027_PAGINE: readonly PaginaManovra[] = [
   { href: "/manovra/2027/bonus", breve: "Bonus", titolo: "Bonus e aiuti", sommario: "Chi li può avere, quanto valgono e quanto costano" },
   { href: "/manovra/2027/finanziamenti", breve: "Finanziamenti", titolo: "I soldi assegnati per nome", sommario: "Enti, città ed eventi scritti nella legge, e il fondo dei deputati" },
   { href: "/manovra/2027/contributi", breve: "Mappa dei contributi", titolo: "La mappa dei contributi", sommario: "798 contributi, Comune per Comune: feste, chiese, sport, strade" },
+  { href: "/manovra/2027/editoria", breve: "Editoria", titolo: "Editoria, TV e Rai", sommario: "Giornali, emittenti locali e Rai, dal 2022 al 2027" },
   { href: "/manovra/2027/voci-insolite", breve: "Voci insolite", titolo: "Le voci più insolite", sommario: "Le spese che sorprendono, con il comma per controllare" },
   { href: "/studi/manovra-2027-2029", breve: "Studio per tema", titolo: "Tema per tema: lo studio", sommario: "Sanità, pensioni, scuola, difesa, investimenti, debito, territori" },
   { href: "/parlamento/emendamenti", breve: "Emendamenti", titolo: "Gli emendamenti", sommario: "Chi ha chiesto di cambiare la manovra in Commissione, e che cosa" },

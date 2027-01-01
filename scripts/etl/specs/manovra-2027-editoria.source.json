@@ -1,0 +1,143 @@
+{
+ "version": "2027-01-01",
+ "observedAt": "2027-01-01",
+ "legge": {
+  "id": "legge 30 dicembre 2026, n. 242",
+  "pubblicata": "2026-12-30",
+  "url": "https://www.gazzettaufficiale.it/eli/id/2026/12/30/26G00262/sg"
+ },
+ "artefacts": {
+  "legge": {
+   "path": ".cache/manovra-2027-editoria/locked/gazzetta-2026-302-so48.pdf",
+   "sha256": "a1690c6bbdbf8eff3ba166481ba3e1219bc0aa711bf8fb8da0af2541b4f5222a",
+   "url": "https://www.gazzettaufficiale.it/eli/gu/2026/12/30/302/so/48/sg/pdf",
+   "label": "Legge 30 dicembre 2026, n. 242, Gazzetta Ufficiale n. 302, supplemento ordinario n. 48/L"
+  },
+  "nota": {
+   "path": ".cache/manovra-2027-editoria/locked/camera-ac-3174-bis-I.pdf",
+   "sha256": "63fef013bf375faf6ea1aef9ea97680bfa09d1c441cc819577b3a196b7663506",
+   "url": "https://documenti.camera.it/leg19/pdl/pdf/leg.19.pdl.camera.3174-bis.19PDL0226320.pdf",
+   "label": "Camera dei deputati, Nota di variazioni al bilancio 2027-2029 (A.C. 3174-bis/I)"
+  },
+  "dlb2027-mef": {
+   "path": ".cache/manovra-2027-editoria/locked/dlb2027-mef.pdf",
+   "sha256": "1e761ba6b471b6e4a78393e9f0768dc599a159afe276a5d5c8d5c00da26cfc44",
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/bilancio_di_previsione/bilancio_finanziario/2027-2029/DLB/DLB-04-AT-020-MEF.pdf",
+   "label": "Ragioneria generale, disegno di legge di bilancio 2027-2029, allegato tecnico del MEF"
+  },
+  "dlb2027-imprese": {
+   "path": ".cache/manovra-2027-editoria/locked/dlb2027-imprese.pdf",
+   "sha256": "44b175cbd378c1e6613bc5b987df753461eb350de24453f41054ce09932315d9",
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/bilancio_di_previsione/bilancio_finanziario/2027-2029/DLB/DLB-04-AT-030-IMPRESE.pdf",
+   "label": "Ragioneria generale, disegno di legge di bilancio 2027-2029, allegato tecnico del MIMIT"
+  },
+  "lb2022-mef": {
+   "path": ".cache/manovra-2027-editoria/locked/lb2022-mef.pdf",
+   "sha256": "3e643b530d9cc14a888939c324fdd452e672ac5c9877b356b8218a98f219d6d0",
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/bilancio_di_previsione/bilancio_finanziario/2022-2024/LB/LB_2022_LB-04-DRC-020-MEF.pdf",
+   "label": "Ragioneria generale, decreto di ripartizione in capitoli 2022, MEF"
+  },
+  "lb2022-imprese": {
+   "path": ".cache/manovra-2027-editoria/locked/lb2022-imprese.pdf",
+   "sha256": "a0f6085df7e7725b067dc7ddbb4e99dd8b60178a7240948702659b3159e03229",
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/bilancio_di_previsione/bilancio_finanziario/2022-2024/LB/LB_2022_LB-04-DRC-030-MISE.pdf",
+   "label": "Ragioneria generale, decreto di ripartizione in capitoli 2022, MISE"
+  },
+  "lb2023-mef": {
+   "path": ".cache/manovra-2027-editoria/locked/lb2023-mef.pdf",
+   "sha256": "c4f31346214820d2f0ce52c4df3dc106dbdba0380f8f8cb5799ccef0a3690a4f",
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/bilancio_di_previsione/bilancio_finanziario/2023-2025/LB/LB_2023_LB-04-DRC-020-MEF.pdf",
+   "label": "Ragioneria generale, decreto di ripartizione in capitoli 2023, MEF"
+  },
+  "lb2023-imprese": {
+   "path": ".cache/manovra-2027-editoria/locked/lb2023-imprese.pdf",
+   "sha256": "d42079c80301a9f378c2e4fcc0fa360b9f57d44dcf1d855d6103484f65e79df2",
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/bilancio_di_previsione/bilancio_finanziario/2023-2025/LB/LB_2023_LB-04-DRC-030-Imprese.pdf",
+   "label": "Ragioneria generale, decreto di ripartizione in capitoli 2023, MIMIT"
+  },
+  "lb2024-mef": {
+   "path": ".cache/manovra-2027-editoria/locked/lb2024-mef.pdf",
+   "sha256": "845b5ee4b64cf4cfffb23e10103e47aa9062726e7cef6d1912ac9a732a1c5d19",
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/bilancio_di_previsione/bilancio_finanziario/2024-2026/LB/LB_2024_LB-04-DRC-020-MEF.pdf",
+   "label": "Ragioneria generale, decreto di ripartizione in capitoli 2024, MEF"
+  },
+  "lb2024-imprese": {
+   "path": ".cache/manovra-2027-editoria/locked/lb2024-imprese.pdf",
+   "sha256": "b4a008f8fe486b7fb237e523ed9d355886a88f00287591642eabf052b23805be",
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/bilancio_di_previsione/bilancio_finanziario/2024-2026/LB/LB_2024_LB-04-DRC-030-Imprese.pdf",
+   "label": "Ragioneria generale, decreto di ripartizione in capitoli 2024, MIMIT"
+  },
+  "lb2025-mef": {
+   "path": ".cache/manovra-2027-editoria/locked/lb2025-mef.pdf",
+   "sha256": "538a39f3a28caada19e26d6fd79700d3e76e9f18f64a98145746a24c5abc598d",
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/bilancio_di_previsione/bilancio_finanziario/2025-2027/LB/LB_2025_LB-04-DRC-020-MEF.pdf",
+   "label": "Ragioneria generale, decreto di ripartizione in capitoli 2025, MEF"
+  },
+  "lb2025-imprese": {
+   "path": ".cache/manovra-2027-editoria/locked/lb2025-imprese.pdf",
+   "sha256": "61432d182b66e4fa93f8b57f6e49fcd7394e21d37a0bf2474c0bcce0cb782ca3",
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/bilancio_di_previsione/bilancio_finanziario/2025-2027/LB/LB_2025_LB-04-DRC-030-Imprese.pdf",
+   "label": "Ragioneria generale, decreto di ripartizione in capitoli 2025, MIMIT"
+  },
+  "lb2026-mef": {
+   "path": ".cache/manovra-2027-editoria/locked/lb2026-mef.pdf",
+   "sha256": "c7a00e5f4cca0c2634007e0d04ca51aba32572f47d5177239161a1feeecd0c37",
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/bilancio_di_previsione/bilancio_finanziario/2026-2028/LB/LB-04-DRC-020-MEF.pdf",
+   "label": "Ragioneria generale, decreto di ripartizione in capitoli 2026, MEF"
+  },
+  "lb2026-imprese": {
+   "path": ".cache/manovra-2027-editoria/locked/lb2026-imprese.pdf",
+   "sha256": "d288fe1bb62caececf5e60ade1edf613a3ff69b786ca4200c83481e34d0163c2",
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/bilancio_di_previsione/bilancio_finanziario/2026-2028/LB/LB-04-DRC-030-Imprese.pdf",
+   "label": "Ragioneria generale, decreto di ripartizione in capitoli 2026, MIMIT"
+  },
+  "consuntivo2024-mef": {
+   "path": ".cache/manovra-2027-editoria/locked/consuntivo2024-mef.pdf",
+   "sha256": "a5cae4724035400aea211897c85a312c149a82841973392d585b1e083434cdc0",
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2024/conti_consuntivi_piani_gestionali/CON_2024_020-6-Finanziario.pdf",
+   "label": "Ragioneria generale, Conto del bilancio 2024 per capitoli, MEF"
+  },
+  "consuntivo2024-imprese": {
+   "path": ".cache/manovra-2027-editoria/locked/consuntivo2024-imprese.pdf",
+   "sha256": "18a6378fdbe28108f7df8694b948beeb1d8b6664e827e696791e578e4e3cd635",
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2024/conti_consuntivi_piani_gestionali/CON_2024_030-2-Finanziario.pdf",
+   "label": "Ragioneria generale, Conto del bilancio 2024 per capitoli, MIMIT"
+  },
+  "consuntivo2025-mef": {
+   "path": ".cache/manovra-2027-editoria/locked/consuntivo2025-mef.pdf",
+   "sha256": "b96d68f854a7e0fb874bfc2fafc10e113fcc16a92b8370d86892ea69e8ded3d0",
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2025/conti_consuntivi_piani_gestionali/CON_2025_020-6-Finanziario.pdf",
+   "label": "Ragioneria generale, Conto del bilancio 2025 per capitoli, MEF"
+  },
+  "consuntivo2025-imprese": {
+   "path": ".cache/manovra-2027-editoria/locked/consuntivo2025-imprese.pdf",
+   "sha256": "89808ebb40b18a43c01655b6a582cfa5790031e662d5d294077459e66bf17c55",
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2025/conti_consuntivi_piani_gestionali/CON_2025_030-2-Finanziario.pdf",
+   "label": "Ragioneria generale, Conto del bilancio 2025 per capitoli, MIMIT"
+  },
+  "consuntivo2022-mef": {
+   "path": ".cache/manovra-2027-editoria/locked/consuntivo2022-mef.pdf",
+   "sha256": "b6559f522f15e18186134ec8ed3648aa08873cd6e16c052e8e842e1685bd9e5f",
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2022/conti_consuntivi_per_unit_di_voto/CON_2022_020-6-Finanziario.pdf",
+   "label": "Ragioneria generale, Conto del bilancio 2022 per capitoli, MEF"
+  },
+  "consuntivo2022-imprese": {
+   "path": ".cache/manovra-2027-editoria/locked/consuntivo2022-imprese.pdf",
+   "sha256": "7188ea5c6c453f77a725c0782cd07a202c2cfb8104fc21a0b86ff227d12c0112",
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2022/conti_consuntivi_per_unit_di_voto/CON_2022_030-2-Finanziario.pdf",
+   "label": "Ragioneria generale, Conto del bilancio 2022 per capitoli, MISE"
+  },
+  "consuntivo2023-mef": {
+   "path": ".cache/manovra-2027-editoria/locked/consuntivo2023-mef.pdf",
+   "sha256": "e8a87248083579d4c1441040391f63b1e494ff3e77c2d3867984124e5b903d88",
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2023/conti_consuntivi_per_unit_di_voto/CON_2023_020-6-Finanziario.pdf",
+   "label": "Ragioneria generale, Conto del bilancio 2023 per capitoli, MEF"
+  },
+  "consuntivo2023-imprese": {
+   "path": ".cache/manovra-2027-editoria/locked/consuntivo2023-imprese.pdf",
+   "sha256": "c4b3beeb52c92422c24f7da4feae8dbf899d1a0f5f88931810a27e0b2c66a4f8",
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2023/conti_consuntivi_piani_gestionali/CON_2023_030-2-Finanziario.pdf",
+   "label": "Ragioneria generale, Conto del bilancio 2023 per capitoli, MIMIT"
+  }
+ }
+}

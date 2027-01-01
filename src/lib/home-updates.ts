@@ -23,6 +23,14 @@ export const HOME_UPDATES_MAX = 3;
 
 export const HOME_UPDATES: readonly HomeUpdate[] = [
   {
+    id: "manovra-editoria",
+    date: "2027-01-01",
+    href: "/manovra/2027/editoria",
+    kind: "Dati",
+    title: "Quanto va a giornali, emittenti e Rai",
+    summary: "Gli stanziamenti della manovra 2027 per editoria, TV locali e Rai, a confronto con gli anni dal 2022.",
+  },
+  {
     id: "deficit-e-prestiti",
     date: "2027-01-01",
     href: "/studi/deficit-e-prestiti",
@@ -37,13 +45,5 @@ export const HOME_UPDATES: readonly HomeUpdate[] = [
     kind: "Dati",
     title: "Quanto diamo all'Europa e quanto riceviamo",
     summary: "Versamenti, fondi ricevuti e saldo dell'Italia dal 2000 al 2025, con il confronto fra tutti i Paesi dell'Unione.",
-  },
-  {
-    id: "tribunali",
-    date: "2026-12-29",
-    href: "/tribunali",
-    kind: "Dati",
-    title: "Quanto tempo serve al tuo tribunale",
-    summary: "Giorni per chiudere una causa, cause aperte e arretrato in 140 tribunali e 29 corti d'appello, dal 2019 a giugno 2026.",
   },
 ];

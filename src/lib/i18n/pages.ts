@@ -20,6 +20,7 @@ export const ENGLISH_PAGES: readonly string[] = [
   "/manovra/2027/bonus",
   "/manovra/2027/contributi",
   "/manovra/2027/cosa-cambia",
+  "/manovra/2027/editoria",
   "/manovra/2027/entrate",
   "/manovra/2027/finanziamenti",
   "/manovra/2027/previsioni",

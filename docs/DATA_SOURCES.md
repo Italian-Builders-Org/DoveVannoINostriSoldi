@@ -179,6 +179,36 @@ Nota di variazioni, disegno di legge del Governo, Allegato A della seduta 766, d
 - Il Senato ha approvato il testo della Camera senza modifiche il 29 dicembre 2026. Con la pubblicazione in Gazzetta Ufficiale si aggiornano `iter` nella spec e il payload.
 - I bilanci 2027-2029 delle Regioni non hanno ancora una fonte unica: la pagina lo dichiara e non pubblica valori parziali.
 
+## Editoria, emittenti e Rai nella manovra 2027
+
+La pagina `/manovra/2027/editoria` usa lo snapshot `manovra-2027-editoria`, prodotto da
+`scripts/etl/manovra_editoria.py` con il source lock
+`scripts/etl/specs/manovra-2027-editoria.source.json` (22 documenti, SHA-256).
+
+- **Fonti:** legge 30 dicembre 2026, n. 242 (Gazzetta Ufficiale); Nota di variazioni A.C. 3174-bis/I;
+  allegati tecnici del disegno di legge 2027-2029 e decreti di ripartizione in capitoli 2022-2026
+  (MEF e Ministero delle imprese); Conto del bilancio 2022-2025 per capitoli (Ragioneria generale).
+- **Perimetro:** due totali distinti. Editoria ed emittenti: azione «Sostegno al pluralismo
+  dell'informazione» del MEF e azione di sostegno all'emittenza del Ministero delle imprese, senza il
+  contributo Rai del 2024 (cap. 7520). Rai: canone (compresa la quota all'Accademia di Santa Cecilia),
+  esenzione anziani e contributo 2024.
+- **Fuori totale:** credito d'imposta pubblicità (cap. 7811), Poste (cap. 1502, l'editoria non è
+  separabile), credito d'imposta carta e prepensionamenti (commi 694-696). Non ci sono i beneficiari.
+- **Grandezze:** stanziato è la competenza di legge, senza decreti in corso d'anno (compresi i
+  Milleproroghe); definitivo, impegnato, pagato e arretrati vengono dal conto del bilancio. Il pagato
+  è il trasferimento dello Stato a Presidenza del Consiglio, Ministero delle imprese e Rai, non quanto
+  ricevono giornali ed emittenti. Il Fondo pluralismo si divide in corso d'anno tra le due
+  amministrazioni: il confronto corretto è sulla somma.
+- **Effetto manovra:** «già previsto» è la colonna a legislazione vigente del disegno di legge, non il
+  valore 2027 scritto nella legge di bilancio 2026 (per la Rai differiscono di 5,8 milioni, che non sono
+  una scelta di questa manovra).
+- **2028 e 2029:** previsioni della stessa legge; il rifinanziamento del Governo (50 milioni) vale solo nel 2027.
+- **Mancante e zero:** `null` è un capitolo o una norma che in quell'anno non c'è; `0` è scritto a zero.
+
+Rigenerazione: `python3 scripts/etl/manovra_editoria.py --fetch --write`; controllo senza rete con `--check`.
+Caricamento su Supabase (maintainer):
+`python scripts/etl/supabase_snapshot_documents.py --code-sha SHA --env-file /percorso/.env.local`.
+
 ## Emendamenti alla legge di bilancio 2027 · Camera dei deputati
 
 La pagina `/parlamento/emendamenti` (sezione Istituzioni) usa lo snapshot

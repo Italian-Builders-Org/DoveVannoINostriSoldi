@@ -127,6 +127,7 @@ export const PUBLIC_INDEXABLE_PATHS = [
   "/manovra/2027/previsioni",
   "/manovra/2027/bonus",
   "/manovra/2027/finanziamenti",
+  "/manovra/2027/editoria",
   "/manovra/2027/voci-insolite",
   "/manovra/2027/testo-governo",
   "/parlamento/emendamenti",

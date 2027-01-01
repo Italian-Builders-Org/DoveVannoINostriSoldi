@@ -176,7 +176,7 @@ try {
           // Final accents written as apostrophes in the acts must not reach the reader.
           assert.doesNotMatch(await page.$eval("main", (m) => m.innerText), /[a-z]ita'(\s|$)/mu);
           assert.ok(await page.$("#fonti a[href^='https://']"), `${where}: fonti assenti`);
-          assert.equal((await page.$$("#altre-title ~ ul a")).length, 11);
+          assert.equal((await page.$$("#altre-title ~ ul a")).length, 12);
           await assertLayout(page, `${where} ${name}`);
         },
       });

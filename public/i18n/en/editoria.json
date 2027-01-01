@@ -58,12 +58,12 @@
 "stabile":"unchanged",
 "{0} anticipo":"{0} advance",
 "{0} elenchi ufficiali":"{0} official lists",
-"{0} mila €":"{0} thousand €",
+"{0} mila €":"€{0} thousand",
 "{0} milioni":"{0} million",
-"▲ {0} mila €":"▲ {0} thousand €",
+"▲ {0} mila €":"▲ €{0} thousand",
 "▲ {0} milioni":"▲ {0} million",
-"▲ {0} €":"▲ {0} €",
-"▼ {0} mila €":"▼ {0} thousand €",
+"▲ {0} €":"▲ €{0}",
+"▼ {0} mila €":"▼ €{0} thousand",
 "▼ {0} milioni":"▼ {0} million",
-"▼ {0} €":"▼ {0} €"
+"▼ {0} €":"▼ €{0}"
 }

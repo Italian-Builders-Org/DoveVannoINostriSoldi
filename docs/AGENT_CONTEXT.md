@@ -113,7 +113,8 @@ a caso.
 - Stesse pagine e stessi indirizzi: `src/lib/i18n/` sostituisce i testi nel browser solo a chi sceglie
   English (`?lang=en` apre un link già in inglese). HTML, metadati, API, MCP e assistente restano in italiano.
 - Le pagine tradotte sono in `src/lib/i18n/pages.ts`; ognuna ha il suo dizionario in `public/i18n/en/`,
-  più `common.json` per menu e testi condivisi e `rest.json` per quelli rari. Sulle altre pagine un avviso dice
+  più `common.json` per menu e testi condivisi e `rest.json` per quelli rari. Un indirizzo variabile si
+  dichiara come in `src/app` (`/enti/[codice]/accesso-civico`) e usa un solo dizionario, senza il segmento. Sulle altre pagine un avviso dice
   che il testo è solo in italiano.
 - La chiave è la frase italiana con cifre e date sostituite da `{0}`, `{1}` e i tag da `<1>…</1>`; `{a}` vale per un
   nome qualsiasi. Una frase cambiata in italiano resta in italiano finché non si aggiorna la sua voce.

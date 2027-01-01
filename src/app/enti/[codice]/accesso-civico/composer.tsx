@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type MouseEvent, type ReactNode } from "react";
+import { Fragment, useId, useState, type MouseEvent, type ReactNode } from "react";
 import { Icon } from "@/components/icons";
 import styles from "@/components/accesso-civico/accesso-civico.module.css";
 import {
@@ -216,8 +216,8 @@ export function Composer({ code, entityName, recipients, others, preferred, docu
           <span className={styles.local}><Icon name="check" size={16} />Resta nel browser</span>
         </div>
         <div className={styles.letter} id={`${prefix}lettera`} tabIndex={0} role="document" aria-label="Testo">
-          <p className={styles.addressee}>{render(head)}</p>
-          <p>{render(body)}</p>
+          <p className={styles.addressee} lang="it" translate="no">{render(head)}</p>
+          <p lang="it" translate="no">{render(body)}</p>
         </div>
         <div className={styles.bar}>
           {email ? <a className="btn btn-primary" href={email} onClick={openEmail}><Icon name="mail" size={18} />Apri email</a> : null}
@@ -225,7 +225,7 @@ export function Composer({ code, entityName, recipients, others, preferred, docu
           <button type="button" className={email || online ? "btn btn-secondary" : "btn btn-primary"} onClick={copy} aria-label="Copia"><Icon name="copy" size={18} /><span>Copia</span></button>
           <button type="button" className="btn btn-secondary" onClick={download} aria-label="Scarica"><Icon name="download" size={18} /><span>Scarica</span></button>
           <p className={styles.status} role="status">
-            {incomplete ? `Mancano: ${missing.map((key) => LABELS[key]).join(", ")}` : copied ? "Testo copiato" : ""}
+            {incomplete ? <>Mancano: {missing.map((key, index) => <Fragment key={key}>{index ? ", " : null}<span>{LABELS[key]}</span></Fragment>)}</> : copied ? "Testo copiato" : ""}
           </p>
         </div>
       </section>

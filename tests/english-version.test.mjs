@@ -5,7 +5,7 @@ import test from "node:test";
 import "./helpers/register-ts-alias.mjs";
 import { fill, normalize, Translator } from "../src/lib/i18n/text.ts";
 import { DICTIONARY_VERSION } from "../src/lib/i18n/manifest.ts";
-import { ENGLISH_PAGES } from "../src/lib/i18n/pages.ts";
+import { dictionaryName, ENGLISH_PAGES, englishPage, hasEnglish } from "../src/lib/i18n/pages.ts";
 import { italianPlaces, italianQuery, italianStems } from "../src/lib/i18n/search.ts";
 
 const { TRANSLATED_ATTRIBUTES } = await import("../src/lib/i18n/dom.ts");
@@ -67,9 +67,29 @@ test("every page declared in English exists and has its dictionary", () => {
   for (const page of ENGLISH_PAGES) {
     const file = page === "/" ? "src/app/page.tsx" : `src/app${page}/page.tsx`;
     assert.ok(existsSync(file) || page === "/studi/2026-08", page);
-    const name = page === "/" ? "home" : page.slice(1).replaceAll("/", "--");
+    const name = dictionaryName(page);
     const dictionary = JSON.parse(readFileSync(`public/i18n/en/${name}.json`, "utf8"));
     assert.ok(Object.keys(dictionary).length > 0, `${page}: empty dictionary`);
+  }
+});
+
+test("a page with a variable address shares one dictionary across all its addresses", () => {
+  for (const path of ["/enti/c_a944/accesso-civico", "/enti/m_it/accesso-civico/"]) {
+    assert.equal(englishPage(path), "/enti/[codice]/accesso-civico", path);
+    assert.equal(dictionaryName(englishPage(path)), "enti--accesso-civico", path);
+  }
+  for (const path of ["/enti/c_a944", "/enti/accesso-civico", "/enti/c_a944/accesso-civico/altro", "/enti/a/b/accesso-civico"]) {
+    assert.equal(hasEnglish(path), false, path);
+  }
+  assert.equal(dictionaryName("/"), "home");
+  assert.equal(dictionaryName("/spese/sanita"), "spese--sanita");
+});
+
+test("who a verified request is addressed to is readable in English", () => {
+  const translator = new Translator();
+  for (const name of ["common", "enti--accesso-civico"]) translator.add(JSON.parse(readFileSync(`public/i18n/en/${name}.json`, "utf8")));
+  for (const { destinatario } of JSON.parse(readFileSync("src/data/generated/accesso-civico-procedure.json", "utf8")).procedure) {
+    if (destinatario) assert.ok(translator.translate(`A: ${destinatario}`), destinatario);
   }
 });
 

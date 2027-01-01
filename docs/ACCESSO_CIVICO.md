@@ -3,6 +3,8 @@
 - `/enti/[codice]/accesso-civico`: recapiti, tre passi e anteprima della richiesta
   (art. 5, comma 2, d.lgs. 33/2013) composta nel browser, tempi e rimedi. La
   lettera identifica chi chiede e cosa, senza riportare le regole di legge.
+- In inglese l'interfaccia è tradotta (`public/i18n/en/enti--accesso-civico.json`),
+  la lettera resta in italiano perché va a un ente italiano.
 
 ## Dati
 

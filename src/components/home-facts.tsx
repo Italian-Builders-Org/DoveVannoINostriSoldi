@@ -67,7 +67,7 @@ export function HomeFacts({ facts }: { facts: readonly HomeFact[] }) {
           <li key={id} className={styles.card} data-color={fact.color}>
             <h3>{fact.title}</h3>
             <Drawing fact={fact} />
-            <p className={styles.detail}>{fact.detail}</p>
+            {fact.detail ? <p className={styles.detail}>{fact.detail}</p> : null}
             <p className={styles.source}>
               Fonte: <a href={sourceHref} target="_blank" rel="noopener noreferrer">{fact.source}</a>
             </p>

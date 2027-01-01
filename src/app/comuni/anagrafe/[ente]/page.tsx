@@ -2,15 +2,19 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { anagrafeByIpa, comuniAnagrafe, medianFor } from "@/lib/comuni-anagrafe-store";
+import { neighbours, peerValues, scaleMax } from "@/lib/comuni-anagrafe-distribution";
+import { anagrafeByIpa, comuniAnagrafe, ipaFor, medianFor } from "@/lib/comuni-anagrafe-store";
 import { publicPageMetadata } from "@/lib/page-metadata";
 
 import { ComuniSearch } from "../../comuni-search";
 import base from "../../dissesto/dissesto.module.css";
 import styles from "../anagrafe.module.css";
-import { date, euro, euroPerResident, integer } from "../format";
+import { Axis, BarList, Composition, Distribution, YearColumns } from "../charts";
+import { date, difference, euro, euroPerResident, integer } from "../format";
 
 const IPA_CODE = /^[A-Za-z0-9_]{1,40}$/;
+const BINS = 40;
+const NEIGHBOURS = 6;
 
 export const revalidate = false;
 export function generateStaticParams() { return []; }
@@ -40,61 +44,125 @@ export default async function AnagrafeComunePage({ params }: PageProps) {
   const year = data.latestYear;
   const latest = comune.anni.find((item) => item.anno === year)!;
   const median = medianFor(data, year, comune.fascia);
-  const peers = data.medians.find((row) => row.anno === year && row.fascia === comune.fascia)?.comuni ?? 0;
-  const series = comune.anni.map((item) => ({ ...item, mediana: medianFor(data, item.anno, comune.fascia) }));
-  const scale = Math.max(1, ...series.flatMap((item) => [item.perAbitante ?? 0, item.mediana ?? 0]));
-  const width = (value: number | null) => `${Math.max(0, ((value ?? 0) / scale) * 100)}%`;
+  const values = peerValues(data, year, comune.fascia);
+  const own = latest.perAbitante;
+  const max = scaleMax(values);
+  const gap = comune.confrontabile && own !== null && median ? difference(own, median) : null;
+  const near = own === null ? [] : neighbours(data, comune, NEIGHBOURS);
+  const ranked = [comune, ...near]
+    .map((item) => ({ item, value: item.anni.find((entry) => entry.anno === year)!.perAbitante! }))
+    .sort((a, b) => b.value - a.value);
 
   return (
     <main className={`shell ${base.report}`}>
-      <header className={base.hero}>
-        <p className={base.eyebrow}><Link href="/comuni/anagrafe">Anagrafe</Link></p>
-        <h1>{comune.comune}</h1>
-        <ul className={styles.tags}>
-          <li>{comune.regione}</li>
-          <li>{integer(comune.abitanti)} abitanti</li>
-          {comune.gestioneAssociata ? <li>Gestione associata</li> : null}
-          {comune.confrontabile ? null : <><li data-excluded="">Non confrontabile</li><li>{comune.esito}</li></>}
-        </ul>
+      <header className={styles.hero}>
+        <div>
+          <p className={base.eyebrow}><Link href="/comuni/anagrafe">Anagrafe</Link></p>
+          <h1>{comune.comune}</h1>
+          <ul className={styles.tags}>
+            <li>{comune.regione}</li>
+            <li>{integer(comune.abitanti)} abitanti</li>
+            {comune.gestioneAssociata ? <li>Gestione associata</li> : null}
+            {comune.confrontabile ? null : <><li data-excluded="">Non confrontabile</li><li>{comune.esito}</li></>}
+          </ul>
+        </div>
         <div className={styles.search}>
           <ComuniSearch hrefPrefix="/comuni/anagrafe/" pickOnly />
         </div>
       </header>
 
-      <dl className={styles.stats}>
-        <div><dt>Per abitante {year}</dt><dd>{euroPerResident(latest.perAbitante)}</dd><span>{latest.stato === "Presente" ? "elezioni comprese" : latest.stato}</span></div>
-        <div><dt>Mediana simili</dt><dd>{euroPerResident(median)}</dd><span>{integer(peers)} Comuni, {comune.fascia}</span></div>
-        <div><dt>Spesa {year}</dt><dd>{euro(latest.correnti)}</dd><span>corrente, impegnata</span></div>
-        <div><dt>Personale</dt><dd>{euro(latest.personale)}</dd><span>nel programma</span></div>
-      </dl>
-
-      <section className={base.section} aria-labelledby="serie-title">
-        <h2 id="serie-title">Per abitante, {data.years[0]}-{year}</h2>
+      <section className={styles.block} aria-labelledby="simili-title">
+        <h2 id="simili-title" className="sr-only">Per abitante, {year}</h2>
+        <dl className={styles.headline}>
+          <div>
+            <dt>Per abitante {year}</dt>
+            <dd>{euroPerResident(own)}</dd>
+          </div>
+          <div>
+            <dt>Mediana simili</dt>
+            <dd>{euroPerResident(median)}</dd>
+          </div>
+          {gap === null ? null : (
+            <div>
+              <dt>Differenza</dt>
+              <dd>{gap}</dd>
+            </div>
+          )}
+        </dl>
+        <Distribution
+          values={values}
+          max={max}
+          bins={BINS}
+          median={median}
+          own={own === null ? undefined : { value: own, name: comune.comune, compared: comune.confrontabile }}
+          label={`${values.length} Comuni simili, mediana ${euroPerResident(median)}; ${comune.comune} ${euroPerResident(own)}`}
+        />
+        <Axis max={max} />
         <ul className={styles.legend}>
-          <li><i className={styles.own} aria-hidden="true" />{comune.comune}</li>
-          <li><i className={styles.peer} aria-hidden="true" />Mediana simili</li>
-        </ul>
-        <ul className={styles.chart}>
-          {series.map((item) => (
-            <li key={item.anno} data-year={item.anno}>
-              <span className={styles.year}>{item.anno}{data.voteYears.includes(item.anno) ? <small>voto</small> : null}</span>
-              <span className={styles.bar}>
-                <span aria-hidden="true"><span className={styles.own} style={{ width: width(item.perAbitante) }} /></span>
-                <span>{euroPerResident(item.perAbitante)}</span>
-              </span>
-              <span className={styles.bar}>
-                <span aria-hidden="true"><span className={styles.peer} style={{ width: width(item.mediana) }} /></span>
-                <span><span className="sr-only">Mediana </span>{euroPerResident(item.mediana)}</span>
-              </span>
-            </li>
-          ))}
+          <li><i data-key="peers" aria-hidden="true" />{integer(values.length)} Comuni, {comune.fascia}</li>
+          <li><i data-key="median" aria-hidden="true" />Mediana</li>
         </ul>
       </section>
 
-      <section className={base.section} aria-labelledby="importi-title">
-        <h2 id="importi-title">Importi</h2>
-        <div className={`table-scroll ${base.tableScroll}`} role="region" aria-labelledby="importi-title" tabIndex={0}>
-          <table className={`${base.table} ${base.areaTable} ${styles.table}`}>
+      <div className={styles.pair}>
+        <section className={styles.block} aria-labelledby="serie-title">
+          <div className={styles.blockHead}>
+            <h2 id="serie-title">{data.years[0]}-{year}</h2>
+            <ul className={styles.legend}>
+              <li><i data-key="own" aria-hidden="true" />{comune.comune}</li>
+              <li><i data-key="tick" aria-hidden="true" />Mediana</li>
+            </ul>
+          </div>
+          <YearColumns
+            points={comune.anni.map((item) => ({ year: item.anno, value: item.perAbitante, median: medianFor(data, item.anno, comune.fascia) }))}
+            voteYears={data.voteYears}
+            format={euroPerResident}
+          />
+        </section>
+
+        <section className={styles.block} aria-labelledby="spesa-title">
+          <div className={styles.blockHead}>
+            <h2 id="spesa-title">Spesa {year}</h2>
+          </div>
+          <p className={styles.figure}>{euro(latest.correnti)}</p>
+          {latest.correnti !== null && latest.personale !== null && latest.beniServizi !== null ? (
+            <Composition total={latest.correnti} personale={latest.personale} beniServizi={latest.beniServizi} />
+          ) : null}
+        </section>
+      </div>
+
+      {near.length ? (
+        <section className={styles.block} aria-labelledby="vicini-title">
+          <div className={styles.blockHead}>
+            <h2 id="vicini-title">Simili in {comune.regione}</h2>
+            <p>{year}</p>
+          </div>
+          <BarList
+            rows={ranked.map(({ item, value }) => {
+              const ipa = item === comune ? null : ipaFor(item.codiceIstat);
+              return {
+                key: item.codiceIstat,
+                name: item.comune,
+                detail: `${integer(item.abitanti)} abitanti`,
+                value,
+                text: euroPerResident(value),
+                href: ipa ? `/comuni/anagrafe/${ipa}` : undefined,
+                own: item === comune,
+              };
+            })}
+          />
+        </section>
+      ) : null}
+
+      <nav className={styles.links} aria-label="Altre pagine del Comune">
+        <Link className="btn btn-secondary" href={`/comuni/confronta?ente=${ente}`} prefetch={false}>Confronta</Link>
+        <Link className="btn btn-secondary" href={`/comuni?ente=${ente}`} prefetch={false}>Scheda Comune</Link>
+      </nav>
+
+      <details className={`${base.details} ${styles.disclosure}`}>
+        <summary>Tabella</summary>
+        <div className={`table-scroll ${base.tableScroll}`} role="region" aria-label="Importi per anno" tabIndex={0}>
+          <table className={`${base.table} ${base.areaTable}`}>
             <thead>
               <tr>
                 <th scope="col">Anno</th>
@@ -119,14 +187,11 @@ export default async function AnagrafeComunePage({ params }: PageProps) {
             </tbody>
           </table>
         </div>
-        <nav className={styles.links} aria-label="Altre pagine del Comune">
-          <Link className="btn btn-secondary" href={`/comuni/confronta?ente=${ente}`} prefetch={false}>Confronta</Link>
-          <Link className="btn btn-secondary" href={`/comuni?ente=${ente}`} prefetch={false}>Scheda Comune</Link>
-        </nav>
-        <p className={base.note}>
-          La spesa per abitante non misura la produttività. Fonte: <a href={data.sources.find((source) => source.id === `rendiconto-${year}`)?.url} target="_blank" rel="noreferrer">rendiconti OpenBDAP {data.years[0]}-{year}</a>, letti il {date(data.observedAt)}. Popolazione ISTAT {data.populationYear}.
-        </p>
-      </section>
+      </details>
+
+      <p className={base.note}>
+        <a href={data.sources.find((source) => source.id === `rendiconto-${year}`)?.url} target="_blank" rel="noreferrer">OpenBDAP {data.years[0]}-{year}</a>, letti il {date(data.observedAt)}. Popolazione ISTAT {data.populationYear}. La spesa non misura la produttività.
+      </p>
     </main>
   );
 }

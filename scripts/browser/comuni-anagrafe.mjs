@@ -66,6 +66,7 @@ try {
       await assertLayout(page, `panoramica ${width}px`);
       const table = await text(page, "#simili");
       has(table, money(bandMedian("5.000–19.999 abitanti")), "mediana della fascia");
+      assert.equal(await page.$$eval("#simili [role=img]", (els) => els.length), 8, "una distribuzione per fascia");
       const excluded = comuni.filter((comune) => comune.esito === "Senza stipendi 2025").length;
       has(await text(page, "#esclusi"), `Senza stipendi 2025 ${excluded}`, "motivi di esclusione");
       await page.screenshot({ path: `${screenshots}/panoramica-${width}.png`, fullPage: true });
@@ -89,6 +90,9 @@ try {
       has(stats, money(perResident(mantova)), "per abitante");
       has(stats, money(bandMedian(mantova.fascia)), "mediana dei simili");
       assert.equal(await page.$("main [data-excluded]"), null, "Mantova è confrontabile");
+      has(stats, new Intl.NumberFormat("it-IT", { style: "percent", maximumFractionDigits: 0, signDisplay: "exceptZero" }).format(perResident(mantova) / bandMedian(mantova.fascia) - 1), "differenza dalla mediana");
+      has(await text(page, "#simili-title ~ [role=img] b"), "Mantova", "il Comune è segnato nella distribuzione");
+      has(await text(page, "section[aria-labelledby=vicini-title]"), money(perResident(mantova)), "il Comune compare tra i simili");
       for (const item of data.years) {
         has(await text(page, `main [data-year="${item}"]`), money(perResident(mantova, item)), `serie ${item}`);
       }
@@ -100,6 +104,7 @@ try {
       await assertLayout(page, `Nuoro ${width}px`);
       has(await text(page, "main header"), "Non confrontabile", "stato");
       has(await text(page, "main header"), nuoro.esito, "motivo");
+      assert.doesNotMatch(await text(page, "main dl"), /Differenza/u, "nessuna differenza per un Comune escluso");
       has(await text(page, "main dl"), perResident(nuoro) === null ? "n.d." : money(perResident(nuoro)), "il valore resta visibile");
       await page.screenshot({ path: `${screenshots}/escluso-${width}.png`, fullPage: true });
     });

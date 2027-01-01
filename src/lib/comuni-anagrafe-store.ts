@@ -22,8 +22,9 @@ export function comuniAnagrafe(): ComuniAnagrafeSnapshot {
 }
 
 let istatByIpa: ReadonlyMap<string, string> | undefined;
+let ipaByIstat: ReadonlyMap<string, string> | undefined;
 
-export function anagrafeByIpa(codiceIpa: string): ComuneAnagrafe | null {
+function searchIndex(): ReadonlyMap<string, string> {
   const data = comuniAnagrafe();
   if (!istatByIpa) {
     const map = new Map<string, string>();
@@ -40,8 +41,17 @@ export function anagrafeByIpa(codiceIpa: string): ComuneAnagrafe | null {
     }
     istatByIpa = map;
   }
-  const istat = istatByIpa.get(codiceIpa);
-  return (istat && data.comuni.get(istat)) || null;
+  return istatByIpa;
+}
+
+export function anagrafeByIpa(codiceIpa: string): ComuneAnagrafe | null {
+  const istat = searchIndex().get(codiceIpa);
+  return (istat && comuniAnagrafe().comuni.get(istat)) || null;
+}
+
+export function ipaFor(codiceIstat: string): string | null {
+  ipaByIstat ??= new Map([...searchIndex()].map(([ipa, istat]) => [istat, ipa]));
+  return ipaByIstat.get(codiceIstat) ?? null;
 }
 
 export function medianFor(data: ComuniAnagrafeSnapshot, year: number, band: string): number | null {

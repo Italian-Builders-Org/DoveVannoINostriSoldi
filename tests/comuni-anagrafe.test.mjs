@@ -67,3 +67,44 @@ test("nel confronto un Comune non confrontabile mostra il valore ma non entra ne
   assert.ok("anagrafe" in other.base.notComparable);
   assert.equal(typeof base.values.anagrafe, "number");
 });
+
+const distribution = () => import("../src/lib/comuni-anagrafe-distribution.ts");
+
+test("l'istogramma conta ogni Comune una volta e raccoglie gli estremi nell'ultima classe", async () => {
+  const { histogram, binIndex } = await distribution();
+  assert.deepEqual(histogram([0, 4.9, 5, 19.9, 20, 1000, -1], 20, 4), [3, 1, 0, 3]);
+  assert.equal(binIndex(1000, 20, 4), 3);
+});
+
+test("un solo valore enorme non schiaccia la scala della fascia", async () => {
+  const { scaleMax } = await distribution();
+  const values = Array.from({ length: 99 }, (_, index) => 10 + (index % 10));
+  assert.equal(scaleMax(values), scaleMax([...values, 5000]));
+  assert.ok(scaleMax(values) >= 19 && scaleMax(values) <= 40);
+  assert.ok(scaleMax([]) > 0);
+});
+
+test("la distribuzione usa gli stessi Comuni della mediana", async () => {
+  const { peerValues } = await distribution();
+  const data = assertComuniAnagrafeSnapshot(payload());
+  for (const row of data.medians) {
+    const values = peerValues(data, row.anno, row.fascia);
+    assert.equal(values.length, row.comuni, `${row.anno} ${row.fascia}`);
+    if (row.spesaPerAbitante !== null) assert.ok(Math.abs(medianOf(values) - row.spesaPerAbitante) < 0.006);
+  }
+});
+
+test("i Comuni vicini sono confrontabili, della stessa Regione e fascia, i più simili per abitanti", async () => {
+  const { neighbours } = await distribution();
+  const data = assertComuniAnagrafeSnapshot(payload());
+  const mantova = [...data.comuni.values()].find((comune) => comune.comune === "Mantova");
+  const found = neighbours(data, mantova, 6);
+  assert.equal(found.length, 6);
+  assert.ok(found.every((item) => item.confrontabile && item.regione === mantova.regione && item.fascia === mantova.fascia));
+  assert.ok(!found.includes(mantova));
+  const gap = (comune) => Math.abs(comune.abitanti - mantova.abitanti);
+  const farthest = Math.max(...found.map(gap));
+  const left = [...data.comuni.values()].filter((item) =>
+    item !== mantova && !found.includes(item) && item.confrontabile && item.regione === mantova.regione && item.fascia === mantova.fascia);
+  assert.ok(left.every((item) => gap(item) >= farthest));
+});

@@ -1,18 +1,24 @@
 import Link from "next/link";
 
+import { peerValues } from "@/lib/comuni-anagrafe-distribution";
 import { comuniAnagrafe, medianFor } from "@/lib/comuni-anagrafe-store";
 import { publicPageMetadata } from "@/lib/page-metadata";
 
 import { ComuniSearch } from "../comuni-search";
 import base from "../dissesto/dissesto.module.css";
 import styles from "./anagrafe.module.css";
-import { date, euroPerResident, integer, millions } from "./format";
+import { Axis, BarList, Composition, Distribution, YearColumns } from "./charts";
+import { date, euroPerResident, integer, millions, wholeNumber } from "./format";
 
 const title = "Anagrafe e stato civile: quanto spendono i Comuni";
 const description =
   "Spesa per abitante dei Comuni per anagrafe, stato civile ed elezioni, dai rendiconti 2021-2025, a confronto con i Comuni di dimensione simile.";
+const MAX = 120;
+const BINS = 48;
 
 export const metadata = publicPageMetadata({ path: "/comuni/anagrafe", image: "/og/comuni-anagrafe.jpg", title, description });
+
+const shortBand = (band: string) => band.replace(" abitanti", "");
 
 export default function AnagrafePage() {
   const data = comuniAnagrafe();
@@ -27,64 +33,102 @@ export default function AnagrafePage() {
 
   return (
     <main className={`shell ${base.report}`}>
-      <header className={base.hero}>
-        <p className={base.eyebrow}><Link href="/comuni">Comuni</Link></p>
-        <h1>{title}</h1>
-        <ul className={styles.tags}><li>Elezioni comprese</li><li>{data.years[0]}-{year}</li></ul>
+      <header className={styles.hero}>
+        <div>
+          <p className={base.eyebrow}><Link href="/comuni">Comuni</Link></p>
+          <h1>Anagrafe, stato civile, elezioni</h1>
+        </div>
         <div className={styles.search}>
           <ComuniSearch hrefPrefix="/comuni/anagrafe/" pickOnly />
         </div>
       </header>
 
-      <dl className={styles.stats}>
-        <div><dt>Spesa {year}</dt><dd>{millions(total.correnti)}</dd><span>corrente, impegnata</span></div>
-        <div><dt>Personale</dt><dd>{millions(total.personale)}</dd><span>{Math.round((total.personale / total.correnti) * 100)}% della spesa</span></div>
-        <div><dt>Confrontabili</dt><dd>{integer(comparable)}</dd><span>su {integer(comuni.length)} Comuni</span></div>
-        <div><dt>Con rendiconto</dt><dd>{integer(total.conRendiconto)}</dd><span>nel {year}</span></div>
-      </dl>
+      <section id="simili" className={styles.block} aria-labelledby="simili-title">
+        <div className={styles.blockHead}>
+          <h2 id="simili-title">Per abitante, {year}</h2>
+          <p>{integer(comparable)} Comuni</p>
+        </div>
+        <ol className={styles.ridge}>
+          {bands.map((band) => {
+            const values = peerValues(data, year, band);
+            const median = medianFor(data, year, band);
+            return (
+              <li key={band}>
+                <span>{shortBand(band)}<small>{integer(values.length)}</small></span>
+                <Distribution values={values} max={MAX} bins={BINS} median={median} label={`${band}: ${values.length} Comuni, mediana ${euroPerResident(median)}`} />
+                <strong>{euroPerResident(median)}</strong>
+              </li>
+            );
+          })}
+        </ol>
+        <div className={styles.ridgeAxis}><Axis max={MAX} /></div>
+        <ul className={styles.legend}>
+          <li><i data-key="peers" aria-hidden="true" />Comuni</li>
+          <li><i data-key="median" aria-hidden="true" />Mediana</li>
+        </ul>
+      </section>
 
-      <section id="simili" className={base.section} aria-labelledby="simili-title">
-        <h2 id="simili-title">Mediana per abitante</h2>
-        <div className={`table-scroll ${base.tableScroll}`} role="region" aria-labelledby="simili-title" tabIndex={0}>
-          <table className={`${base.table} ${base.areaTable} ${styles.table}`}>
-            <thead>
-              <tr>
-                <th scope="col">Abitanti</th>
-                <th scope="col" className={base.num}>Comuni</th>
-                {data.years.map((item) => (
-                  <th key={item} scope="col" className={base.num}>{item}{data.voteYears.includes(item) ? <small>voto</small> : null}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {bands.map((band) => (
-                <tr key={band}>
-                  <th scope="row">{band.replace(" abitanti", "")}</th>
-                  <td className={base.num}>{integer(data.medians.find((row) => row.anno === year && row.fascia === band)?.comuni ?? 0)}</td>
-                  {data.years.map((item) => <td key={item} className={base.num}>{euroPerResident(medianFor(data, item, band))}</td>)}
+      <section className={styles.block} aria-labelledby="anni-title">
+        <div className={styles.blockHead}>
+          <h2 id="anni-title">Mediana {data.years[0]}-{year}</h2>
+          <p>€ per abitante</p>
+        </div>
+        <ul className={styles.multiples}>
+          {bands.map((band) => (
+            <li key={band}>
+              <h3>{shortBand(band)}</h3>
+              <YearColumns
+                points={data.years.map((item) => ({ year: item, value: medianFor(data, item, band) }))}
+                voteYears={data.voteYears}
+                format={wholeNumber}
+              />
+            </li>
+          ))}
+        </ul>
+        <details className={`${base.details} ${styles.disclosure}`}>
+          <summary>Tabella</summary>
+          <div className={`table-scroll ${base.tableScroll}`} role="region" aria-labelledby="anni-title" tabIndex={0}>
+            <table className={`${base.table} ${base.areaTable}`}>
+              <thead>
+                <tr>
+                  <th scope="col">Abitanti</th>
+                  {data.years.map((item) => <th key={item} scope="col" className={base.num}>{item}</th>)}
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {bands.map((band) => (
+                  <tr key={band}>
+                    <th scope="row">{shortBand(band)}</th>
+                    {data.years.map((item) => <td key={item} className={base.num}>{euroPerResident(medianFor(data, item, band))}</td>)}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
       </section>
 
-      <section id="esclusi" className={base.section} aria-labelledby="esclusi-title">
-        <h2 id="esclusi-title">Non confrontabili</h2>
-        <div className={`table-scroll ${base.tableScroll}`} role="region" aria-labelledby="esclusi-title" tabIndex={0}>
-          <table className={base.table}>
-            <thead><tr><th scope="col">Motivo</th><th scope="col" className={base.num}>Comuni</th></tr></thead>
-            <tbody>
-              {excluded.map(([cause, items]) => (
-                <tr key={cause}><th scope="row">{cause}</th><td className={base.num}>{integer(items)}</td></tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
+      <div className={styles.pair}>
+        <section className={styles.block} aria-labelledby="spesa-title">
+          <div className={styles.blockHead}>
+            <h2 id="spesa-title">Spesa {year}</h2>
+            <p>{integer(total.conRendiconto)} rendiconti</p>
+          </div>
+          <p className={styles.figure}>{millions(total.correnti)}</p>
+          <Composition total={total.correnti} personale={total.personale} beniServizi={total.beniServizi} />
+        </section>
 
-      <section id="metodo" className={base.section} aria-labelledby="metodo-title">
-        <h2 id="metodo-title">Metodo e fonti</h2>
+        <section id="esclusi" className={styles.block} aria-labelledby="esclusi-title">
+          <div className={styles.blockHead}>
+            <h2 id="esclusi-title">Non confrontabili</h2>
+            <p>{integer(comuni.length - comparable)} su {integer(comuni.length)}</p>
+          </div>
+          <BarList rows={excluded.map(([cause, items]) => ({ key: cause, name: cause, value: items, text: integer(items) }))} />
+        </section>
+      </div>
+
+      <details id="metodo" className={`${base.details} ${styles.disclosure} ${styles.method}`}>
+        <summary>Metodo e fonti</summary>
         <div className={base.prose}>
           <ul>
             <li>Impegni correnti del Programma 07, Missione 1: elezioni, anagrafe e stato civile insieme.</li>
@@ -103,7 +147,7 @@ export default function AnagrafePage() {
           ))}
         </ul>
         <p className={base.note}>Dati letti il {date(data.observedAt)}.</p>
-      </section>
+      </details>
     </main>
   );
 }

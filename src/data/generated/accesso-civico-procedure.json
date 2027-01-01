@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "verificatoIl": "2026-12-31",
+  "verificatoIl": "2027-01-01",
   "procedure": [
     {
       "codiceIpa": "avvst",
@@ -23,6 +23,31 @@
       ]
     },
     {
+      "codiceIpa": "c_a271",
+      "ente": "Comune di Ancona",
+      "fonte": "https://municipium-images-production.s3-eu-west-1.amazonaws.com/s3/223/allegati/documenti-pubblici/gestione-documentale/regolamento-accesso-documentale-civico-semplice-e-civico-generalizzato.pdf",
+      "verificatoIl": "2027-01-01",
+      "documento": "Serve con firma autografa",
+      "destinatario": null,
+      "recapiti": [
+        {
+          "tipo": "Online",
+          "valore": "https://sportellotelematico.comune.ancona.it/action%3As_italia%3Aaccesso.civico%3Bgeneralizzato",
+          "ufficio": "Sportello telematico"
+        },
+        {
+          "tipo": "PEC",
+          "valore": "comune.ancona@emarche.it",
+          "ufficio": "Protocollo generale"
+        },
+        {
+          "tipo": "Email",
+          "valore": "info@comune.ancona.it",
+          "ufficio": "Protocollo generale"
+        }
+      ]
+    },
+    {
       "codiceIpa": "c_a326",
       "ente": "Comune di Aosta",
       "fonte": "https://trasparenza.partout.it/enti/AOSTA/altri-contenuti/altri-contenuti-accesso/8940-accesso-civico--art--5--comma-2-",
@@ -36,6 +61,15 @@
           "ufficio": "Modulo online"
         }
       ]
+    },
+    {
+      "codiceIpa": "c_a345",
+      "ente": "Comune di L'Aquila",
+      "fonte": "https://trasparenza.comune.laquila.it/archivio5_modulistica_0_16591.html",
+      "verificatoIl": "2027-01-01",
+      "documento": "Sempre",
+      "destinatario": "Ufficio che detiene i dati o URP telematico",
+      "recapiti": []
     },
     {
       "codiceIpa": "c_a662",
@@ -89,6 +123,21 @@
           "tipo": "Email",
           "valore": "richieste.urp@comune.cagliari.it",
           "ufficio": "URP"
+        }
+      ]
+    },
+    {
+      "codiceIpa": "c_b519",
+      "ente": "Comune di Campobasso",
+      "fonte": "https://egov.comune.campobasso.it/campobasso2/zf/index.php/trasparenza/index/index/categoria/363",
+      "verificatoIl": "2027-01-01",
+      "documento": null,
+      "destinatario": null,
+      "recapiti": [
+        {
+          "tipo": "PEC",
+          "valore": "comune.campobasso.protocollo@pec.it",
+          "ufficio": "Protocollo generale"
         }
       ]
     },

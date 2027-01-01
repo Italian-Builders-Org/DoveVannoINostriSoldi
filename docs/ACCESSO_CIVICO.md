@@ -11,8 +11,8 @@
 - Procedure: `src/data/generated/accesso-civico-procedure.json`, curate a mano dalla
   pagina ufficiale di ciascun ente. Perimetro: Presidenza del Consiglio, ministeri,
   Avvocatura dello Stato e Comuni capoluogo di Regione (Trento compresa).
-- Ente assente dal file: «Non verificata». Al 31 dicembre 2026 lo sono L'Aquila,
-  Ancona, Campobasso e Potenza.
+- Ente assente dal file: «Non verificata». Al 1° gennaio 2027 lo è Potenza: la
+  voce «Accesso civico generalizzato» del sito non ha contenuto.
 - MCP: `dati_sito` con `code=accesso-civico-procedure`. Email e PEC escono
   `[oscurato]`, come ogni indirizzo che passa da `dati_sito`; fonte e moduli online
   restano leggibili.

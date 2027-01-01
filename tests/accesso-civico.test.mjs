@@ -70,9 +70,9 @@ test("il link email porta solo destinatario e oggetto, mai dati di chi scrive", 
 
 test("ogni procedura ha ente, fonte ufficiale, data e recapiti validi", () => {
   const data = parseProcedures(file);
-  assert.equal(data.procedure.length, 33);
-  for (const code of ["m_inf", "c_f205", "c_d969", "m_it"]) assert.ok(getProcedure(code), code);
-  for (const code of ["c_a345", "c_b519", "c_g942", "c_a271", "c_zzzz"]) assert.equal(getProcedure(code), null, code);
+  assert.equal(data.procedure.length, 36);
+  for (const code of ["m_inf", "c_f205", "c_d969", "m_it", "c_a271", "c_a345", "c_b519"]) assert.ok(getProcedure(code), code);
+  for (const code of ["c_g942", "c_zzzz"]) assert.equal(getProcedure(code), null, code);
 });
 
 test("una procedura senza provenienza o con recapiti rotti blocca il caricamento", () => {

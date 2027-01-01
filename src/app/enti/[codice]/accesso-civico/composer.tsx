@@ -146,7 +146,7 @@ export function Composer({ code, entityName, recipients, others, preferred, docu
         <strong>{item.ufficio}</strong>
         {item.tipo === "Online" ? null : <small>{item.valore}</small>}
       </span>
-      <span className="tag tag-neutral">{item.tipo}</span>
+      {item.tipo === "Online" ? null : <span className="tag tag-neutral">{item.tipo}</span>}
     </label>
   );
 
@@ -198,7 +198,7 @@ export function Composer({ code, entityName, recipients, others, preferred, docu
                 <button key={value} type="button" aria-pressed={values.identificazione === value} onClick={() => update("identificazione", value)}>{label}</button>
               ))}
             </div>
-            {documento ? <small>Copia documento: {documento.toLocaleLowerCase("it-IT")}</small> : null}
+            {documento === "Sempre" ? <span className="tag tag-accent">Documento obbligatorio</span> : null}
           </div>
           <details className={styles.more}>
             <summary>Nascita e residenza</summary>
@@ -213,8 +213,6 @@ export function Composer({ code, entityName, recipients, others, preferred, docu
 
       <section className={styles.sheet} aria-label="Richiesta">
         <div className={styles.sheetHead}>
-          <Icon name="file" size={16} />
-          <span>Richiesta</span>
           <span className={styles.local}><Icon name="check" size={16} />Resta nel browser</span>
         </div>
         <div className={styles.letter} id={`${prefix}lettera`} tabIndex={0} role="document" aria-label="Testo">
@@ -222,12 +220,12 @@ export function Composer({ code, entityName, recipients, others, preferred, docu
           <p>{render(body)}</p>
         </div>
         <div className={styles.bar}>
-          {email ? <a className="btn btn-primary" href={email} onClick={openEmail}><Icon name="mail" size={18} />Copia e apri email</a> : null}
+          {email ? <a className="btn btn-primary" href={email} onClick={openEmail}><Icon name="mail" size={18} />Apri email</a> : null}
           {online ? <a className="btn btn-primary" href={online} target="_blank" rel="noreferrer" onClick={() => { if (missing.length === 0) void write(); }}><Icon name="arrow-up-right" size={18} />Apri modulo</a> : null}
           <button type="button" className={email || online ? "btn btn-secondary" : "btn btn-primary"} onClick={copy} aria-label="Copia"><Icon name="copy" size={18} /><span>Copia</span></button>
           <button type="button" className="btn btn-secondary" onClick={download} aria-label="Scarica"><Icon name="download" size={18} /><span>Scarica</span></button>
           <p className={styles.status} role="status">
-            {incomplete ? `Mancano: ${missing.map((key) => LABELS[key]).join(", ")}` : copied ? "Copiata" : ""}
+            {incomplete ? `Mancano: ${missing.map((key) => LABELS[key]).join(", ")}` : copied ? "Testo copiato" : ""}
           </p>
         </div>
       </section>

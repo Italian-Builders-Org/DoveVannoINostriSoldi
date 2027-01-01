@@ -74,14 +74,13 @@ export default async function AccessoCivicoPage({ params }: RouteParams) {
       {procedure ? (
         <>
           <span className={styles.verified}><Icon name="check" size={16} />Verificata {longDate(procedure.verificatoIl)}</span>
-          <a className="link-external" href={procedure.fonte} target="_blank" rel="noreferrer">Fonte ufficiale</a>
+          <a className="link-external" href={procedure.fonte} target="_blank" rel="noreferrer">Fonte</a>
           {procedure.destinatario ? <span className={styles.wide}>A: {procedure.destinatario}</span> : null}
         </>
       ) : (
         <>
           <span className="tag tag-accent">Non verificata</span>
           {website}
-          <span className={styles.wide}>Amministrazione trasparente › Altri contenuti › Accesso civico</span>
         </>
       )}
     </div>
@@ -95,7 +94,6 @@ export default async function AccessoCivicoPage({ params }: RouteParams) {
           <Link className={styles.entityName} href={`/enti/${encodeURIComponent(code)}`} prefetch={false}>
             <Icon name="building" size={18} />{name || code}
           </Link>
-          <Link className="btn btn-secondary" href="/accesso-civico" prefetch={false}><Icon name="search" size={16} />Cambia ente</Link>
           {uncertainScope ? (
             <>
               <span className="tag tag-accent">Obbligo da verificare</span>
@@ -116,7 +114,7 @@ export default async function AccessoCivicoPage({ params }: RouteParams) {
       />
 
       <p className={styles.source}>
-        <a className="link-external" href={IPA_ENTI_DATASET_URL} target="_blank" rel="noreferrer">IndicePA · AgID</a>
+        <a className="link-external" href={IPA_ENTI_DATASET_URL} target="_blank" rel="noreferrer">IndicePA</a>
         <span>{IPA_LICENSE}</span>
         {entity?.dataAggiornamento ? <span>Aggiornato {longDate(entity.dataAggiornamento)}</span> : null}
         {!entity ? <span className="tag tag-neutral">{unavailable ? "IndicePA non disponibile" : "Ente assente in IndicePA"}</span> : null}

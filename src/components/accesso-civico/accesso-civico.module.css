@@ -7,8 +7,7 @@
   margin-bottom: var(--space-5);
 }
 
-.head h1,
-.hero h1 {
+.head h1 {
   margin: 0;
   font-size: var(--text-h1);
 }
@@ -36,43 +35,9 @@
   font-weight: 600;
 }
 
-.hero {
-  display: grid;
-  justify-items: center;
-  gap: var(--space-6);
-  padding-block: var(--space-8);
-}
-
-.search {
-  display: flex;
-  width: min(100%, 40rem);
-}
-
-.group h2,
 .timelineHead h2 {
   margin: 0;
   font-size: var(--text-2xl);
-}
-
-.group {
-  padding-block: var(--space-6);
-  border-top: 1px solid var(--color-divider);
-}
-
-.group ul {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(22rem, 100%), 1fr));
-  gap: 0 var(--space-6);
-  margin: var(--space-3) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.group a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--color-text);
 }
 
 .workspace {
@@ -273,7 +238,7 @@
 
 .track {
   display: grid;
-  grid-template-columns: 1fr 1fr 2fr;
+  grid-template-columns: 1fr 2fr;
   margin: var(--space-6) 0 0;
   padding: 0;
   list-style: none;

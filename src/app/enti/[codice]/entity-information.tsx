@@ -49,7 +49,7 @@ export function EntityInformation({
           {snapshotOnly ? (
             <p>
               <Link className="link-arrow" href={`/enti/${encodeURIComponent(entity.codiceIpa)}/accesso-civico`} prefetch={false}>
-                Recapiti e accesso civico
+                Accesso civico
               </Link>
             </p>
           ) : (

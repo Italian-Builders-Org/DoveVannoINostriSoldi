@@ -249,7 +249,6 @@ const ROUTE_ALIASES: Readonly<Record<string, readonly string[]>> = {
   "/tribunali": ["tribunali", "tribunale", "corte d'appello", "corti d'appello", "giustizia", "durata dei processi", "processi", "cause civili", "arretrato civile", "disposition time"],
   "/enti": ["enti", "comune", "comuni", "amministrazioni", "registro"],
   "/partecipazioni": ["societa partecipate", "quote", "partecipate"],
-  "/accesso-civico": ["foia", "accesso agli atti", "accesso civico generalizzato", "richiesta documenti", "trasparenza"],
   "/partecipazioni/societa": ["partecipata", "municipalizzata", "societa pubblica", "consulenze societa", "bilancio societa"],
   "/studi/spesa-informatica": ["spesa informatica", "informatica pubblica", "software pubblica amministrazione", "cloud", "ict", "digitale", "subappalti", "subappalto", "polo strategico nazionale", "partita iva importo"],
   "/studi/sisma-2016-centro-italia": [

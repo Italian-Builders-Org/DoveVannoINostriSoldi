@@ -99,7 +99,6 @@ export const PUBLIC_INDEXABLE_PATHS = [
   "/politici/europa",
   "/mappe/mobilita",
   "/partecipazioni",
-  "/accesso-civico",
   "/partecipazioni/societa",
   "/patrimonio",
   "/pnrr",

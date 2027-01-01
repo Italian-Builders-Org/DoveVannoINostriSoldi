@@ -1,9 +1,8 @@
 # Accesso civico generalizzato per ente
 
-- `/accesso-civico`: ricerca dell'ente (usa `/api/search`), elenco delle procedure
-  verificate, tempi e rimedi.
 - `/enti/[codice]/accesso-civico`: recapiti, tre passi e anteprima della richiesta
-  (art. 5, comma 2, d.lgs. 33/2013) composta nel browser.
+  (art. 5, comma 2, d.lgs. 33/2013) composta nel browser, tempi e rimedi. La
+  lettera identifica chi chiede e cosa, senza riportare le regole di legge.
 
 ## Dati
 

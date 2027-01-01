@@ -19,14 +19,14 @@ const person = {
   identificazione: "documento",
 };
 
-test("la richiesta cita la norma, identifica chi chiede e non aggiunge motivazioni", () => {
+test("la richiesta cita la norma, identifica chi chiede e non aggiunge motivazioni né ripete la legge", () => {
   const text = buildRequestText(person);
   for (const part of [
     "Comune di Esempio", "Ufficio relazioni con il pubblico", REQUEST_SUBJECT, "Ada Rossi", "ada@example.org",
-    "Contratto di pulizia delle scuole, anno 2025", "art. 5, comma 2, del decreto legislativo 14 marzo 2013, n. 33",
-    "art. 5, comma 3", "art. 5, comma 4", "art. 5-bis, comma 4", "30 giorni", "art. 5, comma 6",
+    "Contratto di pulizia delle scuole, anno 2025", "formato elettronico",
   ]) assert.ok(text.includes(part), part);
-  assert.doesNotMatch(text, /undefined|null|Nascita|Residenza/u);
+  assert.match(REQUEST_SUBJECT, /art\. 5, comma 2, d\.lgs\. 33\/2013/u);
+  assert.doesNotMatch(text, /undefined|null|Nascita|Residenza|motivazione|comma 3|comma 4|comma 6|5-bis/u);
 });
 
 test("i dati facoltativi compaiono solo se compilati", () => {

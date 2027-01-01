@@ -9,7 +9,6 @@ la CPU della produzione né libera il disco temporaneo di una nuova build.
 | Percorso | Risposta | Lavoro e limiti |
 | --- | --- | --- |
 | `/enti/[codice]/appalti` | Snapshot per deployment per riepilogo, operatori (conteggio e valore), procedure e aggiudicazioni senza filtri | Snapshot ANAC validati; CPV, anno, paginazione, dettaglio operatore e concentrazione restano dinamici. Ogni client condivide 30 req/min per IP su queste superfici (non solo i crawler dichiarati). |
-| `/accesso-civico` | Statica | Elenco dal file versionato. La ricerca dell'ente chiama `/api/search` dal browser, con attesa di 180 ms e i limiti già previsti per quella API |
 | `/enti/[codice]/accesso-civico` | Dinamica, `noindex`, un URL per ente IndicePA (circa 23.800), nessun parametro | Una lettura live di IndicePA per codice, con `unstable_cache` di un giorno (timeout 4 s, nessun tentativo ripetuto; un errore non viene memorizzato e la pagina mostra i contatti come non disponibili). Procedure verificate dal file versionato. La richiesta si compone solo nel browser. Link dalla scheda senza prefetch, limite per IP del proxy su `/enti/*` |
 | `/appalti/operatori/[ref]` | Snapshot per deployment per la prima pagina senza filtri | Letture degli intervalli del pack; altre pagine e filtri restano dinamici |
 | `/comuni?ente=...` e radice del sottodominio Comuni | ISR 6 ore per un Comune pubblicato | Profilo finanziario; nessuna scansione di patrimonio o servizi scolastici non visualizzati |

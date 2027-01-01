@@ -48,10 +48,6 @@ export function parseProcedures(input: unknown): ProcedureFile {
 
 const procedures = new Map(parseProcedures(raw).procedure.map((row) => [row.codiceIpa, row]));
 
-export function listProcedures(): readonly Procedure[] {
-  return [...procedures.values()];
-}
-
 export function getProcedure(codiceIpa: string): Procedure | null {
   return procedures.get(codiceIpa) ?? null;
 }

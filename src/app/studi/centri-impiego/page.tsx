@@ -172,7 +172,7 @@ export default function CentriImpiegoPage() {
       </Sezione>
 
       <Sezione id="ordinaria" titolo="Quanto costano ogni anno i Centri non si sa">
-        <p>Non esiste un conto nazionale della spesa ordinaria. I Centri dipendono dalle Regioni, che li gestiscono da sole, con un&apos;agenzia o attraverso le Province come in Lombardia.</p>
+        <p>Non abbiamo trovato un conto nazionale dei soli Centri. Le statistiche dell&apos;OCSE mettono insieme i servizi per l&apos;impiego, la gestione dei sussidi e altri costi amministrativi. I Centri dipendono dalle Regioni, che li gestiscono da sole, con un&apos;agenzia o attraverso le Province come in Lombardia.</p>
         <ul className={styles.elenco}>
           <li>Nei bilanci regionali i Centri stanno in una voce che comprende anche la sicurezza sul lavoro e gli studi sul mercato del lavoro. In alcune Regioni il personale non compare lì.</li>
           <li>Sommare Regione e agenzia conterebbe gli stessi soldi due volte. Il Piemonte, per esempio, per il 2025 ha ricevuto {importo(centesimi(nazionali.piemonteProvince.ricevuti))} per gli operatori passati dalle Province e ne ha girati {importo(centesimi(nazionali.piemonteProvince.agenzia))} alla propria agenzia.</li>
@@ -193,7 +193,7 @@ export default function CentriImpiegoPage() {
 
       <Sezione id="fonti" titolo="Fonti">
         <Fonti fonti={[...fonti, { id: "pnrr", nome: "Progetti e pagamenti del PNRR", ente: "Italia Domani, Ragioneria Generale dello Stato", url: "https://www.italiadomani.gov.it/content/sogei-ng/it/it/catalogo-open-data/pagamenti-dei-progetti-del-pnrr.html", periodo: "dati al 13 giugno 2026" }]}
-          aggiornato={observedAt} nota="Le tavole sono trascritte dai documenti e lette due volte. Dove la fonte stampa un totale, le righe lo danno. Le note di INAPP e ANPAL hanno licenza CC BY-NC-SA 4.0." />
+          aggiornato={observedAt} nota="Le tavole sono trascritte dai documenti e lette due volte. Dove la fonte stampa un totale, le righe lo danno. Le note di INAPP e ANPAL hanno licenza CC BY-NC-SA 4.0. Alcune fonti limitano il riuso: la Camera dei deputati ammette quello non commerciale (CC BY-NC-ND 4.0), la Corte dei conti quello personale. Chi riusa i dati deve rispettare le condizioni di ogni fonte." />
       </Sezione>
 
       <Collegamenti voci={[

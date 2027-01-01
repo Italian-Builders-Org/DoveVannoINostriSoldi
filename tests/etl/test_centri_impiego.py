@@ -70,6 +70,13 @@ class SnapshotTests(unittest.TestCase):
         self.assertEqual((total["posti"], total["assunti2022"], total["assunti2023"]), (11_535, 4_327, 5_548))
         self.assertEqual((total["baseOccupati"], total["occupati"]), (4_822_823, 2_028_495))
 
+    def test_the_declared_units_are_the_real_ones(self) -> None:
+        self.assertIn("importi sotto nazionali in euro", self.data["unita"])
+        total = dict(zip(self.columns, self.data["regioni"]["totals"], strict=True))
+        national = self.data["nazionali"]
+        pot = float(national["potenziamentoNazionale"]["euro"]) - float(national["potenziamentoPnrrInEssere"])
+        self.assertEqual(round(pot * 100), total["potNazionali"])
+
     def test_an_altered_file_is_refused(self) -> None:
         def cell(region: int, column: str, value: object):
             return lambda data: data["regioni"]["rows"][region].__setitem__(self.columns.index(column), value)

@@ -1851,6 +1851,8 @@ con `--check`.
   Lavoro (5 luglio 2019, 17 settembre 2025); report ministeriali di ottobre 2026 su GOL e sui Centri; note INAPP e ANPAL (CC BY-NC-SA 4.0);
   risposte del Ministero alla Camera (2023 e 2025); relazioni della Corte dei conti (2021 e 2024). Indirizzi, pagine, byte e SHA-256 in
   `scripts/etl/specs/centri-impiego.source.json`. I report del Ministero non indicano una licenza: si citano con ente e data.
+- **Condizioni:** non tutte le fonti sono aperte. INAPP e ANPAL CC BY-NC-SA 4.0, Camera dei deputati CC BY-NC-ND 4.0, Corte dei conti solo uso
+  personale. La pagina riporta singoli dati con la fonte; la licenza di ciascuna è nel campo `fonti` del file. Chi riusa i dati deve rispettarle.
 - **Snapshot:** `src/data/generated/centri-impiego.json`, prodotto da `scripts/etl/centri_impiego.py` dalle tavole trascritte e dai
   pagamenti PNRR già nel corpus (`pnrr-progetti`, misura M5C1I1.01).
 - **Pagina:** `/studi/centri-impiego`, statica.

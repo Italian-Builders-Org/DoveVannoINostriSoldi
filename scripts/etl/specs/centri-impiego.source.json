@@ -165,7 +165,7 @@
    "url": "https://www.corteconti.it/Download?id=208c69e8-4bd3-4b04-95a7-235af0bbc28f",
    "publicationDate": "2021-09-15",
    "periodo": "fondi del 2019",
-   "licenza": "note legali della Corte dei conti; citazione della fonte",
+   "licenza": "note legali della Corte dei conti, solo uso personale; citazione della fonte",
    "bytes": 6199918,
    "sha256": "35de05d128329f4fa978264ef9bdec771b1a081ba263c6ac96558e24d0c46d8a"
   },
@@ -1989,7 +1989,7 @@
  },
  "output": {
   "path": "src/data/generated/centri-impiego.json",
-  "bytes": 17465,
-  "sha256": "68f434f519bfd79358e48905fc84b5e3ce261925e4ae363f185142d986b5995c"
+  "bytes": 17532,
+  "sha256": "4ec36a7110a2a0088e4576aa35e8e52913065efb80a1b8279ae10ba1af22ea82"
  }
 }

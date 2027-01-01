@@ -154,7 +154,7 @@ def build(spec: dict[str, Any], paid: dict[str, int]) -> dict[str, Any]:
     totals = ["Italia", *(None if name == "quota2025" else sum(v for v in columns[name].values() if v is not None) for name in names)]
     data = {
         "schemaVersion": 1, "datasetId": spec["datasetId"], "version": spec["version"], "observedAt": spec["observedAt"],
-        "unita": "importi in centesimi di euro, persone in unità, quota2025 in percentuale; null = non indicato dalla fonte",
+        "unita": "importi delle Regioni in centesimi di euro, importi sotto nazionali in euro, persone in unità, quota2025 in percentuale; null = non indicato dalla fonte",
         "regioni": {"columns": ["regione", *names], "rows": rows, "totals": totals},
         "origine": {column: {"documento": table["document"], "tavola": table["table"], "pagina": table["page"]}
                     for table in spec["tables"].values() for column in table["columns"][1:]}

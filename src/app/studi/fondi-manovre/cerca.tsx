@@ -65,7 +65,7 @@ export function CercaFondi({ fondi, manovre }: Readonly<{ fondi: readonly FondoC
         {shown.map((row) => (
           <li key={row.id} data-fondo={row.id}>
             <div>
-              <h3>{row.fondo}</h3>
+              <h3 lang="it" translate="no">{row.fondo}</h3>
               <p className={styles.rif}><a href={row.norma} target="_blank" rel="noreferrer">Manovra {row.manovra}</a>, {row.articolo !== "1" && `articolo ${row.articolo}, `}comma {row.comma}</p>
             </div>
             <div>
@@ -74,10 +74,10 @@ export function CercaFondi({ fondi, manovre }: Readonly<{ fondi: readonly FondoC
             </div>
             <details>
               <summary>{row.legame === "nessuno" ? "Perché manca il capitolo" : `Legame con il capitolo: ${row.legame}`}{row.nota && ". C'è una nota"}</summary>
-              <p>{row.prova}</p>
-              {row.capitolo && <p><strong>Capitolo:</strong> {row.capitolo.replace("~", ", ")}{row.capitoliSuccessivi && `, poi ${row.capitoliSuccessivi.replace(/~/gu, ", ")}`}</p>}
+              <p lang="it" translate="no">{row.prova}</p>
+              {row.capitolo && <p><strong>Capitolo:</strong> <span translate="no">{row.capitolo.replace("~", ", ")}</span>{row.capitoliSuccessivi && <>, poi <span translate="no">{row.capitoliSuccessivi.replace(/~/gu, ", ")}</span></>}</p>}
               {row.pagatoMln !== null && row.stanziatoMln !== null && <p><strong>Importi esatti:</strong> {euro(row.pagatoMln)} pagati su {euro(row.stanziatoMln)}</p>}
-              {row.nota && <p><strong>Nota:</strong> {row.nota}</p>}
+              {row.nota && <p><strong>Nota:</strong> <span lang="it" translate="no">{row.nota}</span></p>}
               {row.fontiEsito.length > 0 && <p>{row.fontiEsito.map((url, i) => <span key={url}>{i > 0 && ", "}<a href={url} target="_blank" rel="noreferrer">Fonte dell&apos;esito{row.fontiEsito.length > 1 && ` ${i + 1}`}</a></span>)}</p>}
             </details>
           </li>

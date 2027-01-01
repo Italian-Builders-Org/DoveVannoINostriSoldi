@@ -82,12 +82,10 @@
 .count { margin: 0 0 .5rem; font-size: var(--text-sm); color: var(--color-neutral-600); }
 
 /* Manovra 2027: iter, diverging bars, measure lists. */
-.iter { list-style: none; padding: 0; margin: 1.4rem 0 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .5rem; }
+.iter { list-style: none; padding: 0; margin: 1.4rem 0 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .5rem; }
 .iter li { min-width: 0; padding: .8rem .8rem .9rem; background: var(--color-raised); border-top: 4px solid var(--color-neutral-300); font-size: var(--text-sm); }
 .iter li[data-status="done"] { border-top-color: var(--color-text); }
-.iter li[data-status="current"] { border-top-color: var(--color-accent); background: var(--color-surface); }
 .iter li strong { display: block; font-size: var(--text-xs); text-transform: uppercase; letter-spacing: var(--tracking-caps); color: var(--color-neutral-600); }
-.iter li[data-status="current"] strong { color: var(--color-accent); }
 .iter li span { display: block; margin-top: .3rem; line-height: 1.35; }
 .diverge { position: relative; display: block; height: 10px; background: var(--chart-data-track); }
 .diverge::after { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--color-neutral-500); }

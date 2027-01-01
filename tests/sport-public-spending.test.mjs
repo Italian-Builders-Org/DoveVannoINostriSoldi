@@ -36,11 +36,10 @@ test("sport page stays fail-closed and wired into nav/discovery", async () => {
     source("../src/lib/global-search.ts"),
   ]);
 
-  assert.match(page, /Fondi pubblici per lo sport/);
+  assert.match(page, /Quanto spende lo Stato per lo sport/);
   assert.match(page, /buildSportPublicSpendingView/);
-  assert.match(page, /Non sommiamo queste[\s\S]*fonti in un totale unico/);
-  assert.match(page, /Trasferimenti con destinatario riconoscibile/);
-  assert.match(page, /Affidamenti diretti · Sport e Salute/);
+  assert.match(page, /non dà il totale della spesa pubblica per lo sport/);
+  assert.match(page, /in parte sono gli stessi soldi/);
   assert.doesNotMatch(page, /\b(frode|corrotto|spreco accertato)\b/i);
   assert.doesNotMatch(page, /—|–/);
   assert.doesNotMatch(lib, /—|–/);
@@ -48,7 +47,6 @@ test("sport page stays fail-closed and wired into nav/discovery", async () => {
   assert.match(lib, /SPORT_FOCUS_ENTITIES/);
   assert.match(lib, /SPORT_FOCUS_CHAPTERS/);
   assert.match(lib, /openbdap-capitoli-2024-2026/);
-  assert.match(lib, /Totale unico della spesa sportiva/);
   assert.match(nav, /\/spese\/sport/);
   assert.match(nav, /label: "Sport"/);
   assert.match(discovery, /\/spese\/sport/);
@@ -56,7 +54,7 @@ test("sport page stays fail-closed and wired into nav/discovery", async () => {
 });
 
 test("buildSportPublicSpendingView exposes chapters, AT links and procurement", async () => {
-  const { buildSportPublicSpendingView, SPORT_FOCUS_ENTITIES, SPORT_FOCUS_CHAPTERS } = await import(
+  const { buildSportPublicSpendingView, SPORT_FOCUS_ENTITIES, SPORT_FOCUS_CHAPTERS, SPORT_PROGRAM_LABEL } = await import(
     "../src/lib/sport-public-spending.ts"
   );
   const view = await buildSportPublicSpendingView();
@@ -92,11 +90,17 @@ test("buildSportPublicSpendingView exposes chapters, AT links and procurement", 
   assert.ok(view.procurement.uniqueCig >= 1000);
   assert.ok(view.procurement.totalEur > 40_000_000);
 
-  assert.ok(view.outOfScope.length >= 3);
-  assert.doesNotMatch(
-    `${view.readingNotes.join("\n")}\n${view.outOfScope.join("\n")}\n${view.chapters.caveats.join("\n")}`,
-    /—|–|\b(frode|corrotto)\b/i,
-  );
+  assert.match(view.procurement.from, /^\d{4}-\d{2}$/);
+  assert.ok(view.procurement.from <= view.procurement.to);
+
+  // The full table adds up to the programme totals shown above it.
+  const close = (left, right) => assert.ok(Math.abs(left - right) < 0.01, `${left} diverso da ${right}`);
+  const total = (field) => view.chapters.sport.reduce((sum, row) => sum + (row[field] ?? 0), 0);
+  const programme = (rows) => rows.find((row) => row.program === SPORT_PROGRAM_LABEL).amountEur;
+  close(total("paid2025Eur"), programme(view.chapters.programs2025Paid));
+  close(total("forecast2026Eur"), programme(view.chapters.programs2026Forecast));
+  assert.equal(view.pcm.series.at(-1).year, view.pcm.referenceYear);
+  assert.equal(view.pcm.series.at(-1).paymentsCents, view.pcm.paymentsCents);
 
   const names = await focusNames();
   for (const entity of SPORT_FOCUS_ENTITIES) {

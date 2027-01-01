@@ -40,7 +40,9 @@ test("la vista pagina non mescola i gruppi nazionali e punta alle schede ufficia
   assert.ok(view.caveats.some((caveat) => /non si inferiscono/i.test(caveat)));
   assert.ok(view.caveats.some((caveat) => /separata|non mescola/i.test(caveat)));
   assert.match(page, /Eurodeputati eletti in Italia/);
-  assert.match(page, /Non fanno parte dell’atlante Camera\/Senato\/Governo/);
+  assert.match(page, /il partito italiano non è in questi dati/);
+  // Every group in the snapshot has a readable name on the page.
+  for (const { code } of view.groups) assert.ok(page.includes(`${JSON.stringify(code)}: "`) || page.includes(`${code}: "`), `gruppo senza nome: ${code}`);
   assert.match(page, /table-scroll/);
   assert.match(page, /shell page/);
   assert.doesNotMatch(page, /immersivePage/);

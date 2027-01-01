@@ -62,7 +62,6 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
   return (
     <main className="shell page">
       <div className="page-intro">
-        <p className="eyebrow">Pagine, dataset ed enti</p>
         <h1>Cerca nel sito</h1>
       </div>
 
@@ -128,13 +127,13 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
           {result.groups.length > 0 ? (
             <div className={styles.resultGroups}>
               {result.groups.map((group) => (
-                <section className={styles.resultGroup} key={group.type} aria-labelledby={`search-group-${group.type}`}>
+                <section className={styles.resultGroup} data-kind={group.type} key={group.type} aria-labelledby={`search-group-${group.type}`}>
                   <h2 id={`search-group-${group.type}`}>{group.label}</h2>
                   <ul className={styles.resultList}>
                     {group.results.map((entry) => (
                       <li className={styles.resultItem} key={entry.id}>
                         <div>
-                          <Link href={entry.href}>{entry.title}</Link>
+                          <Link prefetch={false} href={entry.href}>{entry.title}</Link>
                           <span className={styles.resultContext}>{entry.context}</span>
                         </div>
                         {entry.description ? (

@@ -31,7 +31,7 @@ import { openCivitasSnapshot } from "@/lib/opencivitas-snapshot";
 import { openCoesioneSnapshot } from "@/lib/opencoesione-snapshot";
 import { parliamentSnapshot } from "@/lib/parliament-snapshot";
 import parliamentManifest from "@/data/generated/parliament-source-manifest.json";
-import pcmMetadata from "@/data/generated/pcm-financial-2024.meta.json";
+import palazzoChigi from "@/data/generated/palazzo-chigi.json";
 import { siopeMunicipalSnapshot } from "@/lib/siope-snapshot";
 import { getSiopeMunicipalReceiptsSnapshot } from "@/lib/siope-receipts";
 import { siopeReceiptsPeriod } from "@/lib/data/siope-receipts-contract";
@@ -256,7 +256,7 @@ const exhaustiveLatestDataBySlug = {
     kind: "period",
     label: String(Math.max(...parliamentManifest.senato.latestDocuments.map((item) => item.year))),
   },
-  pcm: { kind: "period", label: pcmMetadata.source.referencePeriod },
+  pcm: { kind: "period", label: String(palazzoChigi.anni.at(-1)) },
   inps: {
     kind: "period",
     label: `spesa ${inpsCivilInvaliditySnapshot.spending.series.at(-1)!.year} · territori ${inpsCivilInvaliditySnapshot.regionalNewPensions.years.at(-1)} · vigenti 2026`,

@@ -97,7 +97,6 @@ export default function FondiManovrePage() {
 
   return (
     <main className={`shell ${base.report}`}>
-      <nav className={base.breadcrumb} aria-label="Percorso"><Link href="/studi">Studi</Link> <span aria-hidden="true">/</span> <span>Fondi delle manovre</span></nav>
       <header className={base.hero}>
         <p className={base.eyebrow}>Leggi di bilancio dal {manovre[manovre.length - 1]} al {manovre[0]}</p>
         <h1 className={styles.titolo}>Che fine fanno i fondi nuovi delle leggi di bilancio</h1>
@@ -242,7 +241,7 @@ export default function FondiManovrePage() {
             <li>I commi e i capitoli sono stati letti da agenti AI e ricontrollati con una seconda lettura o sui conti. Non sono una fonte ufficiale</li>
             <li>Le cifre sono copiate dai PDF dei rendiconti con uno script. Il {date(data.osservato)} i 217 PDF sono stati riscaricati e riletti con due programmi diversi, con lo stesso risultato</li>
             <li>Alcune somme non spese vengono iscritte di nuovo negli anni dopo. Se tornano sullo stesso capitolo, lo stanziato le conta due volte. Il caso più grande è il fondo italiano per il clima, con 840 milioni del 2022</li>
-            <li>L&apos;elenco viene solo dalle leggi di bilancio. Tra il 2009 e il 2012 molte misure stavano in decreti-legge separati, che qui mancano. La manovra 2026 manca perché non c&apos;è ancora il rendiconto. In quella del 2009 non sono stati trovati fondi nuovi</li>
+            <li>L&apos;elenco viene solo dalle leggi di bilancio. Tra il 2009 e il 2012 molte misure stavano in decreti-legge separati, che qui mancano. Le manovre 2026 e 2027 mancano perché non c&apos;è ancora il rendiconto. In quella del 2009 non sono stati trovati fondi nuovi</li>
             <li>Alcuni commi riscrivono un fondo già previsto o raccolgono soldi già stanziati. Dove l&apos;abbiamo visto, lo dice la nota del fondo</li>
           </ul>
         </div>

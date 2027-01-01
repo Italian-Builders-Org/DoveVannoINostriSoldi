@@ -101,7 +101,6 @@ export default async function TerritoryRegionPage({ params, searchParams }: Page
     <main className={`shell page ${styles.page}`}>
       <div className={styles.intro}>
         <div className="page-intro">
-          <p className="eyebrow">SIOPE · ${regionName}</p>
           <h1>Spesa pubblica in {regionName}: dati per Comune</h1>
           <p>
             Pagamenti di cassa dei Comuni per sede amministrativa ·{" "}

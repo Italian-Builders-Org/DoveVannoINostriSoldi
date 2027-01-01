@@ -21,6 +21,22 @@ export type HomeStudy = Readonly<{
 
 export const HOME_STUDIES: readonly HomeStudy[] = [
   {
+    id: "spesa-informatica",
+    href: "/studi/spesa-informatica",
+    kind: "Studio",
+    topic: "Digitale",
+    title: "Quanto spende la PA in informatica",
+    preview: { source: "live", target: { kind: "element", selector: "main figure" } },
+  },
+  {
+    id: "leggi-di-bilancio",
+    href: "/studi/leggi-di-bilancio",
+    kind: "Studio",
+    topic: "Bilancio",
+    title: "Dieci leggi di bilancio a confronto",
+    preview: { source: "live", target: { kind: "element", selector: "main figure" } },
+  },
+  {
     id: "comuni-consumo-suolo",
     href: "/comuni/consumo-suolo",
     kind: "Studio",

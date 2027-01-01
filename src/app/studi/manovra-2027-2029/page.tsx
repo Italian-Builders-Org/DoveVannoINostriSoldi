@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { StudyNewsletterCta } from "@/components/study-newsletter-cta";
@@ -58,12 +57,9 @@ export default async function ManovraStudyPage() {
   const interest = cat("Interessi passivi e altri oneri finanziari");
   return (
     <main className={`shell ${styles.report}`}>
-      <nav className={styles.breadcrumb} aria-label="Percorso">
-        <Link href="/studi">Studi</Link> <span aria-hidden="true">/</span> <span>Manovra 2027-2029</span>
-      </nav>
 
       <header className={styles.hero}>
-        <p className={styles.eyebrow}>Legge di bilancio 2027-2029 · {data.act.id} · dati al {day(data.observedAt)}</p>
+        <p className={styles.eyebrow}>Legge di bilancio 2027-2029 · {data.act.legge.id} · dati al {day(data.observedAt)}</p>
         <h1>{title}</h1>
         <p className={styles.dek}>
           Nel 2027 lo Stato prevede di spendere {mld(camera.speseFinali[0])} miliardi e di incassarne {mld(camera.entrateFinali[0])}. La differenza,
@@ -91,7 +87,7 @@ export default async function ManovraStudyPage() {
         <Measures data={data} tema="pensioni" caption="Misure per le pensioni" />
         <h3 id="opzione-donna" className={styles.anchor}>Opzione donna non è nella manovra</h3>
         <p>{od.norma.testo} (<a href={od.norma.url} target="_blank" rel="noreferrer">decreto-legge 4/2019, art. 16</a>)</p>
-        <p>Il testo approvato dalla Camera non la proroga. {od.testo} (<a href={pdfPage(data, "testo", od.pagina)} target="_blank" rel="noreferrer">comma {od.comma}</a>)</p>
+        <p>Il testo approvato dal Parlamento non la proroga. {od.testo} (<a href={pdfPage(data, "testo", od.pagina)} target="_blank" rel="noreferrer">comma {od.comma}</a>)</p>
         <p>
           Il 22 dicembre la Camera ha votato <a href={pdfPage(data, "ordini", od.ordine.pagina)} target="_blank" rel="noreferrer">l&apos;ordine del giorno n. {od.ordine.numero}</a>, prima firma {od.ordine.firma} ({od.ordine.gruppo}).
           Chiedeva al Governo di reintrodurla in modo stabile, con i requisiti che valevano prima delle restrizioni, e di creare un fondo per le associazioni nate in memoria delle donne uccise. Il Governo era contrario e l&apos;Aula lo ha {od.voto.esito}.
@@ -159,7 +155,7 @@ export default async function ManovraStudyPage() {
           <li>Gli importi sono stanziamenti di competenza: quanto lo Stato può impegnare, non quanto ha già pagato.</li>
           <li>Le tabelle delle misure riportano la cifra scritta nel comma. Non tutte sono soldi in più: alcune rifinanziano fondi che c&apos;erano già.</li>
           <li>Dove il comma non riporta un anno scriviamo «non previsto», non zero.</li>
-          <li>Se il Senato cambia il testo, aggiorneremo la pagina con la legge pubblicata in Gazzetta Ufficiale.</li>
+          <li>I numeri e le pagine vengono dal testo votato dalla Camera il 22 dicembre 2026 e dal Senato il 29. La legge pubblicata in Gazzetta Ufficiale ha gli stessi importi, con qualche ritocco di forma.</li>
         </ul>
         <ul className={styles.sources}>
           {data.sources.map((s) => <li key={s.id}><a href={s.url} target="_blank" rel="noreferrer">{s.label}</a></li>)}

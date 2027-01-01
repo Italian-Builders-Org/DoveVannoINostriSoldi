@@ -771,10 +771,10 @@ export const sourceCatalog: PublicSource[] = [
     owner: "Presidenza del Consiglio dei ministri",
     area: "Palazzo Chigi",
     cadence: "Annuale, secondo approvazione e pubblicazione istituzionale",
-    coverage: "Rendiconto finanziario PCM 2024, 572 righe e 13 missioni",
-    format: "XLSX · snapshot JSON verificato",
-    url: "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/ContoFinanziario/2024/index.html",
-    note: "Impegni, pagamenti in conto competenza e pagamenti in conto residui restano separati. Il workbook è della sola PCM e non viene sommato ai Ministeri o al Parlamento. La pagina non dichiara una licenza per il file.",
+    coverage: "Rendiconti 2014-2025 e previsione 2026-2028 per capitolo, personale, affitti e incarichi",
+    format: "XLSX, XLS e PDF · snapshot JSON verificato",
+    url: "https://presidenza.governo.it/AmministrazioneTrasparente/Bilanci/BilancioPreventivoConsultivo/ContoFinanziario/2025/index.html",
+    note: "Impegni, pagamenti in conto competenza e pagamenti in conto residui restano separati. I conti sono della sola Presidenza del Consiglio e non vengono sommati ai Ministeri o al Parlamento. La pagina non dichiara una licenza per il file.",
   },
 ];
 

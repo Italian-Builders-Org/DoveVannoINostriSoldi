@@ -1,233 +1,130 @@
-import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
-import { longDate } from "@/lib/format";
+
+import dossier from "@/components/dossier/dossier.module.css";
+import { numero, uno } from "@/components/dossier/formato";
+import { Fonti, Indice, Sezione } from "@/components/dossier/parti";
+import { Andamento, conSegno, Righe, Tabella } from "@/components/economia/grafici";
 import { getInflationView, ISTAT_CONSUMER_PRICE_2026_URL } from "@/lib/inflation";
-import { InflationTrendChart } from "./inflation-trend-chart";
+import { getInflationHistory } from "@/lib/inflation-annual";
+import { publicPageMetadata } from "@/lib/page-metadata";
+
 import styles from "./inflazione.module.css";
+
+// Static page: the data are read once, during the build. A visit reads nothing.
+export const dynamic = "force-static";
 
 export const metadata = publicPageMetadata({
   path: "/inflazione",
-  title: "Inflazione IPCA in Italia: tassi, paniere e confronto UE",
+  title: "Inflazione in Italia: prezzi mese per mese, spese e confronto europeo",
   description:
-    "Inflazione IPCA/HICP in Italia da Eurostat: variazione annua e mensile, indice 2025=100, 13 divisioni ECOICOP v2, pesi del paniere e confronto con UE27 e area euro.",
+    "Quanto aumentano i prezzi in Italia: l'inflazione mese per mese e anno per anno dal 1997, le voci di spesa che rincarano di più e il confronto con Unione europea e area euro.",
   alternates: { canonical: "/inflazione" },
 });
 
-const rate = new Intl.NumberFormat("it-IT", {
-  minimumFractionDigits: 1,
-  maximumFractionDigits: 1,
-  signDisplay: "exceptZero",
-});
-const indexValue = new Intl.NumberFormat("it-IT", {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
-const weight = new Intl.NumberFormat("it-IT", {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 3,
-});
-
-function rateLabel(value: number): string {
-  return `${rate.format(value)}%`;
-}
+const due = new Intl.NumberFormat("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const minuscola = (testo: string) => testo.charAt(0).toLowerCase() + testo.slice(1);
+const NOMI_FONTI: Readonly<Record<string, string>> = {
+  comparison: "Confronto con Unione europea e area euro",
+  divisions: "Prezzi per voce di spesa",
+  "italy-total": "Prezzi in Italia, mese per mese",
+  weights: "Peso delle voci di spesa",
+};
 
 export default function InflationPage() {
   const view = getInflationView();
-  const maxDivisionRate = Math.max(...view.divisionsByRate.map((row) => Math.abs(row.annualRate)), 1);
-  const italyComparison = view.comparison.find((row) => row.geo === "IT");
-  if (!italyComparison) throw new Error("Confronto IPCA senza Italia");
-  const assets = Object.entries(view.metadata.source.assets);
+  const storia = getInflationHistory();
+  const { latest, trend, comparison, divisionsByRate: voci, currentWeightYear } = view;
+  const primo = trend[0];
+  const recenti = trend.slice(-13);
+  const picco = trend.reduce((m, r) => (r.annualRate > m.annualRate ? r : m));
+  const annuali = storia.anni.filter((r) => r.tasso !== null);
+  const ultimoAnno = storia.ultimo;
+  const massimoVoci = Math.max(...voci.map((v) => Math.abs(v.annualRate))) || 1;
+  const [piu, meno] = [voci[0], voci.at(-1)!];
+  const ue = comparison.find((r) => r.geo === "EU27_2020")!;
+  const { source } = view.metadata;
 
   return (
-    <main className="shell page">
+    <main className={`shell page ${dossier.pagina}`}>
       <header className="page-intro">
-        <p className="eyebrow">Prezzi · Eurostat HICP</p>
-        <h1>Inflazione IPCA</h1>
-        <p>
-          Prezzi al consumo in Italia: andamento, capitoli del paniere e confronto con UE e area euro.
-        </p>
-        <p className={styles.links}>
-          <a href="#ipca-andamento">Andamento Italia ↓</a>
-          <a href="#ipca-capitoli">Capitoli del paniere ↓</a>
-          <a href="#ipca-confronto">Confronto europeo ↓</a>
-          <a href="#ipca-fonti">Dati e fonti ↓</a>
-        </p>
+        <h1>Quanto aumentano i prezzi</h1>
+        <p>L&apos;inflazione in Italia mese per mese e anno per anno, le spese che rincarano di più e il confronto con il resto d&apos;Europa.</p>
       </header>
+      <dl className="stat-strip">
+        <div><dt>Inflazione</dt><dd data-testid="hicp-annual-rate">{conSegno(latest.annualRate)}</dd><span className="stat-note">{latest.periodLabel}, su un anno prima{latest.estimated ? ", dato stimato" : ""}</span></div>
+        <div><dt>Sul mese precedente</dt><dd>{conSegno(latest.monthlyRate)}</dd><span className="stat-note">{latest.periodLabel}</span></div>
+        <div><dt>Unione europea</dt><dd>{conSegno(ue.annualRate)}</dd><span className="stat-note">{ue.periodLabel}, su un anno prima</span></div>
+        <div><dt>Media del {ultimoAnno.anno}</dt><dd>{conSegno(ultimoAnno.tasso!)}</dd><span className="stat-note">sull&apos;anno prima</span></div>
+      </dl>
+      <Indice voci={[["mesi", "Mesi"], ["anni", "Anni"], ["voci", "Voci di spesa"], ["europa", "Europa"], ["metodo", "Fonti"]]} />
 
-      <section className={`panel ${styles.hero}`} aria-labelledby="ipca-ultimo-title">
-        <div>
-          <h2 id="ipca-ultimo-title" className="panel-title">Italia · {view.latest.periodLabel}</h2>
-          <strong className={styles.heroRate} data-testid="hicp-annual-rate">{rateLabel(view.latest.annualRate)}</strong>
-          <p className={styles.heroLabel}>variazione rispetto allo stesso mese dell’anno precedente</p>
-          {view.latest.estimated ? <p className={styles.estimated}>Dato contrassegnato come stima da Eurostat.</p> : null}
-        </div>
-        <dl className={styles.heroMetrics}>
-          <div>
-            <dt>Rispetto al mese prima</dt>
-            <dd>{rateLabel(view.latest.monthlyRate)}</dd>
-            <small>variazione mensile</small>
-          </div>
-          <div>
-            <dt>Livello dell’indice</dt>
-            <dd>{indexValue.format(view.latest.index)}</dd>
-            <small>base 2025=100</small>
-          </div>
-          <div>
-            <dt>Serie pubblicata qui</dt>
-            <dd>{view.trend.length} mesi</dd>
-            <small>{view.data.period.total.from} / {view.data.period.total.to}</small>
-          </div>
-        </dl>
-        <p className={styles.sourceLine}>
-          Fonte: <a href={view.metadata.source.landingUrl}>Eurostat, prc_hicp_minr</a> · controllato il {longDate(view.metadata.source.acquisition.checkedAt)}.
+      <Sezione id="mesi" titolo="Gli ultimi mesi">
+        <p>Di quanto sono cambiati i prezzi rispetto allo stesso mese dell&apos;anno prima.</p>
+        <Andamento etichetta="Inflazione, ultimi tredici mesi" scrivi={conSegno} cifra={(n) => uno(n).replace("-", "−")} punti={recenti.map((r, i) => ({ id: r.period, nome: r.label, sotto: `${r.shortLabel.slice(0, 3)}${i === 0 || r.period.endsWith("-01") ? `\n${r.period.slice(0, 4)}` : ""}`, valore: r.annualRate }))} />
+        <p className={dossier.nota}>Variazione percentuale su un anno prima.</p>
+        <h3>Da {primo.label}</h3>
+        <p>Il massimo è di {picco.label}: {conSegno(picco.annualRate)}. Fra {primo.label} e {latest.periodLabel} i prezzi sono saliti in tutto del {uno(100 * (latest.index / primo.index - 1))}%.</p>
+        <Andamento cifre="mai" basso etichetta={`Inflazione da ${primo.label}`} scrivi={conSegno} punti={trend.map((r) => ({ id: r.period, nome: r.label, sotto: r.period.endsWith("-01") ? r.period.slice(0, 4) : undefined, valore: r.annualRate }))} />
+        <Tabella
+          titolo="Tutti i mesi" etichetta="Inflazione in Italia, mese per mese"
+          colonne={["Mese", "Su un anno prima", "Sul mese precedente", "Indice dei prezzi, 2025 = 100"]}
+          righe={trend.map((r) => [`${r.label}${r.estimated ? " (stima)" : ""}`, conSegno(r.annualRate), conSegno(r.monthlyRate), due.format(r.index)]).reverse()}
+        />
+      </Sezione>
+
+      <Sezione id="anni" titolo={`Anno per anno dal ${annuali[0].anno}`}>
+        <Andamento cifre="largo" etichetta="Inflazione media annua" scrivi={conSegno} cifra={(n) => uno(n).replace("-", "−")} punti={annuali.map((r) => ({ id: String(r.anno), nome: String(r.anno), sotto: r.anno % 5 === 0 ? String(r.anno) : undefined, valore: r.tasso }))} />
+        <p className={dossier.nota}>Variazione percentuale dei prezzi medi dell&apos;anno su quelli dell&apos;anno prima.</p>
+        <h3>Quanto costa ciò che costava 100 euro</h3>
+        <p>Euro necessari nel {ultimoAnno.anno} per le stesse cose che in passato si compravano con 100 euro.</p>
+        <Righe etichetta={`Euro del ${ultimoAnno.anno} equivalenti a 100 euro del passato`} righe={storia.cento.map((r) => ({ id: String(r.anno), nome: `100 € del ${r.anno}`, valore: r.euro, testo: `${numero(r.euro)} €` }))} />
+        <Tabella
+          titolo="Tutti gli anni" etichetta="Prezzi medi annui in Italia"
+          colonne={["Anno", "Inflazione media", "Indice dei prezzi, 2025 = 100"]}
+          righe={storia.anni.map((r) => [String(r.anno), r.tasso === null ? "primo anno della serie" : conSegno(r.tasso), uno(r.indice)]).reverse()}
+        />
+      </Sezione>
+
+      <Sezione id="voci" titolo="Che cosa rincara di più">
+        <p>
+          A {latest.periodLabel} l&apos;aumento più alto riguarda {minuscola(piu.label)} ({conSegno(piu.annualRate)}), il più basso {minuscola(meno.label)} ({conSegno(meno.annualRate)}).
+          Sotto ogni voce c&apos;è quanto pesa sulla spesa delle famiglie.
         </p>
-      </section>
-
-      <section className="panel" id="ipca-andamento" aria-labelledby="ipca-andamento-title">
-        <div className={styles.sectionHead}>
-          <div>
-            <h2 id="ipca-andamento-title" className="panel-title">Andamento in Italia</h2>
-            <p>Due tassi con significati diversi, sulla stessa unità percentuale. Il valore esatto dell’indice resta nella tabella del grafico.</p>
-          </div>
-          <span className={styles.periodBadge}>{view.data.period.total.from} / {view.data.period.total.to}</span>
-        </div>
-        <InflationTrendChart data={view.trend} />
-      </section>
-
-      <section className="panel" id="ipca-capitoli" aria-labelledby="ipca-capitoli-title">
-        <div className={styles.sectionHead}>
-          <div>
-            <h2 id="ipca-capitoli-title" className="panel-title">Dove cambiano i prezzi</h2>
-            <p>
-              Variazione annua per le 13 divisioni ECOICOP v2 in {view.comparison[0]?.periodLabel}.
-              Accanto mostriamo il peso {view.currentWeightYear} nel paniere IPCA italiano.
-            </p>
-          </div>
-          <span className={styles.periodBadge}>Prezzi {view.data.period.divisions} · pesi {view.currentWeightYear}</span>
-        </div>
-        <p className={`notice ${styles.methodNotice}`}>
-          <strong>Non sono contributi additivi</strong>
-          Il peso dice quanto conta una divisione nel paniere, il tasso dice quanto sono cambiati i suoi prezzi.
-          Non moltiplichiamo i due numeri per inventare un contributo italiano che questa fonte non pubblica come serie additiva equivalente.
-        </p>
-        <ol className={styles.divisionBars} aria-label="Divisioni IPCA ordinate per variazione annua">
-          {view.divisionsByRate.map((row) => (
-            <li key={row.code}>
-              <div className={styles.divisionHeading}>
-                <span><code>{row.code}</code> {row.label}</span>
-                <strong>{rateLabel(row.annualRate)}</strong>
-              </div>
-              <span className={styles.divisionTrack} aria-hidden="true">
-                <span style={{ width: `${Math.max(1, Math.abs(row.annualRate) / maxDivisionRate * 100)}%` }} />
-              </span>
-              <small>Peso nel paniere {view.currentWeightYear}: {weight.format(row.weightPercent)}%</small>
-            </li>
+        <ul className={dossier.barre}>
+          {voci.map((v) => (
+            <li key={v.code} data-voce={v.code}><span>{v.label}</span><strong>{conSegno(v.annualRate)}</strong><i><b data-segno={v.annualRate < 0 ? "meno" : undefined} className={styles.barra} style={{ width: `${(100 * Math.abs(v.annualRate)) / massimoVoci}%` }} /></i><small>{uno(v.weightPercent)}% della spesa</small></li>
           ))}
-        </ol>
-        <div className="table-scroll" role="region" aria-label="Divisioni e pesi IPCA" tabIndex={0}>
-          <table className="table">
-            <caption>Eurostat HICP · Italia · ECOICOP v2</caption>
-            <thead>
-              <tr><th scope="col">Divisione</th><th scope="col" className="num">Variazione a/a</th><th scope="col" className="num">Peso {view.currentWeightYear}</th></tr>
-            </thead>
-            <tbody>
-              {view.divisions.map((row) => (
-                <tr key={row.code}>
-                  <th scope="row"><code>{row.code}</code> {row.label}</th>
-                  <td className="num">{rateLabel(row.annualRate)}</td>
-                  <td className="num">{weight.format(row.weightPerThousand)}‰ · {weight.format(row.weightPercent)}%</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
+        </ul>
+        <p className={dossier.nota}>Variazione su un anno prima. Il peso è quello usato per il {currentWeightYear}.</p>
+        <Tabella
+          titolo="Tutte le voci" etichetta="Voci di spesa: variazione dei prezzi e peso"
+          colonne={["Voce di spesa", "Su un anno prima", `Peso nel ${currentWeightYear}`]}
+          righe={view.divisions.map((v) => [v.label, conSegno(v.annualRate), `${due.format(v.weightPercent)}%`])}
+        />
+      </Sezione>
 
-      <section className="panel" id="ipca-confronto" aria-labelledby="ipca-confronto-title">
-        <div className={styles.sectionHead}>
-          <div>
-            <h2 id="ipca-confronto-title" className="panel-title">Stesso indicatore, stesso mese</h2>
-            <p>Confronto descrittivo del tasso IPCA annuo nello stesso dataset Eurostat e nello stesso periodo.</p>
-          </div>
-          <span className={styles.periodBadge}>{italyComparison.periodLabel}</span>
-        </div>
-        <dl className={styles.comparisonGrid}>
-          {view.comparison.map((row) => {
-            const delta = row.annualRate - italyComparison.annualRate;
-            return (
-              <div key={row.geo} data-italy={row.geo === "IT" ? "true" : undefined}>
-                <dt>{row.label}</dt>
-                <dd>{rateLabel(row.annualRate)}</dd>
-                <small>{row.geo === "IT" ? "riferimento Italia" : `${rate.format(delta)} punti percentuali rispetto all’Italia`}</small>
-              </div>
-            );
-          })}
+      <Sezione id="europa" titolo="Italia, area euro, Unione europea">
+        <p>Inflazione di {comparison[0].periodLabel} su un anno prima, calcolata ovunque con lo stesso metodo.</p>
+        <Righe etichetta={`Inflazione di ${comparison[0].periodLabel}`} righe={comparison.toSorted((a, b) => b.annualRate - a.annualRate).map((r) => ({ id: r.geo, nome: r.geo === "EU27_2020" ? "Unione europea" : r.geo === "EA21" ? "Area euro" : r.label, valore: r.annualRate, testo: conSegno(r.annualRate), scelto: r.geo === "IT" }))} />
+        <p className={dossier.nota}>I dati dell&apos;area euro e dell&apos;Unione europea comprendono l&apos;Italia.</p>
+      </Sezione>
+
+      <Sezione id="metodo" titolo="Come leggere i numeri">
+        <dl className={dossier.glossario}>
+          <div><dt>Indice dei prezzi</dt><dd>Riassume in un numero i prezzi di beni e servizi acquistati dalle famiglie. La media del 2025 vale 100.</dd></div>
+          <div><dt>Variazione su un anno prima</dt><dd>Confronta un mese con lo stesso mese dell&apos;anno precedente. È il numero che di solito si chiama inflazione.</dd></div>
+          <div><dt>Variazione sul mese prima</dt><dd>Risente di saldi, stagioni e tariffe, quindi può cambiare molto da un mese all&apos;altro.</dd></div>
+          <div><dt>Altri indici italiani</dt><dd>Qui c&apos;è l&apos;indice europeo IPCA. L&apos;ISTAT pubblica anche NIC e FOI, con regole diverse: <a href={ISTAT_CONSUMER_PRICE_2026_URL}>le differenze</a>.</dd></div>
         </dl>
-        <p className={styles.note}>
-          Gli aggregati UE27 e area euro contengono già gli Stati membri e non vanno sommati ai paesi.
-          Una differenza di tasso non attribuisce cause o responsabilità a un governo.
-        </p>
-        <p><Link className="link-arrow" href="/governi">Vai alla pagella dei governi, dove l’IPCA è solo uno degli indicatori macro</Link></p>
-      </section>
-
-      <section className="panel" aria-labelledby="ipca-glossario-title">
-        <h2 id="ipca-glossario-title" className="panel-title">Indice, tasso, IPCA, NIC e FOI</h2>
-        <dl className={styles.glossary}>
-          <div>
-            <dt>Indice</dt>
-            <dd>È il livello della serie rispetto a una base convenzionale. Qui Eurostat usa 2025=100. Non è una percentuale di inflazione.</dd>
-          </div>
-          <div>
-            <dt>Tasso annuo</dt>
-            <dd>Confronta l’indice del mese con lo stesso mese dell’anno precedente. È il numero più spesso chiamato “inflazione”.</dd>
-          </div>
-          <div>
-            <dt>Tasso mensile</dt>
-            <dd>Confronta il mese con quello immediatamente precedente. Può muoversi molto anche quando il tasso annuo cambia poco.</dd>
-          </div>
-          <div>
-            <dt>IPCA, NIC e FOI</dt>
-            <dd>
-              L’IPCA segue la metodologia armonizzata europea. NIC e FOI sono indici nazionali ISTAT con popolazioni, pesi e usi differenti:
-              non sostituiamo uno con l’altro. <a className="link-external" href={ISTAT_CONSUMER_PRICE_2026_URL}>Vedi la nota ISTAT 2026</a>
-            </dd>
-          </div>
-        </dl>
-      </section>
-
-      <details className="data-details" id="ipca-fonti">
-        <summary>Fonti, metodo e limiti</summary>
-        <section className={`panel ${styles.provenance}`} aria-labelledby="ipca-source-title">
-          <h2 id="ipca-source-title" className="panel-title">Eurostat · HICP ECOICOP v2</h2>
-          <p>
-            Snapshot tipizzato e fail-closed di <code>prc_hicp_minr</code> e <code>prc_hicp_iw</code>.
-            Le risposte ufficiali sono bloccate per URL, struttura SDMX, data di aggiornamento, byte e SHA-256.
-          </p>
-          <dl className={styles.metadata}>
-            <div><dt>Periodo totale Italia</dt><dd>{view.data.period.total.from} / {view.data.period.total.to}</dd></div>
-            <div><dt>Confronto e divisioni</dt><dd>{view.data.period.comparison}</dd></div>
-            <div><dt>Pesi</dt><dd>{view.data.period.weightYears.join("-")}</dd></div>
-            <div><dt>Controllato</dt><dd>{longDate(view.metadata.source.acquisition.checkedAt)}</dd></div>
-            <div><dt>Licenza</dt><dd><a href={view.metadata.source.termsUrl}>{view.metadata.source.licenseId}</a></dd></div>
-            <div><dt>Riconciliazione pesi</dt><dd>13 divisioni → 1000‰, solo tolleranza di arrotondamento</dd></div>
-          </dl>
-          <p>
-            <a className="link-external" href={view.metadata.source.informationUrl}>Metodo HICP di Eurostat</a> · {" "}
-            <a className="link-external" href={view.metadata.source.weightsLandingUrl}>Pesi del paniere</a>
-          </p>
-          <ul>{view.data.caveats.map((note) => <li key={note}>{note}</li>)}</ul>
-          <details>
-            <summary>Risposte acquisite e impronte SHA-256</summary>
-            {assets.map(([name, asset]) => (
-              <p key={name}>
-                <a href={asset.url}>{name} · {asset.datasetCode}</a><br />
-                SHA-256: <code>{asset.sha256}</code>
-              </p>
-            ))}
-            <p>SHA-256 dello snapshot normalizzato: <code>{view.metadata.integrity.dataArtifact.sha256}</code>.</p>
-          </details>
-        </section>
-      </details>
+        <p>L&apos;inflazione durante i diversi governi è nella <Link href="/governi" prefetch={false}>pagella dei governi</Link>, la crescita dell&apos;economia è nella pagina <Link href="/pil" prefetch={false}>PIL</Link>.</p>
+        <Fonti
+          aggiornato={source.acquisition.checkedAt}
+          fonti={[
+            ...Object.entries(source.assets).map(([id, asset]) => ({ id, nome: NOMI_FONTI[id] ?? asset.datasetCode, ente: "Eurostat", url: id === "weights" ? source.weightsLandingUrl : source.landingUrl, periodo: id === "italy-total" ? `${primo.label} - ${latest.periodLabel}` : id === "weights" ? String(currentWeightYear) : latest.periodLabel })),
+            { id: "annuale", nome: "Prezzi medi annui in Italia", ente: "Eurostat", url: storia.fonte.landingUrl, periodo: `${storia.anni[0].anno}-${ultimoAnno.anno}` },
+          ]}
+        />
+      </Sezione>
     </main>
   );
 }

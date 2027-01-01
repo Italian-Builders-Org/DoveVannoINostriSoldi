@@ -47,7 +47,6 @@ export default async function SourceCoveragePage() {
   return (
     <main className={`shell page ${styles.page}`}>
       <div className="page-intro">
-        <p className={styles.eyebrow}>Copertura verificata</p>
         <h1>Copertura dei dati integrati</h1>
         <p>
           Copertura di documenti, fonti e righe dei dataset. Il registro comprende anche materiale non ripubblicabile; la presenza non indica uno spreco.

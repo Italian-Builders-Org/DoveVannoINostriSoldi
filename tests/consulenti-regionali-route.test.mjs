@@ -5,6 +5,7 @@ import {
   assertConsulentiRegionaliSnapshot,
   queryConsulentiRegionali,
 } from "../src/lib/data/consulenti-regionali-contract.ts";
+import { regioniUnite } from "../src/app/incarichi/territori/regioni.ts";
 
 const page = await readFile(
   new URL("../src/app/incarichi/territori/page.tsx", import.meta.url),
@@ -23,28 +24,35 @@ const snapshot = assertConsulentiRegionaliSnapshot(
   ),
 );
 
-test("the territorial page keeps Perla PA separate from RGS consulting", () => {
+test("the territorial page keeps the ministries' budget and employees apart, and marks the partial year", () => {
   assert.match(page, /consulentiRegionaliSnapshot/);
-  assert.match(page, /Non sono i bilanci delle sole Regioni/);
-  assert.match(page, /\/spese\/consulenze/);
-  assert.match(page, /regionePa/);
-  assert.match(page, /Quanto risulta pagato/);
-  assert.match(page, /data-testid="territori-table"/);
-  assert.doesNotMatch(page, /paidCents\s*\+[^\n]*paidCents/);
+  assert.match(page, /non vanno sommate a questi importi/);
+  assert.match(page, /href="\/spese\/consulenze"/);
+  assert.match(page, /href="\/incarichi"/);
+  assert.match(page, /non sono dipendenti pubblici/);
+  assert.match(page, /data-testid="territori-partial-year"/);
+  assert.match(page, /non si confrontano con gli anni interi/);
 });
 
-test("the territorial page explains external appointments without leaving the page", () => {
-  assert.match(page, /data-testid="territori-reading"/);
-  assert.match(page, /Cosa sono gli incarichi esterni/);
-  assert.match(page, /soggetti esterni/);
-  assert.match(page, /non sono dipendenti pubblici/);
-  assert.match(page, /href="\/incarichi"/);
-  assert.match(page, /methodology\.rgsSeparation/);
-  assert.match(page, /methodology\.territoryMeaning/);
-  assert.match(page, /methodology\.currentYearWarning/);
-  assert.match(page, /data-testid="territori-partial-year"/);
-  assert.match(page, /non sommare a Perla PA/i);
-  assert.doesNotMatch(page, /spreco automatico|classifica di utilit/i);
+test("the split by kind of recipient counts assignments, not distinct people", () => {
+  // The two fields add up to the assignments in every row: a "Persone" heading would overstate the people involved.
+  for (const row of snapshot.years.flatMap((year) => year.territories)) {
+    assert.equal(row.individualRecipients + row.organizationRecipients, row.assignments, row.territoryLabel);
+  }
+  assert.match(page, />Incarichi a persone</);
+  assert.doesNotMatch(page, /<th[^>]*>Persone</);
+});
+
+test("the two spellings of one region become one row and no figure is lost", () => {
+  for (const year of snapshot.years) {
+    const regions = regioniUnite(year.territories);
+    assert.equal(regions.length, 20, `${year.year}`);
+    for (const field of ["paidCents", "assignments", "completedAssignments", "individualRecipients", "organizationRecipients"]) {
+      const sum = (rows) => rows.reduce((total, row) => total + row[field], 0);
+      assert.equal(sum(regions), sum(year.territories), `${year.year} ${field}`);
+    }
+    assert.deepEqual(regions.filter((row) => row.etichette > 1).map((row) => row.territoryLabel), ["Emilia-Romagna"]);
+  }
 });
 
 test("the territorial API route wires snapshot helpers and year selection", () => {

@@ -4,8 +4,7 @@ import { consulentiSnapshot } from "@/lib/consulenti-snapshot";
 import { openCivitasSnapshot } from "@/lib/opencivitas-snapshot";
 import { parliamentSnapshot } from "@/lib/parliament-snapshot";
 import parliamentManifest from "@/data/generated/parliament-source-manifest.json";
-import pcmMetadata from "@/data/generated/pcm-financial-2024.meta.json";
-import pcmData from "@/data/generated/pcm-financial-2024.data.json";
+import palazzoChigi from "@/data/generated/palazzo-chigi.json";
 import { anacCigSnapshot } from "@/lib/anac-cig-snapshot";
 import { inpsCivilInvaliditySnapshot } from "@/lib/inps-invalidity-snapshot";
 import { cptRegionalFiscalSnapshot } from "@/lib/cpt-regional-fiscal-snapshot";
@@ -313,10 +312,10 @@ function snapshotManagedPcm(): SourceHealth {
   return {
     ...baseHealth("pcm"),
     reachability: "not-probed",
-    freshness: freshnessFor("pcm", pcmMetadata.source.publishedAt),
+    freshness: freshnessFor("pcm", palazzoChigi.fonti[0].approvato ?? null),
     latencyMs: null,
-    detail: `Rendiconto PCM ${pcmData.referenceYear} · workbook XLSX verificato e ${pcmData.coverage.sourceRows} righe riconciliate.`,
-    recordCount: pcmData.coverage.sourceRows,
+    detail: `Rendiconti ${palazzoChigi.anni[0]}-${palazzoChigi.anni.at(-1)} e previsione 2026-2028: ${palazzoChigi.righe.capitoliAnno} righe di spesa riconciliate con le entrate.`,
+    recordCount: palazzoChigi.righe.capitoliAnno,
   };
 }
 

@@ -7,6 +7,7 @@ import { FILTRI_VUOTI, filtraStazioni, ordinaStazioni, valore, type Colonna, typ
 
 import base from "../../comuni/dissesto/dissesto.module.css";
 import styles from "./senza-gara.module.css";
+import { useItalianSearch } from "@/lib/i18n/use-italian-search";
 
 const PAGE_SIZE = 25;
 const integer = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 0, useGrouping: "always" });
@@ -34,7 +35,9 @@ export function StazioniList({ first, total, minimum, provinces, types }: Props)
   const [ordine, setOrdine] = useState<Ordine>({ colonna: "diretti", crescente: false });
   const [page, setPage] = useState(0);
   const pending = useRef<Promise<void> | null>(null);
-  const deferred = useDeferredValue(filtri);
+  const inItalian = useItalianSearch("places");
+  const typed = useDeferredValue(filtri);
+  const deferred = useMemo(() => ({ ...typed, cerca: inItalian(typed.cerca) }), [typed, inItalian]);
   const typeName = useMemo(() => new Map(types), [types]);
   const provinceOptions = useMemo(
     () => provinces.map((name, index) => [String(index), name] as const).sort((a, b) => a[1].localeCompare(b[1], "it")),

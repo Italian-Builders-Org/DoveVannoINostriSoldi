@@ -1,13 +1,8 @@
 .links,
-.actions,
-.filters {
+.actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
-}
-
-.links,
-.actions {
   align-items: center;
 }
 
@@ -15,24 +10,7 @@
 .links a { display: inline-flex; align-items: center; min-height: 44px; }
 
 .filters {
-  align-items: end;
-}
-
-.field {
-  display: grid;
-  min-width: 10rem;
-  gap: var(--space-1);
-}
-
-.field input,
-.field select {
-  min-height: 44px;
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--color-neutral-400);
-  border-radius: 0;
-  color: var(--color-text);
-  background: var(--color-raised);
-  font: inherit;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
 }
 
 .summary {
@@ -114,6 +92,10 @@
   background: var(--color-neutral-100);
 }
 
+.totali { margin-top: var(--space-5); }
+.barra { display: block; width: min(100%, 26rem); height: 6px; margin-top: 6px; background: var(--chart-data-track); }
+.barra b { display: block; height: 100%; background: var(--chart-data-primary); }
+
 .visuallyHidden {
   position: absolute;
   width: 1px;
@@ -126,15 +108,6 @@
 }
 
 @media (max-width: 620px) {
-  .filters {
-    display: grid;
-    grid-template-columns: 1fr;
-  }
-
-  .field {
-    min-width: 0;
-  }
-
   .definitionList {
     grid-template-columns: 1fr;
   }

@@ -3,18 +3,39 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import { Icon } from "@/components/icons";
+import { Icon, type IconName } from "@/components/icons";
 import {
   GLOBAL_SEARCH_MIN_QUERY_LENGTH,
   type GlobalSearchResponse,
   type SearchResult,
 } from "@/lib/global-search-contract";
+import { getLanguage } from "@/lib/i18n/language";
+
+/** An English reader's words, in the language of the index. Italian readers download nothing more. */
+async function indexQuery(query: string): Promise<string> {
+  if (getLanguage() !== "en") return query;
+  // Without the rules the search still opens, with the words as typed.
+  return import("@/lib/i18n/search").then((rules) => rules.italianQuery(query), () => query);
+}
+
+const RESULT_ICONS = {
+  pagina: "file",
+  sezione: "research",
+  dataset: "chart-column",
+  strumento: "simulators",
+  ente: "institutions",
+} satisfies Record<SearchResult["type"], IconName>;
 
 const DEBOUNCE_MS = 600;
 const SUGGESTION_LIMIT = 8;
 const CLIENT_SEARCH_CACHE_LIMIT = 24;
 
 const clientSearchCache = new Map<string, GlobalSearchResponse>();
+
+/** The same word is looked up in a different way in the two languages. */
+function cacheKey(query: string): string {
+  return getLanguage() === "en" ? `en:${query}` : query;
+}
 
 function rememberClientSearch(query: string, payload: GlobalSearchResponse): void {
   clientSearchCache.set(query, payload);
@@ -49,6 +70,17 @@ export function HeaderSearch() {
 
   useLayoutEffect(() => { if (expanded) inputRef.current?.focus(); }, [expanded]);
 
+  function changeQuery(nextQuery: string) {
+    requestIdRef.current += 1;
+    abortRef.current?.abort();
+    setQuery(nextQuery);
+    setResponse(null);
+    setActiveIndex(-1);
+    setSearchError(false);
+    setLoading(nextQuery.trim().length >= GLOBAL_SEARCH_MIN_QUERY_LENGTH);
+    setOpen(true);
+  }
+
   function closeSearch(restoreFocus = false) {
     setOpen(false);
     setExpanded(false);
@@ -68,7 +100,7 @@ export function HeaderSearch() {
     const timer = setTimeout(() => {
       if (requestId !== requestIdRef.current) return;
 
-      const cached = clientSearchCache.get(effectQuery);
+      const cached = clientSearchCache.get(cacheKey(effectQuery));
       if (cached) {
         setResponse(cached);
         setActiveIndex(-1);
@@ -81,16 +113,17 @@ export function HeaderSearch() {
       abortRef.current = controller;
       setLoading(true);
 
-      fetch(`/api/search?q=${encodeURIComponent(effectQuery)}&limit=${SUGGESTION_LIMIT}`, {
-        signal: controller.signal,
-      })
+      indexQuery(effectQuery)
+        .then((words) => fetch(`/api/search?q=${encodeURIComponent(words)}&limit=${SUGGESTION_LIMIT}`, {
+          signal: controller.signal,
+        }))
         .then((request) => {
           if (!request.ok) throw new Error(`Ricerca globale HTTP ${request.status}`);
           return request.json() as Promise<GlobalSearchResponse>;
         })
         .then((payload) => {
           if (requestId !== requestIdRef.current || payload.ok !== true) return;
-          rememberClientSearch(effectQuery, payload);
+          rememberClientSearch(cacheKey(effectQuery), payload);
           setResponse(payload);
           setActiveIndex(-1);
           setSearchError(false);
@@ -105,7 +138,7 @@ export function HeaderSearch() {
         .finally(() => {
           if (requestId === requestIdRef.current) setLoading(false);
         });
-    }, DEBOUNCE_MS);
+    }, clientSearchCache.has(cacheKey(effectQuery)) ? 0 : DEBOUNCE_MS);
 
     return () => {
       clearTimeout(timer);
@@ -137,6 +170,12 @@ export function HeaderSearch() {
     router.push(result.href);
   }
 
+  function activateOption(index: number) {
+    setActiveIndex(index);
+    // Focus stays on the combobox, so the browser won't reveal the active link.
+    document.getElementById(`${listboxId}-${index}`)?.scrollIntoView({ block: "nearest", behavior: "instant" });
+  }
+
   function handleKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
     if (event.key === "Escape") {
       event.preventDefault();
@@ -144,20 +183,26 @@ export function HeaderSearch() {
       return;
     }
 
+    if (!showDropdown && results.length > 0 && event.key === "ArrowDown") {
+      event.preventDefault();
+      setOpen(true);
+      setActiveIndex(0);
+      return;
+    }
     if (!showDropdown || results.length === 0) return;
 
     if (event.key === "ArrowDown") {
       event.preventDefault();
-      setActiveIndex((index) => (index + 1) % results.length);
+      activateOption((activeIndex + 1) % results.length);
     } else if (event.key === "ArrowUp") {
       event.preventDefault();
-      setActiveIndex((index) => (index <= 0 ? results.length - 1 : index - 1));
+      activateOption(activeIndex <= 0 ? results.length - 1 : activeIndex - 1);
     } else if (event.key === "Home") {
       event.preventDefault();
-      setActiveIndex(0);
+      activateOption(0);
     } else if (event.key === "End") {
       event.preventDefault();
-      setActiveIndex(results.length - 1);
+      activateOption(results.length - 1);
     } else if (event.key === "Enter" && activeIndex >= 0) {
       event.preventDefault();
       goToResult(results[activeIndex]);
@@ -181,7 +226,12 @@ export function HeaderSearch() {
       role="search"
       autoComplete="off"
       ref={rootRef}
-      onSubmit={() => closeSearch()}
+      onSubmit={(event) => {
+        closeSearch();
+        if (getLanguage() !== "en") return;
+        event.preventDefault();
+        void indexQuery(trimmedQuery).then((words) => router.push(`/cerca?q=${encodeURIComponent(words)}`));
+      }}
     >
       <label htmlFor="global-site-search">Cerca nel sito</label>
       <input
@@ -194,18 +244,9 @@ export function HeaderSearch() {
         autoComplete="off"
         value={query}
         maxLength={180}
-        onChange={(event) => {
-          const nextQuery = event.target.value;
-          requestIdRef.current += 1;
-          abortRef.current?.abort();
-          setQuery(nextQuery);
-          setResponse(null);
-          setActiveIndex(-1);
-          setSearchError(false);
-          setLoading(nextQuery.trim().length >= GLOBAL_SEARCH_MIN_QUERY_LENGTH);
-          setOpen(true);
-        }}
+        onChange={(event) => changeQuery(event.target.value)}
         onFocus={() => setOpen(true)}
+        onClick={() => setOpen(true)}
         onKeyDown={handleKeyDown}
         role="combobox"
         aria-expanded={showDropdown}
@@ -218,6 +259,13 @@ export function HeaderSearch() {
       <button type="submit" aria-label="Cerca nel sito">
         <Icon name="search" size={18} />
       </button>
+
+      {query && (
+        <button type="button" className="header-search-clear" aria-label="Cancella ricerca"
+          onClick={() => { changeQuery(""); inputRef.current?.focus(); }}>
+          <Icon name="close" size={16} />
+        </button>
+      )}
 
       {showDropdown ? (
         <div className="header-search-dropdown">
@@ -236,44 +284,54 @@ export function HeaderSearch() {
           ) : null}
 
           <div id={listboxId} role="listbox" aria-label="Risultati della ricerca" aria-busy={loading}>
-            {response?.groups.map((group) => (
-              <div key={group.type} role="group" aria-label={group.label}>
-                <div className="header-search-group-label" role="presentation">
-                  {group.label}
+            {response?.groups.map((group) => {
+              // Give a shared source its own heading instead of repeating it in every row.
+              const firstContext = group.results[0]?.context;
+              const sharedContext = group.results.length > 1 && group.results.every((item) => item.context === firstContext)
+                ? firstContext : null;
+              return (
+                <div key={group.type} role="group" aria-label={sharedContext ? `${group.label}, ${sharedContext}` : group.label}>
+                  <div className="header-search-group-label" aria-hidden="true">
+                    {group.label}
+                    {sharedContext && <span>{sharedContext}</span>}
+                  </div>
+                  {group.results.map((result) => {
+                    const resultIndex = results.indexOf(result);
+                    return (
+                      <Link
+                        key={result.id}
+                        prefetch={false}
+                        href={result.href}
+                        id={`${listboxId}-${resultIndex}`}
+                        role="option"
+                        tabIndex={-1}
+                        aria-selected={resultIndex === activeIndex}
+                        className="header-search-option"
+                        onMouseMove={() => setActiveIndex(resultIndex)}
+                        onClick={() => closeSearch()}
+                      >
+                        <Icon name={RESULT_ICONS[group.type]} size={20} />
+                        <span className="header-search-option-copy">
+                          <span className="header-search-option-name">{result.title}</span>
+                          {!sharedContext && <span className="header-search-option-context">{result.context}</span>}
+                        </span>
+                        <Icon name="chevron-right" size={18} />
+                      </Link>
+                    );
+                  })}
                 </div>
-                {group.results.map((result) => {
-                  const resultIndex = results.indexOf(result);
-                  return (
-                    <Link
-                      key={result.id}
-                      href={result.href}
-                      id={`${listboxId}-${resultIndex}`}
-                      role="option"
-                      tabIndex={-1}
-                      aria-selected={resultIndex === activeIndex}
-                      className="header-search-option"
-                      data-active={resultIndex === activeIndex ? "true" : undefined}
-                      onMouseEnter={() => setActiveIndex(resultIndex)}
-                      onClick={() => closeSearch()}
-                    >
-                      <span className="header-search-option-copy">
-                        <span className="header-search-option-name">{result.title}</span>
-                        <span className="header-search-option-context">{result.context}</span>
-                      </span>
-                    </Link>
-                  );
-                })}
-              </div>
-            ))}
+              );
+            })}
           </div>
 
           {response?.hasMore ? (
             <Link
-              href={`/cerca?q=${encodeURIComponent(trimmedQuery)}`}
+              prefetch={false}
+              href={`/cerca?q=${encodeURIComponent(response.query)}`}
               className="header-search-all"
               onClick={() => closeSearch()}
             >
-              Tutti i risultati
+              Tutti i risultati <Icon name="arrow-right" size={18} />
             </Link>
           ) : null}
         </div>

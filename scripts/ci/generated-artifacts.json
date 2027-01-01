@@ -86,12 +86,28 @@
       "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
     },
     {
+      "path": "src/data/generated/tribunali.json",
+      "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
+    },
+    {
+      "path": "src/data/generated/bilancio-ue.json",
+      "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
+    },
+    {
+      "path": "src/data/generated/europe-countries.ts",
+      "reason": "Static TypeScript reference table drawn from Natural Earth by scripts/maps/generate_europe_countries.mjs. Validated by tests/unione-europea.test.mjs."
+    },
+    {
       "path": "src/data/generated/simulatori-spesa-alternativa.json",
       "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
     },
     {
       "path": "src/data/generated/simulatori-superbollo.json",
       "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
+    },
+    {
+      "path": "src/data/generated/sisma-2016-centro-italia.receipt.json",
+      "reason": "Receipt nello source spec; lo snapshot JSON dello studio è l'unico codice MCP."
     },
     {
       "path": "src/data/generated/tax-credit-natale.json",
@@ -279,6 +295,33 @@
       "refreshWorkflow": null,
       "sourceSpec": "scripts/etl/specs/pnrr-payments.source.json",
       "trustModel": "Per-registration financing and payment cents in pnrr-progetti corpus order, joined on the exact CUP/CLP/submisura key from the pinned Italia Domani payments CSV (bytes and SHA-256 locked). Missing payment rows stay null; orphan payment rows are counted and totalled in the lock. --check without originals verifies hashes, alignment of financing with the committed corpus rows and receipt, coverage and matched totals; reproducing payments requires --input-dir. No upstream request occurs at runtime."
+    },
+    {
+      "id": "pnrr-sintesi",
+      "owner": "Il PNRR in sintesi (/pnrr): finanziato e pagato per missione, misura, amministrazione, Regione, anno di fine e dimensione; nomi di Province e Comuni usati dalla ricerca",
+      "files": [
+        "src/data/generated/pnrr-sintesi.json",
+        "src/data/generated/pnrr-luoghi.json"
+      ],
+      "verificationMode": "source-lock",
+      "offlineCheck": {
+        "command": "python3 scripts/etl/pnrr_sintesi.py --check",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_pnrr_sintesi.py"
+      ],
+      "nodeTests": [
+        "tests/pnrr-sintesi.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/pnrr_sintesi.py",
+        "requiresNetworkInput": false
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/pnrr-payments.source.json",
+      "trustModel": "Somme in centesimi delle righe pubbliche del catalogo e dell'indice dei pagamenti, verificati per hash. Ogni suddivisione deve ridare il totale dichiarato dalla ricevuta dei pagamenti; --check ricostruisce i due file.",
+      "publication": null
     },
     {
       "id": "anac-awardees-coverage",
@@ -1389,7 +1432,7 @@
       },
       "reconciliationTests": [],
       "nodeTests": [
-        "tests/defence-public-spending.test.mjs",
+        "tests/funzione-spesa.test.mjs",
         "tests/defence-budget-macroaggregates.test.mjs"
       ],
       "generator": {
@@ -1864,31 +1907,81 @@
       "trustModel": "Offline PR validation checks committed data. The scheduled workflow also performs a live official-register check with retry/warning behavior (PR4 scope to revisit)."
     },
     {
-      "id": "pcm-financial-2024",
-      "owner": "PCM financial account 2024",
+      "id": "palazzo-chigi",
+      "owner": "Palazzo Chigi 2014-2028: conto finanziario, previsione, personale, affitti e incarichi",
       "files": [
-        "src/data/generated/pcm-financial-2024.data.json",
-        "src/data/generated/pcm-financial-2024.meta.json"
+        "src/data/generated/palazzo-chigi.json",
+        "src/data/generated/palazzo-chigi-capitoli.json"
       ],
-      "verificationMode": "online-refresh",
+      "verificationMode": "curated-committed",
       "offlineCheck": {
-        "command": "python scripts/etl/pcm_financial_account.py --check",
-        "coveredBy": "standalone"
+        "command": null,
+        "coveredBy": "node-tests"
       },
       "reconciliationTests": [
-        "tests/etl/test_pcm_financial_account.py"
+        "tests/etl/test_palazzo_chigi.py"
       ],
       "nodeTests": [
-        "tests/pcm-financial.test.mjs",
-        "tests/pcm-financial-route.test.mjs",
-        "tests/pcm-financial-ui.test.mjs"
+        "tests/palazzo-chigi.test.mjs"
       ],
       "generator": {
-        "command": "python scripts/etl/pcm_financial_account.py --input ...",
+        "command": "python3 scripts/etl/palazzo_chigi.py --fonti DIR --out src/data/generated",
         "requiresNetworkInput": true
       },
       "refreshWorkflow": null,
-      "trustModel": "The --check flag validates the committed data and metadata offline."
+      "sourceSpec": "scripts/etl/specs/palazzo-chigi.source.json",
+      "trustModel": "File ufficiali della Presidenza del Consiglio bloccati per byte e SHA-256 nella spec. Ogni riga di spesa quadra tra impegnato, pagato e da pagare; il lettore rifiuta il file se strutture, missioni e voci non danno i totali. Nessun nome di dipendenti o incaricati pubblicato."
+    },
+    {
+      "id": "sanita",
+      "owner": "Sanità 2016-2025: spesa, conti delle Regioni, spesa dei cittadini, attese, personale e confronto europeo",
+      "files": [
+        "src/data/generated/sanita.json",
+        "src/data/generated/trento-bolzano.json"
+      ],
+      "verificationMode": "curated-committed",
+      "offlineCheck": {
+        "command": null,
+        "coveredBy": "node-tests"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_sanita.py"
+      ],
+      "nodeTests": [
+        "tests/sanita.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/sanita.py --fonti DIR --out src/data/generated",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/sanita.source.json",
+      "trustModel": "Tavole della Ragioneria generale dello Stato, file Eurostat e OCSE bloccati per byte e SHA-256 nella spec. Regioni, componenti e voci dei cittadini devono sommare ai totali nazionali pubblicati, altrimenti lo script e il lettore si fermano. Le forme di Trento e Bolzano derivano dai confini ISTAT già usati dal sito."
+    },
+    {
+      "id": "sanita-servizi",
+      "owner": "Sanità 2020-2025: esiti delle cure per ospedale e Regione, persone seguite dai servizi per le dipendenze",
+      "files": [
+        "src/data/generated/sanita-servizi.json"
+      ],
+      "verificationMode": "curated-committed",
+      "offlineCheck": {
+        "command": null,
+        "coveredBy": "node-tests"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_sanita_servizi.py"
+      ],
+      "nodeTests": [
+        "tests/sanita.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/sanita_servizi.py --fonti DIR --out src/data/generated",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/sanita-servizi.source.json",
+      "trustModel": "File del Programma nazionale esiti di AGENAS e del Ministero della Salute bloccati per byte e SHA-256 nella spec. Casi ed esiti degli ospedali devono sommare al totale nazionale pubblicato; i due file sulle dipendenze devono dare gli stessi totali per Regione. Sotto la soglia di casi della fonte il valore resta assente. Il Programma nazionale esiti non produce classifiche o giudizi."
     },
     {
       "id": "pnrr-childcare",
@@ -2597,7 +2690,7 @@
       ],
       "nodeTests": [
         "tests/eurostat-cofog.test.mjs",
-        "tests/general-public-services-spending.test.mjs"
+        "tests/funzione-spesa.test.mjs"
       ],
       "generator": {
         "command": "python3 scripts/etl/eurostat_cofog_snapshot.py --input-dir <cartella con le due risposte JSON-stat> --write",
@@ -5171,6 +5264,85 @@
       "sourceSpec": "scripts/etl/specs/comuni-consumo-suolo.source.json",
       "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato. Tavole ISTAT e rendiconti con SHA-256 nel source spec; le quote ricostruite dai Comuni devono coincidere entro 0,02 punti con quelle che ISTAT pubblica per l'Italia e per ogni Regione, anno per anno; fusioni e cambi di confini elencati a mano; reader fail-closed che ricalcola gruppi e somme.",
       "publication": null
+    },
+    {
+      "id": "tribunali",
+      "owner": "Tempi dei tribunali e delle corti d'appello (/tribunali): giorni per chiudere le cause, cause aperte e arretrato per ufficio dal 2019 a giugno 2026, durata effettiva 2014-2025 e cause arrivate e chiuse 2019-2025, Ministero della Giustizia. Riuso per fini non commerciali, citando la fonte",
+      "files": [
+        "src/data/generated/tribunali.receipt.json"
+      ],
+      "verificationMode": "online-refresh",
+      "offlineCheck": {
+        "command": "python3 -m unittest tests.etl.test_tribunali_receipt",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_tribunali.py",
+        "tests/etl/test_tribunali_receipt.py"
+      ],
+      "nodeTests": [
+        "tests/tribunali.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/tribunali.py --fetch --write --code-sha SHA",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/tribunali.source.json",
+      "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato. Tre cartelle del Ministero con SHA-256 nel source spec; giorni e cause aperte ricalcolati per ufficio e per l'Italia devono coincidere con le tavole degli indicatori del Ministero; i mesi mancanti dei flussi sono contati e mai trattati come zero; reader fail-closed che ricalcola le somme.",
+      "publication": null
+    },
+    {
+      "id": "bilancio-ue",
+      "owner": "Conti fra i Paesi e il bilancio dell'Unione europea (/unione-europea): contributo nazionale, soldi ricevuti per programma, saldo e sovvenzioni Next Generation EU di ogni Stato, 2000-2025, Commissione europea. Licenza CC BY 4.0",
+      "files": [
+        "src/data/generated/bilancio-ue.receipt.json"
+      ],
+      "verificationMode": "online-refresh",
+      "offlineCheck": {
+        "command": "python3 -m unittest tests.etl.test_bilancio_ue_receipt",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_bilancio_ue.py",
+        "tests/etl/test_bilancio_ue_receipt.py"
+      ],
+      "nodeTests": [
+        "tests/unione-europea.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/bilancio_ue.py --fetch --write --code-sha SHA",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/bilancio-ue.source.json",
+      "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato. Cartella della Commissione con SHA-256 nel source spec; per ogni anno e Paese le rubriche devono dare il totale, i Paesi la somma dell'Unione e le voci delle entrate il contributo nazionale; i valori dell'Italia 2021-2024 devono coincidere con la Corte dei conti; una cella senza cifra resta mancante; reader fail-closed che ricalcola le somme.",
+      "publication": null
+    },
+    {
+      "id": "sisma-2016-centro-italia",
+      "owner": "Studio e corpus integrato Sisma 2016 Centro Italia: ricostruzione privata e pubblica, contratti ANAC con varianti, sospensioni e collaudi, avanzamento delle opere, fondi per emergenza e imprese",
+      "files": [
+        "src/data/generated/sisma-2016-centro-italia.json"
+      ],
+      "verificationMode": "curated-committed",
+      "offlineCheck": {
+        "command": "bash scripts/etl/sisma_2016_check.sh --check-corpus --check-study",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_sisma_2016.py"
+      ],
+      "nodeTests": [
+        "tests/sisma-2016-centro-italia.test.mjs"
+      ],
+      "generator": {
+        "command": "bash scripts/etl/sisma_2016_check.sh --register-corpus --publish-corpus --write-study",
+        "requiresNetworkInput": false
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/sisma-2016.source.json",
+      "trustModel": "Fixture verificate per byte e SHA-256. Fasi contabili separate; un importo per CIG; accordi quadro, schede doppie e importi dubbi fuori dalle somme; fasi 2025 e 2026 confrontate solo su identificativi univoci; nessun nome o codice fiscale di persone. Reader che ricalcola i totali."
     }
   ]
 }

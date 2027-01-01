@@ -27,9 +27,19 @@ export type PressItem = Readonly<{
 }>;
 
 /** Day the list was last checked against the publishers' pages. */
-export const PRESS_VERIFIED_AT = "2026-12-19";
+export const PRESS_VERIFIED_AT = "2026-12-30";
 
 export const PRESS_COVERAGE: readonly PressItem[] = [
+  {
+    outlet: "Il Fatto Quotidiano",
+    title: "Se l’IA scrivesse la Manovra: più soldi a sanità e scuola, meno a difesa e pensioni anticipate. Ma sulle tasse i modelli si dividono",
+    url: "https://www.ilfattoquotidiano.it/2026/12/30/intelligenza-artificiale-legge-bilancio-manovra-notizie/8616003/",
+    image: "/parlano-di-noi/ilfattoquotidiano.webp",
+    date: "2026-12-30",
+    author: "Franz Baraggino",
+    kind: "articolo",
+    summary: "Racconta l’esperimento di DVNS: 14 modelli di IA scrivono la manovra con 30 miliardi da spendere, a confronto con quella approvata.",
+  },
   {
     outlet: "Il Mattino",
     title: "Luminarie a caro prezzo in Regione, spesi sei milioni di euro in Campania: è il triplo rispetto alla Lombardia",

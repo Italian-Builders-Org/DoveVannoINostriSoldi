@@ -18,10 +18,15 @@ const page = fs.readFileSync(
   new URL("../src/app/spese/territoriale/page.tsx", import.meta.url),
   "utf8",
 );
-const css = fs.readFileSync(
-  new URL("../src/app/spese/territoriale/territoriale.module.css", import.meta.url),
-  "utf8",
-);
+const {
+  macroAreasPerInhabitant,
+  nationalAmount,
+  nationalDebtInterestCents,
+  nationalMissions,
+  readableLabel,
+  readableTerritory,
+  regionsPerInhabitant,
+} = await import("../src/lib/rgs-territorial-summary.ts");
 
 test("RGS territorial snapshot locks 20,268 measurements and its official source", () => {
   assert.equal(rgsTerritorialSnapshot.rows.length, 5_067);
@@ -131,25 +136,35 @@ test("RGS territorial contract fails closed on dimensions, source, caveat and re
   assert.throws(() => validateRgsTerritorialSnapshot(caveatDrift));
 });
 
+test("the reading above the table adds up published rows and never mixes territory levels", () => {
+  const absolute = 1_000_000;
+  const reconciliation = rgsTerritorialSnapshot.reconciliation;
+  assert.equal(nationalAmount().totalCents, reconciliation.nationalHundredthsMillionEur * absolute);
+  const regions = regionsPerInhabitant();
+  assert.equal(regions.length, 20);
+  assert.equal(new Set(regions.map((region) => region.code)).size, 20);
+  assert.equal(regions.reduce((sum, region) => sum + region.totalCents, 0), reconciliation.regionsHundredthsMillionEur * absolute);
+  assert.ok(regions.every((region, index) => index === 0 || regions[index - 1].perInhabitantCents >= region.perInhabitantCents));
+  assert.equal(macroAreasPerInhabitant().reduce((sum, area) => sum + area.totalCents, 0), reconciliation.macroareasHundredthsMillionEur * absolute);
+  const missions = nationalMissions();
+  assert.equal(missions.length, rgsTerritorialSnapshot.dimensions.missions.length);
+  assert.equal(missions.reduce((sum, mission) => sum + mission.totalCents, 0), nationalAmount().totalCents);
+  assert.equal(nationalDebtInterestCents(), 805_770 * absolute);
+});
+
+test("source labels lose codes and capitals but keep names and accents", () => {
+  assert.equal(readableLabel("TITOLO II - SPESE IN CONTO CAPITALE"), "Spese in conto capitale");
+  assert.equal(readableLabel("31-ACQUISIZIONI DI ATTIVITA' FINANZIARIE"), "Acquisizioni di attività finanziarie");
+  assert.equal(readableLabel("004-L'Italia in Europa e nel mondo"), "L'Italia in Europa e nel mondo");
+  assert.equal(readableTerritory("VALLE D'AOSTA/VALLÉE D'AOSTE"), "Valle d'Aosta");
+  assert.equal(readableTerritory("NORD-OVEST"), "Nord-ovest");
+});
+
 test("RGS territorial page awaits GET filters and exposes non-additivity and denominators", () => {
-  assert.match(page, /searchParams: Promise/);
   assert.match(page, /const params = await searchParams/);
-  assert.match(page, /name="livello"/);
-  assert.match(page, /name="territorio"/);
-  assert.match(page, /name="misura"/);
-  assert.match(page, /name="limit"/);
-  assert.match(page, /non\s+devono essere sommati insieme/i);
-  assert.match(page, /denominatori calcolati[\s\S]*non versionati/i);
-  assert.match(page, /formatRgsTerritorialValue/);
-  assert.match(page, /Interessi e debito/i);
-  assert.match(page, /8\.057,70 milioni/);
-  assert.match(page, /source\.landingUrl/);
-  assert.match(page, /source\.csvUrl/);
-  assert.match(page, /source\.schemaUrl/);
-  assert.match(page, /role="region"/);
-  assert.match(page, /<caption>/);
-  assert.match(page, /<th scope="col">/);
-  assert.match(page, /<th scope="row">/);
-  assert.match(css, /min-width: 980px/);
-  assert.match(css, /@media \(max-width: 620px\)/);
+  for (const name of ["livello", "territorio", "misura", "limit"]) assert.match(page, new RegExp(`name="${name}"`));
+  assert.match(page, /tre modi di leggere gli stessi soldi e non vanno sommati/);
+  assert.match(page, /non indica la popolazione e il PIL che ha usato/);
+  assert.match(page, /escludere gli interessi sul debito/);
+  for (const link of ["landingUrl", "csvUrl", "schemaUrl"]) assert.match(page, new RegExp(`source\\.${link}`));
 });

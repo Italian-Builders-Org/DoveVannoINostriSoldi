@@ -132,10 +132,10 @@ export function buildInputFromParams(
 export const SCENARIO_PRESETS: ScenarioPreset[] = [
   {
     id: "sconto_185_200",
-    titolo: "Sconto 185-200 kW (emendamento dei relatori, solo 2027)",
+    titolo: "Sconto 185-200 kW (legge di bilancio, solo 2027)",
     etichetta: "Sconto 185-200 kW",
     descrizione:
-      "Nel 2027 le auto tra 185 e 200 kW non pagano il superbollo. Il costo è quello stimato dalla relazione tecnica e riportato dal Sole 24 Ore, che non considera effetti sulle vendite. L'emendamento non è ancora legge.",
+      "Nel 2027 le auto tra 185 e 200 kW non pagano il superbollo. Il costo è quello stimato dalla relazione tecnica e riportato dal Sole 24 Ore, che non considera effetti sulle vendite. Lo prevede la legge di bilancio 2027, comma 147.",
     regolaMisura: REGOLA_SCONTO_200,
     anniMisura: [0],
     misuraPermanente: false,
@@ -191,7 +191,7 @@ export function verificaLeggeSuperbollo(parametri: SimulatoriParametro[]): void 
 }
 
 export type RigaCosaCambia = {
-  voce: "Oggi" | "Con questa misura" | "Per quanto tempo" | "Quanto costa allo Stato" | "Effetti non economici";
+  voce: "Regola ordinaria" | "Con questa misura" | "Per quanto tempo" | "Quanto costa allo Stato" | "Effetti non economici";
   testo: string;
 };
 
@@ -214,7 +214,7 @@ export function cosaCambia(
   const sogliaEmendamento = numeroIt(n("soglia_kw_emendamento_2027"));
   const kwSconto = n("soglia_kw_emendamento_2027") - n("soglia_kw");
   const oggi: RigaCosaCambia = {
-    voce: "Oggi",
+    voce: "Regola ordinaria",
     testo: `Chi possiede un'auto con più di ${soglia} kW paga ogni anno ${numeroIt(n("euro_per_kw"))} euro per ogni kW oltre la soglia. L'importo si riduce dopo 5, 10 e 15 anni dalla costruzione e si azzera dopo 20.`,
   };
   const perSempre: RigaCosaCambia = {
@@ -237,11 +237,11 @@ export function cosaCambia(
         oggi,
         {
           voce: "Con questa misura",
-          testo: `La soglia sale a ${sogliaEmendamento} kW. Le auto tra ${soglia} e ${sogliaEmendamento} kW non pagano nulla; quelle oltre i ${sogliaEmendamento} kW pagano su ${numeroIt(kwSconto)} kW in meno, cioè ${numeroIt(n("euro_per_kw") * kwSconto, 0)} euro in meno all'anno se hanno meno di 6 anni. Si tratta di un emendamento, non ancora approvato.`,
+          testo: `La soglia sale a ${sogliaEmendamento} kW. Le auto tra ${soglia} e ${sogliaEmendamento} kW non pagano nulla; quelle oltre i ${sogliaEmendamento} kW pagano su ${numeroIt(kwSconto)} kW in meno, cioè ${numeroIt(n("euro_per_kw") * kwSconto, 0)} euro in meno all'anno se hanno meno di 6 anni. Lo prevede la legge di bilancio 2027, comma 147.`,
         },
         {
           voce: "Per quanto tempo",
-          testo: "Solo per il 2027. Dal 2028 tornano le regole attuali, quindi chi compra un'auto risparmia un solo anno di superbollo.",
+          testo: "Solo per il 2027. Dal 2028 tornano le regole ordinarie, quindi chi compra un'auto risparmia un solo anno di superbollo.",
         },
         {
           voce: "Quanto costa allo Stato",

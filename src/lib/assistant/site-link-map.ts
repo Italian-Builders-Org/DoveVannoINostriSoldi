@@ -3,14 +3,11 @@ import "server-only";
 import integratedCatalog from "@/data/generated/integrated/catalog.json";
 import { AI_MAX_SITE_LINKS, isInternalSiteHref, type AiSiteLink } from "@/lib/assistant/byok-contracts";
 import { STATE_CONSUNTIVO_YEAR } from "@/lib/data/state-overview-period";
-import { EPEA_SECTORS, EPEA_YEARS } from "@/lib/istat-epea-view";
 import type { DatasetId, DatasetQuery } from "@/lib/mcp/catalog";
 
 type DatasetLinkResolver = readonly AiSiteLink[] | ((query: DatasetQuery) => readonly AiSiteLink[]);
 
 const SIOPE_YEARS = new Set([2024, 2025, 2026]);
-const EPEA_YEAR_SET = new Set<number>(EPEA_YEARS);
-const EPEA_SECTOR_SET = new Set<string>(EPEA_SECTORS.map((item) => item.code));
 const CUP_PATTERN = /^[A-Z0-9]{15}$/iu;
 const OP_REF_PATTERN = /^op-[a-z0-9-]+$/iu;
 // Detail pages take a code chosen by the model: only well-formed codes become a path
@@ -64,7 +61,7 @@ function cofogPageFor(cofog: string | undefined): AiSiteLink | null {
   if (code.startsWith("GF02") || code.startsWith("G02")) return { href: "/spese/difesa", title: "Difesa", description: "Spesa pubblica per la difesa nella serie COFOG" };
   if (code.startsWith("GF03") || code.startsWith("G03")) return { href: "/spese/sicurezza", title: "Ordine pubblico e sicurezza", description: "Spesa pubblica per ordine pubblico e sicurezza (COFOG)" };
   if (code.startsWith("GF05") || code.startsWith("G05")) return { href: "/spese/ambiente", title: "Protezione dell’ambiente", description: "Conti ambientali e spesa per la protezione dell’ambiente" };
-  if (code.startsWith("GF07") || code.startsWith("G07")) return { href: "/spese/sanita", title: "Spesa pubblica per la sanità", description: "Serie COFOG sanità e Conto Economico del SSN" };
+  if (code.startsWith("GF07") || code.startsWith("G07")) return { href: "/spese/sanita", title: "Spesa pubblica per la sanità", description: "Dieci anni di spesa sanitaria e conti per Regione, ASL e ospedale" };
   if (code.startsWith("GF08") || code.startsWith("G08")) return { href: "/spese/cultura", title: "Cultura e tempo libero", description: "Spesa pubblica per attività ricreative, cultura e culto" };
   if (code.startsWith("GF09") || code.startsWith("G09")) return { href: "/istruzione", title: "Atlante Istruzione", description: "Studenti, scuole e percorsi della scuola secondaria" };
   if (code.startsWith("GF1002")) return { href: "/spese/pensioni", title: "Pensioni e pensionati", description: "Prestazioni pensionistiche INPS e Casellario ISTAT" };
@@ -143,7 +140,7 @@ export const DATASET_SITE_LINKS: Readonly<Record<DatasetId, DatasetLinkResolver>
   }],
   siope_asl: [
     { href: "/dati/siope-uscite-asl", title: "Pagamenti SIOPE delle ASL", description: "Movimenti mensili di cassa delle aziende sanitarie locali" },
-    { href: "/spese/sanita", title: "Spesa pubblica per la sanità", description: "Conto Economico SSN e quadro della spesa sanitaria pubblica" },
+    { href: "/spese/sanita", title: "Spesa pubblica per la sanità", description: "Spesa sanitaria pubblica, conti delle Regioni, spesa dei cittadini, attese e personale" },
   ],
   siope_province: [{
     href: "/dati/siope-uscite-province",
@@ -200,7 +197,7 @@ export const DATASET_SITE_LINKS: Readonly<Record<DatasetId, DatasetLinkResolver>
   }],
   openbdap_ssn_storico_nazionale: [
     { href: "/spese/sanita/storico", title: "Sanità · serie storica", description: "Conto Economico nazionale del SSN dal 2012 al 2024" },
-    { href: "/spese/sanita", title: "Spesa pubblica per la sanità", description: "Conto Economico SSN 2024 e quadro COFOG della spesa sanitaria" },
+    { href: "/spese/sanita", title: "Spesa pubblica per la sanità", description: "Dieci anni di spesa, conti per Regione e costi di ogni ASL e ospedale" },
   ],
   salute_posti_letto: [
     { href: "/spese/sanita", title: "Spesa pubblica per la sanità", description: "Posti letto ospedalieri per Regione e disciplina e spesa SSN" },
@@ -372,13 +369,10 @@ export const DATASET_SITE_LINKS: Readonly<Record<DatasetId, DatasetLinkResolver>
       { href: "/spese/panoramica", title: "Spesa pubblica", description: "Quadro della spesa della pubblica amministrazione per funzione" },
     ];
   },
-  istat_epea: (query) => [{
-    href: withParams("/spese/ambiente", [
-      ["anno", validYear(query.year, EPEA_YEAR_SET)],
-      ["settore", query.sector && EPEA_SECTOR_SET.has(query.sector.trim()) ? query.sector.trim() : undefined],
-    ]),
+  istat_epea: [{
+    href: "/spese/ambiente#chi",
     title: "Protezione dell’ambiente",
-    description: "Conti ISTAT EPEA sulla spesa per la protezione dell’ambiente per settore e classe CEPA",
+    description: "Spesa di enti pubblici, imprese e famiglie per proteggere l'ambiente",
   }],
   istat_poverta_assoluta: POVERTA_LINKS,
   istat_poverta_relativa: POVERTA_LINKS,

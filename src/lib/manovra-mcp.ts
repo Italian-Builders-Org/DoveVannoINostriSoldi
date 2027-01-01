@@ -62,7 +62,10 @@ function select<T>(rows: readonly T[], query: ManovraQuery, group: (row: T) => s
 function stato(data: ManovraTriennio): string {
   const done = data.iter.filter((step) => step.date !== null).at(-1), next = data.iter.find((step) => step.date === null);
   const last = done ? ` Ultimo passaggio: ${done.label} (${done.date}).` : "";
-  return next ? `Disegno di legge, non è ancora legge.${last} Prossimo passaggio: ${next.label}.` : `Legge pubblicata.${last}`;
+  if (!next) return `Legge pubblicata: ${data.act.legge.id}, ${data.act.legge.gazzetta}, in vigore dal ${data.act.legge.inVigore}.`;
+  // Only the publication is left: both Chambers have voted.
+  if (next === data.iter.at(-1)) return `Approvata dal Parlamento, non ancora in Gazzetta Ufficiale.${last}`;
+  return `Disegno di legge, non è ancora legge.${last} Prossimo passaggio: ${next.label}.`;
 }
 
 function missioni(data: ManovraTriennio, code: string | undefined) {

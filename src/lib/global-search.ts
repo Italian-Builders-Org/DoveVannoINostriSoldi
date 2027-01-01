@@ -140,7 +140,7 @@ const SEARCH_MATCH_OBJECTS: Readonly<Record<SearchMatchReason, SearchResult["mat
 
 /** Terms users reasonably use for the canonical routes already in the site map. */
 const ROUTE_ALIASES: Readonly<Record<string, readonly string[]>> = {
-  "/": ["inizio"],
+  "/": ["inizio", "dove vanno i nostri soldi"],
   "/istruzione/universita-ricerca": ["universita", "ricerca e innovazione", "stanziamenti universita", "formazione post-universitaria"],
   "/spese": ["spesa", "pagamenti", "pagamenti comuni", "uscite", "soldi", "comuni"],
   "/inflazione": ["inflazione", "ipca", "hicp", "prezzi", "costo della vita", "coicop", "paniere"],
@@ -173,7 +173,7 @@ const ROUTE_ALIASES: Readonly<Record<string, readonly string[]>> = {
     "irpef sullo stipendio",
   ],
   "/personale-pa/conto-annuale": ["dipendenti pubblici", "dipendenti", "statali", "personale pubblico", "stipendi pubblici", "conto annuale", "insegnanti", "forze armate"],
-  "/spese/sanita": ["salute", "ssn", "servizio sanitario", "ospedali"],
+  "/spese/sanita": ["salute", "ssn", "servizio sanitario", "ospedali", "asl", "liste d'attesa", "ticket", "posti letto", "medici e infermieri", "farmaci", "disavanzi sanitari", "liste di attesa", "medicinali", "spesa sanitaria"],
   "/spese/sanita/dispositivi": ["dispositivi medici", "repertorio", "bdrdm", "cnd", "spesa dispositivi"],
   "/spese/sanita/storico": ["trend sanita", "serie storica sanita", "anni sanita"],
   "/spese/servizi-generali": ["servizi generali", "cofog gf01", "operazioni sul debito", "affari generali", "ricerca di base"],
@@ -188,7 +188,7 @@ const ROUTE_ALIASES: Readonly<Record<string, readonly string[]>> = {
     "giochi del mediterraneo",
   ],
   "/spese/ambiente": ["ambiente", "clima", "epea", "istat", "rifiuti", "cepa"],
-  "/spese/difesa": ["difesa", "spesa difesa", "cofog gf02", "difesa e sicurezza del territorio"],
+  "/spese/difesa": ["difesa", "spesa difesa", "cofog gf02", "difesa e sicurezza del territorio", "carabinieri", "esercito", "armi"],
   "/spese/sicurezza": ["ordine pubblico", "sicurezza", "cofog gf03", "spesa sicurezza"],
   "/spese/invalidita": ["invalidita", "inps", "prestazioni"],
   "/spese/pensioni": [
@@ -206,6 +206,7 @@ const ROUTE_ALIASES: Readonly<Record<string, readonly string[]>> = {
   "/spese/territoriale": ["territorio", "regioni", "spesa statale"],
   "/spese/operative": ["costi operativi", "funzionamento"],
   "/stato": ["amministrazioni centrali", "ministeri", "stato"],
+  "/unione-europea": ["unione europea", "bilancio europeo", "bilancio ue", "contributo italia ue", "quanto versiamo all'europa", "quanto riceviamo dall'europa", "saldo netto", "contributore netto", "fondi europei", "next generation eu", "risorse proprie", "tassa sulla plastica"],
   "/debito": ["debito", "debito pubblico", "maastricht", "interessi"],
   "/stato/legislature": ["elezioni", "governi", "confronto legislatura"],
   "/territori": ["territorio", "regioni", "comuni", "geografia"],
@@ -234,7 +235,7 @@ const ROUTE_ALIASES: Readonly<Record<string, readonly string[]>> = {
   "/documenti": ["declassificati", "desecretati", "segreto di stato", "caso moro", "archivio storico"],
   "/politici": ["politici", "deputati", "senatori", "ministri", "governo", "gruppi parlamentari", "mappa della politica", "camera", "senato", "xix legislatura"],
   "/politici/europa": ["eurodeputati", "parlamento europeo", "meps", "europarlamento", "rappresentanza europea"],
-  "/palazzo-chigi": ["presidenza del consiglio", "pcm", "governo"],
+  "/palazzo-chigi": ["presidenza del consiglio", "pcm", "governo", "protezione civile", "affitti di palazzo chigi", "incarichi e consulenze"],
   "/programmi": [
     "programmi elettorali",
     "promesse",
@@ -245,10 +246,25 @@ const ROUTE_ALIASES: Readonly<Record<string, readonly string[]>> = {
   ],
   "/ministeri": ["ministeri", "amministrazioni"],
   "/regioni": ["regioni", "province autonome"],
+  "/tribunali": ["tribunali", "tribunale", "corte d'appello", "corti d'appello", "giustizia", "durata dei processi", "processi", "cause civili", "arretrato civile", "disposition time"],
   "/enti": ["enti", "comune", "comuni", "amministrazioni", "registro"],
   "/partecipazioni": ["societa partecipate", "quote", "partecipate"],
   "/partecipazioni/societa": ["partecipata", "municipalizzata", "societa pubblica", "consulenze societa", "bilancio societa"],
   "/studi/spesa-informatica": ["spesa informatica", "informatica pubblica", "software pubblica amministrazione", "cloud", "ict", "digitale", "subappalti", "subappalto", "polo strategico nazionale", "partita iva importo"],
+  "/studi/sisma-2016-centro-italia": [
+    "sisma 2016",
+    "terremoto centro italia",
+    "ricostruzione",
+    "marche umbria lazio abruzzo",
+    "amatrice",
+    "camerino",
+    "norcia",
+    "commissario sisma",
+    "invitalia ricostruzione",
+    "contributi privati",
+    "opere pubbliche",
+    "cig cup",
+  ],
   "/studi/leggi-di-bilancio": ["leggi di bilancio", "manovre precedenti", "commi", "maxiemendamento", "finanziaria", "legge di stabilita", "proroghe", "normattiva"],
   "/studi/fondi-manovre": ["fondi manovra", "fondi stanziati", "fondi pagati", "decreti attuativi", "rendiconto dello stato", "capitoli di bilancio", "stanziato e pagato"],
   "/studi/manovra-2027-2029": ["manovra sanità", "manovra pensioni", "manovra scuola", "manovra difesa"],
@@ -263,7 +279,7 @@ const ROUTE_ALIASES: Readonly<Record<string, readonly string[]>> = {
   "/manovra/2027/testo-governo": ["disegno di legge di bilancio 2027", "manovra governo"],
   "/manovra/2027/contributi": ["legge mancia", "ordini del giorno manovra", "contributi ai comuni manovra", "feste e sagre manovra", "contributi parrocchie", "mappa manovra"],
   "/studi/societa-partecipate": ["consulenze societa pubbliche", "perdite partecipate", "contenzioso partecipate"],
-  "/mappe/ritardi-treni": ["ritardi ferroviari", "puntualita ferrovie", "stazioni ferroviarie", "fermate soppresse"],
+  "/mappe/ritardi-treni": ["ritardi ferroviari", "puntualita ferrovie", "stazioni ferroviarie", "fermate soppresse", "ferrovie", "rfi", "trenitalia"],
   "/patrimonio": ["immobili pubblici", "fabbricati fermi", "patrimonio immobiliare"],
   "/appalti": ["appalti", "contratti", "gare", "acquisti"],
   "/appalti/dettaglio": ["appalti dettagli", "fornitori"],
@@ -290,7 +306,7 @@ const ROUTE_ALIASES: Readonly<Record<string, readonly string[]>> = {
   "/trasparenza": ["trasparenza", "documenti mancanti", "atti"],
   "/assistente": ["domande", "domande testuali", "ai dati"],
   "/mcp": ["model context protocol", "protocollo mcp", "api dati"],
-  "/supporto": ["aiuto", "assistenza"],
+  "/supporto": ["aiuto", "assistenza", "contatti", "scrivici", "segnala un problema"],
   "/fonti": ["fonti", "sorgenti", "origine dati"],
   "/fonti/calendario": [
     "calendario finanza pubblica",
@@ -307,6 +323,18 @@ const ROUTE_ALIASES: Readonly<Record<string, readonly string[]>> = {
   "/fonti/catalogo": ["catalogo fonti", "identita fonti"],
   "/dvns-index/metodo": ["metodo del DVNS Index"],
   "/metodologia": ["metodo", "metodologia", "come leggiamo i dati"],
+  "/spese/famiglie": ["figli", "assegno unico", "natalita"],
+  "/comuni/riscossione": ["tributi locali", "multe", "autovelox"],
+  "/mappe/mobilita": ["autobus", "trasporto pubblico", "tram e metropolitane", "atac"],
+  "/studi/otto-e-due-per-mille": ["otto per mille", "due per mille", "chiesa cattolica", "partiti"],
+  "/studi/tax-credit-film-natale": ["cinema", "film"],
+  "/studi/superbonus": ["bonus edilizi", "bonus casa"],
+  "/studi/costo-magistratura": ["giudici", "magistrati"],
+  "/studi/leggi-alla-prova": ["reddito di cittadinanza", "assegno di inclusione", "quota 100"],
+  "/studi/patrimoniale": ["tassa sui patrimoni", "ricchi"],
+  "/dvns-law": ["errori nelle leggi", "leggi italiane"],
+  "/governi/domande": ["disoccupazione", "occupazione"],
+  "/simulatori": ["simulatore", "calcolatore"],
 };
 
 const PUBLIC_DATASET_TITLES: Readonly<Record<string, string>> = {
@@ -732,7 +760,8 @@ function resultForIndexedDocument(
     score = 6_000 + titleMatch.quality * 100;
   } else if (aliasMatch) {
     reason = aliasMatch.reason === "fuzzy" ? "alias-fuzzy" : "alias";
-    score = 4_000 + aliasMatch.quality * 100;
+    // The name of a section leads to its overview before the pages inside it.
+    score = 4_000 + aliasMatch.quality * 100 + (document.type === "sezione" && aliasMatch.reason === "exact" ? 10 : 0);
   } else if (descriptionMatch) {
     reason = "description";
     score = 2_600 + descriptionMatch.quality * 100;
@@ -789,7 +818,8 @@ function resultForDocument(entry: PreparedDocument, query: SearchField): SearchR
   } else if (aliasMatch) {
     // Titles hold proper names (Jesolo/Jesola is a typo); aliases are curated common words.
     reason = aliasMatch.reason === "fuzzy" ? "alias-fuzzy" : "alias";
-    score = 4_000 + aliasMatch.quality * 100;
+    // The name of a section leads to its overview before the pages inside it.
+    score = 4_000 + aliasMatch.quality * 100 + (document.type === "sezione" && aliasMatch.reason === "exact" ? 10 : 0);
   } else if (descriptionMatch) {
     reason = "description";
     score = 2_600 + descriptionMatch.quality * 100;
@@ -938,6 +968,8 @@ function entityScore(place: EntityPlace, placeMatch: FieldMatch | null, match: F
     if (place.kind === "municipality") return 8_400 + placeMatch.quality * 10;
     if (place.kind === "metropolitan_city") return 8_000 + placeMatch.quality * 10;
   }
+  // A typo or a piece of a word («sanità» in Canosa Sannita) comes after the pages that hold the word itself.
+  if (placeMatch && place.kind === "municipality" && placeMatch.quality <= MATCH_TOKENS_SUB.quality) return 3_500 + placeMatch.quality * 100;
   if (placeMatch && place.kind === "municipality") return 7_000 + placeMatch.quality * 100;
   if (placeMatch && place.kind === "metropolitan_city") return 6_400 + placeMatch.quality * 100;
 
@@ -950,7 +982,9 @@ function resultForEntity(entry: PreparedEntity, query: EntityQuery): SearchResul
   const { place } = entry;
   const hasPlace = query.place.normalized.length > 0;
   const placeDiffers = hasPlace && query.place.normalized !== query.field.normalized;
-  const placeMatch = hasPlace ? matchField(entry.placeField, query.place) : null;
+  // «Città di Castello» is also the whole name of a town: there its first words are not dropped.
+  const wholeName = entry.placeField.normalized === query.field.normalized;
+  const placeMatch = hasPlace ? matchField(entry.placeField, wholeName ? query.field : query.place) : null;
 
   let fieldMatch: FieldMatch | null = null;
   const fields = entry.fields;
@@ -1048,8 +1082,9 @@ function scoreIndexedEntity(
   placeDiffers: boolean,
 ): number {
   const { place } = entry;
+  const wholeName = fieldSlots !== null && entry.placeField.normalized === fieldNormalized;
   const placeMatch = placeSlots
-    ? matchFieldIndexed(entry.placeField, placeNormalized, placeSlots)
+    ? matchFieldIndexed(entry.placeField, wholeName ? fieldNormalized : placeNormalized, wholeName ? fieldSlots : placeSlots)
     : null;
 
   let fieldMatch: FieldMatch | null = null;
@@ -1410,6 +1445,58 @@ function mergeDisjointTopResults(
   return out;
 }
 
+const STOPWORDS = new Set((
+  "a ad ai al alla alle allo agli e ed o di da del dal dei dai della dalla delle dalle dello degli dagli il lo la i gli le l un uno una "
+  + "in nel nella nelle nei negli su sul sulla sui sulle per con tra fra che chi cosa come dove quando quanto quanta quanti quante quale quali "
+  + "è e' sono si mi ci mio mia nostro nostra nostri nostre costa costano spende spendono spendiamo vanno va c'è"
+).split(" ").map(normalizeSearchText));
+const QUESTION_WORDS = 6;
+
+/**
+ * A question («quanto costa la sanità», «sanità Lombardia») that no title or name holds whole:
+ * first without its small words, then the pages that hold most of its words and the towns it names.
+ */
+function searchByWords(query: SearchField, whole: readonly SearchResult[]): readonly SearchResult[] {
+  const words = unique(query.tokens.filter((token) => token.length > 1 && !STOPWORDS.has(token))).slice(0, QUESTION_WORDS);
+  if (words.length === 0) return [];
+  if (words.length < query.tokens.length) {
+    const together = searchSiteDocumentsPrepared(prepareQueryField(words.join(" ")));
+    // A long technical description can hold every word by chance.
+    if (together.some(({ match }) => match.reason !== "description")) return together;
+  }
+  const found = new Map<string, { result: SearchResult; words: number }>();
+  for (const word of words) {
+    const field = prepareQueryField(word);
+    const pages = searchSiteDocumentsPrepared(field).filter(({ match }) => match.reason !== "description" && !match.reason.endsWith("-fuzzy"));
+    const towns = searchLocalMunicipalitiesPrepared({ field, place: placeQueryFromTokens(field.tokens) }, 1).filter(({ score }) => score >= 9_200);
+    for (const result of [...pages, ...towns]) {
+      const known = found.get(result.id);
+      found.set(result.id, { result: known && known.result.score > result.score ? known.result : result, words: (known?.words ?? 0) + 1 });
+    }
+  }
+  const pages = [...found.values()].sort((left, right) => right.words - left.words || compareResults(left.result, right.result)).map(({ result }) => result);
+  return [...pages, ...whole.filter(({ id }) => !found.has(id))];
+}
+
+/** Nothing found, or several words met only by chance in some description. */
+function needsWords(query: SearchField, visible: readonly SearchResult[]): boolean {
+  return visible.length === 0 || (query.tokens.length > 1 && visible.every(({ match }) => match.reason === "description"));
+}
+
+const PAGE_SLOTS = 4;
+
+/**
+ * Many towns start with a word of the site («camera», «gare», «enti») and would fill the list:
+ * the best pages that hold the word keep their place, unless the query is the name of a town.
+ */
+function keepPages(visible: SearchResult[], staticResults: readonly SearchResult[], limit: number): SearchResult[] {
+  if ((visible[0]?.score ?? 0) >= 8_600) return visible;
+  const pages = staticResults.filter(({ match }) => match.reason !== "description" && !match.reason.endsWith("-fuzzy")).slice(0, Math.min(PAGE_SLOTS, limit));
+  const missing = pages.filter((page) => !visible.some((result) => result.id === page.id));
+  if (missing.length === 0) return visible;
+  return [...visible.slice(0, limit - missing.length), ...missing].sort(compareResults);
+}
+
 function emptyResponse(query: string, entitiesAvailable = true): GlobalSearchResponse {
   return {
     ok: true,
@@ -1455,7 +1542,10 @@ export function searchGlobalLocalFallback(input: {
     }
     visible = [...byHref.values()].sort(compareResults).slice(0, limit);
   }
-  const total = staticResults.length + municipalityResults.length;
+  visible = keepPages(visible, staticResults, limit);
+  const byWords = needsWords(queryField, visible) ? searchByWords(queryField, visible) : [];
+  if (byWords.length > 0) visible = byWords.slice(0, limit);
+  const total = byWords.length || staticResults.length + municipalityResults.length;
 
   return {
     ok: true,
@@ -1539,7 +1629,10 @@ export async function searchGlobal(input: {
     }
     visible = [...byHref.values()].sort(compareResults).slice(0, limit);
   }
-  const total = staticResults.length + entityTotal;
+  visible = keepPages(visible, staticResults, limit);
+  const byWords = needsWords(queryField, visible) ? searchByWords(queryField, visible) : [];
+  if (byWords.length > 0) visible = byWords.slice(0, limit);
+  const total = byWords.length || staticResults.length + entityTotal;
 
   return {
     ok: true,

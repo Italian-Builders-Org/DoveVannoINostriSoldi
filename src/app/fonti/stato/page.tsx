@@ -1,5 +1,4 @@
 import { publicPageMetadata } from "@/lib/page-metadata";
-import Link from "next/link";
 import type { SourceHealth } from "@/lib/data/source-health";
 import { getCachedSourceHealthOverview } from "@/lib/data/cached-source-health";
 import styles from "./stato.module.css";
@@ -73,17 +72,9 @@ export default async function SourceStatusPage() {
 
   return (
     <main className={`shell ${styles.page}`}>
-      <nav className={styles.breadcrumb} aria-label="Percorso">
-        <Link href="/">Home</Link>
-        <span>→</span>
-        <Link href="/fonti">Fonti</Link>
-        <span>→</span>
-        <span>Stato</span>
-      </nav>
 
       <header className={styles.header}>
         <div>
-          <span className={styles.kicker}>STATO DELLE FONTI</span>
           <h1 className={styles.title}>Aggiornamento delle fonti</h1>
           <p className={styles.lead}>
             Mostriamo tre cose diverse: se abbiamo collegato la fonte, come risultava all&apos;ultimo

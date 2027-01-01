@@ -10,16 +10,16 @@ import {
 
 test("il calendario 2026 separa documenti pubblicati e attesi", () => {
   assert.equal(BUDGET_DOCUMENT_CALENDAR_YEAR, 2026);
-  assert.equal(BUDGET_DOCUMENT_CALENDAR_OBSERVED_AT, "2026-09-03");
+  assert.equal(BUDGET_DOCUMENT_CALENDAR_OBSERVED_AT, "2026-12-31");
   assert.equal(budgetDocumentCalendar.length, 8);
-  assert.equal(budgetDocumentCalendar.filter((document) => document.status === "published").length, 6);
+  assert.equal(budgetDocumentCalendar.filter((document) => document.status === "published").length, 8);
   assert.deepEqual(
     budgetDocumentCalendar
       .filter((document) => document.status === "expected")
       .map((document) => document.id),
-    ["dpfp-2026", "ddl-bilancio-2027"],
+    [],
   );
-  assert.ok(budgetDocumentCalendar.every((document) => document.observedAt === "2026-09-03"));
+  assert.ok(budgetDocumentCalendar.every((document) => document.observedAt === "2026-12-31"));
   assert.ok(budgetDocumentCalendar.every((document) => document.sourceUrl.startsWith("https://")));
   assert.ok(budgetDocumentCalendar.every((document) => document.referencePeriod.length > 0));
 });
@@ -31,7 +31,7 @@ test("il contratto rifiuta date inventate e fonti non ufficiali", () => {
   );
 
   const expectedWithDate = structuredClone(budgetDocumentCalendar);
-  expectedWithDate.at(-1).publishedOn = "2026-10-01";
+  Object.assign(expectedWithDate.at(-1), { status: "expected", publishedOn: "2026-10-01" });
   assert.throws(
     () => assertBudgetDocumentCalendar(expectedWithDate),
     /data inventata per documento atteso/,

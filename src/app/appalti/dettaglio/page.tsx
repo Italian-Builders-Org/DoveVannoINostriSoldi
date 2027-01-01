@@ -11,16 +11,17 @@ export default function ProcurementDetailPage() {
   return (
     <IntegratedDomainHub
       title="Appalti, fornitori e rinnovi"
-      introduction="Affidamenti diretti, CIG di ministeri e autorità, fornitori aggregati, gruppi societari, rinnovi, proroghe e materiale Consip sono raccolti senza confondere inventari incompleti con classifiche definitive."
+      introduction="Affidamenti diretti, fornitori, rinnovi, proroghe e acquisti Consip, con i documenti raccolti ente per ente. Gli elenchi sono parziali."
       domains={["procurement"]}
       editorialSection="appalti"
-      interpretation="Un affidamento o una differenza di prezzo va contestualizzato. Fuori Consip restiamo documentati, ma senza modello confrontabile non parliamo di sovrapprezzo."
+      interpretation="Due prezzi si possono confrontare solo quando il prodotto è lo stesso. Dove il modello non è indicato, qui trovi l'importo senza confronto."
       related={[
         {
           href: "/appalti",
-          title: "Quadro nazionale ANAC 2025",
-          summary: "Procedure, soglie e distribuzione mensile nell’aggregato ufficiale già pubblicato.",
-          metric: "1.453.918 CIG",
+          title: "Tutti gli appalti del 2025",
+          summary: "Quanti sono, quanto valgono e con quale procedura sono stati affidati.",
+          metric: "1.453.918",
+          unit: "contratti",
         },
       ]}
     />

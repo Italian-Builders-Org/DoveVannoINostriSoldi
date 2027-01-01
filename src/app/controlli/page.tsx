@@ -1,782 +1,170 @@
-import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
-import IntegratedSectionPreview from "@/components/integrated-section-preview";
+
+import { ScrollRegion } from "@/app/appalti/scroll-region";
+import dossier from "@/components/dossier/dossier.module.css";
+import { numero, uno } from "@/components/dossier/formato";
+import { Collegamenti, Indice, Sezione } from "@/components/dossier/parti";
 import {
-  auditClassifications,
   auditReviewedAt,
   auditScenarioAssumptions,
-  auditScenarioBasis,
   auditScenarios,
   auditSignals,
-  availableAuditYears,
   centralScenarioBreakdown,
-  getAuditSignalsForYear,
-  getProcurementAvailability,
-  getProcurementComparisonForYear,
   procurementComparisons,
-  procurementServicesAndSupplies2025,
+  procurementServicesAndSupplies2025 as soglia,
   type AuditSignal,
 } from "@/lib/audit-data";
-import { exactEuro, integer, longDate, percent } from "@/lib/format";
+import { longDate, percent } from "@/lib/format";
 import { municipalityName } from "@/lib/municipality-name";
 import { queryOpenCivitasSpendingOutliers } from "@/lib/opencivitas-outliers";
 import { openCivitasSnapshot } from "@/lib/opencivitas-snapshot";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import styles from "./controlli.module.css";
+
+export const dynamic = "force-static";
 
 export const metadata = publicPageMetadata({
   path: "/controlli",
   title: "Cosa controllare",
   description:
-    "Numeri e aree della spesa pubblica che meritano verifiche più approfondite, senza trasformare segnali in accuse.",
+    "I numeri della spesa pubblica che meritano una verifica: frodi accertate, contratti senza gara, ritardi del PNRR, debiti dei Comuni e spese lontane dalla media.",
 });
 
-type PageProps = {
-  searchParams: Promise<{ anno?: string | string[] }>;
-};
-
-const number = new Intl.NumberFormat("it-IT", {
-  maximumFractionDigits: 1,
-  useGrouping: "always",
-});
-
-const scenarioTotalNumber = new Intl.NumberFormat("it-IT", {
-  maximumFractionDigits: 2,
-  minimumFractionDigits: 2,
-});
-
-const scenarioComponentNumber = new Intl.NumberFormat("it-IT", {
-  maximumFractionDigits: 1,
-  minimumFractionDigits: 1,
-});
-
-const OUTLIER_TABLE_SIZE = 15;
-const toneLabels = {
-  observed: "Misura diretta",
-  attention: "Priorità di verifica",
-  policy: "Effetto di policy",
-  stock: "Stock / esposizione",
-} as const;
-const populationBandLabels = {
-  "meno-di-1.000": "Meno di 1.000",
+const FASCE = {
+  "meno-di-1.000": "Meno di 1.000 abitanti",
   "1.000-4.999": "Da 1.000 a 4.999",
   "5.000-19.999": "Da 5.000 a 19.999",
   "20.000-o-piu": "20.000 o più",
-  "non-disponibile": "Non disponibile",
+  "non-disponibile": "Abitanti non disponibili",
 } as const;
-const availableControlYears = [...new Set([...availableAuditYears, openCivitasSnapshot.referenceYear])]
-  .sort((left, right) => right - left);
 
-function signedEuroFromCents(cents: number): string {
-  const value = exactEuro(Math.abs(cents) / 100);
-  if (cents > 0) return `+${value}`;
-  if (cents < 0) return `−${value}`;
-  return value;
+const SEZIONI = [["segnali", "Dalle relazioni ufficiali"], ["comuni", "Comuni lontani dalla media"], ["affidamenti", "Affidamenti diretti"], ["registri", "Registri da consultare"], ["ipotesi", "Quanto si potrebbe risparmiare"]] as const;
+
+function periodo(data: string): string {
+  const parti = data.split("-");
+  if (parti.length === 1) return data;
+  return new Intl.DateTimeFormat("it-IT", { ...(parti.length === 3 ? { day: "numeric" as const } : {}), month: "long", year: "numeric", timeZone: "UTC" })
+    .format(new Date(`${parti.length === 2 ? `${data}-01` : data}T00:00:00Z`));
 }
 
-function referencePeriod(value: string): string {
-  const parts = value.split("-");
-  if (parts.length === 1) return value;
-
-  const date = new Date(`${parts.length === 2 ? `${value}-01` : value}T00:00:00Z`);
-  if (Number.isNaN(date.getTime())) return value;
-
-  return new Intl.DateTimeFormat("it-IT", {
-    ...(parts.length === 3 ? { day: "numeric" as const } : {}),
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(date);
+function valore(s: AuditSignal): string {
+  const testo = s.unit === "percent" ? percent(s.value) : s.unit === "billion-euro" ? `${uno(s.value)} miliardi` : s.unit === "million-euro" ? `${uno(s.value)} milioni` : numero(s.value);
+  return s.valueQualifier === "over" ? `oltre ${testo}` : s.valueQualifier === "about" ? `circa ${testo}` : testo;
 }
 
-function formatSignal(signal: AuditSignal) {
-  let formatted: string;
-  if (signal.unit === "percent") formatted = percent(signal.value);
-  else if (signal.unit === "billion-euro") formatted = `${number.format(signal.value)} mld €`;
-  else if (signal.unit === "million-euro") formatted = `${number.format(signal.value)} mln €`;
-  else formatted = integer(signal.value);
+const conSegno = (cents: number) => `${cents > 0 ? "+" : cents < 0 ? "−" : ""}${numero(Math.abs(cents) / 100)} €`;
 
-  if (signal.valueQualifier === "over") return `oltre ${formatted}`;
-  if (signal.valueQualifier === "about") return `circa ${formatted}`;
-  return formatted;
-}
+const serie = Object.values(procurementComparisons).sort((a, b) => b.year - a.year);
+const ultimo = serie[0];
+// The yearly shares of direct awards have their own section below: the same figure is not shown twice.
+const segnali = auditSignals.filter((s) => !s.id.startsWith("procurement-direct-awards"));
 
-function formatScenarioComponent(valueBillion: number): string {
-  if (valueBillion >= 1) {
-    return `${new Intl.NumberFormat("it-IT", { maximumFractionDigits: 3 }).format(valueBillion)} mld €`;
-  }
-  return `${scenarioComponentNumber.format(valueBillion * 1_000)} mln €`;
-}
-
-function requestedYear(raw: string | string[] | undefined): number | null {
-  if (typeof raw !== "string" || !/^20\d{2}$/.test(raw)) return null;
-  const year = Number.parseInt(raw, 10);
-  return availableControlYears.includes(year) ? year : null;
-}
-
-export default async function ControlsPage({ searchParams }: PageProps) {
-  const params = await searchParams;
-  const selectedYear = requestedYear(params.anno);
-  const selectedAuditYear = selectedYear !== null && availableAuditYears.includes(selectedYear);
-  const signals = selectedYear === null
-    ? auditSignals
-    : selectedAuditYear
-      ? getAuditSignalsForYear(selectedYear)
-      : [];
-  const comparison = selectedAuditYear
-    ? getProcurementComparisonForYear(selectedYear)
-    : selectedYear === null
-      ? procurementComparisons[2025]
-      : null;
-  const procurementAvailability = selectedYear !== null
-    ? getProcurementAvailability(selectedYear)
-    : null;
-  const procurementRows = Object.values(procurementComparisons).sort(
-    (left, right) => right.year - left.year,
-  );
-  const maxScenario = Math.max(...auditScenarios.map((scenario) => scenario.annualBillion));
-  const centralTotal = centralScenarioBreakdown.reduce((sum, item) => sum + item.value, 0);
-  const maxBreakdown = Math.max(...centralScenarioBreakdown.map((item) => item.value));
-  const comparisonValue = comparison
-    ? (comparison.totalValueBillion * comparison.byValue) / 100
-    : null;
-  const classificationEntries = Object.entries(auditClassifications);
-  const spendingOutliers = queryOpenCivitasSpendingOutliers({
-    year: openCivitasSnapshot.referenceYear,
-    limit: OUTLIER_TABLE_SIZE,
-  });
-  const topSpendingOutliers = spendingOutliers.outliers;
-  const showsMunicipalScreening =
-    selectedYear === null || selectedYear === openCivitasSnapshot.referenceYear;
-  const showsProcurement2025 = selectedYear === null || selectedYear === 2025;
-  const showsPolicyScenarios = selectedYear === null;
-  const pageSections = [
-    { id: "official-signals-title", label: "Segnali ufficiali", shown: true },
-    { id: "municipal-screening-title", label: "Comuni oltre la soglia", shown: showsMunicipalScreening },
-    { id: "corte-conti-title", label: "Corte dei conti sui bilanci locali", shown: true },
-    { id: "appalti-related-title", label: "Appalti pubblici", shown: true },
-    { id: "procurement-2025-title", label: "Appalti 2025", shown: showsProcurement2025 },
-    { id: "policy-scenarios-title", label: "Ipotesi di miglioramento", shown: showsPolicyScenarios },
-  ].filter((section) => section.shown);
-
+export default function ControlsPage() {
+  const comuni = queryOpenCivitasSpendingOutliers({ year: openCivitasSnapshot.referenceYear, limit: 15 });
+  const massimo = Math.max(...centralScenarioBreakdown.map((v) => v.value));
   return (
-    <main className="shell page">
-      {/* Title at left, year at right: the same header row as Spese and Territori. */}
-      <div className="page-intro-row">
-      <div className="page-intro">
-        <p className="eyebrow">Relazioni ufficiali di controllo</p>
-        <h1>Cosa vale la pena controllare</h1>
-        <p>
-          Dati rivisti il {longDate(`${auditReviewedAt}T00:00:00Z`)} ·{" "}
-          <Link href="/controlli/radar-anomalie">Radar anomalie</Link> · <Link href="/controlli/sintesi">Sintesi</Link>
-        </p>
-      </div>
+    <main className={`shell page ${dossier.pagina}`}>
+      <header className="page-intro">
+        <h1>Cosa controllare</h1>
+        <p>Numeri che meritano una domanda in più, presi dalle relazioni ufficiali e dai conti dei Comuni. Un valore alto dice dove guardare: per parlare di spreco o di responsabilità servono gli atti.</p>
+      </header>
+      <Indice voci={SEZIONI} />
 
-      <nav className="year-picker" aria-label="Filtra i controlli per anno">
-        <div className="segmented">
-          <Link href="/controlli" aria-current={selectedYear === null ? "page" : undefined}>
-            Tutti
-          </Link>
-          {availableControlYears.map((year) => (
-            <Link
-              href={`/controlli?anno=${year}`}
-              key={year}
-              aria-current={selectedYear === year ? "page" : undefined}
-            >
-              {year}
-            </Link>
-          ))}
-        </div>
-      </nav>
-      </div>
-
-      <nav aria-labelledby="page-index-title">
-        <details className="data-details">
-          <summary id="page-index-title">In questa pagina</summary>
-          <div className="page-index">
-            <ul>
-              {pageSections.map((section) => (
-                <li key={section.id}>
-                  <a href={`#${section.id}`}>{section.label}</a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </details>
-      </nav>
-
-      <details className="data-details">
-        <summary>Come leggere i segnali</summary>
-      <section
-        className="notice scope-notice"
-        aria-labelledby="controlli-reading-title"
-      >
-        <h2 id="controlli-reading-title">Cosa dicono questi segnali</h2>
-        <p>
-          Pagamenti, debiti e costi non si mescolano. Un segnale indica cosa approfondire; non sostituisce Guardia di finanza, ANAC, Corte dei conti o il controllo umano. Vedi le{" "}
-          <Link href="/fonti">fonti</Link>, il <Link href="/metodologia">metodo</Link>, gli{" "}
-          <Link href="/appalti">appalti</Link>, il <Link href="/mcp">dataset MCP ANAC</Link> e il{" "}
-          <a className="link-external"
-            href="https://dati.anticorruzione.it/opendata/dataset"
-            target="_blank"
-            rel="noreferrer"
-            aria-label="Apri il catalogo open data ANAC in una nuova scheda"
-          >
-            catalogo ANAC
-          </a>
-          .
-        </p>
-      </section>
-
-      <section className={`panel ${styles.typeLegend}`} aria-labelledby="signal-types-title">
-        <h2 id="signal-types-title" className="panel-title">Come leggere i numeri</h2>
-        <p className={styles.legendLead}>
-          I segnali descrivono fenomeni diversi e non attribuiscono responsabilità.
-        </p>
-        <ul className={styles.toneLegend}>
-          {(Object.keys(toneLabels) as Array<keyof typeof toneLabels>).map((tone) => (
-            <li key={tone} data-tone={tone}>
-              <span className={styles.toneSwatch} aria-hidden="true" />
-              <span>
-                <strong>{toneLabels[tone]}</strong>
-                {tone === "attention" && " · cifre da approfondire con la fonte"}
-                {tone === "observed" && " · valore pubblicato o contato"}
-                {tone === "policy" && " · effetto di una scelta pubblica"}
-                {tone === "stock" && " · esposizione accumulata nel tempo"}
-              </span>
+      <Sezione id="segnali" titolo="Che cosa segnalano le relazioni ufficiali">
+        <p>Sono fenomeni diversi, in anni diversi, e non si possono sommare. Dati rivisti il {longDate(auditReviewedAt)}.</p>
+        <ul className={styles.schede} data-segnali>
+          {segnali.map((s) => (
+            <li key={s.id}>
+              <p>{s.area}, {periodo(s.referenceDate)}</p>
+              <h3>{s.label}</h3>
+              <strong>{valore(s)}</strong>
+              <p>{s.plainMeaning}</p>
+              <p>{s.caveat}</p>
+              <a className="link-external" href={s.source.url} target="_blank" rel="noreferrer">{s.source.institution}</a>
             </li>
           ))}
         </ul>
-        <details className={styles.readingGuide}>
-          <summary>Definizioni dei tipi di segnale</summary>
-          <p>
-            Le etichette sulle schede riprendono le categorie sotto. Servono a capire quanto
-            possiamo concludere da ogni numero.
-          </p>
-          <dl>
-            {classificationEntries.map(([id, classification]) => (
-              <div key={id}>
-                <dt>{classification.label}</dt>
-                <dd>{classification.plainMeaning}</dd>
-              </div>
-            ))}
-          </dl>
-        </details>
-      </section>
+      </Sezione>
 
-      </details>
-
-      <section className={styles.signalSection} aria-labelledby="official-signals-title">
-        <header className={styles.sectionIntro}>
-          <h2 id="official-signals-title">Segnali da relazioni ufficiali</h2>
-          <p>Un segnale indica cosa approfondire; non dimostra da solo spreco o responsabilità.</p>
-        </header>
-        {signals.length === 0 ? (
-          <p className={styles.note}>
-            Non abbiamo segnali verificati per l’anno selezionato. Questo non prova l’assenza di criticità.
-          </p>
-        ) : null}
-
-        <div className={styles.signals}>
-          {signals.map((signal) => (
-            <article className="panel" key={signal.id} data-tone={signal.tone} data-unit={signal.unit}>
-              <p className={styles.signalMeta}>
-                <span>{signal.area} · {referencePeriod(signal.referenceDate)}</span>
-                <span className={styles.signalTone} data-tone={signal.tone}>
-                  {toneLabels[signal.tone]}
-                </span>
-              </p>
-              <h3>{signal.label}</h3>
-              <strong className={styles.signalValue}>{formatSignal(signal)}</strong>
-              <p className={styles.signalMeaning}>{signal.plainMeaning}</p>
-              <details className={styles.signalDetails}>
-                <summary>Perimetro e stato del dato</summary>
-                <dl>
-                  <div>
-                    <dt>Tipo di segnale</dt>
-                    <dd>{auditClassifications[signal.classification].label}</dd>
-                  </div>
-                  <div>
-                    <dt>Comprende</dt>
-                    <dd>{signal.coverage}</dd>
-                  </div>
-                  <div>
-                    <dt>Stato</dt>
-                    <dd>{signal.evidenceStatus}</dd>
-                  </div>
-                </dl>
-              </details>
-              <footer>
-                <span>{signal.caveat}</span>
-                <a className="link-external" href={signal.source.url} target="_blank" rel="noreferrer">
-                  {signal.source.institution}
-                </a>
-              </footer>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      {showsMunicipalScreening && (
-        <section className={`panel ${styles.derivedSection}`} aria-labelledby="municipal-screening-title">
-          <header className={styles.sectionIntro}>
-            <div>
-              <span className={styles.derivedBadge}>Screening derivato · OpenCivitas</span>
-              <h2 id="municipal-screening-title" className="panel-title">
-                Comuni oltre la soglia regionale · dati {openCivitasSnapshot.referenceYear}
-              </h2>
-            </div>
-            <p>
-              Non è un esito ufficiale di controllo: ordiniamo le differenze per abitante rispetto
-              alla spesa standard e segnaliamo i valori oltre la soglia di Tukey (1,5 × IQR) per
-              Regione a statuto ordinario.
-            </p>
-          </header>
-
-          <div className="stat-strip">
-            <div>
-              <span className="stat-label">Record usati per le soglie</span>
-              <span className="stat-value">{integer(spendingOutliers.evaluatedMunicipalities)}</span>
-              <span className="stat-note">
-                {integer(spendingOutliers.notEvaluatedForSmallCohort)} non valutati in coorti sotto 4
-              </span>
-            </div>
-            <div>
-              <span className="stat-label">Valori oltre la soglia</span>
-              <span className="stat-value">{integer(spendingOutliers.pagination.total)}</span>
-              <span className="stat-note">
-                su {integer(spendingOutliers.evaluatedMunicipalities)} record valutati
-              </span>
-            </div>
-            <div>
-              <span className="stat-label">Esclusi dalla fonte</span>
-              <span className="stat-value">{integer(spendingOutliers.excludedForDataQuality)}</span>
-              <span className="stat-note">campi monetari segnalati come non affidabili</span>
-            </div>
-          </div>
-
-          {topSpendingOutliers.length > 0 ? (
-            <>
-              <p className={styles.tableHint} id="outlier-table-hint">
-                Scorri lateralmente per differenza, popolazione e distanza dalla soglia. Da
-                tastiera usa Freccia sinistra e Freccia destra.
-              </p>
-              <div
-                className={"table-scroll " + styles.outlierTable}
-                role="region"
-                aria-label="Screening derivato dei Comuni oltre la soglia regionale"
-                aria-describedby="outlier-table-hint"
-                tabIndex={0}
-              >
-                <table className="table">
-                  <caption>
-                    {topSpendingOutliers.length} di {integer(spendingOutliers.pagination.total)}
-                    {" "}risultati dello screening, ordinati per distanza dalla soglia per facilitare
-                    la lettura · OpenCivitas {openCivitasSnapshot.referenceYear}
-                  </caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">Comune</th>
-                      <th scope="col">Provincia · Regione</th>
-                      <th scope="col" className="num">Differenza per abitante</th>
-                      <th scope="col" className="num">Popolazione implicita</th>
-                      <th scope="col">Distanza dalla soglia</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {topSpendingOutliers.map((outlier) => (
-                      <tr key={outlier.istatCode}>
-                        <th scope="row">
-                          {municipalityName(outlier.name)}
-                          <small>{outlier.istatCode}</small>
-                        </th>
-                        <td>
-                          {municipalityName(outlier.province)} · {municipalityName(outlier.region)}
-                        </td>
-                        <td className="num">
-                          {signedEuroFromCents(outlier.differencePerCapitaCents)}
-                          <small>{outlier.direction === "sopra" ? "sopra" : "sotto"} la soglia</small>
-                        </td>
-                        <td className="num">
-                          {outlier.impliedPopulation === null
-                            ? "non disponibile"
-                            : "~" + integer(outlier.impliedPopulation)}
-                          <small>{populationBandLabels[outlier.populationBand]}</small>
-                        </td>
-                        <td>
-                          {outlier.excessMultiple === null
-                            ? "IQR = 0"
-                            : number.format(outlier.excessMultiple) + " × IQR"}
-                          <small>{signedEuroFromCents(outlier.distanceBeyondFenceCents)} oltre</small>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </>
-          ) : (
-            <p className={styles.note}>Nessun valore supera la soglia con i dati attuali.</p>
-          )}
-
-          <details className={styles.signalDetails}>
-            <summary>Come teniamo conto delle dimensioni dei Comuni</summary>
-            <p className={styles.note}>
-              La soglia principale resta regionale. Come controllo di sensibilità, ripetiamo il
-              calcolo dentro fasce di popolazione implicita; i gruppi con meno di 4 Comuni non
-              producono una soglia. La popolazione in tabella è la media arrotondata delle due
-              ricostruzioni totale ÷ per abitante. Resta una stima implicita, distinta da un
-              dato demografico ISTAT.
-            </p>
-            <p className={styles.tableHint} id="sensitivity-table-hint">
-              Scorri lateralmente per coorti, Comuni valutati e valori oltre soglia.
-            </p>
-            <div className={"table-scroll " + styles.outlierTable} role="region" aria-label="Controllo di sensibilità per fascia di popolazione" aria-describedby="sensitivity-table-hint" tabIndex={0}>
-              <table className="table">
-                <caption>Controllo di sensibilità del metodo per fascia di popolazione implicita</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Fascia</th>
-                    <th scope="col" className="num">Coorti</th>
-                    <th scope="col" className="num">Coorti valutate</th>
-                    <th scope="col" className="num">Comuni valutati</th>
-                    <th scope="col" className="num">Valori oltre soglia</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {spendingOutliers.sensitivityByPopulationBand.map((band) => (
-                    <tr key={band.band}>
-                      <th scope="row">{populationBandLabels[band.band]}</th>
-                      <td className="num">{integer(band.cohorts)}</td>
-                      <td className="num">{integer(band.evaluatedCohorts)}</td>
-                      <td className="num">{integer(band.evaluatedMunicipalities)}</td>
-                      <td className="num">{integer(band.outliers)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </details>
-
-          <div className={styles.screeningMeta}>
-            <strong>Provenienza e limiti</strong>
-            <p>
-              Snapshot OpenCivitas pubblicato il {longDate(openCivitasSnapshot.publishedAt)}, osservato
-              il {longDate(openCivitasSnapshot.source.observedAt)} · {openCivitasSnapshot.coverage.territorialScope}.
-              {" "}{spendingOutliers.methodologyWarning}{" "}{spendingOutliers.populationMethodWarning}{" "}
-              <a className="link-external" href={openCivitasSnapshot.source.datasetUrl} target="_blank" rel="noreferrer">
-                Apri il dataset ufficiale
-              </a>
-            </p>
-          </div>
-          <p className={styles.note}>
-            I risultati sono ordinati per distanza dalla soglia solo per facilitare la lettura.
-          </p>
-          <p className={styles.note}>
-            Per il dettaglio di spesa storica, spesa standard e servizi consulta il{" "}
-            <Link className="link-arrow" href="/territori/confronto">confronto tra Comuni</Link>.
-          </p>
-        </section>
-      )}
-
-      <section className={`panel ${styles.relatedSection}`} aria-labelledby="corte-conti-title">
-        <header className={styles.sectionIntro}>
-          <h2 id="corte-conti-title">Corte dei conti sui bilanci locali</h2>
-          <p>
-            Le delibere con cui le Sezioni regionali della Corte dei conti esaminano i bilanci di Comuni ed enti
-            sanitari dal 2020 al 2026: esiti, piani di riequilibrio respinti, dissesti e temi citati. Lo studio
-            riassume cosa abbiamo trovato; l&apos;archivio permette di cercare un Comune e leggere la decisione.
-          </p>
-          <p className={styles.relatedLinks}>
-            <Link className="link-arrow" href="/studi/corte-dei-conti-bilanci-locali">Leggi lo studio</Link>
-            {" · "}
-            <Link className="link-arrow" href="/corte-dei-conti">Cerca nelle delibere</Link>
-            {" · "}
-            <Link className="link-arrow" href="/controlli/corte-dei-conti">Atti con importi citati</Link>
-            {" · "}
-            <Link className="link-arrow" href="/comuni/dissesto">Comuni in dissesto</Link>
-          </p>
-        </header>
-      </section>
-
-      <section className={`panel ${styles.relatedSection}`} aria-labelledby="appalti-related-title">
-        <header className={styles.sectionIntro}>
-          <h2 id="appalti-related-title">Appalti pubblici</h2>
-          <p>
-            Serie ANAC omogenee e confronti tra percentuali. Per CIG 2025 verificati e
-            concentrazioni vicino alle soglie consulta la pagina dedicata.
-          </p>
-          <p className={styles.relatedLinks}>
-            <Link className="link-arrow" href="/appalti">Apri Appalti 2025</Link>
-            {" · "}
-            <Link className="link-arrow" href="/incarichi">Incarichi pubblici</Link>
-          </p>
-        </header>
-        {comparison && comparisonValue !== null ? (
-          <div className={styles.comparison}>
-            <div>
-              <span>
-                <strong>{percent(comparison.byNumber)}</strong> delle procedure
-              </span>
-              <div className={styles.track} aria-hidden="true">
-                <i style={{ width: `${comparison.byNumber}%` }} />
-              </div>
-              <p>{comparison.subject}, procedure da 40.000 euro in su, anno {comparison.year}.</p>
-            </div>
-            <div>
-              <span>
-                <strong>{percent(comparison.byValue)}</strong> del valore
-              </span>
-              <div className={styles.track} aria-hidden="true">
-                <i style={{ width: `${comparison.byValue}%` }} />
-              </div>
-              <p>
-                Circa {number.format(comparisonValue)} miliardi su {number.format(comparison.totalValueBillion)}.
-              </p>
-            </div>
-          </div>
-        ) : (
-          <div className={styles.unavailable}>
-            <strong>Dati annuali ANAC non disponibili per questo periodo.</strong>
-            <p>
-              {procurementAvailability?.message ??
-                "Per questo periodo non abbiamo una serie ANAC annuale verificata."}
-            </p>
-          </div>
-        )}
-
-        <p className={styles.tableHint} id="procurement-table-hint">
-          Scorri lateralmente per quote sul numero, valore e fonte.
-        </p>
-        <div
-          className={`table-scroll ${styles.procurementTable}`}
-          role="region"
-          aria-label="Serie annuale degli affidamenti diretti ANAC"
-          aria-describedby="procurement-table-hint"
-          tabIndex={0}
-        >
+      <Sezione id="comuni" titolo="I Comuni che spendono molto più o molto meno del previsto">
+        <p>Per ogni Comune delle Regioni a statuto ordinario il Ministero dell&apos;economia calcola una spesa standard, cioè quanto dovrebbe costare offrire i servizi. Nel {openCivitasSnapshot.referenceYear}, su {numero(comuni.evaluatedMunicipalities)} Comuni, {numero(comuni.pagination.total)} se ne allontanano molto più degli altri della stessa Regione. Questi sono i 15 casi più lontani.</p>
+        <ScrollRegion className="table-scroll" role="region" aria-label="Comuni più lontani dalla spesa standard" tabIndex={0}>
           <table className="table">
-            <caption>Affidamenti diretti nelle relazioni annuali ANAC, stesso perimetro</caption>
-            <thead>
-              <tr>
-                <th scope="col">Anno</th>
-                <th scope="col">Procedure</th>
-                <th scope="col" className="num">Quota sul numero</th>
-                <th scope="col" className="num">Quota sul valore</th>
-                <th scope="col">Fonte</th>
-              </tr>
-            </thead>
+            <thead><tr><th scope="col">Comune</th><th scope="col" className="num">Per abitante, rispetto al previsto</th><th scope="col" className="num">Abitanti, circa</th></tr></thead>
             <tbody>
-              {procurementRows.map((row) => (
-                <tr key={row.year}>
-                  <th scope="row">{row.year}</th>
-                  <td>{integer(row.procedureCount)}</td>
-                  <td className="num">{percent(row.byNumber)}</td>
-                  <td className="num">{percent(row.byValue)}</td>
-                  <td>
-                    <a className="link-external" href={row.sourceUrl} target="_blank" rel="noreferrer">
-                      Pubblicata il {longDate(row.sourcePublishedAt)}
-                    </a>
-                  </td>
+              {comuni.outliers.map((c) => (
+                <tr key={c.istatCode}>
+                  <th scope="row">{municipalityName(c.name)}<small>{municipalityName(c.province)}, {municipalityName(c.region)}</small></th>
+                  <td className="num">{conSegno(c.differencePerCapitaCents)}</td>
+                  <td className="num">{c.impliedPopulation === null ? "non disponibile" : numero(c.impliedPopulation)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
+        </ScrollRegion>
+        <p>Nei Comuni molto piccoli basta una spesa straordinaria per spostare il valore per abitante di migliaia di euro. I conti di ogni Comune sono nel <Link href="/territori/confronto">confronto tra Comuni</Link>.</p>
+        <details className="table-details">
+          <summary>Come sono stati scelti</summary>
+          <p className={dossier.nota}>La graduatoria è un calcolo di questo sito, non un giudizio del Ministero. Per ogni Regione si guarda la distribuzione delle differenze per abitante e si segnala chi supera di una volta e mezza la distanza tra il primo e il terzo quartile (soglia di Tukey). {numero(comuni.notEvaluatedForSmallCohort)} Comuni sono esclusi perché il gruppo ha meno di quattro casi, {numero(comuni.excludedForDataQuality)} perché la fonte segnala dati non affidabili. Gli abitanti sono ricavati dividendo la spesa totale per quella per abitante.</p>
+          <p className={dossier.nota}>Lo stesso calcolo ripetuto tra Comuni di dimensioni simili:</p>
+          <ScrollRegion className="table-scroll" role="region" aria-label="Lo stesso calcolo per dimensione del Comune" tabIndex={0}>
+            <table className="table">
+              <thead><tr><th scope="col">Dimensione</th><th scope="col" className="num">Comuni valutati</th><th scope="col" className="num">Oltre la soglia</th></tr></thead>
+              <tbody>{comuni.sensitivityByPopulationBand.map((f) => <tr key={f.band}><th scope="row">{FASCE[f.band]}</th><td className="num">{numero(f.evaluatedMunicipalities)}</td><td className="num">{numero(f.outliers)}</td></tr>)}</tbody>
+            </table>
+          </ScrollRegion>
+          <p className={dossier.nota}>Fonte: <a className="link-external" href={openCivitasSnapshot.source.datasetUrl} target="_blank" rel="noreferrer">OpenCivitas</a>, pubblicato il {longDate(openCivitasSnapshot.publishedAt)}.</p>
+        </details>
+      </Sezione>
+
+      <Sezione id="affidamenti" titolo="Più di metà delle procedure è un affidamento diretto">
+        <p>Tra le procedure da 40 mila euro in su, nel {ultimo.year} gli affidamenti diretti sono il {percent(ultimo.byNumber)} per numero e il {percent(ultimo.byValue)} per valore: sono tanti, ma piccoli.</p>
+        <ScrollRegion className="table-scroll" role="region" aria-label="Affidamenti diretti per anno" tabIndex={0}>
+          <table className="table">
+            <thead><tr><th scope="col">Anno</th><th scope="col" className="num">Procedure</th><th scope="col" className="num">Dirette, sul numero</th><th scope="col" className="num">Dirette, sul valore</th><th scope="col">Fonte</th></tr></thead>
+            <tbody>{serie.map((r) => <tr key={r.year}><th scope="row">{r.year}</th><td className="num">{numero(r.procedureCount)}</td><td className="num">{percent(r.byNumber)}</td><td className="num">{percent(r.byValue)}</td><td><a className="link-external" href={r.sourceUrl} target="_blank" rel="noreferrer">Relazione ANAC del {r.sourcePublishedAt.slice(0, 4)}</a></td></tr>)}</tbody>
+          </table>
+        </ScrollRegion>
+        <h3>Molti contratti si fermano appena sotto la soglia</h3>
+        <div className={dossier.due}>
+          <figure><figcaption>Tra 135 e 140 mila euro, 2021</figcaption><p className={dossier.cifra}>{numero(soglia.thresholdBandCount2021)}</p></figure>
+          <figure><figcaption>Tra 135 e 140 mila euro, 2025</figcaption><p className={dossier.cifra}>{numero(soglia.thresholdBandCount2025)}</p></figure>
         </div>
-        <p className={styles.note}>
-          Una quota alta sul numero delle procedure può differire dalla quota sul valore. Il dato
-          indica dove approfondire concorrenza e motivazioni.
-        </p>
-      </section>
+        <p>Sotto i 140 mila euro servizi e forniture si possono affidare direttamente. L&apos;ANAC conta i contratti in quella fascia e calcola che, tra servizi e forniture, gli affidamenti diretti sono {soglia.directAwardShareQualifier} il {percent(soglia.directAwardShare)}. <a className="link-external" href={soglia.sourceUrl} target="_blank" rel="noreferrer">Presentazione della relazione ANAC 2026</a></p>
+      </Sezione>
 
-      {showsProcurement2025 && (
-        <section className="panel" aria-labelledby="procurement-2025-title">
-          <h2 id="procurement-2025-title" className="panel-title">
-            Appalti 2025: 55,3% e quasi 95% usano calcoli diversi
-          </h2>
-          <div className="stat-strip">
-            <div>
-              <span className="stat-label">Tutte le procedure da 40.000 euro in su</span>
-              <span className="stat-value">{percent(procurementComparisons[2025].byNumber)}</span>
-              <span className="stat-note">sono affidamenti diretti</span>
-            </div>
-            <div>
-              <span className="stat-label">Studio ANAC su servizi e forniture</span>
-              <span className="stat-value">
-                {procurementServicesAndSupplies2025.directAwardShareQualifier}{" "}
-                {percent(procurementServicesAndSupplies2025.directAwardShare)}
-              </span>
-              <span className="stat-note">dato ufficiale sugli affidamenti diretti</span>
-            </div>
-            <div>
-              <span className="stat-label">Tra 135.000 e 140.000 euro nel 2025</span>
-              <span className="stat-value">
-                {integer(procurementServicesAndSupplies2025.thresholdBandCount2025)}
-              </span>
-              <span className="stat-note">acquisizioni indicate da ANAC</span>
-            </div>
-            <div>
-              <span className="stat-label">Stessa fascia nel 2021</span>
-              <span className="stat-value">
-                {integer(procurementServicesAndSupplies2025.thresholdBandCount2021)}
-              </span>
-              <span className="stat-note">acquisizioni indicate da ANAC</span>
-            </div>
-          </div>
-          <p className={styles.note}>
-            Il {percent(procurementComparisons[2025].byNumber)} considera tutte le procedure da
-            40.000 euro in su. Il quasi {percent(procurementServicesAndSupplies2025.directAwardShare)}
-            viene da uno studio diverso di ANAC su servizi e forniture, con un perimetro più stretto.
-            La concentrazione vicino alla soglia indica casi da approfondire.{" "}
-            <a className="link-external" href={procurementServicesAndSupplies2025.sourceUrl} target="_blank" rel="noreferrer">
-              Leggi la fonte ANAC
-            </a>
-          </p>
-          <details className={styles.signalDetails}>
-            <summary>Come abbiamo controllato il quasi 95%</summary>
-            <dl>
-              <div>
-                <dt>Che cosa scrive ANAC</dt>
-                <dd>
-                  Quasi il 95% nel gruppo specifico di contratti usato nel suo studio su servizi e
-                  forniture.
-                </dd>
-              </div>
-              <div>
-                <dt>Che cosa otteniamo dai file aperti</dt>
-                <dd>
-                  {percent(procurementServicesAndSupplies2025.replicatedDirectAwardShare)} usando i
-                  dodici file mensili 2025 disponibili il{" "}
-                  {longDate(procurementServicesAndSupplies2025.replicationObservedAt)}. La differenza
-                  può dipendere da rettifiche successive o da ulteriori dettagli del perimetro.
-                </dd>
-              </div>
-              <div>
-                <dt>Come lo presentiamo</dt>
-                <dd>
-                  Manteniamo il dato ufficiale e mostriamo separatamente il nostro controllo. Non
-                  correggiamo i dati per farli coincidere.{" "}
-                  <a className="link-external"
-                    href={procurementServicesAndSupplies2025.replicationUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Vedi metodo e risultati
-                  </a>
-                </dd>
-              </div>
-            </dl>
-          </details>
-        </section>
-      )}
+      <Sezione id="registri" titolo="Registri da consultare">
+        <Collegamenti voci={[
+          { href: "/controlli/radar-anomalie", nome: "Radar anomalie", testo: "Gare, incarichi e spese con caratteristiche insolite" },
+          { href: "/controlli/segnalazioni", nome: "Segnalazioni da spiegare", testo: "Domande aperte, con l'ente, il motivo e la fonte" },
+          { href: "/appalti", nome: "Appalti pubblici", testo: "Come sono stati assegnati i contratti del 2025" },
+          { href: "/incarichi", nome: "Incarichi e consulenze", testo: "A chi li affida la pubblica amministrazione" },
+          { href: "/corte-dei-conti", nome: "Delibere della Corte dei conti", testo: "Cerca un Comune e leggi la decisione sul suo bilancio" },
+          { href: "/studi/corte-dei-conti-bilanci-locali", nome: "Studio sui bilanci locali", testo: "Che cosa contestano i giudici contabili, dal 2020 al 2026" },
+          { href: "/comuni/dissesto", nome: "Comuni in dissesto", testo: "Chi ha dichiarato il dissesto o segue un piano di riequilibrio" },
+          { href: "/controlli/working-set", nome: "Casi da verificare", testo: "Elenco dei casi ancora da esaminare" },
+          { href: "/controlli/corte-dei-conti", nome: "Atti con importi citati", testo: "Atti della Corte dei conti che riportano una cifra" },
+          { href: "/trasparenza/documenti-mancanti", nome: "Documenti non reperibili", testo: "Che cosa gli enti dovrebbero pubblicare e non si trova" },
+        ]} />
+      </Sezione>
 
-      {showsPolicyScenarios && (
-        <>
-          <section className={`panel ${styles.policySection}`} aria-labelledby="policy-scenarios-title">
-            <header className={styles.sectionIntro}>
-              <span className={styles.policyBadge}>
-                {auditClassifications["policy-scenario"].label}
-              </span>
-              <h2 id="policy-scenarios-title" className="panel-title">
-                Tre ipotesi di miglioramento annuale
-              </h2>
-              <p>{auditClassifications["policy-scenario"].plainMeaning}</p>
-            </header>
-            <div className={styles.scenarios}>
-              {auditScenarios.map((scenario) => (
-                <div key={scenario.id}>
-                  <strong>{scenarioTotalNumber.format(scenario.annualBillion)} mld €</strong>
-                  <span>Ipotesi {scenario.label.toLocaleLowerCase("it-IT")}</span>
-                  <div className={styles.track} aria-hidden="true">
-                    <i style={{ width: `${(scenario.annualBillion / maxScenario) * 100}%` }} />
-                  </div>
-                </div>
-              ))}
-            </div>
-            <p className={styles.note}>
-              Sono scenari di politica pubblica costruiti su ipotesi dichiarate.
-            </p>
-            <details className={styles.scenarioMethod}>
-              <summary>Vedi formula e ipotesi</summary>
-              <p className={styles.tableHint} id="scenario-table-hint">
-                Scorri lateralmente per confrontare tutte le basi del modello.
-              </p>
-              <div
-                className="table-scroll"
-                role="region"
-                aria-label="Ipotesi percentuali dei tre scenari"
-                aria-describedby="scenario-table-hint"
-                tabIndex={0}
-              >
-                <table className="table">
-                  <caption>Percentuali applicate alle quattro basi del modello</caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">Scenario</th>
-                      <th scope="col">Appalti</th>
-                      <th scope="col">Agevolazioni fiscali</th>
-                      <th scope="col">Personale sanitario esterno</th>
-                      <th scope="col">Acquisti senza impegno</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {Object.entries(auditScenarioAssumptions).map(([id, assumptions]) => (
-                      <tr key={id}>
-                        <th scope="row">{assumptions.label}</th>
-                        <td>
-                          {percent(assumptions.procurementAuditedShare * 100)} analizzato,
-                          {" "}{percent(assumptions.procurementEfficiencyRate * 100)} di miglioramento
-                        </td>
-                        <td>{percent(assumptions.taxReviewRate * 100)}</td>
-                        <td>{percent(assumptions.healthcareReductionRate * 100)}</td>
-                        <td>{percent(assumptions.debtPreventionRate * 100)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </details>
-          </section>
-
-          <section className={`panel ${styles.policySection}`}>
-            <header className={styles.sectionIntro}>
-              <span className={styles.policyBadge}>
-                {auditClassifications["policy-scenario"].label}
-              </span>
-              <h2 className="panel-title">
-                Composizione dell&apos;ipotesi centrale · {scenarioTotalNumber.format(centralTotal)} mld €
-              </h2>
-            </header>
-            <ul className={styles.breakdown}>
-              {centralScenarioBreakdown.map((item) => (
-                <li key={item.label}>
-                  <span>{item.label}</span>
-                  <i aria-hidden="true">
-                    <b style={{ width: `${(item.value / maxBreakdown) * 100}%` }} />
-                  </i>
-                  <b>{formatScenarioComponent(item.value)}</b>
-                </li>
-              ))}
-            </ul>
-            <p className={styles.note}>
-              Sono stime costruite su ipotesi dichiarate. Le basi del modello sono quelle del dossier
-              rivisto il {longDate(auditScenarioBasis.reviewedAt)}:
-              {" "}{number.format(auditScenarioBasis.taxExpendituresBillion)} miliardi di agevolazioni fiscali,
-              {" "}{number.format(auditScenarioBasis.reducedCompetitionBillion)} miliardi di appalti con confronto ridotto,
-              {" "}{number.format(auditScenarioBasis.externalHealthcareStaffBillion * 1_000)} milioni di personale sanitario esterno
-              e {number.format(auditScenarioBasis.purchasesWithoutPriorCommitmentBillion * 1_000)} milioni di acquisti senza impegno preventivo.
-            </p>
-          </section>
-        </>
-      )}
-
-      <IntegratedSectionPreview
-        section="controlli"
-        title="Apri i registri da verificare"
-        description="Segnalazioni, atti della Corte dei conti e working set restano separati per stato probatorio e portano alle fonti disponibili."
-        hubHref="/trasparenza"
-        limit={3}
-      />
-
+      <Sezione id="ipotesi" titolo="Quanto si potrebbe risparmiare">
+        <p>È un esercizio di questo sito, non una stima ufficiale. Applica piccole percentuali di miglioramento a quattro voci: agevolazioni fiscali, appalti con poca concorrenza, personale sanitario esterno e acquisti senza impegno di spesa. Cambiando le percentuali cambia il risultato.</p>
+        <div className="stat-strip">
+          {auditScenarios.map((s) => <div key={s.id}><span className="stat-label">Ipotesi {s.label.toLocaleLowerCase("it-IT")}</span><strong className="stat-value">{uno(s.annualBillion)} miliardi</strong><span className="stat-note">all&apos;anno</span></div>)}
+        </div>
+        <details className="table-details">
+          <summary>Come si arriva a queste cifre</summary>
+          <ol className={dossier.barre}>{centralScenarioBreakdown.map((v) => <li key={v.label}><span>{v.label}</span><strong>{v.value >= 1 ? `${uno(v.value)} miliardi` : `${uno(v.value * 1000)} milioni`}</strong><i aria-hidden="true"><b style={{ width: `${(100 * v.value) / massimo}%` }} /></i></li>)}</ol>
+          <p className={dossier.nota}>Le barre mostrano l&apos;ipotesi centrale. La tabella riporta le percentuali usate.</p>
+          <ScrollRegion className="table-scroll" role="region" aria-label="Percentuali delle tre ipotesi" tabIndex={0}>
+            <table className="table">
+              <thead><tr><th scope="col">Ipotesi</th><th scope="col" className="num">Appalti esaminati</th><th scope="col" className="num">Risparmio su quelli</th><th scope="col" className="num">Agevolazioni</th><th scope="col" className="num">Personale esterno</th><th scope="col" className="num">Acquisti senza impegno</th></tr></thead>
+              <tbody>{Object.values(auditScenarioAssumptions).map((a) => <tr key={a.label}><th scope="row">{a.label}</th>{[a.procurementAuditedShare, a.procurementEfficiencyRate, a.taxReviewRate, a.healthcareReductionRate, a.debtPreventionRate].map((q, i) => <td className="num" key={i}>{percent(q * 100)}</td>)}</tr>)}</tbody>
+            </table>
+          </ScrollRegion>
+        </details>
+      </Sezione>
     </main>
   );
 }

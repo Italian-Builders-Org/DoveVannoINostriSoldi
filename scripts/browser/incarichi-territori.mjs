@@ -16,69 +16,65 @@ const exactEuro = (amount) =>
     currency: "EUR",
     maximumFractionDigits: 2,
     useGrouping: "always",
-  }).format(amount);
+  }).format(amount).replace(/\s/gu, " ");
+/** Euro amounts use a no-break space: compare them with a plain one. */
+const clean = (value) => value.replace(/\s+/gu, " ").trim();
+
+const region = (label) => label.replace(/^Emilia Romagna$/u, "Emilia-Romagna").split("/")[0];
+
+/** Totals and every region of one year, equal to the snapshot; the two spellings of Emilia-Romagna are one row. */
+async function assertYear(page, item) {
+  const expected = new Map();
+  for (const row of item.territories) {
+    const name = region(row.territoryLabel);
+    const previous = expected.get(name) ?? { assignments: 0, paidCents: 0 };
+    expected.set(name, { assignments: previous.assignments + row.assignments, paidCents: previous.paidCents + row.paidCents });
+  }
+  assert.ok(clean(await page.$eval('[data-testid="territori-summary"]', (el) => el.textContent)).includes(exactEuro(item.paidCents / 100)));
+  const cells = await page.$$eval('[data-testid="territori-table"] tbody tr', (all) => all.map((row) => [...row.cells].map((cell) => cell.textContent)));
+  const rows = cells.map((row) => row.map(clean));
+  assert.equal(rows.length, expected.size);
+  for (const [name, values] of expected) {
+    const row = rows.find(([label]) => label === name);
+    assert.ok(row, `manca ${name}`);
+    assert.equal(row[1], values.assignments.toLocaleString("it-IT", { useGrouping: "always" }));
+    assert.equal(row[3], exactEuro(values.paidCents / 100));
+  }
+  const widths = await page.$$eval("#regioni ol li b", (all) => all.map((el) => Number.parseFloat(el.style.width)));
+  const paid = [...expected.values()].map((v) => v.paidCents).sort((a, b) => b - a);
+  assert.equal(widths.length, paid.length);
+  widths.forEach((width, i) => assert.ok(Math.abs(width - (100 * paid[i]) / paid[0]) < 0.01, "barra non proporzionale"));
+}
 
 export async function inspectIncarichiTerritori(page) {
   await page.waitForSelector('[data-testid="territori-summary"]');
   assert.equal(await page.$$eval("main h1", (elements) => elements.length), 1);
-  assert.match(
-    await page.$eval("main h1", (element) => element.textContent),
-    /territorio/i,
-  );
+  await assertYear(page, snapshot.years.at(-1));
+  assert.ok(await page.$('[data-testid="territori-partial-year"]'), "anno parziale non dichiarato");
 
-  const latest = snapshot.years[snapshot.years.length - 1];
-  const body = await page.$eval("main", (element) => element.textContent);
-  assert.match(body, /Non sono i bilanci delle sole Regioni/i);
-  assert.match(body, /non sommare/i);
-  assert.match(body, /Consulenti Pubblici/i);
-  assert.ok(body.includes(exactEuro(latest.paidCents / 100)));
-
-  const rows = await page.$$eval(
-    '[data-testid="territori-table"] tbody tr',
-    (elements) => elements.map((row) => [...row.cells].map((cell) => cell.textContent.trim())),
-  );
-  assert.equal(rows.length, latest.territoryCount);
-  for (const territory of latest.territories) {
-    const match = rows.find((row) => row[0] === territory.territoryLabel);
-    assert.ok(match, `manca ${territory.territoryLabel}`);
-    assert.ok(match[3].includes(exactEuro(territory.paidCents / 100)));
-  }
-
+  await page.focus("#regioni summary");
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => document.querySelector("#regioni details").open);
   await page.focus('[data-testid="territori-table"]');
   assert.equal(await page.evaluate(() => document.activeElement?.getAttribute("role")), "region");
 
-  const closedYear = snapshot.years[0].year;
-  assert.ok(await page.$('form[action="/incarichi/territori"] select[name="anno"]'));
-  await page.goto(
-    new URL(`/incarichi/territori?anno=${closedYear}`, page.url()).href,
-    { waitUntil: "domcontentloaded" },
-  );
-  await page.waitForSelector('[data-testid="territori-summary"]');
-  const selectedLabel = await page.$eval(
-    'select[name="anno"]',
-    (element) => element instanceof HTMLSelectElement ? element.value : "",
-  );
-  assert.equal(selectedLabel, String(closedYear));
-  const closed = snapshot.years.find((item) => item.year === closedYear);
-  const closedBody = await page.$eval("main", (element) => element.textContent);
-  assert.ok(closedBody.includes(exactEuro(closed.paidCents / 100)));
+  const closed = snapshot.years[0];
+  await page.focus(`main nav[aria-label="Anno"] a[href$="anno=${closed.year}"]`);
+  await page.keyboard.press("Enter");
+  await page.waitForFunction((year) => new URLSearchParams(location.search).get("anno") === String(year) && document.querySelector('main nav[aria-label="Anno"] [aria-current="page"]')?.textContent === String(year), { timeout: 15_000 }, closed.year);
+  await assertYear(page, closed);
+  assert.equal(await page.$('[data-testid="territori-partial-year"]'), null);
 
   const api = await page.evaluate(async (year) => {
     const response = await fetch(`/api/incarichi/territori?anno=${year}`);
     if (!response.ok) throw new Error(`API territori: ${response.status}`);
     return response.json();
-  }, closedYear);
+  }, closed.year);
   assert.equal(api.ok, true);
-  assert.equal(api.selectedYear, closedYear);
+  assert.equal(api.selectedYear, closed.year);
   assert.equal(api.data.paidCents, closed.paidCents);
   assert.equal(api.data.territories.length, closed.territoryCount);
-
-  await page.focus("#fonti-territori > summary");
-  await page.keyboard.press("Enter");
-  await page.waitForFunction(() => document.querySelector("#fonti-territori").open);
-  const sources = await page.$eval("#fonti-territori", (element) => element.textContent);
-  assert.match(sources, /Dipartimento della Funzione Pubblica/);
-  assert.match(sources, /RGS/);
+  assert.match(await page.$eval("#metodo", (el) => el.textContent), /Dipartimento della Funzione Pubblica/);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

@@ -31,12 +31,13 @@ export const PRIMARY_NAV: readonly NavSection[] = [
     href: "/spese",
     label: "Soldi",
     icon: "money",
-    aliases: ["/stato", "/entrate", "/manovra", "/debito"],
+    aliases: ["/stato", "/entrate", "/manovra", "/debito", "/unione-europea"],
     // Subgroups answer one question each: how much overall, in the Comuni, by
     // sector, for welfare, to run the PA, in the central State.
     children: [
       { href: "/spese/panoramica", label: "Spesa pubblica", group: "Il quadro" },
       { href: "/debito", label: "Debito pubblico", group: "Il quadro" },
+      { href: "/unione-europea", label: "Italia e Unione europea", group: "Il quadro" },
       { href: "/spese", label: "Pagamenti comunali", group: "Comuni" },
       { href: "/entrate", label: "Incassi comunali", group: "Comuni" },
       {
@@ -71,6 +72,7 @@ export const PRIMARY_NAV: readonly NavSection[] = [
           { href: "/spese/missioni", label: "Missioni e trasferte" },
           { href: "/spese/rimborsi", label: "Rimborsi spese" },
           { href: "/spese/capitoli-progetti", label: "Capitoli contabili e progetti" },
+          { href: "/spese/sisma-2016-cratere", label: "Sisma 2016 nel cratere" },
         ],
       },
       { href: "/spese/consulenze", label: "Consulenze ministeriali", group: "Costi della PA" },
@@ -112,10 +114,10 @@ export const PRIMARY_NAV: readonly NavSection[] = [
     children: [
       { href: "/economia", label: "Panoramica", group: "Economia" },
       { href: "/pil", label: "PIL e conti nazionali", group: "Economia" },
-      { href: "/inflazione", label: "Inflazione IPCA (prezzi)", group: "Economia" },
+      { href: "/inflazione", label: "Inflazione e prezzi", group: "Economia" },
       { href: "/analisi/immobili-italia-2026", label: "Immobili in Italia 2026 (AdE)", group: "Economia" },
       { href: "/edilizia", label: "Permessi di costruire", group: "Economia" },
-      { href: "/cuneo-fiscale", label: "Cuneo fiscale (OECD)", group: "Lavoro e fisco" },
+      { href: "/cuneo-fiscale", label: "Cuneo fiscale", group: "Lavoro e fisco" },
       { href: "/busta-paga", label: "Contatore busta paga", group: "Lavoro e fisco" },
       {
         href: "/imprese",
@@ -146,7 +148,7 @@ export const PRIMARY_NAV: readonly NavSection[] = [
       { href: "/territori/irpef", label: "Redditi IRPEF", group: "Confronti" },
       { href: "/territori/fisco", label: "Entrate e spese", group: "Confronti" },
       { href: "/territori/confronto", label: "Confronto Comuni", group: "Confronti" },
-      { href: "/territori/griglia", label: "Griglia ISTAT 1 km", group: "Confronti" },
+      { href: "/territori/griglia", label: "Dove abitano gli italiani", group: "Confronti" },
       { href: "/comuni/mappa", label: "Mappa dei Comuni", group: "Comuni" },
       { href: "/comuni", label: "Cerca il tuo Comune", group: "Comuni" },
       { href: "/comuni/dissesto", label: "Comuni in dissesto o riequilibrio", group: "Comuni" },
@@ -185,7 +187,7 @@ export const PRIMARY_NAV: readonly NavSection[] = [
       {
         href: "/confronti",
         label: "Confronti verificati",
-        children: [{ href: "/confronti/catalogo", label: "Benchmark da rendere omogenei" }],
+        children: [{ href: "/confronti/catalogo", label: "Confronti fra enti" }],
       },
     ],
   },
@@ -204,6 +206,7 @@ export const PRIMARY_NAV: readonly NavSection[] = [
       "/programmi",
       "/ministeri",
       "/regioni",
+      "/tribunali",
       "/enti",
       "/partecipazioni",
       "/patrimonio",
@@ -224,6 +227,7 @@ export const PRIMARY_NAV: readonly NavSection[] = [
       { href: "/palazzo-chigi", label: "Palazzo Chigi", group: "Amministrazioni" },
       { href: "/ministeri", label: "Ministeri", group: "Amministrazioni" },
       { href: "/regioni", label: "Regioni", group: "Amministrazioni" },
+      { href: "/tribunali", label: "Tempi dei tribunali", group: "Amministrazioni" },
       { href: "/enti", label: "Registro enti", group: "Enti e società" },
       { href: "/partecipazioni", label: "Partecipazioni", group: "Enti e società" },
       { href: "/partecipazioni/societa", label: "Cerca una società partecipata", group: "Enti e società" },
@@ -344,6 +348,7 @@ export const PRIMARY_NAV: readonly NavSection[] = [
       { href: "/studi/superbonus", label: "Superbonus regione per regione", group: "Conti dello Stato, imprese e sprechi" },
       { href: "/studi/societa-partecipate", label: "Consulenze e perdite delle società pubbliche", group: "Conti dello Stato, imprese e sprechi" },
       { href: "/studi/spesa-informatica", label: "Informatica pubblica: spesa e subappalti", group: "Conti dello Stato, imprese e sprechi" },
+      { href: "/studi/sisma-2016-centro-italia", label: "Sisma 2016 Centro Italia: fondi e ricostruzione", group: "Conti dello Stato, imprese e sprechi" },
       { href: "/studi/fondi-manovre", label: "Che fine fanno i fondi delle manovre", group: "Leggi e istituzioni" },
       { href: "/studi/leggi-di-bilancio", label: "Dieci leggi di bilancio a confronto", group: "Leggi e istituzioni" },
       { href: "/studi/leggi-alla-prova", label: "Le leggi alla prova dei numeri", group: "Leggi e istituzioni" },
@@ -602,6 +607,9 @@ const STANDALONE_PAGES: readonly Readonly<{ path: string; label: string }>[] = [
   { path: "/cerca", label: "Cerca" },
   { path: "/dvns-index", label: "DVNS Index" },
   { path: "/mcp", label: "MCP" },
+  { path: "/supporto", label: "Supporto" },
+  { path: "/privacy", label: "Privacy" },
+  { path: "/termini", label: "Termini" },
   // Menu entries without sub-pages (Studi, …) name their own trail.
   ...PRIMARY_NAV.filter((item) => item.href !== "/" && !item.children?.length).map((item) => ({ path: item.href, label: item.label })),
 ];

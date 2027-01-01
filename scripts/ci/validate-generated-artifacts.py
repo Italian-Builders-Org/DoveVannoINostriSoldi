@@ -28,6 +28,7 @@ import json
 import os
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import threading
@@ -336,7 +337,7 @@ def validate_references(registry: dict) -> list[str]:
         except OSError:
             status_cache[rel] = 0
             return 0
-        if os.path.stat.S_ISDIR(st.st_mode):
+        if stat.S_ISDIR(st.st_mode):
             try:
                 with os.scandir(full) as it:
                     val = 2 if next(it, None) is not None else 3

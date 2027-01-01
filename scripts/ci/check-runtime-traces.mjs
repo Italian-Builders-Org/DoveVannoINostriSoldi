@@ -39,7 +39,6 @@ const SOURCE_METADATA_ROUTES = new Set([
 const HISTORY_ROUTES = new Set([
   "spese/sanita/storico/page.js.nft.json",
   "api/spese/sanita/storico/route.js.nft.json",
-  "stato/legislature/page.js.nft.json",
   "api/spese/stato/legislature/route.js.nft.json",
 ]);
 const CHILDCARE_NONCONSUMER_ROUTES = new Set([
@@ -184,7 +183,7 @@ export function deriveSnapshotTraceRequirements(root = process.cwd()) {
     if (snaps.size > 0) moduleSnapshots.set(file, [...snaps]);
   }
 
-  const routeFiles = walk(appRoot).filter((file) => /\/(?:page|route|sitemap)\.(?:ts|tsx)$/.test(file));
+  const routeFiles = walk(appRoot).filter((file) => /[\\/](?:page|route|sitemap)\.(?:ts|tsx)$/.test(file));
   const derived = new Map();
   for (const routeFile of routeFiles) {
     const visited = new Set();
@@ -376,7 +375,7 @@ export function checkRuntimeTraces(root = process.cwd()) {
     ["istat-bes-innovazione-2004-2023.data.json", ["api/territori/bes-innovazione/route", "api/assistant/chat/route", "api/mcp/route"]],
     ["istat-poverta-soglia-assoluta-2005-2024.data.json", ["api/territori/poverta-soglia-assoluta/route", "api/assistant/chat/route", "api/mcp/route"]],
     ["istat-poverta-soglia-relativa-2014-2024.data.json", ["api/territori/poverta-soglia-relativa/route", "api/assistant/chat/route", "api/mcp/route"]],
-    ["istat-poverta-regioni-2014-2024.data.json", ["api/territori/poverta-regioni/route", "api/assistant/chat/route", "api/mcp/route"]],
+    ["istat-poverta-regioni-2014-2024.data.json", ["api/territori/poverta-regioni/route", "api/assistant/chat/route", "api/mcp/route", "poverta/page"]],
     ["eurostat-arope-2015-2025.data.json", ["api/spese/arope/route", "api/assistant/chat/route", "api/mcp/route", "poverta/page"]],
     ["integrated/rows/eurostat-disuguaglianza-redditi.part-00000.jsonl.gz", ["disuguaglianza/page", "dati/[dataset]/page", "api/dati/[dataset]/route"]],
     ["integrated/rows/ade-immobili-utilizzo-provincia-2023.part-00000.jsonl.gz", ["dati/[dataset]/page", "api/dati/[dataset]/route"]],

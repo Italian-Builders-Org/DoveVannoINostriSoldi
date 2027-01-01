@@ -5,7 +5,7 @@ export function CatalogFilters({ count, children }: Readonly<{ count: number; ch
   return (
     <details open={count > 0}>
       <summary>Filtri{count > 0 && ` (${count})`}</summary>
-      <div className={styles.fields}>{children}</div>
+      <div className={`filter-grid ${styles.fields}`}>{children}</div>
     </details>
   );
 }

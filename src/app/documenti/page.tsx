@@ -99,7 +99,7 @@ export default async function DocumentiPage({ searchParams }: { searchParams: Se
         <h2 id="elenco-documenti" className="panel-title">
           Schede del pilota
         </h2>
-        <form className={styles.filters} method="get">
+        <form className={`filter-grid ${styles.filters}`} method="get">
           <label>
             Tema
             <select name="tema" defaultValue={theme}>

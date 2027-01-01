@@ -22,11 +22,11 @@ workflow scrive su `main`.
 
 ## Riepilogo
 
-- Artefatti nel registro: 192
+- Artefatti nel registro: 193
 - PR automatica: 11 (data bot, branch `automation/data/*`, PR)
 - solo rilevamento: 3 (controlla l'upstream, non pubblica)
 - invalidazione cache: 3 (invalida tag, non tocca gli snapshot)
-- manuale: 175 (PR umana dopo revisione)
+- manuale: 176 (PR umana dopo revisione)
 
 ## Rollback per modo
 
@@ -235,6 +235,7 @@ La revisione e il merge restano umani.
 | `bilancio-ue` | non dichiarato nello snapshot | non dichiarato | non dichiarato nel registro | nessuno | nessuno | manuale | `python3 -m unittest tests.etl.test_bilancio_ue_receipt` |
 | `sisma-2016-centro-italia` | 2026-12-31 | non dichiarato | non dichiarato nel registro | nessuno | nessuno | manuale | `bash scripts/etl/sisma_2016_check.sh --check-corpus --check-study` |
 | `deficit-prestiti` | non dichiarato nello snapshot | 2027-01-01 | non dichiarato nel registro | nessuno | nessuno | manuale | `python3 scripts/etl/deficit_prestiti.py --check` |
+| `consolati` | non dichiarato nello snapshot | 2027-01-01 | non dichiarato nel registro | nessuno | nessuno | manuale | `python3 scripts/etl/consolati.py --check` |
 
 ## Prossimo passo
 

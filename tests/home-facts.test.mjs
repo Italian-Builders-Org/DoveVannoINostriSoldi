@@ -100,7 +100,7 @@ test("every card has a source and a share image and message within the limits", 
 test("a page with its own preview shows it on every network, not the default logo", async () => {
   for (const [file, image] of [
     ["comuni/mappa", "mappa-dei-comuni"], ["comuni/dissesto", "comuni-dissesto"], ["politici", "mappa-politica"],
-    ["comuni/riscossione", "comuni-riscossione"], ["comuni/consumo-suolo", "comuni-consumo-suolo"], ["appalti/senza-gara", "appalti-senza-gara"], ["imprese/aiuti-di-stato", "aiuti-di-stato"], ["studi/leggi-di-bilancio", "leggi-di-bilancio"], ["studi/spesa-informatica", "spesa-informatica"], ["studi/deficit-e-prestiti", "deficit-e-prestiti"], ["tribunali", "tribunali"], ["unione-europea", "unione-europea"], ["simulatori/come-si-potevano-spendere", "simulatore-spesa"],
+    ["comuni/riscossione", "comuni-riscossione"], ["comuni/consumo-suolo", "comuni-consumo-suolo"], ["appalti/senza-gara", "appalti-senza-gara"], ["imprese/aiuti-di-stato", "aiuti-di-stato"], ["studi/leggi-di-bilancio", "leggi-di-bilancio"], ["studi/spesa-informatica", "spesa-informatica"], ["studi/deficit-e-prestiti", "deficit-e-prestiti"], ["studi/consolati", "consolati"], ["tribunali", "tribunali"], ["unione-europea", "unione-europea"], ["simulatori/come-si-potevano-spendere", "simulatore-spesa"],
   ]) {
     const source = await readFile(new URL(`../src/app/${file}/page.tsx`, import.meta.url), "utf8");
     assert.ok(source.includes(`image: "/og/${image}.jpg"`), file);

@@ -5344,6 +5344,32 @@
       "sourceSpec": "scripts/etl/specs/deficit-prestiti.source.json",
       "trustModel": "Sei serie della BCE e tre tavole Eurostat bloccate per byte e SHA-256. La crescita annua dei prestiti ricalcolata da flussi e consistenze deve coincidere con quella pubblicata dalla BCE, il deficit sul PIL con quello di Eurostat; un mese mancante è un errore, mai uno zero; il reader ricalcola ogni anno dai suoi dodici mesi.",
       "publication": null
+    },
+    {
+      "id": "consolati",
+      "owner": "Rete consolare italiana (/studi/consolati): spesa per ambasciate e consolati 2023-2025, incassi, servizi, personale e iscritti per sede",
+      "files": [
+        "src/data/generated/consolati.json"
+      ],
+      "verificationMode": "source-lock",
+      "offlineCheck": {
+        "command": "python3 scripts/etl/consolati.py --check",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_consolati.py"
+      ],
+      "nodeTests": [
+        "tests/consolati.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/consolati.py --fetch --write",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/consolati.source.json",
+      "trustModel": "Undici PDF ufficiali bloccati per byte e SHA-256. Le sedi devono dare i totali stampati per Paese e per area, i capitoli i totali dei programmi, i pagamenti la cassa. Il personale delle ambasciate resta assente, mai stimato; nessuna quota dei soli consolati nella spesa.",
+      "publication": null
     }
   ]
 }

@@ -253,6 +253,16 @@ export default function StudiesPage() {
           cta: "Leggi lo studio",
         },
         {
+          id: "spesa-scuola-e-risultati",
+          kind: "Studio",
+          topic: "Scuola",
+          title: "Spesa per la scuola e risultati INVALSI, regione per regione",
+          href: "/studi/spesa-scuola-e-risultati",
+          summary:
+            "Quanto spendono Stato, Comuni e Province per ogni alunno, accanto ai risultati delle prove INVALSI e OCSE PISA. Il confronto fra 18 regioni, le ragioni delle differenze e la tabella completa.",
+          cta: "Leggi lo studio",
+        },
+        {
           id: "deficit-e-prestiti",
           kind: "Studio",
           topic: "Deficit e credito",

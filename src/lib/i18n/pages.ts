@@ -60,6 +60,7 @@ export const ENGLISH_PAGES: readonly string[] = [
   "/studi/societa-partecipate",
   "/studi/spesa-informatica",
   "/studi/sisma-2016-centro-italia",
+  "/studi/spesa-scuola-e-risultati",
   "/studi/superbonus",
   "/studi/tax-credit-film-natale",
   "/studi/tre-interventi-sprechi",

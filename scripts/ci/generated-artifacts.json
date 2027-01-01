@@ -5344,6 +5344,32 @@
       "sourceSpec": "scripts/etl/specs/deficit-prestiti.source.json",
       "trustModel": "Sei serie della BCE e tre tavole Eurostat bloccate per byte e SHA-256. La crescita annua dei prestiti ricalcolata da flussi e consistenze deve coincidere con quella pubblicata dalla BCE, il deficit sul PIL con quello di Eurostat; un mese mancante è un errore, mai uno zero; il reader ricalcola ogni anno dai suoi dodici mesi.",
       "publication": null
+    },
+    {
+      "id": "scuola-risultati",
+      "owner": "Spesa per la scuola per alunno e risultati INVALSI e PISA per regione (/studi/spesa-scuola-e-risultati): pagamenti di Stato, Comuni e Province 2023-2024, alunni per anno scolastico, prove 2023-2025",
+      "files": [
+        "src/data/generated/scuola-risultati.json"
+      ],
+      "verificationMode": "source-lock",
+      "offlineCheck": {
+        "command": "python3 scripts/etl/scuola_risultati.py --check",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_scuola_risultati.py"
+      ],
+      "nodeTests": [
+        "tests/scuola-risultati.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/scuola_risultati.py --fetch --write",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/scuola-risultati.source.json",
+      "trustModel": "Undici file di RGS, ISTAT, INVALSI e Conti pubblici territoriali bloccati per byte e SHA-256. In ogni regione la spesa dello Stato di RGS deve coincidere con quella dei CPT entro una tolleranza dichiarata, gli alunni statali e non statali con il totale, le categorie economiche con la spesa corrente; una riga mancante è un errore, mai uno zero; i valori per alunno li calcola il reader.",
+      "publication": null
     }
   ]
 }

@@ -241,6 +241,8 @@ export default async function EducationAtlasPage({
         </div>
       </div>
 
+      <p>Quanto si spende per ogni alunno e con quali risultati nelle prove INVALSI: <Link href="/studi/spesa-scuola-e-risultati" prefetch={false}>spesa e risultati regione per regione</Link>.</p>
+
       <details className="data-details">
         <summary>Fonti, copertura e metodo</summary>
         <p>I dati descrivono quanti studenti sono presenti nei file MIM. Non misurano la qualità delle scuole o gli esiti scolastici. Il percorso raggruppa gli indirizzi di studio; non vengono pubblicati nomi o indirizzi fisici delle scuole.</p>

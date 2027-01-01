@@ -1,0 +1,304 @@
+{
+  "schemaVersion": 1,
+  "datasetId": "scuola-risultati",
+  "version": "2024.1",
+  "observedAt": "2027-01-01",
+  "spendingYears": [
+    2023,
+    2024
+  ],
+  "testYears": [
+    2023,
+    2024,
+    2025
+  ],
+  "grades": [
+    8,
+    13
+  ],
+  "primaryCheck": {
+    "year": 2024,
+    "pupils": 2170746,
+    "source": "https://www.mim.gov.it/documents/20182/8426729/Principali+dati+della+scuola+-+Focus+avvio+anno+scolastico+2024-2025.pdf"
+  },
+  "regions": [
+    {
+      "id": "ITC1",
+      "nome": "Piemonte"
+    },
+    {
+      "id": "ITC3",
+      "nome": "Liguria"
+    },
+    {
+      "id": "ITC4",
+      "nome": "Lombardia"
+    },
+    {
+      "id": "ITD3",
+      "nome": "Veneto"
+    },
+    {
+      "id": "ITD4",
+      "nome": "Friuli-Venezia Giulia"
+    },
+    {
+      "id": "ITD5",
+      "nome": "Emilia-Romagna"
+    },
+    {
+      "id": "ITE1",
+      "nome": "Toscana"
+    },
+    {
+      "id": "ITE2",
+      "nome": "Umbria"
+    },
+    {
+      "id": "ITE3",
+      "nome": "Marche"
+    },
+    {
+      "id": "ITE4",
+      "nome": "Lazio"
+    },
+    {
+      "id": "ITF1",
+      "nome": "Abruzzo"
+    },
+    {
+      "id": "ITF2",
+      "nome": "Molise"
+    },
+    {
+      "id": "ITF3",
+      "nome": "Campania"
+    },
+    {
+      "id": "ITF4",
+      "nome": "Puglia"
+    },
+    {
+      "id": "ITF5",
+      "nome": "Basilicata"
+    },
+    {
+      "id": "ITF6",
+      "nome": "Calabria"
+    },
+    {
+      "id": "ITG1",
+      "nome": "Sicilia"
+    },
+    {
+      "id": "ITG2",
+      "nome": "Sardegna"
+    }
+  ],
+  "apart": [
+    {
+      "id": "ITC2",
+      "nome": "Valle d'Aosta",
+      "cpt": "Valle d'Aosta",
+      "invalsi": "Valle D'Aosta"
+    },
+    {
+      "id": "ITD2",
+      "nome": "Provincia di Trento",
+      "cpt": "Provincia Autonoma di Trento",
+      "invalsi": "Prov. Aut. Trento"
+    },
+    {
+      "id": "ITD1",
+      "nome": "Provincia di Bolzano",
+      "cpt": "Provincia Autonoma di Bolzano",
+      "invalsi": "Prov. Aut. Bolzano (l. it.)"
+    }
+  ],
+  "pisa": {
+    "year": 2025,
+    "areas": [
+      {
+        "nome": "Nord Ovest",
+        "regioni": [
+          "ITC1",
+          "ITC2",
+          "ITC3",
+          "ITC4"
+        ]
+      },
+      {
+        "nome": "Nord Est",
+        "regioni": [
+          "ITD1",
+          "ITD2",
+          "ITD3",
+          "ITD4",
+          "ITD5"
+        ]
+      },
+      {
+        "nome": "Centro",
+        "regioni": [
+          "ITE1",
+          "ITE2",
+          "ITE3",
+          "ITE4"
+        ]
+      },
+      {
+        "nome": "Sud",
+        "regioni": [
+          "ITF1",
+          "ITF2",
+          "ITF3",
+          "ITF4"
+        ]
+      },
+      {
+        "nome": "Sud Isole",
+        "regioni": [
+          "ITF5",
+          "ITF6",
+          "ITG1",
+          "ITG2"
+        ]
+      }
+    ]
+  },
+  "files": {
+    "stato": {
+      "path": ".cache/scuola-risultati/stato.zip",
+      "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/Pubblicazioni/Studi-e-do/La-spesa-s/Anni-prece/2024/DB-Regionalizzazione-2024-2008-Missioni.zip",
+      "bytes": 9091971,
+      "sha256": "b5547b7ed3ecd54b720df35bbdd3dbd05da74c9319aaaf5c038e4dc70d1d0ea1"
+    },
+    "locali-2023": {
+      "path": ".cache/scuola-risultati/locali-2023.zip",
+      "url": "https://www.istat.it/wp-content/uploads/2025/09/Tavole-2.zip",
+      "bytes": 2673327,
+      "sha256": "b8d832b1909520134228694dfc00e6f8640a8ce1775d9db7307b112c5e87f165"
+    },
+    "locali-2024": {
+      "path": ".cache/scuola-risultati/locali-2024.zip",
+      "url": "https://www.istat.it/wp-content/uploads/2026/09/Tavole.zip",
+      "bytes": 5672278,
+      "sha256": "3a74d4af778e9644ed3353ef323f1b7338c596453c426cae1713ec8712b56df8"
+    },
+    "alunni-infanzia": {
+      "path": ".cache/scuola-risultati/alunni-infanzia.csv",
+      "url": "https://esploradati.istat.it/SDMXWS/rest/data/IT1,52_1045,1.0/A.IT+ITC1+ITC2+ITC3+ITC4+ITDA+ITD1+ITD2+ITD3+ITD4+ITD5+ITE1+ITE2+ITE3+ITE4+ITF1+ITF2+ITF3+ITF4+ITF5+ITF6+ITG1+ITG2.ENR+CLAS+NUM+DISAB+SCHO.T.TOTAL.PRE..ALL.ALL/ALL/?startPeriod=2018",
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv;version=1.0.0"
+      },
+      "bytes": 289070,
+      "sha256": "b86b3a3c083d1869eb3630813c099731d8400e0bebc852eb3f178b835190b101"
+    },
+    "alunni-primaria": {
+      "path": ".cache/scuola-risultati/alunni-primaria.csv",
+      "url": "https://esploradati.istat.it/SDMXWS/rest/data/IT1,52_1045,1.0/A.IT+ITC1+ITC2+ITC3+ITC4+ITDA+ITD1+ITD2+ITD3+ITD4+ITD5+ITE1+ITE2+ITE3+ITE4+ITF1+ITF2+ITF3+ITF4+ITF5+ITF6+ITG1+ITG2.ENR+CLAS+NUM+DISAB+SCHO.T.TOTAL.PRI..ALL.ALL/ALL/?startPeriod=2018",
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv;version=1.0.0"
+      },
+      "bytes": 228254,
+      "sha256": "bc95d4f21108b89f11103ea74cb47d711e4cf90d5fe60cfb57c76ad647d71143"
+    },
+    "alunni-medie": {
+      "path": ".cache/scuola-risultati/alunni-medie.csv",
+      "url": "https://esploradati.istat.it/SDMXWS/rest/data/IT1,52_1045,1.0/A.IT+ITC1+ITC2+ITC3+ITC4+ITDA+ITD1+ITD2+ITD3+ITD4+ITD5+ITE1+ITE2+ITE3+ITE4+ITF1+ITF2+ITF3+ITF4+ITF5+ITF6+ITG1+ITG2.ENR+CLAS+NUM+DISAB+SCHO.T.TOTAL.LOW..ALL.ALL/ALL/?startPeriod=2018",
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv;version=1.0.0"
+      },
+      "bytes": 225305,
+      "sha256": "28a56a8f059f46bd9fd47272606211e4aee20fa11f9c1eb10cc32aafdd2c09b2"
+    },
+    "alunni-superiori": {
+      "path": ".cache/scuola-risultati/alunni-superiori.csv",
+      "url": "https://esploradati.istat.it/SDMXWS/rest/data/IT1,52_1045,1.0/A.IT+ITC1+ITC2+ITC3+ITC4+ITDA+ITD1+ITD2+ITD3+ITD4+ITD5+ITE1+ITE2+ITE3+ITE4+ITF1+ITF2+ITF3+ITF4+ITF5+ITF6+ITG1+ITG2.ENR+CLAS+NUM+DISAB+SCHO.T.TOTAL.UPP..ALL.ALL/ALL/?startPeriod=2018",
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv;version=1.0.0"
+      },
+      "bytes": 228569,
+      "sha256": "aadcee9855c73625dbbf567e72922ae39fe46b4f853dcfce9a77bfee2e67a504"
+    },
+    "invalsi": {
+      "path": ".cache/scuola-risultati/invalsi.zip",
+      "url": "https://serviziostatistico.invalsi.it/download/1023/punteggi-e-percentuale-di-studenti-nei-livelli-di-competenza-per-ripartizioni-territoriali-e-caratteristiche-di-contesto/14206/report_generale_agg_2025.zip",
+      "bytes": 39413646,
+      "sha256": "f5c67427f939cd015e485d6dd0733608235fe48d9d46ea77f031bca8ba5774ac"
+    },
+    "cpt": {
+      "path": ".cache/scuola-risultati/cpt.zip",
+      "url": "https://politichecoesione.governo.it/media/s0kdtf10/pa_spese-2.zip",
+      "bytes": 21372896,
+      "sha256": "c306b4ca4d9579d22c44bcf6a2e132de303b71491aa7828cb2740a224b0ee2e1"
+    },
+    "pisa-1": {
+      "path": ".cache/scuola-risultati/pisa-1.xlsx",
+      "url": "https://www.invalsi.it/wp-content/uploads/2026/09/APPENDICE_1_PISA-2025.xlsx",
+      "bytes": 515208,
+      "sha256": "90cd81bbdbbeccaab134817a975d10efd0b58dfcfb0845b1114e47b4cadb4c58"
+    },
+    "pisa-2": {
+      "path": ".cache/scuola-risultati/pisa-2.xlsx",
+      "url": "https://www.invalsi.it/wp-content/uploads/2026/09/APPENDICE_2_PISA-2025.xlsx",
+      "bytes": 2126731,
+      "sha256": "fbcfa0f5cb5ed0b11ead2f25d69d7faa84fbf82fade69ce9201d2a03035fbbfa"
+    }
+  },
+  "sources": [
+    {
+      "id": "stato",
+      "nome": "La spesa statale regionalizzata, missione «Istruzione scolastica»",
+      "ente": "Ragioneria generale dello Stato",
+      "url": "https://www.rgs.mef.gov.it/VERSIONE-I/pubblicazioni/pubblicazioni_statistiche/la_spesa_statale_regionalizzata/",
+      "periodo": "pagamenti del 2023 e del 2024",
+      "licenza": "riuso con citazione della fonte"
+    },
+    {
+      "id": "locali",
+      "nome": "Bilanci consuntivi di Comuni, Province e Città metropolitane",
+      "ente": "ISTAT",
+      "url": "https://www.istat.it/tavole-di-dati/finanza-locale-entrate-e-spese-dei-bilanci-consuntivi-comuni-province-e-citta-metropolitane-unioni-di-comuni-e-comunita-montane/",
+      "periodo": "pagamenti del 2023 e del 2024, dati definitivi",
+      "licenza": "CC BY 4.0"
+    },
+    {
+      "id": "alunni",
+      "nome": "Scuole e iscritti per regione e tipo di gestione",
+      "ente": "ISTAT, su dati del Ministero dell'istruzione",
+      "url": "https://esploradati.istat.it/databrowser/",
+      "periodo": "anni scolastici dal 2022-23 al 2024-25",
+      "licenza": "CC BY 4.0"
+    },
+    {
+      "id": "invalsi",
+      "nome": "Prove INVALSI, risultati per territorio",
+      "ente": "INVALSI",
+      "url": "https://serviziostatistico.invalsi.it/invalsi_ss_data/punteggi-e-percentuale-di-studenti-nei-livelli-di-competenza-per-ripartizioni-territoriali-e-caratteristiche-di-contesto/",
+      "periodo": "prove del 2023, 2024 e 2025",
+      "licenza": "CC BY 4.0"
+    },
+    {
+      "id": "pisa",
+      "nome": "OCSE PISA 2025, rapporto nazionale e appendici",
+      "ente": "INVALSI, su dati OCSE",
+      "url": "https://www.invalsi.it/wp-content/uploads/2026/10/Rapporto-Nazionale_PISA_2025.pdf",
+      "periodo": "prove del 2025",
+      "licenza": "citazione della fonte"
+    },
+    {
+      "id": "cpt",
+      "nome": "Conti pubblici territoriali, settore Istruzione",
+      "ente": "Dipartimento per le politiche di coesione",
+      "url": "https://politichecoesione.governo.it/it/politica-di-coesione/misurazione-valutazione-e-trasparenza/la-misurazione-delle-politiche-di-coesione/conti-pubblici-territoriali-cpt/i-dati/catalogo-open-cpt/",
+      "periodo": "2023 e 2024",
+      "licenza": "riuso con citazione della fonte"
+    }
+  ],
+  "output": {
+    "path": "src/data/generated/scuola-risultati.json",
+    "bytes": 21375,
+    "sha256": "9f281812abf4e485b2e69fcf850edeaab9c6076ffad4d812e42f838f73d8dbd3"
+  }
+}

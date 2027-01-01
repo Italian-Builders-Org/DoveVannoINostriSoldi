@@ -164,6 +164,15 @@ const ART: Record<string, () => ReactNode> = {
       ))}
     </>
   ),
+  "spesa-scuola-e-risultati": () => (
+    <>
+      <line x1={18} x2={18} y1={8} y2={86} stroke={MUTED} />
+      <line x1={18} x2={150} y1={86} y2={86} stroke={MUTED} />
+      {[[32, 20], [44, 26], [58, 62], [66, 30], [80, 24], [86, 72], [98, 22], [108, 70], [124, 46], [138, 66]].map(([x, y], i) => (
+        <circle key={i} cx={x} cy={y} r={4.5} fill={i === 0 ? ACCENT : INK} opacity={i === 0 ? 1 : 0.6} />
+      ))}
+    </>
+  ),
   "deficit-e-prestiti": () => (
     <>
       {[[14, 40], [8, 46], [24, 8], [20, -14], [40, 12], [22, -10]].map(([deficit, prestiti], i) => (

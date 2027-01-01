@@ -1830,6 +1830,25 @@ con `--check`.
   delle entrate il contributo nazionale. I valori dell'Italia 2021-2024 coincidono con la tabella 7 della
   delibera 2/2026 della Corte dei conti, che però somma i dazi al contributo.
 
+### RGS, ISTAT, INVALSI e CPT · spesa per alunno e risultati per regione
+
+- **Fonti:** RGS, [spesa statale regionalizzata](https://www.rgs.mef.gov.it/VERSIONE-I/pubblicazioni/pubblicazioni_statistiche/la_spesa_statale_regionalizzata/),
+  missione 22; ISTAT, bilanci consuntivi di Comuni, Province e Città metropolitane, missione 4, e iscritti per regione e gestione
+  (`52_1045`), CC BY 4.0; INVALSI, risultati dell'intera popolazione per territorio, CC BY 4.0, e appendici del rapporto PISA 2025;
+  Conti pubblici territoriali, settore Istruzione. File bloccati per byte e SHA-256 in `scripts/etl/specs/scuola-risultati.source.json`.
+- **Snapshot:** `src/data/generated/scuola-risultati.json`, prodotto da `scripts/etl/scuola_risultati.py`.
+- **Pagina:** `/studi/spesa-scuola-e-risultati`, statica.
+- **Che cosa misura:** pagamenti correnti, competenza più residui, dall'infanzia alle superiori, divisi per tutti gli iscritti, statali e non.
+  L'anno solare pesa due terzi l'anno scolastico che finisce e un terzo quello che inizia. I trasferimenti dello Stato ad altre
+  amministrazioni sono esclusi per non contarli due volte. Il confronto è descrittivo: la correlazione non indica una causa.
+- **Esclusioni:** contributi previdenziali del personale statale (RGS non li divide per regione), università, ITS, investimenti. La spesa
+  diretta delle Regioni (CPT) è una colonna a parte perché comprende il diritto allo studio universitario. Valle d'Aosta, Trento e Bolzano
+  non hanno un valore per alunno: la scuola la pagano loro e il CPT comprende l'università.
+- **Unioni di comuni:** non sommate, perché una parte della spesa è già nei trasferimenti dei Comuni; nel 2024 valgono 159 milioni,
+  di cui 94 in Emilia-Romagna. Il riscontro RGS-CPT prova la coerenza del perimetro: per lo Stato i CPT partono dagli stessi dati RGS.
+- **Attenzione:** nei dati ISTAT l'anno degli iscritti è quello in cui l'anno scolastico finisce. L'ETL lo controlla sugli alunni della
+  primaria statale pubblicati dal Ministero. I risultati PISA sono per area e non vanno assegnati alle singole regioni.
+
 ### Eurostat e BCE · deficit e prestiti delle banche
 
 - **Fonti:** Eurostat [gov_10dd_edpt1](https://ec.europa.eu/eurostat/databrowser/view/gov_10dd_edpt1/default/table) (B.9 e D.41

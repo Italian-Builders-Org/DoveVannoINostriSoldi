@@ -7,6 +7,7 @@ import {
   type ComuneAnagrafe,
   type ComuniAnagrafeSnapshot,
 } from "@/lib/comuni-anagrafe-contract";
+import { peerValues } from "@/lib/comuni-anagrafe-distribution";
 import { readJsonSnapshot } from "@/lib/data/read-json-snapshot";
 import { getMunicipalityGeographyByTaxCodeIfNameAgrees } from "@/lib/municipality-geography";
 import { getMunicipalitySearchEntities } from "@/lib/siope-municipality-detail";
@@ -48,6 +49,24 @@ export function anagrafeByIpa(codiceIpa: string): ComuneAnagrafe | null {
   const istat = searchIndex().get(codiceIpa);
   return (istat && comuniAnagrafe().comuni.get(istat)) || null;
 }
+
+export function anagrafeSummaryByIpa(codiceIpa: string) {
+  const comune = anagrafeByIpa(codiceIpa);
+  if (!comune) return null;
+  const data = comuniAnagrafe();
+  const year = data.latestYear;
+  return {
+    name: comune.comune,
+    year,
+    band: comune.fascia,
+    value: comune.anni.find((item) => item.anno === year)?.perAbitante ?? null,
+    median: medianFor(data, year, comune.fascia),
+    cause: comune.confrontabile ? null : comune.esito,
+    peers: peerValues(data, year, comune.fascia),
+  };
+}
+
+export type AnagrafeSummary = NonNullable<ReturnType<typeof anagrafeSummaryByIpa>>;
 
 export function ipaFor(codiceIstat: string): string | null {
   ipaByIstat ??= new Map([...searchIndex()].map(([ipa, istat]) => [istat, ipa]));

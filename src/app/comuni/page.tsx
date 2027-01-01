@@ -1,4 +1,5 @@
 import { publicPageMetadata } from "@/lib/page-metadata";
+import { anagrafeSummaryByIpa } from "@/lib/comuni-anagrafe-store";
 import Link from "next/link";
 import {
   DEFAULT_COMUNI_IPA,
@@ -56,6 +57,7 @@ export default async function ComuniPage({ searchParams }: ComuniPageProps) {
   const indexRanked =
     shown && !searching && dvnsIndexData ? dvnsIndexData.snapshot.summary.ranked : 0;
   const dissesto = shown && !searching && dissestoData ? municipalityView(dissestoData, shown.taxCode) : null;
+  const anagrafe = shown && !searching ? anagrafeSummaryByIpa(shown.codiceIpa) : null;
   const searchHits = searching ? searchComuni(query, 14) : [];
   const featured = featuredComuni();
   const missingRequested = Boolean(requestedEnte && !footprint);
@@ -117,7 +119,7 @@ export default async function ComuniPage({ searchParams }: ComuniPageProps) {
           </section>
         ) : null}
 
-        {shown && !searching ? <ComuniDossier footprint={shown} dvnsIndex={indexEntry ? { entry: indexEntry, ranked: indexRanked } : null} dissesto={dissesto} /> : null}
+        {shown && !searching ? <ComuniDossier footprint={shown} dvnsIndex={indexEntry ? { entry: indexEntry, ranked: indexRanked } : null} dissesto={dissesto} anagrafe={anagrafe} /> : null}
       </div>
     </main>
   );

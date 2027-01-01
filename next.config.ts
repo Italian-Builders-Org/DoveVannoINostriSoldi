@@ -938,11 +938,13 @@ const nextConfig: NextConfig = {
     // and the dossier surfaces "shard assente" for large cities such as Roma.
     "/comuni": [
       ...entityProcurementRuntimeFiles,
+      ...comuniAnagrafeRuntimeFiles,
       "src/data/generated/mim-school-services-municipal.json",
       ...childcareRuntimeFiles,
     ],
     "/app/comuni": [
       ...entityProcurementRuntimeFiles,
+      ...comuniAnagrafeRuntimeFiles,
       "src/data/generated/mim-school-services-municipal.json",
       ...childcareRuntimeFiles,
     ],

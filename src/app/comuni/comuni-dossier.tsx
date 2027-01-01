@@ -11,6 +11,8 @@ import { ComuniRadar } from "./comuni-radar";
 import { ComuniSectionNav } from "./comuni-section-nav";
 import type { IndexEntry } from "@/lib/dvns-index";
 import type { MunicipalityView } from "@/lib/comuni-dissesto";
+import type { AnagrafeSummary } from "@/lib/comuni-anagrafe-store";
+import { ComuniAnagrafePanel } from "./comuni-anagrafe-panel";
 import { ComuniDissestoPanel } from "./comuni-dissesto-panel";
 import styles from "./comuni.module.css";
 
@@ -75,6 +77,7 @@ const SECTION_LINKS = [
   { href: "#dossier-opencivitas", label: "OpenCivitas" },
   { href: "#dossier-irpef", label: "IRPEF" },
   { href: "#dossier-scuole", label: "Scuole" },
+  { href: "#dossier-anagrafe", label: "Anagrafe" },
   { href: "#dossier-cassa", label: "Cassa" },
   { href: "#dossier-anac", label: "Appalti" },
   { href: "#dossier-pnrr", label: "PNRR" },
@@ -107,10 +110,12 @@ export function ComuniDossier({
   footprint,
   dvnsIndex = null,
   dissesto = null,
+  anagrafe = null,
 }: {
   footprint: ComuniFootprint;
   dvnsIndex?: { entry: IndexEntry; ranked: number } | null;
   dissesto?: MunicipalityView | null;
+  anagrafe?: AnagrafeSummary | null;
 }) {
   const peer = footprint.peer;
   const openCivitas = footprint.openCivitas.status === "available" ? footprint.openCivitas.data : null;
@@ -681,6 +686,8 @@ export function ComuniDossier({
             )}
           </section>
         </div>
+
+        <ComuniAnagrafePanel ente={footprint.codiceIpa} summary={anagrafe} />
 
         <ComuniDissestoPanel view={dissesto} />
 

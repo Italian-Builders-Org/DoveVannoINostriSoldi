@@ -108,3 +108,19 @@ test("i Comuni vicini sono confrontabili, della stessa Regione e fascia, i più 
     item !== mantova && !found.includes(item) && item.confrontabile && item.regione === mantova.regione && item.fascia === mantova.fascia);
   assert.ok(left.every((item) => gap(item) >= farthest));
 });
+
+test("il riquadro della scheda confronta solo i Comuni confrontabili", async () => {
+  const { anagrafeSummaryByIpa } = await import("../src/lib/comuni-anagrafe-store.ts");
+  const mantova = anagrafeSummaryByIpa("c_e897");
+  assert.equal(mantova.year, 2025);
+  assert.equal(mantova.value.toFixed(2), "19.98");
+  assert.equal(mantova.median.toFixed(2), "16.55");
+  assert.equal(mantova.cause, null);
+  assert.ok(mantova.peers.includes(mantova.value));
+  const excluded = anagrafeSummaryByIpa("c_f979");
+  assert.notEqual(excluded.cause, null);
+  const missing = anagrafeSummaryByIpa("c_l086");
+  assert.equal(missing.value, null);
+  assert.notEqual(missing.cause, null);
+  assert.equal(anagrafeSummaryByIpa("non_esiste"), null);
+});

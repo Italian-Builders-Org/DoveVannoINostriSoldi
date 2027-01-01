@@ -15,6 +15,9 @@ Issue [#1045](https://github.com/Italian-Builders-Org/DoveVannoINostriSoldi/issu
 
 URL, byte e SHA-256 sono in `scripts/etl/specs/comuni-anagrafe.source.json`.
 
+Licenze: ISTAT pubblica con CC BY 4.0. I file dei rendiconti OpenBDAP e i file OpenCivitas 2023 non ne
+dichiarano una, e lo snapshot li segna «non dichiarata».
+
 ## Regole
 
 - Spesa = impegni di competenza del titolo 1.

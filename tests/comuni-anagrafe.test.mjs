@@ -31,6 +31,18 @@ test("un importo, un totale o una mediana cambiati bloccano i dati", () => {
   assert.throws(() => assertComuniAnagrafeSnapshot(median), /mediana/u);
 });
 
+test("ogni fonte dichiara la propria licenza, senza attribuirne una a chi non la dichiara", () => {
+  const data = assertComuniAnagrafeSnapshot(payload());
+  const licenses = Object.fromEntries(data.sources.map((source) => [source.id, source.license]));
+  assert.equal(licenses["popolazione-2025"], "CC BY 4.0");
+  assert.equal(licenses["rendiconto-2025"], "non dichiarata");
+  for (const [id, license] of [["popolazione-2025", undefined], ["rendiconto-2025", "CC BY 4.0"]]) {
+    const broken = payload();
+    broken.sources.find((source) => source.id === id).license = license;
+    assert.throws(() => assertComuniAnagrafeSnapshot(broken), /licenza/u);
+  }
+});
+
 test("un Comune non confrontabile non può rientrare nel confronto", () => {
   const data = payload();
   comuneRow(data, "Senza stipendi 2025")[column(data.comuni, "esito")] = "Confrontabile";

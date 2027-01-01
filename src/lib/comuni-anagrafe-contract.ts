@@ -51,7 +51,7 @@ export type ComuniAnagrafeSnapshot = Readonly<{
   comuni: ReadonlyMap<string, ComuneAnagrafe>;
   medians: readonly MedianaAnagrafe[];
   totals: readonly TotaleAnagrafe[];
-  sources: readonly Readonly<{ id: string; label: string; owner: string; url: string }>[];
+  sources: readonly Readonly<{ id: string; label: string; owner: string; url: string; license: string }>[];
 }>;
 
 function invariant(condition: unknown, message: string): asserts condition {
@@ -196,6 +196,13 @@ export function assertComuniAnagrafeSnapshot(payload: unknown): ComuniAnagrafeSn
   invariant(totals.length === years.length, "totali");
   for (const total of totals) invariant(close(total.correnti, sums.get(total.anno) ?? NaN, 0.5), `totale ${total.anno}`);
 
+  const sources = data.sources as ComuniAnagrafeSnapshot["sources"];
+  invariant(Array.isArray(sources) && sources.length > 0, "fonti");
+  for (const source of sources) {
+    const license = source.id.startsWith("popolazione-") || source.id === "comuni" ? "CC BY 4.0" : "non dichiarata";
+    invariant(source.license === license, `licenza di ${source.id}`);
+  }
+
   return {
     observedAt: data.observedAt as string,
     years,
@@ -206,6 +213,6 @@ export function assertComuniAnagrafeSnapshot(payload: unknown): ComuniAnagrafeSn
     comuni,
     medians,
     totals,
-    sources: data.sources as ComuniAnagrafeSnapshot["sources"],
+    sources,
   };
 }

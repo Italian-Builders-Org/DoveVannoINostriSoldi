@@ -429,15 +429,19 @@ def associated_flags(spec: dict[str, Any]) -> dict[str, bool]:
 
 def source_list(spec: dict[str, Any]) -> list[dict[str, Any]]:
     owner = "MEF, Ragioneria generale dello Stato (OpenBDAP)"
+    licenses = spec["licenses"]
     return [
         *({"id": f"rendiconto-{year}", "label": f"Rendiconti dei Comuni {year}, spese", "owner": owner,
-           "url": entry["url"], "sha256": entry["sha256"]} for year, entry in spec["rendiconti"].items()),
+           "url": entry["url"], "sha256": entry["sha256"], "license": licenses["rendiconti"]}
+          for year, entry in spec["rendiconti"].items()),
         *({"id": f"popolazione-{year}", "label": f"Popolazione residente al 1° gennaio {int(year) + 1}", "owner": "ISTAT",
-           "url": entry["url"], "sha256": entry["sha256"]} for year, entry in spec["population"].items()),
+           "url": entry["url"], "sha256": entry["sha256"], "license": licenses["population"]}
+          for year, entry in spec["population"].items()),
         {"id": "comuni", "label": "Elenco dei Comuni", "owner": "ISTAT",
-         "url": spec["geography"]["url"], "sha256": spec["geography"]["sha256"]},
+         "url": spec["geography"]["url"], "sha256": spec["geography"]["sha256"], "license": licenses["geography"]},
         {"id": "gestione-associata", "label": "Fabbisogni standard 2023, funzione amministrazione", "owner": "OpenCivitas",
-         "url": spec["opencivitas"]["indicators"]["url"], "sha256": spec["opencivitas"]["indicators"]["sha256"]},
+         "url": spec["opencivitas"]["indicators"]["url"], "sha256": spec["opencivitas"]["indicators"]["sha256"],
+         "license": licenses["opencivitas"]},
     ]
 
 
@@ -458,9 +462,7 @@ def build(spec: dict[str, Any]) -> dict[str, Any]:
 def validate_committed(spec: dict[str, Any], payload: bytes) -> dict[str, Any]:
     data = json.loads(payload)
     reconcile(data)
-    locked_shas = [entry["sha256"] for entry in (*spec["rendiconti"].values(), *spec["population"].values())] + [
-        spec["geography"]["sha256"], spec["opencivitas"]["indicators"]["sha256"]]
-    if [source["sha256"] for source in data["sources"]] != locked_shas:
+    if data["sources"] != source_list(spec):
         raise AnagrafeError("le fonti dello snapshot non sono quelle del source lock")
     for field in ("version", "observedAt", "latestYear", "baseYear", "voteYears", "voteSource"):
         if data[field] != spec[field]:

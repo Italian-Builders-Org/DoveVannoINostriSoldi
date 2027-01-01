@@ -209,6 +209,18 @@ class AssociatedTests(unittest.TestCase):
         self.assertEqual(etl.read_associated(indicators, entities), {"001001": True, "001002": False})
 
 
+class SourceTests(unittest.TestCase):
+    def test_every_source_carries_the_license_of_its_publisher(self) -> None:
+        entry = {"url": "https://example.org/a", "sha256": "0" * 64}
+        spec = {"rendiconti": {"2025": entry}, "population": {"2025": entry}, "geography": entry,
+                "opencivitas": {"indicators": entry},
+                "licenses": {"rendiconti": "non dichiarata", "population": "CC BY 4.0", "geography": "CC BY 4.0",
+                             "opencivitas": "non dichiarata"}}
+        self.assertEqual({source["id"]: source["license"] for source in etl.source_list(spec)}, {
+            "rendiconto-2025": "non dichiarata", "popolazione-2025": "CC BY 4.0", "comuni": "CC BY 4.0",
+            "gestione-associata": "non dichiarata"})
+
+
 class ComposeTests(unittest.TestCase):
     SPEC = {"version": "t", "observedAt": "2026-12-31", "latestYear": 2025, "baseYear": 2023, "voteYears": [2025], "voteSource": "https://example.org/"}
     GEOGRAPHY = [geography_row(f"00100{i}", f"CF{i}") for i in range(1, 8)]

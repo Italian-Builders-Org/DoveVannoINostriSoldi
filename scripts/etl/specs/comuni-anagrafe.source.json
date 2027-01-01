@@ -11,6 +11,12 @@
     2025
   ],
   "voteSource": "https://elezionistorico.interno.gov.it/",
+  "licenses": {
+    "rendiconti": "non dichiarata",
+    "population": "CC BY 4.0",
+    "geography": "CC BY 4.0",
+    "opencivitas": "non dichiarata"
+  },
   "expectedComuni": 7896,
   "expectedReported": {
     "2021": 7872,

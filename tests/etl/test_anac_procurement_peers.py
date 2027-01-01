@@ -39,9 +39,9 @@ class ProcurementPeersTests(unittest.TestCase):
         geography = json.loads((peers.ROOT / peers.INPUTS["geography"]).read_text(encoding="utf-8"))
         municipality = next(r for y in geography["years"] if y["year"] == 2025 for r in y["rows"] if r[1] == profile["codiceFiscaleEnte"])
         derived = peers.derive_row(profile, classification, municipality)
-        self.assertEqual(derived["population"], 19511)
+        self.assertEqual(derived["population"], 19428)
         self.assertEqual(derived["count"]["hhi10000"], {"numerator": "30000", "denominator": "169"})
-        for population, year in ((None, None), (19511, 2023)):
+        for population, year in ((None, None), (19428, 2023)):
             changed = list(municipality)
             changed[5:7] = [population, year]
             self.assertIsNone(peers.derive_row(profile, classification, changed)["population"])

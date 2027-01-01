@@ -4,6 +4,7 @@ import { displayMunicipalityName } from "@/lib/comuni-search";
 import { REGION_NAME_BY_ISTAT_CODE } from "@/lib/italy-regions";
 import { mefIrpefMetadata, mefIrpefMunicipalIncome } from "@/lib/mef-irpef-snapshot";
 import {
+  getMunicipalityGeographyByIstatCode,
   getMunicipalityGeographyByTaxCodeIfNameAgrees,
   populationBand,
   type MunicipalityGeography,
@@ -246,6 +247,7 @@ function buildIndex(): Index {
     const irpef = income.get(geography.istatCode);
     const incomeAvailable = irpef && irpef.comprehensiveIncomeFrequency && irpef.comprehensiveIncomeAmountCents !== null;
     const population = geography.residentPopulation;
+    const incomePopulation = getMunicipalityGeographyByIstatCode(mefIrpefMetadata.period.taxYear, geography.istatCode)?.residentPopulation;
     const values: CompareValues = {
       spesaTotale: per(row.totalCents, row.population),
       spesaCorrente: per(t(1), row.population),
@@ -267,7 +269,7 @@ function buildIndex(): Index {
       ocSociale: ocPer(functions.ocSociale),
       ocAmministrazione: ocPer(functions.ocAmministrazione),
       redditoMedio: incomeAvailable ? euros(irpef.comprehensiveIncomeAmountCents!) / irpef.comprehensiveIncomeFrequency! : null,
-      contribuenti: irpef && population ? (irpef.taxpayers / population) * 100 : null,
+      contribuenti: irpef && incomePopulation ? (irpef.taxpayers / incomePopulation) * 100 : null,
       densita: geography.densityPerSquareKilometre,
     };
     const composition = titles && row.totalCents > 0 ? (() => {

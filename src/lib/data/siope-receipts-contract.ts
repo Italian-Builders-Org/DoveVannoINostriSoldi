@@ -106,7 +106,9 @@ const summarySchema = z.object({
     territorialJoin: text,
     populationSource: text,
     populationReference: text,
-    populationSourceLastModified: timestamp.nullable(),
+    populationYear: z.number().int().min(2022),
+    populationSourceUrl: z.url(),
+    populationSourceSha256: sha256,
     perCapitaCoverage: text,
     warning: text,
   }).strict(),
@@ -296,7 +298,9 @@ export function validateSiopeReceiptsArtifacts(
     throw new Error("SIOPE entrate: ordine delle date di provenienza non valido");
   }
   equal(snapshot.source.siopeMovementsUrl, `${SIOPE_BASE}/SIOPE_ENTRATE.${expectedYear}.zip`, "URL movimenti");
-  equal(snapshot.methodology.populationSourceLastModified, snapshot.source.siopeRegistryLastModified, "fonte popolazione");
+  if (snapshot.methodology.populationYear > snapshot.year) {
+    throw new Error("SIOPE entrate: popolazione successiva all’anno degli incassi");
+  }
   equal(detailHeader.titleOrder.join(","), SIOPE_RECEIPT_TITLE_ORDER.join(","), "ordine Titoli");
   for (const code of SIOPE_RECEIPT_TITLE_ORDER) {
     const k = code as SiopeReceiptTitleCode;

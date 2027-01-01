@@ -167,7 +167,9 @@ export type SiopeMunicipalSnapshot = {
     territorialJoin: string;
     populationSource: string;
     populationReference: string;
-    populationSourceLastModified: string | null;
+    populationYear: number;
+    populationSourceUrl: string;
+    populationSourceSha256: string;
     perCapitaCoverage: string;
     warning: string;
   };

@@ -9,9 +9,9 @@
   "latestMonth": 12,
   "latestMonthLabel": "Dicembre",
   "totalCollected": 115927531298.77,
-  "receiptsWithPopulation": 115900101127.45,
-  "populationCovered": 58963455,
-  "nationalPerCapita": 1965.63,
+  "receiptsWithPopulation": 115927531298.77,
+  "populationCovered": 58907354,
+  "nationalPerCapita": 1967.96,
   "coverage": {
     "activeSiopeMunicipalities": 7902,
     "matchedToIpaRegion": 7892,
@@ -23,8 +23,8 @@
     "movementRows": 4290057,
     "includedMovementRows": 3698256,
     "malformedRows": 0,
-    "withPopulation": 7893,
-    "withoutPopulation": 3
+    "withPopulation": 7896,
+    "withoutPopulation": 0
   },
   "monthly": [
     {
@@ -105,8 +105,8 @@
       "region": "Lombardia",
       "value": 17317443493.62,
       "perCapitaValue": 17317443493.62,
-      "population": 10011929,
-      "perCapita": 1729.68,
+      "population": 10056225,
+      "perCapita": 1722.06,
       "municipalities": 1501,
       "municipalitiesWithPopulation": 1501
     },
@@ -114,8 +114,8 @@
       "region": "Lazio",
       "value": 13001364516.06,
       "perCapitaValue": 13001364516.06,
-      "population": 5714745,
-      "perCapita": 2275.06,
+      "population": 5709515,
+      "perCapita": 2277.14,
       "municipalities": 378,
       "municipalitiesWithPopulation": 378
     },
@@ -123,8 +123,8 @@
       "region": "Sicilia",
       "value": 10165254800.61,
       "perCapitaValue": 10165254800.61,
-      "population": 4797359,
-      "perCapita": 2118.93,
+      "population": 4776617,
+      "perCapita": 2128.13,
       "municipalities": 391,
       "municipalitiesWithPopulation": 391
     },
@@ -132,8 +132,8 @@
       "region": "Campania",
       "value": 9954745614.48,
       "perCapitaValue": 9954745614.48,
-      "population": 5576133,
-      "perCapita": 1785.24,
+      "population": 5554095,
+      "perCapita": 1792.33,
       "municipalities": 549,
       "municipalitiesWithPopulation": 549
     },
@@ -141,8 +141,8 @@
       "region": "Emilia-Romagna",
       "value": 7843049555.03,
       "perCapitaValue": 7843049555.03,
-      "population": 4451938,
-      "perCapita": 1761.72,
+      "population": 4469428,
+      "perCapita": 1754.82,
       "municipalities": 330,
       "municipalitiesWithPopulation": 330
     },
@@ -150,26 +150,26 @@
       "region": "Veneto",
       "value": 7352146188.81,
       "perCapitaValue": 7352146188.81,
-      "population": 4846305,
-      "perCapita": 1517.06,
+      "population": 4848765,
+      "perCapita": 1516.29,
       "municipalities": 558,
       "municipalitiesWithPopulation": 558
     },
     {
       "region": "Piemonte",
       "value": 7288717737.11,
-      "perCapitaValue": 7287418851.1,
-      "population": 4251354,
-      "perCapita": 1714.14,
+      "perCapitaValue": 7288717737.11,
+      "population": 4250479,
+      "perCapita": 1714.8,
       "municipalities": 1180,
-      "municipalitiesWithPopulation": 1179
+      "municipalitiesWithPopulation": 1180
     },
     {
       "region": "Toscana",
       "value": 7059696889.2,
       "perCapitaValue": 7059696889.2,
-      "population": 3660530,
-      "perCapita": 1928.6,
+      "population": 3654699,
+      "perCapita": 1931.68,
       "municipalities": 273,
       "municipalitiesWithPopulation": 273
     },
@@ -177,8 +177,8 @@
       "region": "Puglia",
       "value": 6177006231.48,
       "perCapitaValue": 6177006231.48,
-      "population": 3890661,
-      "perCapita": 1587.65,
+      "population": 3864616,
+      "perCapita": 1598.35,
       "municipalities": 257,
       "municipalitiesWithPopulation": 257
     },
@@ -186,35 +186,35 @@
       "region": "Calabria",
       "value": 4619467179.21,
       "perCapitaValue": 4619467179.21,
-      "population": 1838568,
-      "perCapita": 2512.54,
+      "population": 1826487,
+      "perCapita": 2529.15,
       "municipalities": 404,
       "municipalitiesWithPopulation": 404
     },
     {
       "region": "Sardegna",
       "value": 4071381147.73,
-      "perCapitaValue": 4065107628.62,
-      "population": 1568210,
-      "perCapita": 2592.2,
+      "perCapitaValue": 4071381147.73,
+      "population": 1553878,
+      "perCapita": 2620.14,
       "municipalities": 377,
-      "municipalitiesWithPopulation": 376
+      "municipalitiesWithPopulation": 377
     },
     {
       "region": "Trentino-Alto Adige/Südtirol",
       "value": 3844444398.51,
-      "perCapitaValue": 3824586632.31,
-      "population": 1077439,
-      "perCapita": 3549.7,
+      "perCapitaValue": 3844444398.51,
+      "population": 1089532,
+      "perCapita": 3528.53,
       "municipalities": 282,
-      "municipalitiesWithPopulation": 281
+      "municipalitiesWithPopulation": 282
     },
     {
       "region": "Liguria",
       "value": 3823643028.27,
       "perCapitaValue": 3823643028.27,
-      "population": 1509140,
-      "perCapita": 2533.66,
+      "population": 1510134,
+      "perCapita": 2531.99,
       "municipalities": 234,
       "municipalitiesWithPopulation": 234
     },
@@ -222,8 +222,8 @@
       "region": "Marche",
       "value": 3271350014.99,
       "perCapitaValue": 3271350014.99,
-      "population": 1482746,
-      "perCapita": 2206.28,
+      "population": 1477965,
+      "perCapita": 2213.42,
       "municipalities": 225,
       "municipalitiesWithPopulation": 225
     },
@@ -231,8 +231,8 @@
       "region": "Friuli-Venezia Giulia",
       "value": 3098070031.96,
       "perCapitaValue": 3098070031.96,
-      "population": 1194616,
-      "perCapita": 2593.36,
+      "population": 1191983,
+      "perCapita": 2599.09,
       "municipalities": 215,
       "municipalitiesWithPopulation": 215
     },
@@ -240,8 +240,8 @@
       "region": "Abruzzo",
       "value": 3072817937.48,
       "perCapitaValue": 3072817937.48,
-      "population": 1269571,
-      "perCapita": 2420.36,
+      "population": 1266694,
+      "perCapita": 2425.86,
       "municipalities": 305,
       "municipalitiesWithPopulation": 305
     },
@@ -249,8 +249,8 @@
       "region": "Umbria",
       "value": 1652797601.25,
       "perCapitaValue": 1652797601.25,
-      "population": 853068,
-      "perCapita": 1937.47,
+      "population": 849262,
+      "perCapita": 1946.16,
       "municipalities": 92,
       "municipalitiesWithPopulation": 92
     },
@@ -258,8 +258,8 @@
       "region": "Basilicata",
       "value": 1116034675.35,
       "perCapitaValue": 1116034675.35,
-      "population": 533233,
-      "perCapita": 2092.96,
+      "population": 525052,
+      "perCapita": 2125.57,
       "municipalities": 131,
       "municipalitiesWithPopulation": 131
     },
@@ -267,8 +267,8 @@
       "region": "Molise",
       "value": 674181502.1,
       "perCapitaValue": 674181502.1,
-      "population": 289224,
-      "perCapita": 2331.0,
+      "population": 285498,
+      "perCapita": 2361.42,
       "municipalities": 136,
       "municipalitiesWithPopulation": 136
     },
@@ -276,8 +276,8 @@
       "region": "Valle d'Aosta/Vallée d'Aoste",
       "value": 468449105.33,
       "perCapitaValue": 468449105.33,
-      "population": 122877,
-      "perCapita": 3812.34,
+      "population": 122445,
+      "perCapita": 3825.79,
       "municipalities": 74,
       "municipalitiesWithPopulation": 74
     }
@@ -353,10 +353,12 @@
     "measure": "incassi di cassa SIOPE dei Comuni; incasso non equivale ad accertamento o competenza",
     "periodicity": "movimenti mensili puri, sommati da gennaio all'ultimo mese disponibile; il 2026 può essere parziale",
     "territorialJoin": "codice fiscale SIOPE → Regione della sede legale in IPA; Provincia pubblicata nell'anagrafica enti SIOPE; codice IPA univoco sullo stesso codice fiscale",
-    "populationSource": "popolazione riportata nell'anagrafica enti SIOPE",
-    "populationReference": "data di riferimento non dichiarata dalla fonte",
-    "populationSourceLastModified": "Thu, 10 Sep 2026 18:51:59 GMT",
+    "populationSource": "popolazione residente ISTAT, registro dei Comuni SITUAS",
+    "populationReference": "31 dicembre 2025",
+    "populationYear": 2025,
+    "populationSourceUrl": "https://situas-servizi.istat.it/publish/reportspooljson?pfun=74&pdata=31%2F12%2F2025",
+    "populationSourceSha256": "5b8002fe4fccf980b64c577f8ff9918a3e8a85829cde9827541f098f669a75af",
     "perCapitaCoverage": "numeratore e denominatore includono soltanto i Comuni con popolazione valida",
-    "warning": "Gli incassi non sono accertamenti né entrate di competenza. Il totale regionale riguarda i Comuni con sede nella regione, non tutta l'entrata pubblica originata nel territorio. Il periodo 2026 può essere parziale e non va confrontato con anni completi come trend omogeneo. Il pro capite usa la popolazione SIOPE senza data di riferimento dichiarata. Entrate e uscite restano distinte: non si calcolano saldo di cassa, residuo fiscale o efficienza."
+    "warning": "Gli incassi non sono accertamenti né entrate di competenza. Il totale regionale riguarda i Comuni con sede nella regione, non tutta l'entrata pubblica originata nel territorio. Il periodo 2026 può essere parziale e non va confrontato con anni completi come trend omogeneo. Il pro capite usa la popolazione residente ISTAT dell'anno o l'ultima disponibile. Entrate e uscite restano distinte: non si calcolano saldo di cassa, residuo fiscale o efficienza."
   }
 }

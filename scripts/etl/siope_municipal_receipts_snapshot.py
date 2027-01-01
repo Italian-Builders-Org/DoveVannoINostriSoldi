@@ -99,15 +99,13 @@ def build_snapshot(
             "measure": "incassi di cassa SIOPE dei Comuni; incasso non equivale ad accertamento o competenza",
             "periodicity": "movimenti mensili puri, sommati da gennaio all'ultimo mese disponibile; il 2026 può essere parziale",
             "territorialJoin": "codice fiscale SIOPE → Regione della sede legale in IPA; Provincia pubblicata nell'anagrafica enti SIOPE; codice IPA univoco sullo stesso codice fiscale",
-            "populationSource": "popolazione riportata nell'anagrafica enti SIOPE",
-            "populationReference": "data di riferimento non dichiarata dalla fonte",
-            "populationSourceLastModified": validators["registry"].get("lastModified"),
+            **core.residents_for(year).methodology(),
             "perCapitaCoverage": "numeratore e denominatore includono soltanto i Comuni con popolazione valida",
             "warning": (
                 "Gli incassi non sono accertamenti né entrate di competenza. Il totale regionale riguarda "
                 "i Comuni con sede nella regione, non tutta l'entrata pubblica originata nel territorio. "
                 "Il periodo 2026 può essere parziale e non va confrontato con anni completi come trend omogeneo. "
-                "Il pro capite usa la popolazione SIOPE senza data di riferimento dichiarata. "
+                "Il pro capite usa la popolazione residente ISTAT dell'anno o l'ultima disponibile. "
                 "Entrate e uscite restano distinte: non si calcolano saldo di cassa, residuo fiscale o efficienza."
             ),
         },
@@ -125,7 +123,7 @@ def is_unchanged(output: Path, detail_output: Path, year: int, validators: dict)
         validate_snapshot(current, detail)
     except (OSError, ValueError, KeyError, TypeError, AssertionError, RuntimeError):
         return False
-    return current["year"] == year and all(
+    return current["year"] == year and core.is_current(current["methodology"], year) and all(
         validators[key].get("lastModified") is not None
         and current["source"].get(prefix + "LastModified") == validators[key]["lastModified"]
         and (validators[key].get("etag") is None or current["source"].get(prefix + "Etag") == validators[key]["etag"])

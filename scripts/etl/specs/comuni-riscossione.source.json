@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "datasetId": "comuni-riscossione",
-  "version": "2026.2",
+  "version": "2026.3",
   "observedAt": "2026-12-24",
   "expectedComuni": 7894,
   "expectedReported": {
@@ -31,12 +31,12 @@
   },
   "geography": {
     "path": "src/data/generated/istat-municipality-geography.json",
-    "sha256": "0f7f042f631c81bb879160e2a5543132c031160e80d96b0340526697e773bb41",
+    "sha256": "bd3c622c7d3fb3280cf2d90491066e0ab91ca58accb9e858e0b51534fbd9dab1",
     "url": "https://situas.istat.it/web/#/territorio"
   },
   "crisis": {
     "path": "src/data/generated/comuni-dissesto.json",
-    "officialSha256": "b42ddf938cd1cd57c7659cfb616b3f466166675035f4c2a9bf92c80511790b9c",
+    "officialSha256": "89c0f48ac4266177b91ab033aaa293777f30abfaed2e926192d91b85cd659e71",
     "referenceDate": "2025-12-31",
     "deliberation": "15/SEZAUT/2026/FRG",
     "title": "Relazione al Parlamento sui Comuni in situazione di crisi finanziaria 2025",

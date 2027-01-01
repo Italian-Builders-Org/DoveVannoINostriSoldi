@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "datasetId": "dvns-index",
-  "version": "2026.3",
+  "version": "2026.4",
   "artefacts": {
     "geography": {
       "path": "src/data/generated/istat-municipality-geography.json",
-      "sha256": "0f7f042f631c81bb879160e2a5543132c031160e80d96b0340526697e773bb41"
+      "sha256": "bd3c622c7d3fb3280cf2d90491066e0ab91ca58accb9e858e0b51534fbd9dab1"
     },
     "opencivitas2021": {
       "path": "src/data/generated/opencivitas-2021.json",
@@ -41,15 +41,15 @@
     },
     "siope2024": {
       "path": "src/data/generated/siope-municipal-detail-2024.json",
-      "sha256": "8615ed50cf269f1eeb81ebc61b7f3c421a68accb7da06c1f11914c1ba9949b73"
+      "sha256": "f9e9121290a6846cbe93d4c7d0463a816509ac66ea2d5006b3409e2c4c3c648f"
     },
     "siope2025": {
       "path": "src/data/generated/siope-municipal-detail-2025.json",
-      "sha256": "ab2c27c8d99083cbc23cf59dbd53f80f0e931a255812bea5b37700ad96d7f69e"
+      "sha256": "c6d747358bb966a55f1985c551886fcf762b3f9ed6ff3d5102268f116d1af954"
     },
     "anacPeers": {
       "path": "src/data/generated/anac-procurement-peers/snapshot.json.gz",
-      "sha256": "66f55a1431ab7626d8ece0a4754f7d0161ee16cd934c99717a962d58ed1f2fa4"
+      "sha256": "2ac13a1062df0a6cbe8561351a120fb05df9ccb1b7b1806e120455d8adeab803"
     },
     "anacAwardsMeta": {
       "path": "src/data/generated/anac-entity-procurement-page/meta.json",

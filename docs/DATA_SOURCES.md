@@ -1252,6 +1252,8 @@ Il join con IPA e SIOPE usa il codice ISTAT del Comune. Le Regioni a statuto spe
 
 La normalizzazione territoriale usa uno snapshot annuale dei report ufficiali SITUAS “Comuni - Dimensione”, “Comuni - Caratteristiche del territorio” e “Identificativi dei Comuni”. Le annualità 2022–2026 sono collegate esclusivamente con il codice ISTAT a sei cifre o, per SIOPE, con il codice fiscale comunale ufficiale. Lo snapshot conserva superficie, popolazione residente e anno della popolazione, densità, zona altimetrica, altitudine, grado di urbanizzazione, litoraneità e insularità, insieme a URL, dimensione e SHA-256 di ogni risposta acquisita.
 
+Ogni importo per abitante usa i residenti al 31 dicembre dell'anno dell'importo o, finché mancano, gli ultimi pubblicati: la regola è in `scripts/etl/istat_residents.py` e vale anche per SIOPE, la cui anagrafica non dichiara l'anno dei residenti. Per SIOPE il collegamento usa il codice fiscale quando il nome concorda, poi il nome nella stessa Regione. ISTAT pubblica i residenti al 31 dicembre a metà dicembre dell'anno dopo (18 dicembre 2025, 17 dicembre 2026): `istat-population-check.yml` confronta il registro con ISTAT ogni giorno dal 15 al 31 dicembre e il 1° gennaio, e apre una issue se ci sono residenti più recenti o se mancano quelli attesi.
+
 `Euro per km²` è calcolato come importo in centesimi diviso per la superficie ISTAT espressa in km², con arrotondamento al centesimo. Se il denominatore non è disponibile o non è positivo, il valore resta `null`; per l'aggregato nazionale anche numeratore e superficie devono avere copertura completa. La metrica non è un giudizio di efficienza: rende confrontabile l'intensità finanziaria rispetto all'estensione amministrata. I confronti tra pari mantengono sempre fasce dichiarate di popolazione e superficie, pubblicano l'anno della popolazione ISTAT distinto dall'anno SIOPE e rilassano progressivamente gli altri fattori soltanto per ottenere almeno dieci osservazioni.
 
 ## Tier 4: incarichi e istituzioni
@@ -1787,9 +1789,9 @@ con `--check`.
 ### ISTAT SITUAS · residenti per la vista per abitante della manovra 2027
 
 - **Fonte:** il registro comunale ISTAT già versionato, `istat-municipality-geography.json`
-  (SITUAS, dimensione dei Comuni, residenti 2024).
+  (SITUAS, dimensione dei Comuni, residenti 2025).
 - **Snapshot:** `src/data/generated/manovra-2027-popolazione.json`, con i 478 Comuni che ricevono
-  un contributo, le 20 Regioni e l'Italia (58.943.464 residenti). Lo produce
+  un contributo, le 20 Regioni e l'Italia (58.907.354 residenti). Lo produce
   `scripts/etl/manovra_popolazione.py`, senza rete.
 - **Uso:** importo diviso per i residenti della stessa area, in `/manovra/2027/bonus` (solo
   Italia, perché i bonus non hanno un riparto territoriale) e in `/manovra/2027/contributi`.

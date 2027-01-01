@@ -39,7 +39,7 @@ test("the study cards match the figures of their study", async () => {
   assert.ok(ratio > 9 && ratio < 10, "«più di 9 volte» non regge più");
   assert.equal(STUDY_FACTS.luminarie.visual.bars[1].amount, `${Math.round(Number(roma.total) / 1000)} mila €`);
   assert.deepEqual(widths(STUDY_FACTS.luminarie), [100, Math.round(100 / ratio)]);
-  assert.deepEqual([Math.round(roma.population / 1e5), Math.round(salerno.population / 1e3)], [27, 126]);
+  assert.deepEqual([Math.round(roma.population / 1e5), Math.round(salerno.population / 1e3)], [27, 125]);
 
   const sisma = await json("src/data/generated/sisma-2016-centro-italia.json");
   assert.equal(STUDY_FACTS.sismaOpere.visual.bars[0].amount, String(sisma.pubblicaMacrofasi.conclusi.interventi));

@@ -44,7 +44,7 @@ export default async function ProcurementPeersPage({ params, searchParams }: Pro
         <h1>Confronta gli appalti{target ? ` · ${target.name}` : ""}</h1>
         <p>Concentrazione degli aggiudicatari tra Comuni con dimensione, attività e categorie d’acquisto simili.</p>
       </div>
-      <p className={styles.scope}>CIG pubblicati nel 2025 · Popolazione 2024 · Snapshot cross-temporale</p>
+      <p className={styles.scope}>CIG pubblicati nel 2025 · Popolazione {anacPeerSource.populationYear}</p>
       <EntityProcurementCoverage comparison />
       <nav aria-label="Base del confronto" className={styles.tabs}>
         <Link prefetch={false} href={comparisonHref("count")} aria-current={dimension === "count" ? "page" : undefined}>Numero di aggiudicazioni</Link>
@@ -78,7 +78,7 @@ export default async function ProcurementPeersPage({ params, searchParams }: Pro
           <li>Almeno 30 aggiudicazioni; CPV interpretabile e aggiudicatari identificati in almeno il 90% dei rispettivi casi.</li>
           {dimension === "value" ? <li>Almeno 30 importi positivi attribuibili; copertura di almeno il 90% delle aggiudicazioni e del valore positivo dichiarato.</li> : null}
         </ul>
-        {target ? <p>{target.name}: {target.population === null ? "popolazione 2024 non disponibile" : `${integer(target.population)} residenti`}, {integer(target.procedures)} procedure, {integer(target.awards)} aggiudicazioni.</p> : null}
+        {target ? <p>{target.name}: {target.population === null ? `popolazione ${anacPeerSource.populationYear} non disponibile` : `${integer(target.population)} residenti`}, {integer(target.procedures)} procedure, {integer(target.awards)} aggiudicazioni.</p> : null}
         <details>
           <summary>Copertura e metodo</summary>
           <div className={styles.details}>
@@ -96,7 +96,7 @@ export default async function ProcurementPeersPage({ params, searchParams }: Pro
         <p className={styles.tableHint}>Scorri la tabella in orizzontale →</p>
         <div className="table-scroll" role="region" aria-label="Confronto dei Comuni" tabIndex={0}>
           <table className="table">
-            <caption>Popolazione 2024 e appalti dei CIG pubblicati nel 2025.</caption>
+            <caption>Popolazione {anacPeerSource.populationYear} e appalti dei CIG pubblicati nel 2025.</caption>
             <thead><tr><th scope="col">Comune</th><th scope="col" className="num">Residenti</th><th scope="col" className="num">Procedure</th><th scope="col" className="num">CPV in comune</th><th scope="col" className="num">Top 1</th><th scope="col" className="num">Top 10</th><th scope="col" className="num">HHI</th></tr></thead>
             <tbody>{peers.map((peer) => <tr key={peer.codiceIpa}>
               <th scope="row"><Link prefetch={false} href={profileHref(peer.codiceIpa)}>{peer.name}</Link></th>

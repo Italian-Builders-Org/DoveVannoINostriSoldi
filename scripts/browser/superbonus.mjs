@@ -123,7 +123,7 @@ try {
         assert.match(fraudText, /Superbonus/u);
         assert.match(fraudText, /9,0 mld/u);
         const links = await page.$$eval("#fonti [data-official-sources] a", (as) => as.map((a) => a.href));
-        assert.ok(links.length >= 6 && links.every((href) => /^https:\/\/www\.(efficienzaenergetica\.enea|istat|agenziaentrate\.gov)\.it\//u.test(href)), "fonti non ufficiali");
+        assert.ok(links.length >= 6 && links.every((href) => /^https:\/\/www\.(efficienzaenergetica\.enea|agenziaentrate\.gov)\.it\/|^https:\/\/situas(-servizi)?\.istat\.it\//u.test(href)), "fonti non ufficiali");
         assert.equal(links.filter((href) => href.includes("agenziaentrate.gov.it")).length, 2, "fonti sulle frodi mancanti");
         // Keyboard: the details open with Enter and the scrollable table takes focus.
         await page.focus("#regioni summary");

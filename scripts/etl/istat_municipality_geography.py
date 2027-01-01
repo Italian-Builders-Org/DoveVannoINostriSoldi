@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import datetime
 import hashlib
 import json
 import urllib.parse
@@ -21,7 +22,7 @@ REFERENCE_DATES = {
     2023: "31/12/2023",
     2024: "31/12/2024",
     2025: "31/12/2025",
-    2026: "25/08/2026",
+    2026: "31/12/2026",
 }
 COLUMNS = (
     "istatCode",
@@ -162,7 +163,50 @@ def build_year(year: int, reference_date: str) -> tuple[dict, list[list[object]]
     return provenance, packed
 
 
-def build_snapshot() -> dict:
+def check_population_years(years: list[dict]) -> None:
+    previous = None
+    for item in years:
+        found = {row[6] for row in item["rows"]}
+        if len(found) != 1 or None in found:
+            raise SnapshotError(f"{item['year']}: residenti di anni diversi {sorted(found, key=str)}")
+        if any(type(row[5]) is not int or row[5] <= 0 for row in item["rows"]):
+            raise SnapshotError(f"{item['year']}: residenti assenti o non validi")
+        year = found.pop()
+        if year > item["year"] or (previous is not None and year < previous):
+            raise SnapshotError(f"{item['year']}: anno dei residenti inatteso {year}")
+        previous = year
+
+
+def population_drift(snapshot: dict, upstream: dict[int, list[dict]]) -> list[str]:
+    drift = []
+    for item in snapshot["years"]:
+        committed = {row[0]: (row[5], row[6]) for row in item["rows"]}
+        current = {
+            str(row.get("PRO_COM_T", "")): (
+                optional_integer(row.get("POP_RES"), "popolazione"),
+                optional_integer(row.get("ANNO_POP_RES"), "anno popolazione"),
+            )
+            for row in upstream[item["year"]]
+        }
+        changed = sum(committed.get(code) != current.get(code) for code in committed.keys() | current.keys())
+        if changed:
+            years = "/".join(str(value) for value in sorted({value[1] for value in current.values()}, key=str))
+            drift.append(f"{item['year']}: {changed} Comuni diversi, SITUAS ha i residenti {years}")
+    return drift
+
+
+def overdue_population(snapshot: dict, today: datetime.date) -> list[str]:
+    closed = today.year - 1
+    overdue = []
+    if max(item["year"] for item in snapshot["years"]) < closed:
+        overdue.append(f"manca l'edizione {closed}")
+    latest = max(row[6] for item in snapshot["years"] for row in item["rows"] if row[6] is not None)
+    if latest < closed - 1:
+        overdue.append(f"mancano i residenti al 31 dicembre {closed - 1}")
+    return overdue
+
+
+def build_snapshot(generated_at: str) -> dict:
     years = []
     for year, reference_date in REFERENCE_DATES.items():
         provenance, packed = build_year(year, reference_date)
@@ -173,10 +217,11 @@ def build_snapshot() -> dict:
             "provenance": provenance,
             "rows": packed,
         })
+    check_population_years(years)
     return {
         "schemaVersion": 1,
         "datasetId": "istat-municipality-geography",
-        "generatedAt": "2026-08-25T00:00:00Z",
+        "generatedAt": generated_at,
         "source": {
             "owner": "Istat",
             "catalogUrl": "https://situas.istat.it/web/#/territorio",
@@ -252,6 +297,7 @@ def validate_snapshot(snapshot: object) -> None:
                 or source["bytes"] <= 0
             ):
                 raise SnapshotError(f"{year}: provenienza {report} non valida")
+    check_population_years(years)
 
 
 def validate_committed(
@@ -273,6 +319,7 @@ def main() -> None:
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument("--metadata-output", type=Path, default=None)
     parser.add_argument("--validate-committed", action="store_true")
+    parser.add_argument("--check-upstream", action="store_true", help="fallisce se SITUAS pubblica residenti diversi")
     args = parser.parse_args()
     metadata_output = args.metadata_output or args.output.with_name(
         f"{args.output.stem}.meta.json"
@@ -281,7 +328,20 @@ def main() -> None:
         validate_committed(args.output, metadata_output)
         print(f"validated {args.output} and {metadata_output}")
         return
-    snapshot = build_snapshot()
+    if args.check_upstream:
+        committed = json.loads(args.output.read_text(encoding="utf-8"))
+        validate_snapshot(committed)
+        upstream = {
+            year: rows(download(endpoint(74, reference_date)), f"dimensione {year}")
+            for year, reference_date in REFERENCE_DATES.items()
+        }
+        drift = population_drift(committed, upstream) + overdue_population(committed, datetime.date.today())
+        if drift:
+            raise SnapshotError("registro dei residenti da aggiornare: " + "; ".join(drift))
+        print("residenti allineati a ISTAT SITUAS")
+        return
+    now = datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0)
+    snapshot = build_snapshot(now.isoformat().replace("+00:00", "Z"))
     metadata = build_metadata(snapshot)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")

@@ -28,6 +28,8 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
+from istat_residents import OTHER_TAX_CODES
+
 ROOT = Path(__file__).resolve().parents[2]
 GEN = ROOT / "src/data/generated"
 ROWS = GEN / "integrated/rows"
@@ -106,6 +108,7 @@ STAFF_NAMES = {
     "Doberdò del Lago-Doberdob": "DOBERDO' DEL LAGO", "San Floriano del Collio-Števerjan": "SAN FLORIANO DEL COLLIO",
     "Savogna d'Isonzo-Sovodnje ob Soči": "SAVOGNA D'ISONZO", "Sgonico-Zgonik": "SGONICO", "Monrupino-Repentabor": "MONRUPINO",
     "Chienes/Kiens": "CHIENES - GEMEINDE KIENS", "Nova Ponente/Deutschnofen": "NOVA PONENTE - GEMEINDE DEUTSCHNOFEN",
+    "Montà d'Alba": "MONTA'", "Camino Monferrato": "CAMINO",
 }
 
 
@@ -139,14 +142,27 @@ class Geography:
             2023: self._column(years[2023], "residentPopulation"),
             2024: self._column(years[2024], "residentPopulation"),
         }
-        # Comuni created after 2024: the latest release gives them the 2024 residents of the Comuni they come from.
-        for index, row in enumerate(base):
-            if self.population[2024][index] is None and row["populationYear"] == 2024:
-                self.population[2024][index] = row["residentPopulation"]
+        self.latest_year = max(row["populationYear"] for row in base)
+        self.population[self.latest_year] = [row["residentPopulation"] for row in base]
+        for row in years[2024]:
+            merger = MERGED.get(plain(row["name"]))
+            found = self.by_name.get((merger[0], plain(merger[1])), []) if merger and self.index(row["istatCode"]) is None else []
+            if len(found) == 1:
+                self.population[2024][found[0]] = (self.population[2024][found[0]] or 0) + row["residentPopulation"]
+        need(all(row["populationYear"] == self.latest_year for row in base), "popolazione più recente incompleta")
+        for year in (2024, self.latest_year):
+            need(sum(self.population[year]) == sum(row["residentPopulation"] for row in years[year]), f"residenti {year} non riconciliati")
         self.tax_codes: list[set[str]] = [{row["taxCode"]} if row["taxCode"] else set() for row in base]
+        for other, tax in OTHER_TAX_CODES.items():
+            if tax in self.by_tax:
+                self.by_tax[other] = self.by_tax[tax]
+                self.tax_codes[self.by_tax[tax]].add(other)
         self.merged_payers: list[str] = []
         self._siope_tax_codes()
-        need(all(row["populationYear"] == year for year in (2022, 2023, 2024) for row in years[year]), "anno della popolazione divergente")
+        need(all(row["populationYear"] == year for year in (2022, 2023, 2024, 2025) for row in years[year]), "anno della popolazione divergente")
+
+    def residents(self, year: int) -> list[Any]:
+        return self.population[min(year, self.latest_year)]
 
     def _siope_tax_codes(self) -> None:
         """Tie every SIOPE payer to a Comune: tax code, else a unique name in its Region, else the merger that absorbed it."""
@@ -282,13 +298,10 @@ def siope(b: Builder) -> None:
         need(pay["year"] == year and rec["year"] == year, "anno SIOPE divergente")
         for kind, data in (("pay", pay), ("rec", rec)):
             total: list[Any] = [None] * geo.size
-            population: list[Any] = [None] * geo.size
             titles: dict[str, list[Any]] = {code: [None] * geo.size for code in data["titleOrder"]}
             published = 0
             for row in data["municipalities"]:
                 index = geo.by_tax[row[0]]
-                if row[5] is not None:
-                    population[index] = (population[index] or 0) + row[5]
                 if row[6] is None:
                     continue
                 published += row[6]
@@ -301,7 +314,7 @@ def siope(b: Builder) -> None:
             b.coverage[f"siope-{kind}-{year}"] = {"totalEuro": round(published / 100), "comuni": sum(v is not None for v in total),
                                                  "observedAt": data["generatedAt"][:10]}
             def amount(metric: str, values: list[Any]) -> None:
-                b.add(metric, year, values, per=population)
+                b.add(metric, year, values, per=geo.residents(year))
             if kind == "pay":
                 amount("spesa", total)
                 for metric, code in (("correnti", "1"), ("investimenti", "2"), ("prestiti", "4"), ("giro", "7")):
@@ -471,7 +484,7 @@ def procurement(b: Builder) -> list[Any]:
     for code, index in by_ipa.items():
         if ipa_of[index] is None:
             ipa_of[index] = code
-    people = geo.population[2024]
+    people = geo.residents(2025)
     b.add("gare", 2025, procedures, per=people, per_scale=1000)
     b.add("aggiudicato", 2025, value, per=people)
     b.add("aggiudicazioni", 2025, awards, per=people, per_scale=1000)
@@ -513,7 +526,7 @@ def pnrr(b: Builder) -> None:
                 amount[index] += part
     b.coverage["pnrr"] = {"totalEuro": round(total), "mappedEuro": round(sum(amount)), "outsideEuro": round(outside), "unknownEuro": round(unknown)}
     need(unknown < 20_000_000, "PNRR: localizzazioni comunali non riconosciute")
-    people = geo.population[2024]
+    people = geo.residents(2026)
     b.add("pnrrEuro", 2026, [float(value) for value in amount], per=people)
     b.add("pnrrProgetti", 2026, localized, per=people, per_scale=1000)
     b.add("pnrrAttuatore", 2026, implementer, per=people, per_scale=1000)
@@ -532,7 +545,7 @@ def schools(b: Builder) -> None:
             values[index] = item["s"]
     b.coverage["scuole"] = {"unmatched": unmatched}
     # The Ministry's registry of State schools has no row for Comuni without one: the absence stays null, not zero.
-    b.add("scuole", 2026, values, per=geo.population[2024], per_scale=1000)
+    b.add("scuole", 2026, values, per=geo.residents(2026), per_scale=1000)
 
 
 def staff(b: Builder) -> None:
@@ -563,7 +576,7 @@ def staff(b: Builder) -> None:
                         series[year][index] = permanent + flexible
     b.coverage["personale"] = {"skippedHomonyms": skipped, "matched": len(index_of)}
     for year, values in series.items():
-        b.add("personale", year, values, per=geo.population[2024 if year >= 2024 else max(2022, year)], per_scale=1000)
+        b.add("personale", year, values, per=geo.residents(max(2022, year)), per_scale=1000)
 
 
 def real_estate(b: Builder) -> None:
@@ -582,7 +595,7 @@ def real_estate(b: Builder) -> None:
 
 def people(b: Builder) -> None:
     geo = b.geo
-    for year in (2022, 2023, 2024):
+    for year in sorted(geo.population):
         b.add("popolazione", year, geo.population[year])
         b.add("densita", year, geo.population[year], den=[row["surfaceSquareMetres"] / 1e6 for row in geo.rows], digits=1)
     b.add("superficie", 2026, [row["surfaceSquareMetres"] / 1e6 for row in geo.rows], den=[1] * geo.size)

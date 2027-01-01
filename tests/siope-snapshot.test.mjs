@@ -82,11 +82,8 @@ test("SIOPE snapshot exposes a complete national municipal aggregation", async (
   assert.ok(data.source.siopeMovementsEtag);
   assert.ok(data.source.siopeRegistryEtag);
   assert.ok(data.source.ipaEtag);
-  assert.match(data.methodology.populationReference, /non dichiarata/i);
-  assert.equal(
-    data.methodology.populationSourceLastModified,
-    data.source.siopeRegistryLastModified,
-  );
+  assert.equal(data.methodology.populationReference, `31 dicembre ${data.methodology.populationYear}`);
+  assert.ok(data.methodology.populationYear <= data.year);
 });
 
 test("SIOPE refresh manifest and imported snapshot years stay aligned", async () => {

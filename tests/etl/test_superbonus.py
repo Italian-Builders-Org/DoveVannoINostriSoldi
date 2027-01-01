@@ -131,11 +131,11 @@ class SeriesTests(unittest.TestCase):
 
 
 class PopulationTests(unittest.TestCase):
-    def test_trentino_is_the_sum_of_the_two_provinces(self) -> None:
-        population = etl.population_by_region(SPEC)
+    def test_every_region_uses_the_latest_residents(self) -> None:
+        population, residents = etl.population_by_region(SPEC)
         self.assertEqual(set(population), set(SPEC["regions"]))
-        self.assertEqual(sum(population.values()), SPEC["population"]["total"])
-        self.assertEqual(population["Trentino-Alto Adige"], 545169 + 537533)
+        self.assertEqual(sum(population.values()), residents.total)
+        self.assertEqual(residents.population_year, 2025)
 
 
 class LockTests(unittest.TestCase):

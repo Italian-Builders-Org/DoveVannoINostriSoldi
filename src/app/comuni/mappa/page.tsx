@@ -34,7 +34,7 @@ export default function ComuniMapPage() {
             <p>Per province e Regioni gli importi sono somme, le quote sono ricalcolate sulle somme. Indice, ritardi, servizi offerti, raccolta differenziata, quote ANAC, altitudine e indici demografici usano il Comune mediano.</p>
             <h3>Fonti</h3>
             <ul>{METRIC_GROUPS.map((group) => <li key={group}><strong>{group}</strong><p>{[...new Set(MAP_METRICS.filter((item) => item.group === group).map((item) => item.source))].join(". ")}.</p></li>)}</ul>
-            <p>Gli importi per abitante usano i residenti ISTAT, quelli SIOPE la popolazione indicata dalla stessa banca dati. Per i Comuni nati da fusioni recenti gli importi dei Comuni di origine sono sommati.</p>
+            <p>Gli importi per abitante usano i residenti ISTAT alla fine dell&apos;anno, o gli ultimi disponibili. Per i Comuni nati da fusioni recenti gli importi dei Comuni di origine sono sommati.</p>
             <p>Confini amministrativi a fini statistici: ISTAT, 1 gennaio 2026, CC BY 4.0; geometria semplificata da DoveVannoINostriSoldi.</p>
           </>
         }

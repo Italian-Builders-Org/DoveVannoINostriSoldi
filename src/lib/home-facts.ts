@@ -118,7 +118,7 @@ export const STUDY_FACTS = {
     id: "luminarie-salerno",
     title: "Per le luci di Natale Salerno ha speso 9 volte Roma",
     value: "1,59 mln €",
-    detail: "Roma ha 2,7 milioni di abitanti, Salerno 126 mila.",
+    detail: "Roma ha 2,7 milioni di abitanti, Salerno 125 mila.",
     source: "ANAC, contratti 2025, IVA esclusa",
     sourceHref: "https://dati.anticorruzione.it/opendata/dataset/cig-2025",
     path: "/spese/luminarie-natale",

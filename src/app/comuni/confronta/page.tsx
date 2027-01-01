@@ -443,7 +443,7 @@ function ComparisonView({ comparison }: { comparison: ComuniComparison }) {
         <ul>
           <li>Non è una classifica né un giudizio: spendere di più può voler dire più servizi, più turisti, più investimenti PNRR o più partite di giro.</li>
           <li>Pagamenti e incassi sono flussi di cassa SIOPE {comparison.year}, anno completo. Non sono impegni né accertamenti di bilancio.</li>
-          <li>I valori per abitante usano la popolazione dell&apos;anagrafica SIOPE; fasce, densità e contribuenti usano la popolazione ISTAT.</li>
+          <li>Valori per abitante, fasce e densità usano la popolazione ISTAT al 31 dicembre {comparison.year}; i contribuenti quella dell&apos;anno dei redditi.</li>
           <li>La spesa per servizio viene da OpenCivitas, anno di riferimento 2022, ed esiste solo per i Comuni delle Regioni a statuto ordinario.</li>
           <li>Il reddito medio è il reddito complessivo dichiarato diviso per i dichiaranti, non il reddito di una famiglia.</li>
           <li>Le statistiche del gruppo richiedono almeno 5 comuni con il dato; mediana e percentili usano l&apos;interpolazione lineare.</li>

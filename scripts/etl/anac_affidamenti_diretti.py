@@ -57,6 +57,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import anac_offerta_unica as base  # noqa: E402
+from istat_residents import region_code, residents_for  # noqa: E402
 
 FONTE_ID = "anac_od_affidamenti_diretti"
 ANNI = range(2019, 2026)
@@ -175,14 +176,6 @@ _REGIONI = {
 }
 PROVINCE = {p: r for r, ps in _REGIONI.items() for p in ps.split("|")}
 SENZA_PROVINCIA = "Provincia non indicata"
-# Popolazione residente ISTAT al 31 dicembre 2023, per il rapporto agli abitanti dell'ultimo anno.
-POPOLAZIONE = {
-    "Abruzzo": 1_269_571, "Basilicata": 533_233, "Calabria": 1_838_568, "Campania": 5_593_906,
-    "Emilia-Romagna": 4_451_938, "Friuli-Venezia Giulia": 1_194_616, "Lazio": 5_714_745, "Liguria": 1_509_140,
-    "Lombardia": 10_012_054, "Marche": 1_482_746, "Molise": 289_224, "Piemonte": 4_251_623,
-    "Puglia": 3_890_661, "Sardegna": 1_570_453, "Sicilia": 4_797_359, "Toscana": 3_660_530,
-    "Trentino-Alto Adige": 1_082_702, "Umbria": 853_068, "Valle d'Aosta": 122_877, "Veneto": 4_852_216,
-}
 
 
 NON_IDENTIFICATA = "Impresa non identificata nella fonte"
@@ -411,14 +404,15 @@ def aggregate(db: sqlite3.Connection, *, min_coppia: int = 10, top: int = 50) ->
             where tipo = 'diretto' and importo >= 40000 group by cig)
       group by anno, regione""") if _soglia_ue(db) else []
     ultimo = str(max(ANNI))
+    residenti = residents_for(max(ANNI))
     for anno, reg, n, v, n_ue, v_ue in dati:
         p = str(anno)
         riga("affidamenti", p, "diretti_regione", reg, "", n, "CIG", nota=nota_reg)
         riga("valore", p, "diretti_regione", reg, "", _euro(v), "euro", n, nota=nota_reg)
         riga("valore_oltre_soglia_ue", p, "diretti_regione", reg, "", _euro(v_ue), "euro", n_ue or 0, nota=nota_reg)
-        if p == ultimo and reg in POPOLAZIONE:
-            ab = POPOLAZIONE[reg]
-            nota_ab = f"Anno {ultimo}. Popolazione residente ISTAT al 31 dicembre 2023."
+        if p == ultimo and region_code(reg):
+            ab = residenti.regions[region_code(reg)]
+            nota_ab = f"Anno {ultimo}. Popolazione residente ISTAT al 31 dicembre {residenti.population_year}."
             riga("affidamenti_per_10000_abitanti", p, "diretti_regione_abitanti", reg, "", round(n * 10_000 / ab, 1),
                  "CIG ogni 10.000 abitanti", ab, nota=nota_ab)
             riga("valore_per_abitante", p, "diretti_regione_abitanti", reg, "", round((v or 0) / ab),

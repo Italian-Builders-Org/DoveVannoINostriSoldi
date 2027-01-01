@@ -31,7 +31,7 @@ const snapshot = {
     acquisitionDate: "2026-09-05T12:00:00Z", checkedAt: "2026-09-05T12:00:00Z", observedAt: "2026-09-05T12:00:00Z",
     siopeMovementsSha256: "a".repeat(64), siopeRegistrySha256: "b".repeat(64), ipaSha256: "c".repeat(64),
   },
-  methodology: { measure: "Incassi di cassa.", periodicity: "Mensile.", territorialJoin: "Sede IPA.", populationSource: "SIOPE.", populationReference: "Data non dichiarata.", perCapitaCoverage: "Solo popolazione nota.", warning: "Non competenza." },
+  methodology: { measure: "Incassi di cassa.", periodicity: "Mensile.", territorialJoin: "Sede IPA.", populationSource: "ISTAT.", populationReference: "31 dicembre 2025.", populationYear: 2025, perCapitaCoverage: "Solo popolazione nota.", warning: "Non competenza." },
 };
 const fixtureUrl = `data:text/javascript,${encodeURIComponent(`
   export const state = { error: null, comparable: false, absent: false, filters: null, historicalPartial: false, latestComplete: false };

@@ -191,14 +191,15 @@ export default async function ReceiptsPage({ searchParams }: {
         </p>
         {parziale && <p>I dati del {data.year} vanno da gennaio a {data.latestMonthLabel.toLocaleLowerCase("it-IT")} e possono ancora aumentare.</p>}
         <p>
-          Il valore per abitante usa i {numero(data.populationCovered)} residenti indicati nell&apos;anagrafica della fonte per {numero(data.coverage.withPopulation)} Comuni; la fonte non dice a quale anno si riferiscono.
+          Il valore per abitante usa i {numero(data.populationCovered)} residenti ISTAT al {data.methodology.populationReference} di {numero(data.coverage.withPopulation)} Comuni.
           Le uscite sono nella pagina sui <Link href={`/spese?anno=${data.year}`} prefetch={false}>pagamenti dei Comuni</Link>.
         </p>
         <Fonti
           aggiornato={data.source.acquisitionDate}
           fonti={[
             { id: "movimenti", nome: "Incassi dei Comuni", ente: data.source.siopeOwner, url: data.source.siopeMovementsUrl, periodo: receiptsPeriodLabel(period) },
-            { id: "anagrafica", nome: "Anagrafica degli enti e popolazione", ente: data.source.siopeOwner, url: data.source.siopeRegistryUrl, periodo: "enti attivi" },
+            { id: "anagrafica", nome: "Anagrafica degli enti", ente: data.source.siopeOwner, url: data.source.siopeRegistryUrl, periodo: "enti attivi" },
+            { id: "popolazione", nome: "Popolazione residente", ente: "ISTAT", url: "https://situas.istat.it/web/#/territorio", periodo: data.methodology.populationReference },
             { id: "ipa", nome: "Indice delle pubbliche amministrazioni", ente: "Agenzia per l'Italia digitale", url: data.source.ipaUrl, periodo: "Regione di ogni Comune" },
           ]}
         />

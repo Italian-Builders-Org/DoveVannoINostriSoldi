@@ -183,10 +183,10 @@ test("source health registry covers every operational source, including ANAC, IN
   const istat = overview.find((entry) => entry.sourceId === "istat");
   assert.equal(istat?.reachability, "not-probed");
   assert.equal(istat?.recordCount, 7_894);
-  assert.equal(istat?.freshness.sourceTimestamp, "2026-08-25");
+  assert.equal(istat?.freshness.sourceTimestamp, "2026-12-31");
   assert.match(istat?.detail ?? "", /SITUAS/);
-  assert.match(istat?.detail ?? "", /generato il 2026-08-25/);
-  assert.match(istat?.detail ?? "", /dati al 2026-08-25/);
+  assert.match(istat?.detail ?? "", /generato il 2027-01-01/);
+  assert.match(istat?.detail ?? "", /dati al 2026-12-31/);
   assert.match(istat?.detail ?? "", /7894 comuni/);
   const istatPensions = overview.find((entry) => entry.sourceId === "istat-casellario-pensioni");
   assert.equal(istatPensions?.reachability, "not-probed");

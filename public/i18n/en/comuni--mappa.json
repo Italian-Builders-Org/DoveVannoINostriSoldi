@@ -70,7 +70,7 @@
 "Fonte: SIOPE{a}{b}.":"Source: SIOPE{a}{b}.",
 "Fonti e limiti della mappa":"Map sources and limits",
 "Gestione":"Management",
-"Gli importi per abitante usano i residenti ISTAT, quelli SIOPE la popolazione indicata dalla stessa banca dati. Per i Comuni nati da fusioni recenti gli importi dei Comuni di origine sono sommati.":"Per-resident amounts use ISTAT residents; SIOPE amounts use the population given by that database. For municipalities created by recent mergers, the amounts of the original municipalities are added together.",
+"Gli importi per abitante usano i residenti ISTAT alla fine dell'anno, o gli ultimi disponibili. Per i Comuni nati da fusioni recenti gli importi dei Comuni di origine sono sommati.":"Per-resident amounts use ISTAT residents at the end of the year, or the latest available. For municipalities created by recent mergers, the amounts of the original municipalities are added together.",
 "I contratti del {a} non sono ancora completi.":"Contracts for {a} are not yet complete.",
 "I contratti sono importi aggiudicati, anche su più anni: non fanno parte dei pagamenti.":"Contracts are amounts awarded, including multi-year ones: they are not part of payments.",
 "I dati di":"Data from",

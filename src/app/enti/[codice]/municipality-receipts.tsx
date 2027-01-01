@@ -36,8 +36,8 @@ export function MunicipalityReceipts({ taxCode }: { taxCode: string }) {
       </p>
       <div className="stat-strip" aria-label={`Sintesi degli incassi ${latest.period.year}`}>
         <div><span className="stat-label">Totale incassato nel periodo</span><span className="stat-value">{receipts?.totalCents == null ? "Nessun movimento osservato" : compactEuro(receipts.totalCents / 100)}</span><span className="stat-note">{receipts?.totalCents == null ? "L’assenza non è uno zero" : `${exactEuro(receipts.totalCents / 100)} esatti`}</span></div>
-        <div><span className="stat-label">Per abitante</span><span className="stat-value">{receipts?.perCapitaCents == null ? "Non disponibile" : exactEuro(receipts.perCapitaCents / 100)}</span><span className="stat-note">Popolazione SIOPE, data non dichiarata</span></div>
-        <div><span className="stat-label">Popolazione usata</span><span className="stat-value">{receipts?.population == null ? "Non disponibile" : integer(receipts.population)}</span><span className="stat-note">Anagrafica SIOPE, non la popolazione ISTAT dei pagamenti</span></div>
+        <div><span className="stat-label">Per abitante</span><span className="stat-value">{receipts?.perCapitaCents == null ? "Non disponibile" : exactEuro(receipts.perCapitaCents / 100)}</span><span className="stat-note">Popolazione ISTAT {latest.snapshot.methodology.populationYear}</span></div>
+        <div><span className="stat-label">Popolazione usata</span><span className="stat-value">{receipts?.population == null ? "Non disponibile" : integer(receipts.population)}</span><span className="stat-note">ISTAT al {latest.snapshot.methodology.populationReference}</span></div>
         <div><span className="stat-label">Per km²</span><span className="stat-value">{receipts?.perSquareKmCents == null ? "Non disponibile" : exactEuro(receipts.perSquareKmCents / 100)}</span><span className="stat-note">Superficie comunale ISTAT verificata</span></div>
       </div>
 

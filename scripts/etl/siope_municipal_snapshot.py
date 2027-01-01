@@ -82,6 +82,7 @@ MONTH_NAMES = [
 
 
 try:
+    from . import siope_municipal_core as core
     from .siope_municipal_core import (
         utc_now,
         request,
@@ -92,7 +93,6 @@ try:
         normalize_header,
         parse_ipa_regions,
         parse_ipa_municipality_identifiers,
-        parse_population,
         parse_siope_provinces,
         load_municipalities,
         title_digit,
@@ -107,6 +107,7 @@ try:
         build_source,
     )
 except ImportError:  # Direct CLI execution.
+    import siope_municipal_core as core
     from siope_municipal_core import (
         utc_now,
         request,
@@ -117,7 +118,6 @@ except ImportError:  # Direct CLI execution.
         normalize_header,
         parse_ipa_regions,
         parse_ipa_municipality_identifiers,
-        parse_population,
         parse_siope_provinces,
         load_municipalities,
         title_digit,
@@ -136,7 +136,7 @@ except ImportError:  # Direct CLI execution.
 # Keep the existing helper import surface available to callers of the old ETL.
 __all__ = [
     "request", "open_with_retry", "zip_rows", "normalize_header",
-    "parse_ipa_regions", "parse_ipa_municipality_identifiers", "parse_population",
+    "parse_ipa_regions", "parse_ipa_municipality_identifiers",
     "parse_siope_provinces", "load_municipalities", "title_digit", "build_snapshot",
     "municipality_rankings", "main",
 ]
@@ -542,16 +542,14 @@ def build_snapshot(
                 "codice fiscale SIOPE → Regione della sede legale in IPA; "
                 "Provincia pubblicata nell'anagrafica enti SIOPE"
             ),
-            "populationSource": "popolazione riportata nell'anagrafica enti SIOPE",
-            "populationReference": "data di riferimento non dichiarata dalla fonte",
-            "populationSourceLastModified": validators["registry"].get("lastModified"),
+            **core.residents_for(year).methodology(),
             "perCapitaCoverage": (
                 "numeratore e denominatore includono soltanto i Comuni con popolazione valida"
             ),
             "warning": (
                 "Il totale regionale rappresenta i pagamenti dei Comuni con sede nella regione; "
                 "non misura tutta la spesa pubblica effettuata fisicamente nel territorio. "
-                "Il valore pro capite usa la popolazione dell'anagrafica SIOPE: turismo, "
+                "Il valore pro capite usa la popolazione residente ISTAT: turismo, "
                 "pendolarismo, ricostruzioni e servizi sovracomunali possono alterare il confronto."
             ),
         },
@@ -599,6 +597,7 @@ def is_unchanged(
         current.get("schemaVersion") == 3
         and current.get("year") == year
         and validators_match
+        and core.is_current(current.get("methodology"), year)
         and isinstance(current.get("distribution"), dict)
         and current["distribution"].get("schemaVersion") == DISTRIBUTION_SCHEMA_VERSION
         and all(

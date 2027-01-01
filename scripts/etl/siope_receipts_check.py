@@ -204,10 +204,10 @@ def validate_snapshot(summary: dict, detail: dict, *, require_national: bool = F
     acquired_at = timestamp(source["acquisitionDate"], "acquisitionDate")
     require(timestamp(source["checkedAt"], "checkedAt") >= acquired_at, "checkedAt chronology")
     require((year, summary["latestMonth"]) <= (acquired_at.year, acquired_at.month), "future movement period")
-    keys(summary["methodology"], "measure periodicity territorialJoin populationSource populationReference populationSourceLastModified perCapitaCoverage warning", "methodology schema")
-    require(summary["methodology"]["populationSourceLastModified"] == source["siopeRegistryLastModified"], "population provenance")
+    keys(summary["methodology"], "measure periodicity territorialJoin populationSource populationReference populationYear populationSourceUrl populationSourceSha256 perCapitaCoverage warning", "methodology schema")
+    require(core.is_current(summary["methodology"], year), "population provenance")
     for field, value in summary["methodology"].items():
-        if field != "populationSourceLastModified":
+        if field != "populationYear":
             text(value, field)
     keys(detail["methodology"], "join absence amounts", "detail methodology")
     for value in detail["methodology"].values():

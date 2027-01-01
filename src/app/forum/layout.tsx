@@ -8,7 +8,7 @@ import { phoneMark, readAccess } from "@/lib/os/session";
 import { PUBLIC_OS_URL } from "@/lib/site";
 import { esci } from "./azioni";
 import { EnterLinks, Icon, MenuButton, NavLink, NotOn, Places, ProjectLinks, Search, ThemeButton, TopicsProvider } from "./interazioni";
-import { Avatar, canTakePart } from "./pezzi";
+import { Avatar, canTakePart, Logo } from "./pezzi";
 import { PhoneKeeper } from "./telefono";
 import s from "./forum.module.css";
 
@@ -49,7 +49,7 @@ export default async function OsLayout({ children }: { children: ReactNode }) {
       <TopicsProvider topics={topics}>
       <header className={s.top}>
         <MenuButton member={member} waiting={waiting} />
-        <Link className={s.logo} href="/forum">DVNS Forum</Link>
+        <Logo />
         <Search />
         <nav className={s.nav} aria-label="Principale">
           {member ? <>

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { BrandMark } from "@/components/brand-mark";
 import { avatarLayers } from "@/lib/os/avatar";
 import { plainText } from "@/lib/os/github-text";
 import {
@@ -12,6 +13,11 @@ import { PUBLIC_SITE_URL, REPO_URL } from "@/lib/site";
 import { CommentForm, Fold, Icon, More, Save, Share, TopicNames, Vote } from "./interazioni";
 import { Markdown } from "./markdown";
 import s from "./forum.module.css";
+
+/** The grey D of the site's mark stands for the name, which is still read aloud. */
+export function Logo() {
+  return <Link className={s.logo} href="/forum"><BrandMark size={26} mono /><span><span className={s.hidden}>DVNS </span>Forum</span></Link>;
+}
 
 export function Avatar({ value, name, big }: { value: readonly number[] | null; name: string; big?: boolean }) {
   const className = big ? `${s.avatar} ${s.avatarBig}` : s.avatar;

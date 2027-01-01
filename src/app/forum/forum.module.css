@@ -129,7 +129,8 @@
   border-bottom: 1px solid var(--line);
   background: var(--bg);
 }
-.os .logo { display: flex; align-items: center; width: 224px; min-height: 46px; font-size: 24px; font-weight: 700; letter-spacing: -.02em; text-decoration: none; white-space: nowrap; }
+.os .logo { display: flex; align-items: center; gap: 9px; width: 224px; min-height: 46px; font-size: 24px; font-weight: 700; letter-spacing: -.02em; text-decoration: none; white-space: nowrap; }
+.logo svg { flex: none; width: auto; height: 1.1em; color: var(--control); }
 .search { position: relative; flex: 1; max-width: 560px; margin-inline: auto; }
 .search > svg { position: absolute; top: 12px; left: 12px; color: var(--muted); pointer-events: none; }
 .os .search input { min-height: 42px; padding: 7px 11px 7px 40px; border-color: var(--soft); background: var(--soft); }

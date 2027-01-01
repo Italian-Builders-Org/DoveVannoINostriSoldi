@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Crowd } from "./benvenuto";
 import { Icon, ProjectLinks, ThemeButton } from "./interazioni";
+import { Logo } from "./pezzi";
 import s from "./forum.module.css";
 
 /** Enough squares for a tall screen: what does not fit is cut. */
@@ -14,7 +15,7 @@ export function Access({ children }: { children: ReactNode }) {
       <Crowd squares={SQUARES} className={s.crowd} />
       <div className={s.accessSide}>
         <div className={s.between}>
-          <Link className={s.logo} href="/forum">DVNS Forum</Link>
+          <Logo />
           <Link className={s.plain} href="/forum">Leggi senza account</Link>
         </div>
         <div className={s.accessBody}>{children}</div>

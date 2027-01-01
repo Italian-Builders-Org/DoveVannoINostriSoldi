@@ -25,6 +25,14 @@ test('DB corruption, missing/duplicate ordinals and wrong release digest fail cl
  await assert.rejects(validateDatabaseChunk(dataset,0,[records[0],...records.slice(0,-1)],bundle.datasetProof.artifactSha256[proofKey]));
  await assert.rejects(validateDatabaseChunk(dataset,0,records,'0'.repeat(64)));
 });
+test('every published chunk has the proof needed to read it from the database', async () => {
+ // Production builds read the database and stop on the first chunk without a proof; CI reads local files and would not notice.
+ const proofs = JSON.parse(await readFile('src/data/supabase-chunk-digests.json', 'utf8'));
+ const chunks = Object.entries(bundle.datasetProof.artifactSha256).filter(([path]) => path.includes('/integrated/rows/'));
+ assert.ok(chunks.length > 0);
+ assert.deepEqual(chunks.filter(([, hash]) => !proofs[hash]).map(([path]) => path), []);
+ assert.equal(Object.keys(proofs).length, new Set(chunks.map(([, hash]) => hash)).size);
+});
 test('unchanged datasets are read from the import that verified them, whatever release it belongs to', () => {
  const hash = bundle.datasetProof.artifactSha256[proofKey];
  const receipt = {

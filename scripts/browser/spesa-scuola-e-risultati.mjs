@@ -102,6 +102,8 @@ try {
         const small = await page.$$eval("main figure button, main figure select, main nav a", (els) => els.filter((el) => el.getBoundingClientRect().height < 44).length);
         assert.equal(small, 0, "comandi sotto 44 px");
         await page.screenshot({ path: `${screenshots}/it-${width}.png`, fullPage: true });
+        const nascoste = await page.$eval("[data-regioni]", (tabella) => { const area = tabella.parentElement; return area.scrollHeight - area.clientHeight; });
+        assert.ok(nascoste <= 1, "regioni nascoste nella tabella completa");
         await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: "dark" }]);
         await page.evaluate(() => { document.documentElement.dataset.theme = "dark"; });
         await assertLayout(page, `tema scuro ${width}px`);

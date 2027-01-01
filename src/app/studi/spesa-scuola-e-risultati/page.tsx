@@ -119,7 +119,7 @@ export default function SpesaScuolaPage() {
       </Sezione>
 
       <Sezione id="tabella" titolo="Tutte le regioni">
-        <div className={`table-scroll ${dossier.tabella}`} role="region" aria-label="Spesa per alunno e risultati per regione" tabIndex={0}>
+        <div className="table-scroll" role="region" aria-label="Spesa per alunno e risultati per regione" tabIndex={0}>
           <table className="table" data-regioni>
             <thead><tr><th scope="col">Regione</th><th scope="col" className="num">Totale</th><th scope="col" className="num">Stato</th><th scope="col" className="num">Comuni e Province</th><th scope="col" className="num">Stato, solo scuole statali</th><th scope="col" className="num">Regione, a parte</th><th scope="col" className="num">Matematica, terza media</th><th scope="col" className="num">Italiano, terza media</th><th scope="col" className="num">Matematica, fine superiori</th><th scope="col" className="num">Italiano, fine superiori</th><th scope="col" className="num">Indice delle famiglie</th></tr></thead>
             <tbody>{perSpesa.map((x) => <tr key={x.id}><th scope="row">{x.nome}</th>{[spesa(x).totale, spesa(x).stato, spesa(x).locali, spesa(x).statali, spesa(x).regione].map((n, i) => <td key={i} className="num">{numero(n)}</td>)}{PROVE.map((_, i) => <td key={i} className="num">{pct(quota(x, i))}</td>)}<td className="num">{segno(x.prove[r.prova].escs)}</td></tr>)}</tbody>

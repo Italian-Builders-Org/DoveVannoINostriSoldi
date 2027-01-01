@@ -8,6 +8,7 @@
 - [Studi](https://www.dovevannoinostrisoldi.com/studi): archivio unico di paper, analisi di spesa ed edizioni mensili, con periodi, perimetri e limiti.
 - [Presenze al voto alla Camera](https://www.dovevannoinostrisoldi.com/studi/presenze-camera): distribuzione ufficiale della partecipazione alle votazioni elettroniche alla Camera.
 - [Spesa pubblica: costi evitabili, anomalie ed errori](https://www.dovevannoinostrisoldi.com/studi/bilancio-stato-2025): analisi del bilancio dello Stato con casi documentati e riconciliazioni.
+- [Deficit pubblico e prestiti delle banche, anno per anno](https://www.dovevannoinostrisoldi.com/studi/deficit-e-prestiti): deficit dell'Italia, interessi sul debito e prestiti netti delle banche a famiglie e imprese, 2004-2025 (Eurostat e BCE); il confronto è descrittivo e le due grandezze non si sommano.
 - [Sisma 2016 Centro Italia: fondi e ricostruzione](https://www.dovevannoinostrisoldi.com/studi/sisma-2016-centro-italia): ricostruzione privata e pubblica nel cratere, gare, pagamenti e limiti degli stati finanziari; non somma stanziamenti con pagamenti.
 - [Agosto 2026: Imprese e territori](https://www.dovevannoinostrisoldi.com/studi/2026-08): stock delle sedi di impresa attive e confronto regionale tra luglio 2025 e luglio 2026.
 - [Soldi](https://www.dovevannoinostrisoldi.com/spese): uscite di cassa dei Comuni da SIOPE, con serie temporali e voci contabili.

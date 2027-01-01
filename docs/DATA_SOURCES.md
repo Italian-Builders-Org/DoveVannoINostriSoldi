@@ -1830,6 +1830,21 @@ con `--check`.
   delle entrate il contributo nazionale. I valori dell'Italia 2021-2024 coincidono con la tabella 7 della
   delibera 2/2026 della Corte dei conti, che però somma i dazi al contributo.
 
+### Eurostat e BCE · deficit e prestiti delle banche
+
+- **Fonti:** Eurostat [gov_10dd_edpt1](https://ec.europa.eu/eurostat/databrowser/view/gov_10dd_edpt1/default/table) (B.9 e D.41
+  delle amministrazioni pubbliche) e [nama_10_gdp](https://ec.europa.eu/eurostat/databrowser/view/nama_10_gdp/default/table), CC BY 4.0;
+  BCE, statistiche sui bilanci bancari, serie `BSI.M.IT.N.A.A20T.A.4.U6.2240.Z01.E` (imprese) e `…2250…` (famiglie), riuso con citazione.
+  Risposte bloccate per byte e SHA-256 in `scripts/etl/specs/deficit-prestiti.source.json`.
+- **Snapshot:** `src/data/generated/deficit-prestiti.json`, prodotto da `scripts/etl/deficit_prestiti.py`.
+  Contiene i conti annuali 2004-2025 e tutti i mesi dei prestiti da febbraio 2003, flussi e consistenze.
+- **Pagina:** `/studi/deficit-e-prestiti`, statica.
+- **Che cosa misura:** il deficit è l'indebitamento netto, per competenza. I prestiti netti sono nuovi prestiti meno rimborsi, corretti
+  per cessioni e cartolarizzazioni: la serie non corretta (`A20`) scambia le vendite di crediti per rimborsi. Le due grandezze non si
+  sommano e il confronto non dimostra una causa.
+- **Controlli:** la crescita annua ricalcolata dai flussi coincide con quella della BCE, il deficit sul PIL con quello di Eurostat. Un mese
+  mancante ferma la generazione. Il 2003 ha undici mesi e resta fuori dagli anni.
+
 ### Ministero della Giustizia · tempi dei tribunali
 
 - **Fonte:** [DG Statistica del Ministero della Giustizia](https://datiestatistiche.giustizia.it/), tre

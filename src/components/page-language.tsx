@@ -59,7 +59,9 @@ export function PageLanguage() {
         return;
       }
       try {
-        page.current ??= new (await import("@/lib/i18n/dom")).PageTranslator();
+        // Two calls can wait for this import together: both must use the translator that gets the dictionary.
+        const { PageTranslator } = await import("@/lib/i18n/dom");
+        page.current ??= new PageTranslator();
         const translator = page.current;
         const group = hasEnglish(pathname) ? groupOf(pathname) : null;
         await Promise.all([load(translator, "common"), group ? load(translator, group) : null]);

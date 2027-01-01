@@ -1871,6 +1871,22 @@ con `--check`.
 - **Difetti della fonte:** nelle leggi 207/2024 e 199/2025 alcuni commi sono fusi in un solo
   blocco; il lettore li separa e rifiuta un articolo con numeri mancanti o testo senza numero.
 
+### Ragioneria generale dello Stato · fondi nuovi delle leggi di bilancio 2008-2025
+
+- **Fonte:** conti consuntivi per capitolo dei rendiconti 2008-2025, 217 PDF della
+  [Ragioneria generale dello Stato](https://www.rgs.mef.gov.it/), con indirizzo, byte e SHA-256 in
+  `research/fondi-manovre-2008-2025/sources/manifest.json`. Commi da Normattiva, legami da
+  nomenclatori e dossier parlamentari, decreti 2025 dagli elenchi della Camera.
+- **Snapshot:** `src/data/generated/fondi-manovre.json`, prodotto senza rete da
+  `scripts/etl/fondi_manovre.py` (`--write`, `--check`) a partire dalle tabelle della ricerca.
+- **Uso:** `/studi/fondi-manovre`. Per 160 fondi su 557, quelli con un capitolo proprio, si leggono
+  stanziato e pagato. Per gli altri il pagato resta `null`, con il motivo.
+- **Limiti:** 418 legami su 497 tra comma e capitolo sono dedotti da nome, importo e anno e ogni riga
+  lo dichiara. Pagato vuol dire uscito dal bilancio dello Stato. I 160 fondi non sono un campione.
+- **Licenza:** i PDF non ne dichiarano una. La
+  [nota di copyright](https://www.rgs.mef.gov.it/VERSIONE-I/copyright/index.html) chiede di citare la
+  fonte e un permesso scritto per usi a fini di lucro. Nel repository ci sono i valori, non i PDF.
+
 ### Bilancio dello Stato · entrate per imposta e spesa per missione
 
 Snapshot tipizzato `src/data/generated/bilancio-stato.json` (issue #759 e #773),

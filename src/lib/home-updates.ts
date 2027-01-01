@@ -23,6 +23,14 @@ export const HOME_UPDATES_MAX = 3;
 
 export const HOME_UPDATES: readonly HomeUpdate[] = [
   {
+    id: "fondi-manovre",
+    date: "2027-01-01",
+    href: "/studi/fondi-manovre",
+    kind: "Studio",
+    title: "Che fine fanno i fondi delle manovre",
+    summary: "557 fondi creati dal 2008 al 2025 cercati nei rendiconti dello Stato. 160 si seguono fino al pagamento.",
+  },
+  {
     id: "unione-europea",
     date: "2026-12-31",
     href: "/unione-europea",
@@ -37,13 +45,5 @@ export const HOME_UPDATES: readonly HomeUpdate[] = [
     kind: "Dati",
     title: "Quanto tempo serve al tuo tribunale",
     summary: "Giorni per chiudere una causa, cause aperte e arretrato in 140 tribunali e 29 corti d'appello, dal 2019 a giugno 2026.",
-  },
-  {
-    id: "ritardi-treni",
-    date: "2026-12-28",
-    href: "/mappe/ritardi-treni",
-    kind: "Mappa",
-    title: "I ritardi dei treni, stazione per stazione",
-    summary: "Arrivi in ritardo, minuti persi e fermate soppresse in 2.250 stazioni, mese per mese dal 2020 a luglio 2026.",
   },
 ];

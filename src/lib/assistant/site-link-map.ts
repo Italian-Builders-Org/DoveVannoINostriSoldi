@@ -239,6 +239,7 @@ export const DATASET_SITE_LINKS: Readonly<Record<DatasetId, DatasetLinkResolver>
     { href: "/studi/manovra-2027-2029", title: "La manovra 2027-2029, tema per tema", description: "Sanità, pensioni, scuola, difesa, investimenti, debito e territori dal 2027 al 2029, misura per misura" },
     { href: "/studi/spesa-informatica", title: "Spesa informatica della PA e subappalti", description: "Pagamenti per software, licenze e computer, modo di acquisto, imprese con più contratti e quota di contratti con un subappalto" },
     { href: "/studi/leggi-di-bilancio", title: "Dieci leggi di bilancio: quanto ognuna riscrive le precedenti", description: "Le leggi di bilancio 2017-2026 comma per comma: richiami, modifiche, proroghe e rifinanziamenti delle manovre precedenti" },
+    { href: "/studi/fondi-manovre", title: "Che fine fanno i fondi nuovi delle leggi di bilancio", description: "557 fondi creati dalle manovre 2008-2025 cercati nei rendiconti dello Stato: stanziato, pagato, tagliato o spostato" },
     { href: "/manovra", title: "Manovra a confronto", description: "Confronto delle misure e delle missioni della Legge di Bilancio" },
   ],
   opencivitas_polizia_2021: OPENCIVITAS_RESOLVER,

@@ -378,6 +378,16 @@ export default function StudiesPage() {
       lead: "Quanto costano e come funzionano leggi, Parlamento e giustizia.",
       entries: [
         {
+          id: "fondi-manovre",
+          kind: "Studio",
+          topic: "Legge di bilancio",
+          title: "Che fine fanno i fondi nuovi delle leggi di bilancio",
+          href: "/studi/fondi-manovre",
+          summary:
+            "557 fondi creati dalle manovre dal 2008 al 2025 cercati nei rendiconti dello Stato: quanti si riescono a seguire, quanto è stato pagato e perché per gli altri non si può dire.",
+          cta: "Leggi lo studio",
+        },
+        {
           id: "leggi-di-bilancio",
           kind: "Studio",
           topic: "Legge di bilancio",

@@ -48,6 +48,7 @@ export const ENGLISH_PAGES: readonly string[] = [
   "/studi/dai-fondi-ai-posti",
   "/studi/ex-ilva",
   "/studi/exit-tax",
+  "/studi/fondi-manovre",
   "/studi/leggi-alla-prova",
   "/studi/leggi-di-bilancio",
   "/studi/manovra-2027-2029",

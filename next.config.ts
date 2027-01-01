@@ -407,6 +407,7 @@ const sanitaRuntimeFiles = ["src/data/generated/sanita.json", "src/data/generate
 const palazzoChigiRuntimeFiles = ["src/data/generated/palazzo-chigi.json", "src/data/generated/palazzo-chigi-capitoli.json"];
 const spesaInformaticaRuntimeFiles = ["src/data/generated/spesa-informatica.json"];
 const leggiDiBilancioRuntimeFiles = ["src/data/generated/leggi-di-bilancio.json"];
+const fondiManovreRuntimeFiles = ["src/data/generated/fondi-manovre.json"];
 const capodannoPiazzaRuntimeFiles = ["src/data/generated/capodanno-piazza-2025.json"];
 const documentiDeclassificatiRuntimeFiles = ["src/data/generated/documenti-declassificati.json"];
 const adeImmobiliEditorialRuntimeFiles = ["src/data/editorial-snapshots/ade-immobili.json"];
@@ -765,6 +766,7 @@ const nextConfig: NextConfig = {
     "/app/spese/luminarie-natale!(/**)": luminarieNataleRuntimeFiles,
     "/app/studi/spesa-informatica!(/**)": spesaInformaticaRuntimeFiles,
     "/app/studi/leggi-di-bilancio!(/**)": leggiDiBilancioRuntimeFiles,
+    "/app/studi/fondi-manovre!(/**)": fondiManovreRuntimeFiles,
     "/app/spese/capodanno-piazza!(/**)": capodannoPiazzaRuntimeFiles,
     "/app/spese/panoramica!(/**)": [
       ...eurostatCofogRuntimeFiles,

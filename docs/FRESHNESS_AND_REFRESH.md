@@ -205,6 +205,8 @@ nell'inventario. Un workflow senza corrispondenza mostra «assente in
 inventario». La data di un run riuscito non sostituisce l'osservazione:
 un controllo può riuscire senza trovare dati nuovi. Questa sezione
 compare anche in `--dry-run` e non modifica le issue del watchdog.
+Se il file non è leggibile, il watchdog gestisce comunque gli allarmi e
+segnala nel riepilogo che i metadati non sono disponibili.
 
 Prova in sola lettura, senza scritture su GitHub (in locale dietro un proxy serve
 `NODE_USE_ENV_PROXY=1`):

@@ -10,6 +10,7 @@ import {
   planIssueAction,
   renderReport,
   renderRunSummary,
+  runAndSummarize,
   runWatchdog,
   scheduledRefreshWorkflows,
   staleAfterHours,
@@ -208,4 +209,23 @@ test("the committed inventory resolves every watched workflow and excludes dispa
   const summary = renderRunSummary({ results, report: "report", action: "none" }, inventory);
   assert.doesNotMatch(summary, /assente in inventario|source-refresh\.yml/u);
   for (const { file } of results) assert.ok(summary.includes(file), file);
+});
+
+test("an unreadable inventory cannot block the watchdog or misreport absent mappings", async () => {
+  const gh = fakeGitHub({
+    workflows: { "siope-refresh.yml": "disabled_manually", "budget-law-refresh.yml": "active" },
+    successes: {},
+  });
+  const summary = await runAndSummarize(
+    { github: gh, workflows: watched, now: NOW },
+    path.join(WORKFLOWS, "missing-inventory.md"),
+  );
+  assert.equal(gh.writes.length, 1);
+  assert.equal(gh.writes[0].route, "/issues");
+  assert.ok(summary.startsWith(gh.writes[0].body.body));
+  assert.match(summary, /Azione: open/u);
+  assert.match(summary, /Sospesi manualmente: 1 su 2/u);
+  assert.match(summary, /Inventario non leggibile/u);
+  assert.doesNotMatch(summary, /assente in inventario/u);
+  assert.doesNotMatch(gh.writes[0].body.body, /Inventario non leggibile/u);
 });

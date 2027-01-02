@@ -179,6 +179,19 @@ function restClient({ apiUrl, repository, token }) {
 // Only the job summary uses the inventory. Alarm decisions and issue bodies stay
 // independent of artifact metadata, which can change even during a suspension.
 export function renderRunSummary({ report, results, action, issue }, inventory, dryRun = false) {
+  const suspended = results.filter((r) => r.status === "sospeso").length;
+  const heading = [
+    report,
+    `Azione: ${action}${dryRun ? " (dry run, nessuna scrittura)" : ""}${issue ? ` sulla issue #${issue}` : ""}`,
+    "",
+    "### Copertura degli snapshot",
+    "",
+    `Sospesi manualmente: ${suspended} su ${results.length} workflow pianificati controllati.`,
+  ];
+  if (inventory === null) {
+    return [...heading, "Inventario non leggibile. Periodi e osservazioni non disponibili.", ""].join("\n");
+  }
+
   // source-snapshot-inventory.py escapes literal pipes inside cells.
   const snapshots = new Map();
   for (const line of inventory.split(/\r?\n/u)) {
@@ -190,18 +203,12 @@ export function renderRunSummary({ report, results, action, issue }, inventory, 
     rows.push([id, period || "n.d.", observed || "n.d."]);
     snapshots.set(workflow, rows);
   }
-  const suspended = results.filter((r) => r.status === "sospeso").length;
   const rows = results.flatMap(({ file, status }) => {
     const artifacts = snapshots.get(`\`.github/workflows/${file}\``) ?? [["assente in inventario", "n.d.", "n.d."]];
     return artifacts.map((cells) => `| \`${file}\` | ${status} | ${cells.join(" | ")} |`);
   });
   return [
-    report,
-    `Azione: ${action}${dryRun ? " (dry run, nessuna scrittura)" : ""}${issue ? ` sulla issue #${issue}` : ""}`,
-    "",
-    "### Copertura degli snapshot",
-    "",
-    `Sospesi manualmente: ${suspended} su ${results.length} workflow pianificati controllati.`,
+    ...heading,
     "Un run riuscito può lasciare invariati i dati. Periodo e osservazione provengono dall'inventario del commit controllato.",
     "",
     "| Workflow | Stato | Artefatto | Periodo nello snapshot | Osservazione |",
@@ -209,6 +216,18 @@ export function renderRunSummary({ report, results, action, issue }, inventory, 
     ...rows,
     "",
   ].join("\n");
+}
+
+export async function runAndSummarize(options, inventoryPath = new URL("../../docs/SOURCE_SNAPSHOT_INVENTORY.md", import.meta.url)) {
+  const result = await runWatchdog(options);
+  // Optional metadata must never prevent the watchdog from processing an alarm.
+  let inventory = null;
+  try {
+    inventory = fs.readFileSync(inventoryPath, "utf8");
+  } catch (error) {
+    console.warn(`refresh-watchdog: inventario non leggibile (${error.code ?? "errore di lettura"})`);
+  }
+  return renderRunSummary(result, inventory, options.dryRun);
 }
 
 async function main(argv) {
@@ -219,9 +238,7 @@ async function main(argv) {
     token: process.env.GITHUB_TOKEN,
   });
   const directory = path.join(import.meta.dirname, "..", "..", ".github", "workflows");
-  const inventory = fs.readFileSync(new URL("../../docs/SOURCE_SNAPSHOT_INVENTORY.md", import.meta.url), "utf8");
-  const result = await runWatchdog({ github, workflows: scheduledRefreshWorkflows(directory), dryRun });
-  const summary = renderRunSummary(result, inventory, dryRun);
+  const summary = await runAndSummarize({ github, workflows: scheduledRefreshWorkflows(directory), dryRun });
   process.stdout.write(summary);
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
 }

@@ -23,27 +23,27 @@ export const HOME_UPDATES_MAX = 3;
 
 export const HOME_UPDATES: readonly HomeUpdate[] = [
   {
+    id: "deficit-e-prestiti",
+    date: "2027-01-01",
+    href: "/studi/deficit-e-prestiti",
+    kind: "Studio",
+    title: "Il deficit e i prestiti delle banche",
+    summary: "Il deficit dell'Italia accanto ai prestiti arrivati a famiglie e imprese, tolti i rimborsi, anno per anno dal 2004 al 2025.",
+  },
+  {
+    id: "unione-europea",
+    date: "2026-12-31",
+    href: "/unione-europea",
+    kind: "Dati",
+    title: "Quanto diamo all'Europa e quanto riceviamo",
+    summary: "Versamenti, fondi ricevuti e saldo dell'Italia dal 2000 al 2025, con il confronto fra tutti i Paesi dell'Unione.",
+  },
+  {
     id: "tribunali",
     date: "2026-12-29",
     href: "/tribunali",
     kind: "Dati",
     title: "Quanto tempo serve al tuo tribunale",
     summary: "Giorni per chiudere una causa, cause aperte e arretrato in 140 tribunali e 29 corti d'appello, dal 2019 a giugno 2026.",
-  },
-  {
-    id: "ritardi-treni",
-    date: "2026-12-28",
-    href: "/mappe/ritardi-treni",
-    kind: "Mappa",
-    title: "I ritardi dei treni, stazione per stazione",
-    summary: "Arrivi in ritardo, minuti persi e fermate soppresse in 2.250 stazioni, mese per mese dal 2020 a luglio 2026.",
-  },
-  {
-    id: "spesa-informatica",
-    date: "2026-12-28",
-    href: "/studi/spesa-informatica",
-    kind: "Studio",
-    title: "Quanto spende la PA in informatica",
-    summary: "Regioni, sanità, Comuni e università pagano il doppio del 2019. Da chi comprano e quanto si subappalta.",
   },
 ];

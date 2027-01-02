@@ -415,6 +415,12 @@ async function assertRegionalMapSelection(page, label) {
 }
 
 async function openHeaderSearch(page) {
+  // The server-rendered trigger can be visible before it handles clicks.
+  // Wait for the control itself, then require a single click to open it.
+  await page.waitForFunction(() => {
+    const field = document.querySelector("#global-site-search");
+    return field && Object.keys(field).some((key) => key.startsWith("__reactProps"));
+  });
   if (page.viewport().width < 1100) {
     await page.waitForSelector('.header-search-trigger', { visible: true });
     if (await page.$eval('.header-search-trigger', (button) => button.getAttribute('aria-expanded')) !== 'true') await page.click('.header-search-trigger');
@@ -557,30 +563,28 @@ async function stubSuccessfulHeaderSearch(page) {
   await page.setRequestInterception(true);
   page.on("request", (request) => {
     if (new URL(request.url()).pathname === "/api/search") {
+      // Enough rows to scroll even on desktop. Keep the first destination real.
+      const results = Array.from({ length: 8 }, (_, index) => ({
+        id: `entity:c_h50${index + 1}`,
+        href: `/enti/c_h50${index + 1}`,
+        title: index === 0 ? "Roma Capitale" : `Roma · Ufficio territoriale per i servizi ai cittadini e alle imprese del municipio ${index}`,
+        context: "Registro IPA",
+        type: "ente",
+        description: "Pubblica amministrazione territoriale",
+        match: { reason: "entity", label: "Nome dell'ente" },
+        score: 1900 - index,
+      }));
       void request.respond({
         status: 200,
         contentType: "application/json",
         body: JSON.stringify({
           ok: true,
           query: "Roma",
-          groups: [{
-            type: "ente",
-            label: "Enti",
-            results: [{
-              id: "entity:c_h501",
-              href: "/enti/c_h501",
-              title: "Roma Capitale",
-              context: "Registro IPA",
-              type: "ente",
-              description: "Comune · c_h501",
-              match: { reason: "entity", label: "Nome dell'ente" },
-              score: 1900,
-            }],
-          }],
-          total: 1,
-          hasMore: false,
+          groups: [{ type: "ente", label: "Enti", results }],
+          total: results.length + 1,
+          hasMore: true,
           staticTotal: 0,
-          entityTotal: 1,
+          entityTotal: results.length + 1,
           entitiesAvailable: true,
         }),
       });
@@ -2513,7 +2517,7 @@ try {
       validate: async (page) => {
         await stubSuccessfulHeaderSearch(page);
         await openHeaderSearch(page);
-      const input = await page.$("#global-site-search");
+        const input = await page.$("#global-site-search");
         assert.ok(input, `${label}: campo di ricerca assente`);
         await input.type("Roma");
         await page.waitForSelector('[role="listbox"] [role="option"]', { visible: true });
@@ -2524,6 +2528,26 @@ try {
           await input.evaluate((element) => element.getAttribute("aria-activedescendant")),
           `${label}: opzione attiva non esposta`,
         );
+        for (const key of ["End", "Home"]) {
+          await page.keyboard.press(key);
+          await page.waitForFunction((key) => {
+            const field = document.querySelector("#global-site-search");
+            const options = document.querySelectorAll(".header-search-option");
+            const active = options[key === "End" ? options.length - 1 : 0];
+            const row = active.getBoundingClientRect();
+            const menu = document.querySelector(".header-search-dropdown").getBoundingClientRect();
+            const all = document.querySelector(".header-search-all").getBoundingClientRect();
+            return document.activeElement === field && field.getAttribute("aria-activedescendant") === active.id
+              && row.top >= menu.top - 1 && row.bottom <= all.top + 1
+              && all.bottom <= Math.min(menu.bottom, innerHeight) + 1;
+          }, { timeout: 3000 }, key);
+        }
+        await page.click('button[aria-label="Cancella ricerca"]');
+        assert.ok(await input.evaluate((field) => document.activeElement === field && field.value === ""
+          && field.getAttribute("aria-expanded") === "false"), `${label}: cancellazione o focus errato`);
+        await input.type("Roma");
+        await page.waitForSelector('[role="listbox"] [role="option"]', { visible: true });
+        await page.keyboard.press("ArrowDown");
         await page.keyboard.press("Enter");
         await page.waitForFunction(() => /^\/enti\//.test(window.location.pathname));
         assert.match(new URL(page.url()).pathname, /^\/enti\//, `${label}: destinazione inattesa`);

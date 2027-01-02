@@ -8,6 +8,7 @@ import { useFile } from "@/components/dossier/usa-file";
 import type { Ospedale } from "@/lib/sanita-servizi";
 
 import styles from "./sanita.module.css";
+import { useItalianSearch } from "@/lib/i18n/use-italian-search";
 
 type Voce = Readonly<{ id: string; nome: string; italia: number; unita: string }>;
 const PASSO = 8;
@@ -15,13 +16,14 @@ const PASSO = 8;
 /** Hospitals in alphabetical order: the source asks not to turn these figures into a league table. */
 export function CercaOspedali({ voci, regioni, totale }: Readonly<{ voci: readonly Voce[]; regioni: readonly (readonly [id: string, nome: string])[]; totale: number }>) {
   const id = useId();
+  const inItalian = useItalianSearch("places");
   const [testo, setTesto] = useState("");
   const [regione, setRegione] = useState("");
   const [quanti, setQuanti] = useState(PASSO);
   const [serve, setServe] = useState(false);
   const { dati, errore, riprova } = useFile<readonly Ospedale[]>("/api/sanita/ospedali", serve);
   const nomi = new Map(regioni);
-  const parole = semplice(testo).split(/\s+/u).filter(Boolean);
+  const parole = semplice(inItalian(testo)).split(/\s+/u).filter(Boolean);
   const attiva = parole.length > 0 || regione !== "";
   const trovati = attiva && dati ? dati.filter((o) => (!regione || o.regione === regione) && parole.every((p) => semplice(`${o.nome} ${o.comune ?? ""} ${nomi.get(o.regione)}`).includes(p))).sort((a, b) => a.nome.localeCompare(b.nome, "it")) : null;
   const cambia = (f: () => void) => { f(); setServe(true); setQuanti(PASSO); };

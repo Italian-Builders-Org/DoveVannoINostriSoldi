@@ -12,8 +12,10 @@ const {
 
 test("Consip open status stays fail-closed without Data_Termine", () => {
   assert.equal(consipBandiOpenStatus(""), "senza-scadenza");
-  assert.equal(consipBandiOpenStatus("2027-01-01"), "aperto");
-  assert.equal(consipBandiOpenStatus("2020-01-01"), "scaduto");
+  const asOf = new Date("2026-12-07T12:00:00Z");
+  assert.equal(consipBandiOpenStatus("2026-12-08", asOf), "aperto");
+  assert.equal(consipBandiOpenStatus("2026-12-07", asOf), "aperto");
+  assert.equal(consipBandiOpenStatus("2026-12-06", asOf), "scaduto");
 });
 
 test("Consip bandi page exposes instrument and dataset provenance", async () => {

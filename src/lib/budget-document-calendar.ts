@@ -15,12 +15,13 @@ export type BudgetDocument = Readonly<{
   observedAt: string;
 }>;
 
-export const BUDGET_DOCUMENT_CALENDAR_OBSERVED_AT = "2026-09-03";
+export const BUDGET_DOCUMENT_CALENDAR_OBSERVED_AT = "2026-12-31";
 export const BUDGET_DOCUMENT_CALENDAR_YEAR = 2026;
 
 const OFFICIAL_HOSTS = new Set([
   "openbdap.rgs.mef.gov.it",
   "www.bancaditalia.it",
+  "www.camera.it",
   "www.corteconti.it",
   "www.inps.it",
   "www.istat.it",
@@ -129,12 +130,12 @@ const calendar = [
     title: "Documento programmatico di finanza pubblica 2026",
     owner: "Ministero dell’Economia e delle Finanze",
     description:
-      "Aggiornerà il quadro programmatico prima della manovra. Ha sostituito e potenziato la precedente NADEF.",
+      "Aggiorna il quadro programmatico prima della manovra. Ha sostituito e potenziato la precedente NADEF.",
     referencePeriod: "Ciclo di bilancio dal 2027 al 2029",
     expectedWindow: "tra settembre e ottobre",
     expectedMonth: 9,
-    status: "expected",
-    publishedOn: null,
+    status: "published",
+    publishedOn: "2026-10-02",
     sourceUrl: "https://www.mef.gov.it/documenti-pubblicazioni/doc-finanza-pubblica/index.html",
     observedAt: BUDGET_DOCUMENT_CALENDAR_OBSERVED_AT,
   },
@@ -144,13 +145,13 @@ const calendar = [
     title: "Disegno di legge di bilancio 2027",
     owner: "Ministero dell’Economia e delle Finanze · Parlamento",
     description:
-      "Avvia l’esame parlamentare della manovra e del bilancio pluriennale; il testo può cambiare durante l’iter.",
+      "Ha avviato l’esame parlamentare della manovra e del bilancio pluriennale. Con le modifiche della Camera è diventato la legge 30 dicembre 2026, n. 242.",
     referencePeriod: "Bilancio 2027 e triennio di previsione",
     expectedWindow: "ottobre",
     expectedMonth: 10,
-    status: "expected",
-    publishedOn: null,
-    sourceUrl: "https://openbdap.rgs.mef.gov.it/Bds/Analizza",
+    status: "published",
+    publishedOn: "2026-10-30",
+    sourceUrl: "https://www.camera.it/leg19/126?idDocumento=3174-bis",
     observedAt: BUDGET_DOCUMENT_CALENDAR_OBSERVED_AT,
   },
 ] as const satisfies readonly BudgetDocument[];

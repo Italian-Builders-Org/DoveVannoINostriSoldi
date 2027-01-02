@@ -55,9 +55,11 @@ export function metadati(path: `/${string}`, title: string, description: string)
 }
 
 export function Stato({ data }: Readonly<{ data: ManovraTriennio }>) {
+  const { legge } = data.act;
   return (
     <aside className={styles.status} aria-label="Stato della legge">
-      <strong>Non è ancora legge.</strong> I numeri sono quelli del testo approvato dalla Camera il {day("2026-12-22")}. Manca il voto del Senato ({data.act.senato}).
+      <strong>La manovra è legge.</strong> È la <a href={legge.url} target="_blank" rel="noreferrer">{legge.id}</a>, pubblicata in Gazzetta Ufficiale il {day(legge.pubblicata)} e in vigore dal {day(legge.inVigore)}.
+      {" "}Gli importi sono quelli votati dalla Camera e dal Senato.
       <ol className={styles.iter}>
         {data.iter.map((step) => <li key={step.label} data-done={step.date ? "" : undefined}><strong>{step.date ? day(step.date) : "Da fare"}</strong><span>{step.label}</span></li>)}
       </ol>
@@ -73,7 +75,7 @@ export function Analisi({ data, path, titolo, intro, note, occhiello, fonti, chi
         <Link href="/manovra" prefetch={false}>Manovra</Link> <span aria-hidden="true">/</span> <Link href={MANOVRA_2027_PATH} prefetch={false}>2027</Link> <span aria-hidden="true">/</span> <span>{MANOVRA_2027_PAGINE.find((p) => p.href === path)?.breve}</span>
       </nav>
       <header className={styles.hero}>
-        <p className={styles.eyebrow}>{occhiello ?? `Manovra 2027 · testo della Camera del ${day("2026-12-22")}, non ancora legge`}</p>
+        <p className={styles.eyebrow}>{occhiello ?? `Manovra 2027 · ${data.act.legge.id}`}</p>
         <h1>{titolo}</h1>
         <p className={styles.dek}>{intro}</p>
       </header>
@@ -81,7 +83,7 @@ export function Analisi({ data, path, titolo, intro, note, occhiello, fonti, chi
       <section className={styles.section} id="fonti" aria-labelledby="fonti-title">
         <h2 id="fonti-title">Fonti</h2>
         {note && <div className={styles.note}>{note}</div>}
-        <ul className={styles.sources}>{fonti.map((id) => { const s = fonte(data, id); return <li key={id}><a href={s.url} target="_blank" rel="noreferrer">{s.label}</a></li>; })}</ul>
+        <ul className={styles.sources}>{(fonti.includes("testo") || fonti.includes("nota") ? ["legge", ...fonti] : fonti).map((id) => { const s = fonte(data, id); return <li key={id}><a href={s.url} target="_blank" rel="noreferrer">{s.label}</a></li>; })}</ul>
       </section>
       <Altre path={path} />
     </main>

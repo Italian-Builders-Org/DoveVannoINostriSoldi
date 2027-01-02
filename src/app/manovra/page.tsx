@@ -347,12 +347,12 @@ export default async function ManovraPage({
           {triennioLine}.
         </p>
         <p className={styles.note}>
-          La manovra discussa a fine ottobre (disegno di legge di bilancio{" "}
-          2027-2029) è già sul sito RGS come «Bilancio finanziario», ma non
-          esiste ancora il «Bilancio in Breve» 2027-2029 con le tavole XLSX
-          confrontabili. Finché non esce, qui non compare come «Legge 2027»:
-          il 2027 che vedi sotto è il 2° anno della legge già approvata
-          2026-2028, non la nuova manovra.
+          La legge di bilancio 2027-2029 è in Gazzetta Ufficiale dal 30
+          dicembre 2026: la trovi nella pagina{" "}
+          <Link href="/manovra/2027">Manovra 2027</Link>. Qui entrerà quando la
+          Ragioneria pubblicherà il «Bilancio in Breve» 2027-2029 con le tavole
+          confrontabili. Fino ad allora il 2027 che vedi sotto è il secondo
+          anno della legge 2026-2028, non la nuova manovra.
         </p>
         <div className={styles.heroMeta}>
           <a href={edition.xlsx.url} target="_blank" rel="noreferrer">

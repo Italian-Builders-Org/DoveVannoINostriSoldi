@@ -83,7 +83,7 @@ export default async function ContoAnnualeInstitutionPage({ params }: PageProps)
 
       <section className={styles.panel} aria-labelledby="grafico-serie">
         <h2 id="grafico-serie">Serie 2010-2024</h2>
-        <StaffSeriesChart id={`ist-${view.code}`} label={view.latestName} points={view.points} />
+        <StaffSeriesChart label={view.latestName} points={view.points} />
       </section>
 
       <section className={styles.panel} aria-labelledby="tabella-serie">

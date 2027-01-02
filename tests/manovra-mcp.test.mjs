@@ -20,7 +20,7 @@ function fixture() {
   const riga = (id, extra) => ({ id, odg: 34, pagina: 7, nome: "Comune di Forlì", tipo: "comune", categoria: "verde", provincia: "FC", regione: "08", istat: "040012", ministero: "Interno", finalita: "Parco dell’Orto", generica: false, cent: [150, 50], ...extra });
   return {
     schemaVersion: 1, datasetId: "manovra-2027-2029", version: "2026-12-24", observedAt: "2026-12-24",
-    act: { id: "A.C. 1", title: "Bilancio", url: "https://example.org/atto", commi: 9, senato: "A.S. 2" },
+    act: { id: "A.C. 1", title: "Bilancio", url: "https://example.org/atto", commi: 9, senato: "A.S. 2", legge: { id: "legge 1 gennaio 2000, n. 1", gazzetta: "Gazzetta Ufficiale n. 2", pubblicata: "2026-12-30", inVigore: "2027-01-01", url: "https://example.org/legge" } },
     iter: [{ date: "2026-12-22", label: "Voto finale della Camera" }, { date: null, label: "Voto del Senato" }, { date: null, label: "Pubblicazione in Gazzetta Ufficiale" }],
     missioni,
     totali: {
@@ -65,8 +65,10 @@ test("every table answers, says the text is not law yet and carries its unit and
     assert.match(result.paginaSito, /^https:\/\/www\.dovevannoinostrisoldi\.com\/(manovra|studi)\//u);
   }
   const law = fixture();
+  law.iter = law.iter.map((step) => (step.label === "Voto del Senato" ? { ...step, date: "2026-12-29" } : step));
+  assert.match(ask({}, law).stato, /Approvata dal Parlamento, non ancora in Gazzetta/u);
   law.iter = law.iter.map((step) => ({ ...step, date: step.date ?? "2026-12-30" }));
-  assert.doesNotMatch(ask({}, law).stato, /non è ancora legge/iu);
+  assert.match(ask({}, law).stato, /^Legge pubblicata: legge 1 gennaio 2000, n\. 1, Gazzetta Ufficiale n\. 2, in vigore dal 2027-01-01\.$/u);
 });
 
 test("mission spending leaves repaid loans out, like the pages and the 2026 law", () => {
@@ -121,7 +123,7 @@ test("forecasts keep the State's budget out and need the October table", () => {
 
 test("the catalogue entry points to the state of the act and the adapter rejects other filters before reading", async () => {
   const entry = datasetCatalog.find((dataset) => dataset.id === "manovra_2027");
-  assert.match(entry.caveat, /campo stato dice se è già legge/u);
+  assert.match(entry.caveat, /legge.*Gazzetta Ufficiale/u);
   for (const table of MANOVRA_TABLES) assert.ok(entry.publicMetadata.queryNotes[0].includes(table), table);
   await assert.rejects(() => queryPublicDataset({ dataset: "manovra_2027", year: 2027 }), /Filtri non supportati/u);
 });

@@ -58,6 +58,17 @@ try {
     assert.ok(hub.rows >= 8, `${viewport.label}: attese almeno 8 schede`);
     assert.equal(hub.overflow, false, `${viewport.label}: overflow hub`);
 
+    const controls = await page.$$eval('[data-testid="documenti-hub"] form :is(select, button)', (fields) =>
+      fields.map((field) => {
+        const { top, height } = field.getBoundingClientRect();
+        return { top, height };
+      }));
+    assert.equal(controls.length, 4);
+    assert.ok(controls.every(({ height }) => height >= 44), "Filtri troppo piccoli per il tocco");
+    if (viewport.width >= 1280) {
+      assert.ok(controls.every(({ top }) => Math.abs(top - controls[0].top) < 1), "Campi e pulsante disallineati");
+    }
+
     await page.focus('select[name="tema"]');
     await page.keyboard.press("Tab");
     await page.keyboard.press("Tab");

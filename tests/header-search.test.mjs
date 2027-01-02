@@ -13,7 +13,8 @@ test("la ricerca usa la query rifilata e riparte anche per variazioni di spaziat
   assert.ok(effect, "l'effetto di ricerca deve dipendere dalla query inserita");
   assert.match(effect[1], /const effectQuery = query\.trim\(\);/);
   assert.match(effect[1], /if \(effectQuery\.length < GLOBAL_SEARCH_MIN_QUERY_LENGTH\)/);
-  assert.match(effect[1], /encodeURIComponent\(effectQuery\)/);
+  // In English the words go through the Italian ones of the index; in Italian indexQuery gives them back unchanged.
+  assert.match(effect[1], /indexQuery\(effectQuery\)\s*\.then\(\(words\) => fetch\(`\/api\/search\?q=\$\{encodeURIComponent\(words\)\}/);
   assert.match(headerSearch, /const trimmedQuery = query\.trim\(\);/);
   assert.match(
     headerSearch,
@@ -28,7 +29,8 @@ test("la ricerca usa la query rifilata e riparte anche per variazioni di spaziat
 });
 
 test("un nuovo input invalida subito la risposta precedente, anche mentre è pronta o in attesa", () => {
-  const inputHandler = headerSearch.match(/onChange=\{\(event\) => \{([\s\S]*?)\n        \}\}/);
+  assert.match(headerSearch, /onChange=\{\(event\) => changeQuery\(event.target.value\)\}/);
+  const inputHandler = headerSearch.match(/function changeQuery\(nextQuery: string\) \{([\s\S]*?)\n  \}/);
 
   assert.ok(inputHandler, "il campo deve gestire il cambio della query");
   assert.match(

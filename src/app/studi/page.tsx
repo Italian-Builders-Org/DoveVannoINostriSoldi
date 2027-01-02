@@ -253,6 +253,16 @@ export default function StudiesPage() {
           cta: "Leggi lo studio",
         },
         {
+          id: "deficit-e-prestiti",
+          kind: "Studio",
+          topic: "Deficit e credito",
+          title: "Deficit pubblico e prestiti delle banche, anno per anno",
+          href: "/studi/deficit-e-prestiti",
+          summary:
+            "Il deficit dell'Italia e i prestiti delle banche a famiglie e imprese, tolti i rimborsi, dal 2004 al 2025. Chi ha ricevuto credito, quanto pesano gli interessi sul debito e la tabella completa.",
+          cta: "Leggi lo studio",
+        },
+        {
           id: "superbonus",
           kind: "Studio",
           topic: "Casa e bonus edilizi",
@@ -283,6 +293,16 @@ export default function StudiesPage() {
           cta: "Leggi lo studio",
         },
         {
+          id: "sisma-2016-centro-italia",
+          kind: "Studio",
+          topic: "Ricostruzione",
+          title: "Sisma 2016 Centro Italia: fondi e stato dei lavori",
+          href: "/studi/sisma-2016-centro-italia",
+          summary:
+            "Quanto è stato concesso e pagato per le case, a che punto sono le 3.667 opere pubbliche, quali contratti hanno varianti o sospensioni e che cosa manca nei dati.",
+          cta: "Leggi lo studio",
+        },
+        {
           id: "societa-partecipate",
           kind: "Studio",
           topic: "Società pubbliche",
@@ -307,7 +327,7 @@ export default function StudiesPage() {
           title: "Exit tax: quanto vale tassare chi porta la residenza all'estero",
           href: "/studi/exit-tax",
           summary:
-            "Cosa prevede la manovra 2027, chi riguarda, la stima del Governo rifatta passo per passo, scenari dichiarati come ipotesi e il confronto con Francia, Germania, Spagna, Stati Uniti e Norvegia.",
+            "L'imposta proposta dal Governo a ottobre e quella, più ristretta, della legge di bilancio 2027: la stima del Governo rifatta passo per passo, scenari dichiarati come ipotesi e il confronto con Francia, Germania, Spagna, Stati Uniti e Norvegia.",
           cta: "Leggi lo studio",
         },
         {

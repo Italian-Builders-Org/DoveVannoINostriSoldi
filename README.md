@@ -87,7 +87,7 @@ Oggi il portale copre spesa pubblica (Eurostat COFOG), pagamenti comunali, impre
 | [Assistente](https://www.dovevannoinostrisoldi.com/assistente) | Chat con la tua AI personale, dati verificati del sito e allegati |
 | [Fonti](https://www.dovevannoinostrisoldi.com/fonti) | Stato dei collegamenti, catalogo, copertura e calendario |
 | [MCP](https://www.dovevannoinostrisoldi.com/mcp) | Catalogo e istruzioni per collegare un client AI in sola lettura |
-| [Dati](https://www.dovevannoinostrisoldi.com/dati) | Catalogo integrato (135 dataset) |
+| [Dati](https://www.dovevannoinostrisoldi.com/dati) | Catalogo integrato (162 dataset) |
 | [Studi](https://www.dovevannoinostrisoldi.com/studi) | Paper e analisi per tema: Comuni, conti dello Stato, fisco, welfare, leggi e istituzioni |
 | [Simulatori](https://www.dovevannoinostrisoldi.com/simulatori) | [Busta paga](https://www.dovevannoinostrisoldi.com/busta-paga), superbollo e Legge di Bilancio |
 | [Report](https://www.dovevannoinostrisoldi.com/report) | Articoli mensili e approfondimenti |

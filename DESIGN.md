@@ -4,7 +4,7 @@
 
 **Direzione: “Il registro pubblico.”**
 
-DoveVannoINostriSoldi è un prodotto operativo di consultazione e verifica. Deve sembrare un documento pubblico contemporaneo: carta fredda, inchiostro blu scuro, un accento rosso per azioni ed evidenze e toni petrolio per i dati. Niente pannelli traslucidi, niente bagliori, niente angoli arrotondati.
+DoveVannoINostriSoldi è un prodotto operativo di consultazione e verifica. Deve sembrare un documento pubblico contemporaneo: carta fredda, inchiostro blu scuro, un accento rosso per azioni ed evidenze e toni petrolio per i dati. Niente pannelli traslucidi, niente bagliori, angoli squadrati per i pannelli di dati.
 
 La direzione è **dati subito, fonte vicina, superfici piatte**.
 
@@ -137,6 +137,10 @@ La gerarchia si costruisce con il fondo e una linea da 1px, non con l'ombra:
 
 `--shadow-sm/md/lg` esistono per gli elementi che stanno davvero sopra la pagina — tooltip e overlay — e nient'altro.
 
+I pulsanti, i campi della ricerca globale e i menu a tendina usano `--radius-action`. La freccia dei menu lascia spazio al valore e al bordo. Per i `select` nativi la disegna `globals.css`. Usa `data-own-chevron` soltanto se il controllo include già una freccia, come nella navigazione di sezione.
+
+Per i gruppi di filtri usa `.filter-grid`. Il modulo della pagina definisce le colonne. Tra etichetta e campo ci sono 8px, tra i campi 12px. Campi e pulsante sono allineati in basso e alti almeno 44px. Per i filtri espandibili dei cataloghi riusa `CatalogFilters`.
+
 ## 05 Components
 
 ### Shell
@@ -152,6 +156,8 @@ Ogni pagina di una sezione finisce con lo stesso blocco «Altro in <Sezione>» (
 Le tre mappe a schermo intero (Mappa della mobilità, Mappa della politica, Mappa dei Comuni) non mostrano la testata del sito ma condividono una sola barra, `ImmersiveBar` in `src/components/immersive-bar.tsx`, con gli stili `.immersive-bar` in `globals.css`. La barra ha la carta, il filetto e le azioni con bordo della testata del sito. Da sinistra contiene il marchio con «DVNS», il nome della mappa, gli strumenti propri della mappa, «Fonti e limiti», «Torna al sito» e il tema.
 
 Il nome della mappa apre l'elenco delle tre mappe. I nomi stanno in `src/lib/immersive-maps.ts`, lo stesso registro che usano le anteprime in home. I menu della barra si chiudono con un tocco fuori o con Escape, e se ne apre uno alla volta. Su telefono la prima riga ha il marchio, il nome breve della mappa («Mobilità», «Politica», «Comuni»), «Fonti e limiti» come icona, «Sito» e il tema. La seconda riga c'è solo se la mappa ha un controllo proprio: il selettore «Velocità | Tempo reale» o la ricerca dei Comuni. I margini sono il `--gutter` del sito, anche nei pannelli laterali. Le pagine passano solo contenuti (`map`, `tools`, `actions`, `sources`) e non stilano la barra nei propri moduli.
+
+Le mappe dei Comuni e dei ritardi dei treni usano `MapSearchField` per i suggerimenti e `.segmented` per le scelte. I comandi sulla mappa hanno un’area attiva di almeno 44px e usano `--radius-action`. I pannelli sovrapposti seguono lo stesso raggio sui bordi esposti. Il menu condivide fondo, margini e riga attiva con la ricerca globale.
 
 Le viste o le sezioni di uno strumento, come le istituzioni dell'atlante o le sezioni della scheda Comune, usano `.tab-bar`: etichette grigie su un filetto, con quella corrente in inchiostro e una riga di 2px. I pulsanti secondari delle mappe sono `.btn .btn-secondary`. Le cifre chiave usano `.stat-strip` (`.stat-strip-2` in una colonna stretta) e i link verso altre pagine sono i link rossi del sito. I reset dei moduli delle mappe hanno specificità zero (`:where(.immersivePage)`), così non battono i componenti condivisi.
 
@@ -234,7 +240,7 @@ Transizioni brevi (140ms, `--ease-out`) su colore e sfondo. Nessuna animazione d
 ### Don't
 
 - Nessuna larghezza fissa sui contenitori di pagina.
-- Nessun `border-radius`, gradiente decorativo o ombra su una superficie che non sta sopra la pagina.
+- Nessun `border-radius`, gradiente decorativo o ombra sui pannelli di dati.
 - Nessun colore aggiunto per “dare varietà”: usare i ruoli quantitativi, istituzionali e di stato dichiarati.
 - Nessun colore scritto a mano in un componente o in un modulo CSS.
 - Nessun numero senza fonte e senza data.

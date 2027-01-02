@@ -33,14 +33,14 @@ export function FlowPanel(props: Readonly<{
         <h2>{props.name}</h2>
         {props.isPlace ? <button type="button" className={styles.iconButton} aria-label="Torna a tutta Italia" onClick={props.onBack}><Icon name="close" size={20} /></button> : null}
       </header>
-      <div className={styles.choice} role="group" aria-label="Direzione dei pagamenti">
+      <div className={`segmented ${styles.choice}`} role="group" aria-label="Direzione dei pagamenti">
         <button type="button" aria-pressed={inbound} onClick={() => props.onDirection("entrano")}>Da chi arrivano</button>
         <button type="button" aria-pressed={!inbound} onClick={() => props.onDirection("escono")}>A chi vanno</button>
       </div>
       {rows.length ? <p className={styles.flowTotal}><strong>{shortEuro(total)}</strong><span>{inbound ? "incassati" : "pagati"} nel {props.year}</span></p>
         : props.missing ? <p className={styles.empty}>Nessun movimento SIOPE per il {props.year}.</p> : <p className={styles.loading} role="status">Carico i pagamenti</p>}
       <div className={styles.flowFilters}>
-        <div className={styles.choice} role="group" aria-label="Anno">{props.years.map((item) => <button key={item} type="button" aria-pressed={item === props.year} onClick={() => props.onYear(item)}>{item}</button>)}</div>
+        <div className={`segmented ${styles.choice}`} role="group" aria-label="Anno">{props.years.map((item) => <button key={item} type="button" aria-pressed={item === props.year} onClick={() => props.onYear(item)}>{item}</button>)}</div>
         {props.isPlace ? null : (
           <select aria-label="Regione" value={props.region ?? ""} onChange={(event) => props.onRegion(event.target.value || null)}>
             <option value="">Tutta Italia</option>

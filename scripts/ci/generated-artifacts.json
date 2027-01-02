@@ -90,12 +90,24 @@
       "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
     },
     {
+      "path": "src/data/generated/bilancio-ue.json",
+      "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
+    },
+    {
+      "path": "src/data/generated/europe-countries.ts",
+      "reason": "Static TypeScript reference table drawn from Natural Earth by scripts/maps/generate_europe_countries.mjs. Validated by tests/unione-europea.test.mjs."
+    },
+    {
       "path": "src/data/generated/simulatori-spesa-alternativa.json",
       "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
     },
     {
       "path": "src/data/generated/simulatori-superbollo.json",
       "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
+    },
+    {
+      "path": "src/data/generated/sisma-2016-centro-italia.receipt.json",
+      "reason": "Receipt nello source spec; lo snapshot JSON dello studio è l'unico codice MCP."
     },
     {
       "path": "src/data/generated/tax-credit-natale.json",
@@ -5253,6 +5265,84 @@
       "refreshWorkflow": null,
       "sourceSpec": "scripts/etl/specs/tribunali.source.json",
       "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato. Tre cartelle del Ministero con SHA-256 nel source spec; giorni e cause aperte ricalcolati per ufficio e per l'Italia devono coincidere con le tavole degli indicatori del Ministero; i mesi mancanti dei flussi sono contati e mai trattati come zero; reader fail-closed che ricalcola le somme.",
+      "publication": null
+    },
+    {
+      "id": "bilancio-ue",
+      "owner": "Conti fra i Paesi e il bilancio dell'Unione europea (/unione-europea): contributo nazionale, soldi ricevuti per programma, saldo e sovvenzioni Next Generation EU di ogni Stato, 2000-2025, Commissione europea. Licenza CC BY 4.0",
+      "files": [
+        "src/data/generated/bilancio-ue.receipt.json"
+      ],
+      "verificationMode": "online-refresh",
+      "offlineCheck": {
+        "command": "python3 -m unittest tests.etl.test_bilancio_ue_receipt",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_bilancio_ue.py",
+        "tests/etl/test_bilancio_ue_receipt.py"
+      ],
+      "nodeTests": [
+        "tests/unione-europea.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/bilancio_ue.py --fetch --write --code-sha SHA",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/bilancio-ue.source.json",
+      "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato. Cartella della Commissione con SHA-256 nel source spec; per ogni anno e Paese le rubriche devono dare il totale, i Paesi la somma dell'Unione e le voci delle entrate il contributo nazionale; i valori dell'Italia 2021-2024 devono coincidere con la Corte dei conti; una cella senza cifra resta mancante; reader fail-closed che ricalcola le somme.",
+      "publication": null
+    },
+    {
+      "id": "sisma-2016-centro-italia",
+      "owner": "Studio e corpus integrato Sisma 2016 Centro Italia: ricostruzione privata e pubblica, contratti ANAC con varianti, sospensioni e collaudi, avanzamento delle opere, fondi per emergenza e imprese",
+      "files": [
+        "src/data/generated/sisma-2016-centro-italia.json"
+      ],
+      "verificationMode": "curated-committed",
+      "offlineCheck": {
+        "command": "bash scripts/etl/sisma_2016_check.sh --check-corpus --check-study",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_sisma_2016.py"
+      ],
+      "nodeTests": [
+        "tests/sisma-2016-centro-italia.test.mjs"
+      ],
+      "generator": {
+        "command": "bash scripts/etl/sisma_2016_check.sh --register-corpus --publish-corpus --write-study",
+        "requiresNetworkInput": false
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/sisma-2016.source.json",
+      "trustModel": "Fixture verificate per byte e SHA-256. Fasi contabili separate; un importo per CIG; accordi quadro, schede doppie e importi dubbi fuori dalle somme; fasi 2025 e 2026 confrontate solo su identificativi univoci; nessun nome o codice fiscale di persone. Reader che ricalcola i totali."
+    },
+    {
+      "id": "deficit-prestiti",
+      "owner": "Deficit, interessi sul debito e prestiti netti delle banche a famiglie e imprese (/studi/deficit-e-prestiti): conti annuali 2004-2025 e flussi mensili da febbraio 2003, Eurostat e BCE",
+      "files": [
+        "src/data/generated/deficit-prestiti.json"
+      ],
+      "verificationMode": "source-lock",
+      "offlineCheck": {
+        "command": "python3 scripts/etl/deficit_prestiti.py --check",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_deficit_prestiti.py"
+      ],
+      "nodeTests": [
+        "tests/deficit-prestiti.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/deficit_prestiti.py --fetch --write",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/deficit-prestiti.source.json",
+      "trustModel": "Sei serie della BCE e tre tavole Eurostat bloccate per byte e SHA-256. La crescita annua dei prestiti ricalcolata da flussi e consistenze deve coincidere con quella pubblicata dalla BCE, il deficit sul PIL con quello di Eurostat; un mese mancante è un errore, mai uno zero; il reader ricalcola ogni anno dai suoi dodici mesi.",
       "publication": null
     }
   ]

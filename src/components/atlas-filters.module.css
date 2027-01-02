@@ -1,0 +1,20 @@
+.filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  padding-block: var(--space-4);
+}
+.controlGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.controlGrid label:last-child:nth-child(5) { grid-column: 1 / -1; }
+
+.filters[aria-busy="true"] :is(select, button) { cursor: wait; }
+@media (min-width: 1001px) {
+  /* The school year buttons need more room than a single dropdown. */
+  .controlGrid:has(> fieldset) { grid-template-columns: minmax(230px, 1.3fr) repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 1000px) {
+  .controlGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 620px) {
+  .controlGrid { grid-template-columns: minmax(0, 1fr); }
+}

@@ -481,6 +481,31 @@ try {
     },
   });
 
+  // A letter changes a closed <select> on every platform, an arrow on Windows and Linux (CI):
+  // neither may leave the page before the reader has picked an entry (WCAG 3.2.2).
+  for (const key of ['p', 'ArrowDown', 'End']) await runScenario(browser, {
+    label: `Menu della sezione da tastiera: ${key}`, pathname: '/spese', width: 1280, suite: 'navigation',
+    validate: async (page) => {
+      const picker = 'nav[aria-label="Pagine in Soldi"] select';
+      await page.waitForFunction((selector) => {
+        const select = document.querySelector(selector);
+        return select && Object.keys(select).some((name) => name.startsWith('__reactProps'));
+      }, {}, picker);
+      await page.evaluate((selector) => {
+        window.pickerChanges = 0;
+        document.querySelector(selector).addEventListener('change', () => { window.pickerChanges += 1; });
+      }, picker);
+      await page.focus(picker);
+      await page.keyboard.press(key);
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      assert.deepEqual(
+        await page.evaluate((selector) => [location.pathname, document.querySelector(selector)?.value, window.pickerChanges], picker),
+        ['/spese', '/spese', 0],
+        `${key} sul menu chiuso non deve cambiare pagina`,
+      );
+    },
+  });
+
   // Route aliases, nested pages and query-backed children keep their identity.
   for (const [pathname, label] of [['/controlli','Cosa controllare'], ['/territori/irpef','Territori'], ['/appalti','Cosa controllare'], ['/parlamento','Istituzioni'], ['/debito','Soldi'], ['/paper','Studi'], ['/studi/2026-08','Studi']]) {
     for (const width of [390, 1280]) await runScenario(browser, {

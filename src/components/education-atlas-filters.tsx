@@ -1,6 +1,7 @@
 "use client";
 
 import { useTransition } from "react";
+import atlas from "./atlas-filters.module.css";
 import { ActiveFilters } from "./active-filters";
 import { usePathname, useRouter } from "next/navigation";
 import type {
@@ -50,8 +51,8 @@ export function EducationAtlasFilters({
   }
 
   return (
-    <section aria-busy={pending} className={styles.filters} aria-label="Filtra i dati della scuola">
-      <div className={styles.controlGrid}>
+    <section aria-busy={pending} className={atlas.filters} aria-label="Filtra i dati della scuola">
+      <div className={`filter-grid ${atlas.controlGrid}`}>
         <fieldset className={styles.periodFieldset}>
           <legend>Anno scolastico</legend>
           <div className={styles.periodOptions}>

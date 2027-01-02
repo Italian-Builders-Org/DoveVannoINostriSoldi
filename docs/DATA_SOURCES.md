@@ -5,7 +5,7 @@ Questa è la mappa iniziale delle fonti. Il criterio è semplice: prima fonti is
 ## Registro integrato row-level
 
 Oltre alle pipeline istituzionali descritte sotto, il repository contiene un
-rilascio integrato di dataset curati. I conteggi aggiornati (oggi 135 dataset,
+rilascio integrato di dataset curati. I conteggi aggiornati (oggi 162 dataset,
 21.030.226 righe sorgente, 8.047.880 righe pubbliche, 51.303 elementi
 inventariati e 34.071 identità di fonte) e le equazioni di chiusura sono nel
 [registro integrato](INTEGRATED_SOURCE_LEDGER.md), che resta la fonte da
@@ -148,7 +148,7 @@ serie ferma il build invece di essere interpolato.
 
 ## Manovra 2027-2029 dopo la Camera · Camera dei deputati
 
-`/manovra/2027`, le sue pagine di analisi e `/studi/manovra-2027-2029` leggono sei PDF della Camera e le tavole del Bilancio in breve
+`/manovra/2027`, le sue pagine di analisi e `/studi/manovra-2027-2029` leggono sei PDF della Camera, la legge 242/2026 in Gazzetta Ufficiale e le tavole del Bilancio in breve
 2026-2028 della Ragioneria generale, bloccati per SHA-256 in `scripts/etl/specs/manovra-2027-2029.source.json`: testo A.C. 3174-bis-A/R,
 Nota di variazioni, disegno di legge del Governo, Allegato A della seduta 766, dossier di sintesi e dossier sul DPFP.
 `/manovra/2027/previsioni` aggiunge crescita, deficit e debito dal riepilogo del testo del Governo (`/manovra/2027/testo-governo`).
@@ -176,7 +176,7 @@ Nota di variazioni, disegno di legge del Governo, Allegato A della seduta 766, d
   si usano. Le norme cancellate dalla Camera, come l’addizionale IRES su banche e assicurazioni, stanno in un gruppo a parte e non hanno un comma.
 - MCP: `query_dataset` con `dataset: "manovra_2027"` e `table`; legge gli stessi snapshot delle pagine tramite `src/lib/manovra-mcp.ts`.
   Il campo `stato` viene da `iter`: cambia quando si aggiorna lo snapshot. Un filtro che la tabella non usa dà errore.
-- Il testo non è legge finché non lo approva il Senato e non esce in Gazzetta Ufficiale: allora si aggiornano spec, hash e payload.
+- Il Senato ha approvato il testo della Camera senza modifiche il 29 dicembre 2026. Con la pubblicazione in Gazzetta Ufficiale si aggiornano `iter` nella spec e il payload.
 - I bilanci 2027-2029 delle Regioni non hanno ancora una fonte unica: la pagina lo dichiara e non pubblica valori parziali.
 
 ## Emendamenti alla legge di bilancio 2027 · Camera dei deputati
@@ -1812,6 +1812,38 @@ con `--check`.
 - **Difetti della fonte:** dal 2024 alcuni contratti ANAC riportano il tetto dell'accordo quadro e
   26 affidamenti la partita IVA del fornitore al posto dell'importo. Sono elencati nello snapshot
   e non entrano in nessuna somma.
+
+### Commissione europea · bilancio dell'Unione, per Paese
+
+- **Fonte:** [EU spending and revenue 2000-2025](https://commission.europa.eu/strategy-and-policy/eu-budget/long-term-eu-budget/2021-2027/spending-and-revenue_en),
+  una cartella con un foglio per anno, bloccata per byte e SHA-256 in `scripts/etl/specs/bilancio-ue.source.json`.
+  Popolazione al 1° gennaio: Eurostat `demo_pjan`, in `scripts/etl/specs/bilancio-ue.popolazione.csv`.
+- **Condizioni:** riuso con citazione della fonte, [CC BY 4.0](https://commission.europa.eu/legal-notice_en).
+- **Snapshot:** `src/data/generated/bilancio-ue.json` in `dvns_snapshots`, con ricevuta versionata; prodotto
+  da `scripts/etl/bilancio_ue.py`. Contiene i conti di ogni Paese e tutte le righe di ogni foglio.
+  I confini vengono da Natural Earth, pubblico dominio (`scripts/maps/generate_europe_countries.mjs`).
+- **Pagina:** `/unione-europea`.
+- **Che cosa misura:** «versato» è il contributo nazionale della Commissione, senza i dazi, che sono in una
+  colonna a parte. «Saldo» è ricevuto meno versato. Le sovvenzioni di Next Generation EU sono separate e
+  mancano prima del 2021; i prestiti non sono nella fonte.
+- **Controlli:** in ogni anno le rubriche danno il totale di ogni Paese, i Paesi il totale dell'Unione, le voci
+  delle entrate il contributo nazionale. I valori dell'Italia 2021-2024 coincidono con la tabella 7 della
+  delibera 2/2026 della Corte dei conti, che però somma i dazi al contributo.
+
+### Eurostat e BCE · deficit e prestiti delle banche
+
+- **Fonti:** Eurostat [gov_10dd_edpt1](https://ec.europa.eu/eurostat/databrowser/view/gov_10dd_edpt1/default/table) (B.9 e D.41
+  delle amministrazioni pubbliche) e [nama_10_gdp](https://ec.europa.eu/eurostat/databrowser/view/nama_10_gdp/default/table), CC BY 4.0;
+  BCE, statistiche sui bilanci bancari, serie `BSI.M.IT.N.A.A20T.A.4.U6.2240.Z01.E` (imprese) e `…2250…` (famiglie), riuso con citazione.
+  Risposte bloccate per byte e SHA-256 in `scripts/etl/specs/deficit-prestiti.source.json`.
+- **Snapshot:** `src/data/generated/deficit-prestiti.json`, prodotto da `scripts/etl/deficit_prestiti.py`.
+  Contiene i conti annuali 2004-2025 e tutti i mesi dei prestiti da febbraio 2003, flussi e consistenze.
+- **Pagina:** `/studi/deficit-e-prestiti`, statica.
+- **Che cosa misura:** il deficit è l'indebitamento netto, per competenza. I prestiti netti sono nuovi prestiti meno rimborsi, corretti
+  per cessioni e cartolarizzazioni: la serie non corretta (`A20`) scambia le vendite di crediti per rimborsi. Le due grandezze non si
+  sommano e il confronto non dimostra una causa.
+- **Controlli:** la crescita annua ricalcolata dai flussi coincide con quella della BCE, il deficit sul PIL con quello di Eurostat. Un mese
+  mancante ferma la generazione. Il 2003 ha undici mesi e resta fuori dagli anni.
 
 ### Ministero della Giustizia · tempi dei tribunali
 

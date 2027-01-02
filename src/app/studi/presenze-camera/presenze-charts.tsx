@@ -17,6 +17,7 @@ import {
 import { chartColor } from "@/lib/chart-colors";
 import { ChartDataTable } from "@/components/charts/chart-data-table";
 import styles from "./presenze-charts.module.css";
+import { useItalianSearch } from "@/lib/i18n/use-italian-search";
 
 export type PresenceBin = { from: number; to: number; label: string; count: number };
 export type ShareRow = {
@@ -224,20 +225,21 @@ function fold(value: string): string {
 }
 
 export function DeputiesTable({ deputies, groups, totalVotes }: { deputies: readonly DeputyRow[]; groups: readonly string[]; totalVotes: number }) {
+  const inItalian = useItalianSearch("words");
   const [query, setQuery] = useState("");
   const [group, setGroup] = useState("");
   const [sort, setSort] = useState<{ key: SortKey; desc: boolean }>({ key: "presence", desc: false });
   const [limit, setLimit] = useState(PAGE);
 
   const rows = useMemo(() => {
-    const tokens = fold(query).split(/\s+/).filter(Boolean);
+    const tokens = fold(inItalian(query)).split(/\s+/).filter(Boolean);
     const filtered = deputies.filter((d) => (!group || d.group === group) && tokens.every((t) => fold(`${d.name} ${d.role ?? ""}`).includes(t)));
     const sign = sort.desc ? -1 : 1;
     return [...filtered].sort((a, b) => {
       if (sort.key === "name") return sign * a.name.localeCompare(b.name, "it");
       return sign * (a[sort.key] - b[sort.key]) || a.name.localeCompare(b.name, "it");
     });
-  }, [deputies, query, group, sort]);
+  }, [deputies, query, group, sort, inItalian]);
 
   const visible = rows.slice(0, limit);
   const toggle = (key: SortKey) => {

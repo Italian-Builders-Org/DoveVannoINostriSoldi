@@ -22,11 +22,11 @@ workflow scrive su `main`.
 
 ## Riepilogo
 
-- Artefatti nel registro: 192
+- Artefatti nel registro: 193
 - PR automatica: 11 (data bot, branch `automation/data/*`, PR)
-- solo rilevamento: 4 (controlla l'upstream, non pubblica)
+- solo rilevamento: 3 (controlla l'upstream, non pubblica)
 - invalidazione cache: 3 (invalida tag, non tocca gli snapshot)
-- manuale: 174 (PR umana dopo revisione)
+- manuale: 176 (PR umana dopo revisione)
 
 ## Rollback per modo
 
@@ -71,7 +71,7 @@ La revisione e il merge restano umani.
 | `municipality-profile-snapshot` | non dichiarato nello snapshot | non dichiarato | https://dati.istruzione.it/opendata/opendata/catalogo/elements1/leaf?area=Scuole&datasetId=DS0400SCUANAGRAFESTAT | nessuno | nessuno | manuale | `node --experimental-strip-types scripts/ci/municipality-profile-snapshot.mjs` |
 | `municipality-chunk-bounds` | non dichiarato nello snapshot | non dichiarato | https://dati.istruzione.it/opendata/opendata/catalogo/elements1/leaf?area=Scuole&datasetId=DS0400SCUANAGRAFESTAT | nessuno | nessuno | manuale | `node --experimental-strip-types scripts/ci/municipality-chunk-bounds.mjs` |
 | `rgs-conto-annuale-occupazione-ente-index` | 2024 | non dichiarato | non dichiarato nel registro | nessuno | nessuno | manuale | `node scripts/etl/rgs_conto_annuale_occupazione_ente_index.mjs` |
-| `istat-municipality-geography` | 31/12/2022 | 2027-01-01T17:08:14Z | non dichiarato nel registro | `23 5 15-31 12 *`; `23 5 1 1 *` | `.github/workflows/istat-population-check.yml` | solo rilevamento | `python scripts/etl/istat_municipality_geography.py --validate-committed` |
+| `istat-municipality-geography` | 31/12/2022 | 2027-01-01T17:08:14Z | non dichiarato nel registro | nessuno | nessuno | manuale | `python scripts/etl/istat_municipality_geography.py --validate-committed` |
 | `istat-sardegna-codici-2026` | 2025-08-04 | 2026-11-25 | https://www.istat.it/classificazione/codici-dei-comuni-delle-province-e-delle-regioni/ | nessuno | nessuno | manuale | `python3 scripts/etl/istat_sardegna_codici_2026.py --check` |
 | `istat-population-grid-2021` | non dichiarato nello snapshot | 2026-09-26T07:15:00.000Z | https://www.istat.it/notizia/statistiche-sulla-popolazione-per-griglia-regolare/ | nessuno | nessuno | manuale | `python3 scripts/etl/istat_population_grid_2021.py --check` |
 | `istat-regions-2024` | 2024 | 2026-08-22T00:00:00Z | non dichiarato nel registro | nessuno | nessuno | manuale | `python scripts/etl/istat_regions_account.py --validate-committed` |
@@ -232,6 +232,7 @@ La revisione e il merge restano umani.
 | `appalti-senza-gara` | non dichiarato nello snapshot | non dichiarato | non dichiarato nel registro | nessuno | nessuno | manuale | `python3 -m unittest tests.etl.test_appalti_senza_gara_receipt` |
 | `comuni-consumo-suolo` | non dichiarato nello snapshot | non dichiarato | https://www.istat.it/statistica-sperimentale/aggiornamento-degli-indicatori-del-sistema-informativo-a-misura-di-comune/ | nessuno | nessuno | manuale | `python3 -m unittest tests.etl.test_comuni_consumo_suolo_receipt` |
 | `tribunali` | non dichiarato nello snapshot | non dichiarato | non dichiarato nel registro | nessuno | nessuno | manuale | `python3 -m unittest tests.etl.test_tribunali_receipt` |
+| `enti-debito` | 2024-2026 | non dichiarato | https://www.siope.it/documenti/siope2/open/last | nessuno | nessuno | manuale | `python3 scripts/etl/enti_debito.py --check` |
 | `bilancio-ue` | non dichiarato nello snapshot | non dichiarato | non dichiarato nel registro | nessuno | nessuno | manuale | `python3 -m unittest tests.etl.test_bilancio_ue_receipt` |
 | `sisma-2016-centro-italia` | 2026-12-31 | non dichiarato | non dichiarato nel registro | nessuno | nessuno | manuale | `bash scripts/etl/sisma_2016_check.sh --check-corpus --check-study` |
 | `deficit-prestiti` | non dichiarato nello snapshot | 2027-01-01 | non dichiarato nel registro | nessuno | nessuno | manuale | `python3 scripts/etl/deficit_prestiti.py --check` |

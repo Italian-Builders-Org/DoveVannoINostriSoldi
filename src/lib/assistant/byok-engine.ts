@@ -1,6 +1,6 @@
 import { PLANNING_LABEL, type AiActivity } from "@/lib/assistant/activity-contracts";
 import * as z from "zod/v4";
-import { datasetCatalog, type DatasetId, type DatasetQuery } from "@/lib/mcp/catalog";
+import { datasetCatalog, datasetDescriptorForQuery, type DatasetId, type DatasetQuery } from "@/lib/mcp/catalog";
 import { datasetQuerySchema } from "@/lib/mcp/query-schema";
 import { queryPublicDataset } from "@/lib/mcp/datasets";
 import { AI_MAX_QUERIES, AI_MAX_SITE_LINKS, type AiAnswer, type AiConnection, type AiEvidence, type AiMessage, type AiSiteLink } from "@/lib/assistant/byok-contracts";
@@ -62,7 +62,7 @@ function rejectsInstructionOverride(prompt: string): boolean {
 }
 
 function evidenceFor(query: DatasetQuery): AiEvidence {
-  const dataset = datasetCatalog.find((entry) => entry.id === query.dataset)!;
+  const dataset = datasetDescriptorForQuery(query)!;
   const sources = dataset.sources.filter((source) => {
     try { const url = new URL(source.url); return url.protocol === "https:" && !url.username && !url.password; }
     catch { return false; }
@@ -72,7 +72,7 @@ function evidenceFor(query: DatasetQuery): AiEvidence {
     ...(source.dataAsOf ? { asOf: source.dataAsOf } : {}),
   }));
   const href = linksForDatasetQuery(query)[0]?.href;
-  return { dataset: dataset.id, title: dataset.title, ...(href ? { href } : {}), sources, ...(dataset.caveat ? { caveat: dataset.caveat } : {}) };
+  return { dataset: query.dataset, title: dataset.title, ...(href ? { href } : {}), sources, ...(dataset.caveat ? { caveat: dataset.caveat } : {}) };
 }
 
 const POPULATION_TITLE = "Popolazione residente";

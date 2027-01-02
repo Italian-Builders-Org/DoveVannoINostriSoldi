@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "dataset": "dvns-appalti-2025",
+  "description": "Pilota 2025 DVNS Appalti: database interrogabile per CIG, vincitori, fornitori, stazioni appaltanti e aggregati precalcolati.",
+  "semantics": {
+    "soldi": {
+      "present": true,
+      "unit": "euro",
+      "nature": "aggiudicazione dichiarata",
+      "note": "Importi aggiudicati dichiarati dagli enti ad ANAC, distinti dai pagamenti. L'importo originale resta accanto a quello ripulito dalle anomalie; un importo assente resta null."
+    },
+    "periodo": {
+      "kind": "calendar-year",
+      "startDate": "2025-01-01",
+      "endDate": "2025-12-31",
+      "reference": "anno di pubblicazione del CIG"
+    },
+    "provenance": {
+      "owner": "ANAC",
+      "note": "Fonti, licenze e date di aggiornamento sono in sources. La ricevuta prodotta dalla costruzione, con le impronte SHA-256 di ogni file, è salvata nella tabella metadata."
+    }
+  },
+  "sources": [
+    {
+      "id": "anac-bdncp-2025",
+      "name": "ANAC Open Data BDNCP (CIG 2025, aggiudicazioni, aggiudicatari)",
+      "owner": "ANAC, Banca dati nazionale dei contratti pubblici",
+      "url": "https://dati.anticorruzione.it/opendata/dataset",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "cutoff": {
+        "cig_2025": "2025-12-31 (12 ZIP mensili completi)",
+        "aggiudicazioni": "2026-01-15",
+        "aggiudicatari": "2026-01-23"
+      },
+      "dvnsSnapshots": [
+        "src/data/generated/anac-entity-procurement-page",
+        "src/data/generated/anac-operator-history",
+        "src/data/generated/anac-procurement-cpv",
+        "src/data/generated/anac-entity-operator-refs",
+        "src/data/generated/anac-entity-procurement-coverage.json"
+      ]
+    },
+    {
+      "id": "ipa-agid",
+      "name": "Indice dei domicili digitali della Pubblica Amministrazione (IPA)",
+      "owner": "AgID, IndicePA",
+      "url": "https://indicepa.gov.it/ipa-dati/datastore/dump/d09adf99-dc10-4349-8c53-27b1e5aa97b6?format=tsv",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "cutoff": "2027-01-02"
+    },
+    {
+      "id": "istat-comuni",
+      "name": "ISTAT Elenco Comuni Italiani (codici ISTAT, provincia, regione)",
+      "owner": "ISTAT",
+      "url": "https://www.istat.it/classificazione/codici-dei-comuni-delle-province-e-delle-regioni/",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "id": "anac-ted-concorrenza-2025",
+      "name": "Indicatori offerta unica 2025 (ANAC BDNCP + TED via DVNS Concorrenza)",
+      "owner": "ANAC e Ufficio delle pubblicazioni dell'UE",
+      "url": "https://dati.anticorruzione.it/opendata/dataset",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "cutoff": "2026-10-31",
+      "derivedFrom": [
+        "scripts/etl/specs/appalti-concorrenza.source.json",
+        "scripts/etl/specs/anac-offerta-unica.source.json"
+      ],
+      "note": "Indicatori già calcolati per /appalti/concorrenza. Ogni riga conserva in fonte_id la fonte di origine; le condizioni di TED sono nella voce ted-aggiudicazioni."
+    },
+    {
+      "id": "ted-aggiudicazioni",
+      "name": "TED, avvisi di aggiudicazione con committente italiano (indicatori di offerta unica)",
+      "owner": "Ufficio delle pubblicazioni dell'UE",
+      "url": "https://ted.europa.eu/it/",
+      "licence": "Riuso consentito con citazione (Decisione 2011/833/UE)",
+      "licenceUrl": "https://ted.europa.eu/it/legal-notice"
+    }
+  ],
+  "pipeline": {
+    "build": "scripts/etl/dvns_appalti_2025_build.py",
+    "schema": "scripts/etl/dvns_appalti_2025_schema.sql",
+    "load": "scripts/etl/dvns_appalti_2025_load.py",
+    "indexesAndPermissions": "scripts/etl/dvns_appalti_2025_indexes_rls.sql",
+    "databaseSchema": "dvns_appalti_2025",
+    "reader": "src/lib/dvns-appalti-store.ts"
+  },
+  "privacy": {
+    "containsPersonalTaxIds": false,
+    "rule": "Solo identificativi opachi DVNS (op-########) e denominazioni pubbliche per i fornitori; nessun codice fiscale di persone fisiche o ditte individuali."
+  }
+}

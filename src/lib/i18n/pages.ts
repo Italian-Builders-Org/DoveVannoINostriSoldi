@@ -5,6 +5,13 @@
 export const ENGLISH_PAGES: readonly string[] = [
   "/",
   "/analisi/immobili-italia-2026",
+  "/appalti",
+  "/appalti/affidamenti-ripetuti",
+  "/appalti/cerca",
+  "/appalti/concentrazione",
+  "/appalti/importi-anomali",
+  "/appalti/metodo",
+  "/appalti/offerta-unica",
   "/appalti/senza-gara",
   "/cerca",
   "/comuni/consumo-suolo",

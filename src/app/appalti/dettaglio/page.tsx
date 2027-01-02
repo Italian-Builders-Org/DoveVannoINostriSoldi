@@ -17,7 +17,7 @@ export default function ProcurementDetailPage() {
       interpretation="Due prezzi si possono confrontare solo quando il prodotto è lo stesso. Dove il modello non è indicato, qui trovi l'importo senza confronto."
       related={[
         {
-          href: "/appalti",
+          href: "/appalti/procedure",
           title: "Tutti gli appalti del 2025",
           summary: "Quanti sono, quanto valgono e con quale procedura sono stati affidati.",
           metric: "1.453.918",

@@ -19,6 +19,8 @@ export const SECTION_HUES: Record<NavIcon, string> = {
   institutions: "var(--series-7)",
   entities: "var(--chart-category-slate)",
   checks: "var(--series-8)",
+  // DVNS Appalti: the teal of the services in its charts.
+  receipt: "var(--series-3)",
   assistant: "var(--series-7)",
   sources: "var(--chart-category-teal)",
   research: "var(--chart-category-magenta)",

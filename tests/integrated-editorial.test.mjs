@@ -85,7 +85,8 @@ test("every editorial section has a concise hub preview and a real topic route",
   ]);
 
   for (const [section, component] of previewStrategies) {
-    const hubPath = path.join(repositoryRoot, "src", "app", section, "page.tsx");
+    // /appalti is now the DVNS Appalti hub: the list of topics moved to /appalti/procedure.
+    const hubPath = path.join(repositoryRoot, "src", "app", section, section === "appalti" ? "quadro-procedure.tsx" : "page.tsx");
     const topicRoutePath = path.join(repositoryRoot, "src", "app", section, "[topic]", "page.tsx");
     assert.ok(existsSync(hubPath), `${section}: hub assente`);
     assert.ok(existsSync(topicRoutePath), `${section}: route tematica assente`);

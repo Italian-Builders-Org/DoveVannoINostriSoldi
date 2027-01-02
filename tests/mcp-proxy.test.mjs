@@ -103,6 +103,10 @@ test("browser clients share the procurement surface allowance", (t) => {
   }
   assert.equal(proxy(request("/enti/c_h501/appalti")).status, 429);
   assert.equal(proxy(request("/appalti/operatori/op-00000001")).status, 429);
+  // DVNS Appalti search and contract pages read the database on every visit; the cached hub does not.
+  assert.equal(proxy(request("/appalti/cerca?q=scuola")).status, 429);
+  assert.equal(proxy(request("/appalti/contratti/B000000000")).status, 429);
+  for (const path of ["/appalti", "/appalti/procedure", "/appalti/cercare"]) assert.equal(proxy(request(path)).status, 200, path);
   assert.equal(proxy(request("/comuni")).status, 200);
   assert.equal(proxy(request("/enti/c_a783/appalti", "192.0.2.41")).status, 200);
 });

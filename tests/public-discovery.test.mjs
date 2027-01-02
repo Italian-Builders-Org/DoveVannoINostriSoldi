@@ -81,6 +81,7 @@ test("search results stay crawlable for noindex while remaining outside the site
     "/snapshot-pages/comuni/confronta",
     "/snapshot-pages/personale-pa/conto-annuale",
     "/comuni/confronta",
+    "/appalti/cerca",
   ]);
   assert.equal(PUBLIC_INDEXABLE_PATHS.includes("/cerca"), false);
   const comparePage = await readFile(path.join(appRoot, "comuni", "confronta", "page.tsx"), "utf8");
@@ -139,7 +140,7 @@ test("sitemap exposes only canonical HTTPS public pages", async () => {
 test("robots permits public pages without blocking Next assets", () => {
   const robots = publicRobots(PUBLIC_SITE_URL);
   assert.deepEqual(robots.rules, [
-    { userAgent: "*", allow: "/", disallow: ["/api/", "/enti/", "/snapshot-pages/"] },
+    { userAgent: "*", allow: "/", disallow: ["/api/", "/enti/", "/snapshot-pages/", "/appalti/contratti/", "/appalti/anni/"] },
   ]);
   assert.equal(robots.sitemap, `${PUBLIC_SITE_URL}/sitemap.xml`);
   assert.ok(robots.rules.every((rule) => !rule.disallow.includes("/_next/")));
@@ -209,4 +210,48 @@ test("i simulatori sono indicizzabili, nella sitemap e in tutti i menu", async (
   // Mappa del sito nel footer e ricerca globale (stessa fonte).
   const footer = FOOTER_SITEMAP_GROUPS.find((g) => g.title === "Simulatori");
   assert.ok(footer?.links.some((l) => l.href === "/simulatori/superbollo"), "il footer non porta al simulatore");
+});
+
+const DVNS_APPALTI_PAGES = [
+  "/appalti/affidamenti-ripetuti",
+  "/appalti/concentrazione",
+  "/appalti/offerta-unica",
+  "/appalti/importi-anomali",
+  "/appalti/metodo",
+  "/appalti/procedure",
+];
+
+test("DVNS Appalti: le pagine di analisi sono indicizzabili, ricerca, contratti e altri anni no", () => {
+  const [{ disallow }] = publicRobots(PUBLIC_SITE_URL).rules;
+  const blocked = (routePath) => disallow.some((prefix) => routePath.startsWith(prefix));
+  for (const routePath of ["/appalti", ...DVNS_APPALTI_PAGES]) {
+    assert.ok(PUBLIC_INDEXABLE_PATHS.includes(routePath), `${routePath} non indicizzabile`);
+    assert.equal(blocked(routePath), false, `${routePath} bloccata da robots`);
+  }
+  // The search stays crawlable so that its noindex is read, like /cerca.
+  assert.ok(PUBLIC_NOINDEX_PATHS.includes("/appalti/cerca"));
+  assert.equal(PUBLIC_INDEXABLE_PATHS.includes("/appalti/cerca"), false);
+  assert.equal(blocked("/appalti/cerca"), false);
+  for (const routePath of ["/appalti/contratti/B000000000", "/appalti/anni/2024", "/appalti/anni/2024/metodo"]) {
+    assert.ok(blocked(routePath), `${routePath} aperta ai crawler`);
+  }
+  assert.deepEqual(PUBLIC_INDEXABLE_PATHS.filter((routePath) => /^\/appalti\/(?:contratti|anni)(?:\/|$)/.test(routePath)), []);
+  assert.ok(LLMS_DISCOVERY_PATHS.includes("/appalti"));
+});
+
+test("DVNS Appalti: i metadati delle pagine seguono il catalogo", async () => {
+  const search = await readFile(path.join(appRoot, "appalti", "cerca", "page.tsx"), "utf8");
+  assert.match(search, /robots:\s*\{\s*index:\s*false/);
+  // The analysis pages share one metadata builder: only years other than the default are noindex.
+  const views = await readFile(path.join(repositoryRoot, "src", "components", "dvns-appalti", "viste.tsx"), "utf8");
+  assert.match(views, /anno === ANNO_PREDEFINITO \? \{\} : \{ robots: \{ index: false/);
+  assert.equal(views.match(/index:\s*false/g).length, 1);
+  for (const routePath of DVNS_APPALTI_PAGES) {
+    const slug = routePath.split("/").at(-1);
+    const page = await readFile(path.join(appRoot, "appalti", slug, "page.tsx"), "utf8");
+    assert.ok(page.includes(`metadati("${slug}")`) || page.includes(`path: "${routePath}"`), `${routePath}: metadati assenti`);
+    // Only filtered views of the repeated awards are noindex; the bare URL stays indexable.
+    const bare = page.replace("Object.keys(leggiRipetuti(await searchParams)).length ? { ...base, robots: { index: false, follow: false } } : base", "");
+    assert.doesNotMatch(bare, /index:\s*false/, `${routePath} dichiara noindex`);
+  }
 });

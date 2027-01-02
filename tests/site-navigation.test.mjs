@@ -201,25 +201,12 @@ test("activeNavSection resolves nested routes to the parent menu", () => {
   }
   assert.equal(activeNavSection("/comuni/dissesto")?.href, "/territori");
 
-  const appalti = activeNavSection("/appalti");
-  assert.equal(appalti?.href, "/controlli");
-  assert.equal(isNavChildActive("/appalti", "/appalti", appalti.children), true);
+  const controlli = activeNavSection("/controlli");
+  assert.equal(controlli?.href, "/controlli");
+  assert.equal(isNavChildActive("/controlli", "/controlli", controlli.children), true);
   assert.deepEqual(
-    appalti?.children?.map((child) => child.label),
-    ["Panoramica", "Radar anomalie", "Sintesi", "Segnalazioni da spiegare", "Casi da verificare", "Delibere Corte dei conti", "Atti con importi citati", "Studio sui bilanci locali", "Appalti", "Incarichi", "Trasparenza e verifiche", "Catalogo dati", "Esplora relazioni", "Confronta serie ufficiali"],
-  );
-  assert.ok(
-    appalti?.children
-      ?.find((child) => child.href === "/appalti")
-      ?.children?.some((child) => child.href === "/appalti/operatori"),
-  );
-  assert.equal(
-    isNavChildActive(
-      "/appalti/operatori",
-      "/appalti/operatori",
-      appalti?.children?.find((child) => child.href === "/appalti")?.children ?? [],
-    ),
-    true,
+    controlli?.children?.map((child) => child.label),
+    ["Panoramica", "Radar anomalie", "Sintesi", "Segnalazioni da spiegare", "Casi da verificare", "Delibere Corte dei conti", "Atti con importi citati", "Studio sui bilanci locali", "Incarichi", "Trasparenza e verifiche", "Catalogo dati", "Esplora relazioni", "Confronta serie ufficiali"],
   );
 
   const sintesi = activeNavSection("/controlli/sintesi");
@@ -254,6 +241,30 @@ test("activeNavSection resolves nested routes to the parent menu", () => {
     isNavChildActive("/coesione/asili", "/coesione", coesionePages),
     false,
   );
+});
+
+test("DVNS Appalti is its own section and keeps every earlier procurement page", () => {
+  const section = PRIMARY_NAV.find((item) => item.href === "/appalti");
+  assert.equal(section?.label, "DVNS Appalti");
+  const pages = flattenNavLinks(section.children ?? []);
+  const hrefs = pages.map((page) => page.href);
+  for (const slug of [
+    "affidamenti-ripetuti", "concentrazione", "offerta-unica", "importi-anomali", "metodo", "procedure",
+    // Pages that sat under "Cosa controllare" before the move.
+    "bandi-aperti", "operatori", "fornitori", "affidamenti-diretti", "rinnovi-proroghe", "mepa",
+    "consip-da-confrontare", "ted", "concorrenza", "senza-gara", "dettaglio", "licenze-software",
+  ]) assert.ok(hrefs.includes(`/appalti/${slug}`), slug);
+  assert.ok(hrefs.includes("/appalti"));
+  assert.equal(new Set(hrefs).size, hrefs.length);
+  // A leftover alias in "Cosa controllare" would mark two sections at once.
+  for (const path of ["/appalti", "/appalti/operatori/op-00000001", "/appalti/cerca", "/appalti/contratti/B000000000"]) {
+    assert.deepEqual(PRIMARY_NAV.filter((item) => isNavSectionActive(path, item)).map((item) => item.href), ["/appalti"], path);
+  }
+  assert.equal(isNavChildActive("/appalti/operatori", "/appalti/operatori", pages), true);
+  assert.equal(isNavChildActive("/appalti/operatori", "/appalti", pages), false);
+  // Each heading appears once.
+  const groups = pages.map((page) => page.group).filter((group, index, all) => group !== all[index - 1]);
+  assert.equal(new Set(groups).size, groups.length);
 });
 
 test("studies and their alias select a single dedicated primary section", () => {

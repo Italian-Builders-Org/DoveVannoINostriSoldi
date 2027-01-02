@@ -50,6 +50,7 @@ const NAV_ICONS: Record<NavIcon, IconName> = {
   institutions: "institutions",
   entities: "entities",
   checks: "checks",
+  receipt: "receipt",
   assistant: "assistant",
   sources: "sources",
   research: "research",
@@ -73,8 +74,8 @@ function NavSubtree({
   depth?: number;
 }>) {
   // Match top-level disclosure: an explicit null on this pathname means "closed",
-  // even when the branch is route-active (otherwise Appalti cannot be collapsed
-  // while viewing /appalti/*).
+  // even when the branch is route-active (otherwise a branch such as Spese
+  // operative cannot be collapsed while viewing one of its pages).
   const [selection, setSelection] = useState<{ pathname: string; href: string | null } | null>(null);
   const activeBranch = links.find((link) => link.children?.length && isNavBranchActive(pathname, link, currentSearch ?? ""));
   const openNestedHref = selection?.pathname === pathname

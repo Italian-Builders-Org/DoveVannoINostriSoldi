@@ -225,7 +225,7 @@ test("runtime package guard rejects childcare in nonconsumer entity routes and r
 test("next.config.ts exact includes avoid cross-route contains:true leaks and cover sitemap", () => {
   assert.equal(explicitRuntimeFile("sitemap.xml", "src/data/generated/government-scorecard.json"), true);
   assert.equal(explicitRuntimeFile("sitemap.xml", "src/data/generated/government-scorecard-page.json"), true);
-  for (const route of ["appalti", "appalti/operatori", "appalti/operatori/[ref]", "api/appalti/consip"]) {
+  for (const route of ["appalti", "appalti/procedure", "appalti/operatori", "appalti/operatori/[ref]", "api/appalti/consip"]) {
     for (const leaked of [
       "src/data/generated/education-atlas-snapshot.json",
       "src/data/generated/company-atlas-snapshot.json",

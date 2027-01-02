@@ -27,9 +27,11 @@ const PAGE_DATA_BUDGET_MS = 5_000;
 const SEARCH_SUGGESTIONS = [
   { href: "/spese/panoramica", label: "Spesa pubblica" },
   { href: "/comuni/mappa", label: "Mappa dei Comuni" },
+  { href: "/appalti", label: "DVNS Appalti" },
   { href: "/dvns-index", label: "DVNS Index" },
   { href: "/pnrr", label: "Progetti PNRR" },
   { href: "/enti", label: "Enti pubblici" },
+  { href: "/dvns-law", label: "DVNS Law" },
   { href: "/fonti", label: "Fonti dei dati" },
 ] as const;
 

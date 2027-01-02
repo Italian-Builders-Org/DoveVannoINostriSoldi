@@ -23,6 +23,10 @@ import { getSiopeMunicipalityDetailByIpaCode } from "@/lib/siope-municipality-de
 import { anacOperatorPageHref } from "@/lib/anac-operator-link";
 import { loadAnacEntityNationalRefs } from "@/lib/data/anac-entity-operator-refs";
 import { EntityProcurementSection, EntityProcurementSourceDetails, EntityProcurementConcentration } from "../entity-procurement-section";
+import { EnteDellAnno, leggiEnte } from "@/components/dvns-appalti/soggetto";
+import { normalizzaCig, percorsoContratto } from "@/lib/dvns-appalti/anni";
+import { nomeLeggibile } from "@/lib/dvns-appalti/testo";
+import { appaltiConfigurati } from "@/lib/dvns-appalti-store";
 import styles from "./appalti.module.css";
 import { EntityProcurementCoverage } from "../entity-procurement-coverage";
 
@@ -182,6 +186,12 @@ function AwardYearFilter({ codice, profile, selected, matched, cpv }: {
       <p id="award-year-coverage" className={styles.note}><strong>{selected === "undated" ? "Data non disponibile" : selected ? `Anno ${selected}` : "Tutti gli anni"}</strong> · {integer(matched)} aggiudicazioni su {integer(profile.awards.length)}{cpv ? " nella categoria CPV selezionata" : " nel profilo"}. Date non disponibili: {integer(undated)} (mancanti, non interpretabili o in conflitto), incluse in «Tutti gli anni».</p>
     </section>
   );
+}
+
+/** Il profilo dell'ente copre i CIG del 2025, lo stesso anno predefinito di DVNS Appalti. */
+function SchedaLink({ cig }: { cig: string }) {
+  if (!appaltiConfigurati() || !normalizzaCig(cig)) return null;
+  return <div><Link prefetch={false} href={percorsoContratto(cig)}>Scheda</Link></div>;
 }
 
 function scopeLine(): ReactElement {
@@ -367,7 +377,7 @@ function Procedures({
               const code = classification ? normalizeAnacCpv(classification.rawCode) : null;
               return (
               <tr key={procedure.cig}>
-                <th scope="row"><a className="link-external" href={"https://dati.anticorruzione.it/superset/dashboard/dettaglio_cig/?cig=" + encodeURIComponent(procedure.cig)} target="_blank" rel="noreferrer">{procedure.cig}</a></th>
+                <th scope="row"><a className="link-external" href={"https://dati.anticorruzione.it/superset/dashboard/dettaglio_cig/?cig=" + encodeURIComponent(procedure.cig)} target="_blank" rel="noreferrer">{procedure.cig}</a><SchedaLink cig={procedure.cig} /></th>
                 <td>{procedure.publishedAt ?? "non disponibile"}</td>
                 <td>{code ? <Link prefetch={false} href={href(codice, { view: "procedures", cpv: code, awardYear })}>{classification!.rawCode}</Link> : classification?.rawCode || (cpvRecord ? "mancante" : "non verificabile")}</td>
                 <td>{classification?.description || "non disponibile"}</td>
@@ -416,7 +426,7 @@ function Awards({
           <tbody>
             {pageRows.map((award) => (
               <tr key={award.cig + ":" + award.awardId}>
-                <th scope="row"><a className="link-external" href={"https://dati.anticorruzione.it/superset/dashboard/dettaglio_cig/?cig=" + encodeURIComponent(award.cig)} target="_blank" rel="noreferrer">{award.cig}</a><details className="table-details"><summary>ID aggiudicazione</summary>{award.awardId}</details></th>
+                <th scope="row"><a className="link-external" href={"https://dati.anticorruzione.it/superset/dashboard/dettaglio_cig/?cig=" + encodeURIComponent(award.cig)} target="_blank" rel="noreferrer">{award.cig}</a><SchedaLink cig={award.cig} /><details className="table-details"><summary>ID aggiudicazione</summary>{award.awardId}</details></th>
                 <td>{award.awardedAt ?? "non disponibile"}</td>
                 <td className="num">{formatDecimalEuro(award.amount)}</td>
                 <td>{awardStatusLabel(award)}</td>
@@ -515,7 +525,7 @@ export default async function EntityProcurementPage({ params, searchParams, snap
   const municipality = getSiopeMunicipalityDetailByIpaCode(normalizedCode);
   const selectedView = view(first(query.view));
   const operatorRef = selectedView === "operator" ? first(query.operator) || undefined : undefined;
-  const [state, nationalRefs] = await Promise.all([
+  const [state, nationalRefs, dellAnno] = await Promise.all([
     loadAnacEntityProcurementPage({
       codiceIpa: normalizedCode,
       currentEntityCf: null,
@@ -524,8 +534,9 @@ export default async function EntityProcurementPage({ params, searchParams, snap
     selectedView === "operator" && operatorRef
       ? loadAnacEntityNationalRefs(normalizedCode)
       : Promise.resolve<Map<string, string> | null>(null),
+    selectedView === "summary" && !cpv && !awardYear ? leggiEnte(normalizedCode) : null,
   ]);
-  const heading = municipality?.name ?? normalizedCode;
+  const heading = dellAnno && dellAnno !== "guasto" ? nomeLeggibile(dellAnno.ente.nome) : municipality?.name ?? normalizedCode;
   if (state.status !== "available") {
     // ISR for /snapshot-pages must not persist a 500 or an empty shell when the
     // ANAC artifact is missing or invalid: throwing keeps the previous good page.
@@ -579,6 +590,7 @@ export default async function EntityProcurementPage({ params, searchParams, snap
         <h1>Aggiudicazioni ANAC · {heading}</h1>
         <p>Procedure, aggiudicazioni e aggiudicatari collegati a questo ente.</p>
       </div>
+      <EnteDellAnno d={dellAnno} ipa={normalizedCode} />
       <div className="notice">
         <strong>Dati acquisiti dalla fonte</strong>
         <p>{"Dati IPA verificati al momento dell’acquisizione. Consulta Indice PA per eventuali aggiornamenti."}</p>

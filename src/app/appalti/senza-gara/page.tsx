@@ -1,3 +1,4 @@
+import { Rimando } from "@/components/dvns-appalti/rimando";
 import Link from "next/link";
 
 import { StudyNewsletterCta } from "@/components/study-newsletter-cta";
@@ -155,6 +156,7 @@ export default async function AppaltiSenzaGaraPage() {
           <h1>{title}</h1>
           <p>Dati temporaneamente non disponibili: senza i dati verificati non mostriamo numeri.</p>
         </div>
+        <Rimando href="/appalti/affidamenti-ripetuti" titolo="Stesso ente, stessa impresa, più volte">Gli affidamenti diretti ripetuti in DVNS Appalti, con i singoli contratti.</Rimando>
       </main>
     );
   }
@@ -196,6 +198,8 @@ export default async function AppaltiSenzaGaraPage() {
         <div><dt>Negoziate senza bando</dt><dd>{integer.format(last.negoziata[0])}</dd><span>{pct(quota(last, ["negoziata"]))} del totale</span></div>
         <div><dt>Diretti sopra soglia</dt><dd>{integer.format(cases)}</dd><span>dal {first.year} al {year}</span></div>
       </dl>
+
+      <Rimando href="/appalti/affidamenti-ripetuti" titolo="Stesso ente, stessa impresa, più volte">Gli affidamenti diretti ripetuti in DVNS Appalti, con i singoli contratti.</Rimando>
 
       <section id="anni" className={base.section} aria-labelledby="anni-title">
         <h2 id="anni-title">Gli affidamenti diretti sono passati dal {round(quota(first, ["diretto"]))}% al {round(quota(last, ["diretto"]))}%</h2>

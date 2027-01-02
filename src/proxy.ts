@@ -30,6 +30,8 @@ const MAX_TRACKED_IPS = 10_000;
 function isProcurementSurface(pathname: string): boolean {
   return /^\/enti\/[^/]+\/appalti(?:\/|$)/.test(pathname)
     || /^\/appalti\/operatori(?:\/|$)/.test(pathname)
+    // DVNS Appalti: dynamic search and one page per contract, read from the database.
+    || /^\/appalti\/(?:cerca|contratti)(?:\/|$)/.test(pathname)
     || /^\/snapshot-pages\/enti\//.test(pathname)
     || /^\/snapshot-pages\/operatori\//.test(pathname);
 }

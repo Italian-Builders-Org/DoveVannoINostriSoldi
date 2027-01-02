@@ -1,3 +1,4 @@
+import { Rimando } from "@/components/dvns-appalti/rimando";
 import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 
@@ -1058,6 +1059,8 @@ export default async function ConcorrenzaPage() {
         </p>
       </div>
 
+      <Rimando href="/appalti/offerta-unica" titolo="Le gare con una sola offerta, in breve">Il quadro dell&apos;anno in DVNS Appalti, dove si può cercare ogni contratto.</Rimando>
+
       {!data ? (
         <section className="notice" role="alert">
           <h2>Dati non disponibili in questo momento</h2>
@@ -1087,7 +1090,7 @@ export default async function ConcorrenzaPage() {
       )}
 
       <p className={base.nextStep}>
-        Altre pagine sugli appalti: <Link className="link-arrow" href="/appalti">Appalti 2025</Link>{" "}
+        Altre pagine sugli appalti: <Link className="link-arrow" href="/appalti">DVNS Appalti</Link>{" "}
         <Link className="link-arrow" href="/appalti/ted">Avvisi TED</Link>{" "}
         <Link className="link-arrow" href="/appalti/bandi-aperti">Bandi aperti</Link>
       </p>

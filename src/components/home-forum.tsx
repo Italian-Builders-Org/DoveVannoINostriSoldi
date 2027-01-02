@@ -11,7 +11,7 @@ export function HomeForum({ forum }: Readonly<{ forum: string }>) {
         <p>Cosa non funziona nei servizi pubblici, e come si può migliorare? Parlane con altre persone e proponi la tua idea.</p>
         <div className={styles.actions}>
           <a className={styles.enter} href={forum}>Entra nel forum <Icon name="arrow-right" size={20} /></a>
-          <a className={styles.join} href={`${forum}/forum/iscriviti`}>Iscriviti</a>
+          <a className={styles.join} href={`${forum}/forum/iscriviti`}>Iscriviti al forum</a>
         </div>
       </div>
       <Image className={styles.people} src="/home/forum.webp" alt="" width={1600} height={800} sizes="(max-width: 760px) 100vw, 600px" />

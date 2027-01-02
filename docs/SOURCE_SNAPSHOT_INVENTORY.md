@@ -22,11 +22,11 @@ workflow scrive su `main`.
 
 ## Riepilogo
 
-- Artefatti nel registro: 193
+- Artefatti nel registro: 194
 - PR automatica: 11 (data bot, branch `automation/data/*`, PR)
 - solo rilevamento: 3 (controlla l'upstream, non pubblica)
 - invalidazione cache: 3 (invalida tag, non tocca gli snapshot)
-- manuale: 176 (PR umana dopo revisione)
+- manuale: 177 (PR umana dopo revisione)
 
 ## Rollback per modo
 
@@ -233,6 +233,7 @@ La revisione e il merge restano umani.
 | `comuni-consumo-suolo` | non dichiarato nello snapshot | non dichiarato | https://www.istat.it/statistica-sperimentale/aggiornamento-degli-indicatori-del-sistema-informativo-a-misura-di-comune/ | nessuno | nessuno | manuale | `python3 -m unittest tests.etl.test_comuni_consumo_suolo_receipt` |
 | `comuni-anagrafe` | 2025 | 2026-12-31 | non dichiarato nel registro | nessuno | nessuno | manuale | `python3 scripts/etl/comuni_anagrafe.py --validate-committed` |
 | `tribunali` | non dichiarato nello snapshot | non dichiarato | non dichiarato nel registro | nessuno | nessuno | manuale | `python3 -m unittest tests.etl.test_tribunali_receipt` |
+| `enti-debito` | 2024-2026 | non dichiarato | https://www.siope.it/documenti/siope2/open/last | nessuno | nessuno | manuale | `python3 scripts/etl/enti_debito.py --check` |
 | `bilancio-ue` | non dichiarato nello snapshot | non dichiarato | non dichiarato nel registro | nessuno | nessuno | manuale | `python3 -m unittest tests.etl.test_bilancio_ue_receipt` |
 | `sisma-2016-centro-italia` | 2026-12-31 | non dichiarato | non dichiarato nel registro | nessuno | nessuno | manuale | `bash scripts/etl/sisma_2016_check.sh --check-corpus --check-study` |
 | `deficit-prestiti` | non dichiarato nello snapshot | 2027-01-01 | non dichiarato nel registro | nessuno | nessuno | manuale | `python3 scripts/etl/deficit_prestiti.py --check` |

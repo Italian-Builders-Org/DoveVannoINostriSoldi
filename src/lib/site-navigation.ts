@@ -37,6 +37,7 @@ export const PRIMARY_NAV: readonly NavSection[] = [
     children: [
       { href: "/spese/panoramica", label: "Spesa pubblica", group: "Il quadro" },
       { href: "/debito", label: "Debito pubblico", group: "Il quadro" },
+      { href: "/debito/enti-territoriali", label: "Debito di Regioni e Province", group: "Il quadro" },
       { href: "/unione-europea", label: "Italia e Unione europea", group: "Il quadro" },
       { href: "/spese", label: "Pagamenti comunali", group: "Comuni" },
       { href: "/entrate", label: "Incassi comunali", group: "Comuni" },

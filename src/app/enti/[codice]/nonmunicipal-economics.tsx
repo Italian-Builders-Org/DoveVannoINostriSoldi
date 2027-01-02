@@ -64,6 +64,7 @@ export function NonMunicipalEconomics({ entity, year, central = null }: { entity
       </div>
       {isAsl ? <details className="chart-data"><summary>Consulta tutte le {selected.titles.length} voci SIOPE SAN</summary>{categoryTable}</details> : categoryTable}
     </>}
+    {isAsl ? null : <p><Link href={`/debito/enti-territoriali?ente=${entity.codiceIpa}`} prefetch={false}>Interessi e prestiti rimborsati da questo ente</Link></p>}
     {isAsl && central ? <CentralPayments central={central} entity={entity} year={selected.year} ownCents={selected.status === "available" ? selected.amountCents : null} /> : null}
     <p className={styles.sourceLine}>Fonte: <a className="link-external" href={selected.provenance.siopeMovementsUrl} target="_blank" rel="noreferrer">SIOPE {selected.year}</a>. Acquisizione: <time dateTime={selected.provenance.acquisitionDate}>{acquisitionLabel(selected.provenance.acquisitionDate)}</time>. Codici SIOPE inclusi: {entity.includedCodes.join(", ")}.</p>
   </section>;

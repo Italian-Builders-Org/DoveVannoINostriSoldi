@@ -275,6 +275,8 @@ const ROUTE_ALIASES: Readonly<Record<string, readonly string[]>> = {
   "/manovra/2027/previsioni": ["deficit 2027", "debito 2027", "crescita pil 2027"],
   "/manovra/2027/bonus": ["bonus manovra", "bonus 2027"],
   "/manovra/2027/finanziamenti": ["fondo dei deputati", "finanziamenti manovra"],
+  "/manovra/2027/editoria": ["fondo pluralismo", "editoria 2027", "canone rai 2027"],
+  "/editoria": ["contributi ai giornali", "chi riceve i contributi editoria", "radio e tv locali", "poste editoria"],
   "/manovra/2027/voci-insolite": ["sprechi manovra", "spese assurde manovra"],
   "/manovra/2027/testo-governo": ["disegno di legge di bilancio 2027", "manovra governo"],
   "/manovra/2027/contributi": ["legge mancia", "ordini del giorno manovra", "contributi ai comuni manovra", "feste e sagre manovra", "contributi parrocchie", "mappa manovra"],

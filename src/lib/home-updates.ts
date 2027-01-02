@@ -23,27 +23,27 @@ export const HOME_UPDATES_MAX = 3;
 
 export const HOME_UPDATES: readonly HomeUpdate[] = [
   {
+    id: "editoria-beneficiari",
+    date: "2027-01-02",
+    href: "/editoria",
+    kind: "Dati",
+    title: "Chi riceve i contributi all'editoria",
+    summary: "Giornali, radio e TV testata per testata, dagli elenchi ufficiali.",
+  },
+  {
+    id: "manovra-editoria",
+    date: "2027-01-02",
+    href: "/manovra/2027/editoria",
+    kind: "Dati",
+    title: "Quanto va a giornali, emittenti e Rai",
+    summary: "Gli stanziamenti della manovra 2027 per editoria, TV locali e Rai, a confronto con gli anni dal 2022.",
+  },
+  {
     id: "debito-enti-territoriali",
     date: "2027-01-01",
     href: "/debito/enti-territoriali",
     kind: "Dati",
     title: "Quanto paga per il debito la tua Regione",
     summary: "Interessi pagati e prestiti rimborsati da ogni Regione, Provincia e Città metropolitana, ente per ente, dal 2024.",
-  },
-  {
-    id: "deficit-e-prestiti",
-    date: "2027-01-01",
-    href: "/studi/deficit-e-prestiti",
-    kind: "Studio",
-    title: "Il deficit e i prestiti delle banche",
-    summary: "Il deficit dell'Italia accanto ai prestiti arrivati a famiglie e imprese, tolti i rimborsi, anno per anno dal 2004 al 2025.",
-  },
-  {
-    id: "unione-europea",
-    date: "2026-12-31",
-    href: "/unione-europea",
-    kind: "Dati",
-    title: "Quanto diamo all'Europa e quanto riceviamo",
-    summary: "Versamenti, fondi ricevuti e saldo dell'Italia dal 2000 al 2025, con il confronto fra tutti i Paesi dell'Unione.",
   },
 ];

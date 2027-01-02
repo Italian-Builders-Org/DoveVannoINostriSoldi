@@ -1,0 +1,45 @@
+.comandi { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+.comandi input { flex: 1 1 14rem; min-height: 44px; min-width: 0; padding: 0 .9rem; border: 1px solid var(--color-neutral-400); background: var(--color-bg); color: var(--color-text); font: inherit; font-size: var(--text-md); }
+.segmenti { display: flex; flex-wrap: wrap; gap: 2px; background: var(--color-surface); padding: 2px; }
+.segmenti button, .chips button, .altro { min-height: 44px; padding: .3rem .9rem; border: 0; background: transparent; color: var(--color-text); font: inherit; font-size: var(--text-sm); cursor: pointer; }
+.segmenti button[aria-pressed="true"] { background: var(--color-text); color: var(--color-raised); }
+.chips { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .8rem; }
+.chips button { background: var(--color-surface); }
+.chips button[aria-pressed="true"] { background: var(--color-text); color: var(--color-raised); }
+
+.riepilogo { display: flex; flex-wrap: wrap; gap: 1rem 3rem; margin: 1.6rem 0 .4rem; }
+.riepilogo dt { font-size: var(--text-xs); font-weight: 600; color: var(--color-neutral-600); }
+.riepilogo dd { margin: 0; font-size: var(--text-3xl); font-weight: 600; letter-spacing: -.025em; font-variant-numeric: tabular-nums; }
+.quota { flex: 1 1 14rem; }
+.quota i { display: block; height: 10px; margin-top: .5rem; background: var(--chart-data-track); }
+.quota b { display: block; height: 100%; background: var(--chart-data-primary); }
+
+.classifica { list-style: none; padding: 0; margin: .6rem 0; }
+.classifica li { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr) auto; gap: .35rem .8rem; align-items: start; padding: .7rem 0; border-bottom: 1px solid var(--color-neutral-300); line-height: 1.35; }
+.posto { font-size: var(--text-sm); color: var(--color-neutral-600); font-variant-numeric: tabular-nums; }
+.chi, .quanto { display: grid; gap: .15rem; }
+.chi strong { font-weight: 600; }
+.chi small { font-size: var(--text-xs); color: var(--color-neutral-600); }
+.quanto { justify-items: end; text-align: right; }
+.quanto strong { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.quanto em { justify-self: end; padding-inline: 0; background: none; }
+.classifica i { grid-column: 2 / -1; display: block; height: 8px; background: var(--chart-data-track); }
+.classifica i b { display: block; height: 100%; min-width: 2px; background: var(--chart-data-primary); }
+.vuoto { color: var(--color-neutral-600); }
+.altro { background: var(--color-surface); font-weight: 600; }
+
+.colonne { list-style: none; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: .8rem; max-width: 40rem; }
+.colonne li { display: grid; gap: .3rem; justify-items: center; }
+.colonne span { display: flex; align-items: flex-end; width: 100%; height: 150px; border-bottom: 1px solid var(--color-neutral-500); }
+.colonne b { display: block; width: 100%; max-width: 5rem; margin-inline: auto; background: var(--chart-data-primary); }
+.colonne strong { font-size: var(--text-sm); font-variant-numeric: tabular-nums; text-align: center; }
+.colonne small { font-size: var(--text-xs); color: var(--color-neutral-600); }
+
+@media (max-width: 620px) {
+  .segmenti { width: 100%; }
+  .segmenti button { flex: 1 1 auto; padding-inline: .5rem; }
+  .comandi input { flex-basis: 100%; }
+  .classifica li { grid-template-columns: 1.8rem minmax(0, 1fr) auto; gap: .3rem .5rem; }
+  .colonne { gap: .4rem; }
+  .colonne strong { font-size: var(--text-xs); }
+}

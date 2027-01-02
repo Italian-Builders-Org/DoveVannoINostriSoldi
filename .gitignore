@@ -91,3 +91,4 @@ __pycache__/
 /src/data/generated/tribunali.json
 /src/data/generated/bilancio-ue.json
 /src/data/generated/simulatori-spesa-alternativa.json
+/src/data/generated/enti-debito.json

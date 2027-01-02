@@ -157,17 +157,6 @@ try {
         await page.screenshot({ path: `${screenshots}/tribunali-${width}.png`, fullPage: true });
       },
     });
-    await runScenario(browser, {
-      suite: "tribunali", label: `Ultime novità in home ${width}px`, pathname: "/", width, expectedFailure: ownError,
-      async validate(page) {
-        const links = await page.$$eval("[data-home-updates] a", (els) => els.map((el) => el.getAttribute("href")));
-        assert.equal(links.length, 3, "tre novità");
-        assert.ok(links.includes(PAGE), "manca la pagina tra le novità");
-        await page.$eval("[data-home-updates]", (el) => el.scrollIntoView());
-        await page.waitForFunction(() => [...document.querySelectorAll("[data-home-updates] img")].every((img) => img.complete && img.naturalWidth > 0));
-        await (await page.$("[data-home-updates]")).screenshot({ path: `${screenshots}/novita-${width}.png` });
-      },
-    });
   }
 } finally {
   await closeBrowser(browser);

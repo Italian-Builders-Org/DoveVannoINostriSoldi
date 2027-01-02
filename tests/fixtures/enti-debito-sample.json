@@ -1,0 +1,289 @@
+{
+ "schemaVersion": 1,
+ "datasetId": "enti-debito",
+ "version": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+ "observedAt": "2026-09-07",
+ "unita": "centesimi di euro; interessi e rimborsi non si sommano: i primi sono un costo, i secondi riducono il debito",
+ "periodi": [
+  {
+   "anno": 2025,
+   "completo": true,
+   "scaricato": "2026-09-07"
+  },
+  {
+   "anno": 2026,
+   "completo": false,
+   "scaricato": "2026-09-07"
+  }
+ ],
+ "voci": [
+  {
+   "codice": "1.07.05.04.003",
+   "gruppo": "interessi",
+   "tipo": "mutui",
+   "nome": "Interessi su mutui"
+  },
+  {
+   "codice": "1.07.06.01.001",
+   "gruppo": "interessi",
+   "tipo": "derivati",
+   "nome": "Flussi periodici netti in uscita"
+  },
+  {
+   "codice": "4.03.01.04.003",
+   "gruppo": "rimborsi",
+   "tipo": "mutui",
+   "nome": "Rimborso mutui"
+  },
+  {
+   "codice": "4.04.04.01.001",
+   "gruppo": "rimborsi",
+   "tipo": "derivati",
+   "nome": "Rimborso prestiti - Derivati"
+  }
+ ],
+ "enti": {
+  "columns": [
+   "id",
+   "ipa",
+   "nome",
+   "tipo",
+   "regione",
+   "codiceSiope"
+  ],
+  "rows": [
+   [
+    "r_alfa",
+    "r_alfa",
+    "Alfa",
+    "regione",
+    "Alfa",
+    "000000001"
+   ],
+   [
+    "p_beta",
+    "p_beta",
+    "Beta",
+    "provincia",
+    "Alfa",
+    "000000002"
+   ],
+   [
+    "siope-000000003",
+    null,
+    "Gamma",
+    "provincia",
+    null,
+    "000000003"
+   ],
+   [
+    "cmdelta",
+    "cmdelta",
+    "Delta",
+    "citta-metropolitana",
+    "Alfa",
+    "000000004"
+   ]
+  ]
+ },
+ "pagamenti": {
+  "columns": [
+   "ente",
+   "anno",
+   "mesi",
+   "totale"
+  ],
+  "rows": [
+   [
+    "r_alfa",
+    2025,
+    [
+     1,
+     6,
+     12
+    ],
+    1000000
+   ],
+   [
+    "r_alfa",
+    2026,
+    [
+     1,
+     2
+    ],
+    502500
+   ],
+   [
+    "p_beta",
+    2025,
+    [
+     1,
+     2
+    ],
+    40000
+   ],
+   [
+    "p_beta",
+    2026,
+    [
+     1
+    ],
+    3000
+   ],
+   [
+    "siope-000000003",
+    2025,
+    [
+     3
+    ],
+    10000
+   ],
+   [
+    "cmdelta",
+    2025,
+    [
+     5
+    ],
+    70000
+   ],
+   [
+    "cmdelta",
+    2026,
+    [
+     5
+    ],
+    7000
+   ]
+  ]
+ },
+ "dettaglio": {
+  "columns": [
+   "ente",
+   "anno",
+   "codice",
+   "centesimi"
+  ],
+  "rows": [
+   [
+    "r_alfa",
+    2025,
+    "1.07.05.04.003",
+    30000
+   ],
+   [
+    "r_alfa",
+    2025,
+    "1.07.06.01.001",
+    10000
+   ],
+   [
+    "r_alfa",
+    2025,
+    "4.03.01.04.003",
+    50000
+   ],
+   [
+    "r_alfa",
+    2025,
+    "4.04.04.01.001",
+    20000
+   ],
+   [
+    "r_alfa",
+    2026,
+    "1.07.05.04.003",
+    2500
+   ],
+   [
+    "p_beta",
+    2025,
+    "1.07.05.04.003",
+    0
+   ],
+   [
+    "siope-000000003",
+    2025,
+    "4.03.01.04.003",
+    1500
+   ]
+  ]
+ },
+ "totali": {
+  "columns": [
+   "tipo",
+   "anno",
+   "enti",
+   "totale",
+   "interessi",
+   "rimborsi"
+  ],
+  "rows": [
+   [
+    "REGIONE",
+    2025,
+    1,
+    1000000,
+    40000,
+    70000
+   ],
+   [
+    "REGIONE",
+    2026,
+    1,
+    502500,
+    2500,
+    0
+   ],
+   [
+    "PROVINCIA",
+    2025,
+    2,
+    50000,
+    0,
+    1500
+   ],
+   [
+    "PROVINCIA",
+    2026,
+    1,
+    3000,
+    0,
+    0
+   ],
+   [
+    "CITTA_METROP",
+    2025,
+    1,
+    70000,
+    0,
+    0
+   ],
+   [
+    "CITTA_METROP",
+    2026,
+    1,
+    7000,
+    0,
+    0
+   ]
+  ]
+ },
+ "fonti": [
+  {
+   "id": "siope-2026",
+   "nome": "SIOPE, pagamenti 2026",
+   "ente": "Titolare di prova",
+   "url": "https://example.org/2026.zip",
+   "periodo": "2026",
+   "sha256": "6666666666666666666666666666666666666666666666666666666666666666"
+  },
+  {
+   "id": "siope-2025",
+   "nome": "SIOPE, pagamenti 2025",
+   "ente": "Titolare di prova",
+   "url": "https://example.org/2025.zip",
+   "periodo": "2025",
+   "sha256": "5555555555555555555555555555555555555555555555555555555555555555"
+  }
+ ]
+}

@@ -52,6 +52,7 @@ export const PUBLIC_INDEXABLE_PATHS = [
   "/studi/corte-dei-conti-bilanci-locali",
   "/dati",
   "/debito",
+  "/debito/enti-territoriali",
   "/disuguaglianza",
   "/enti",
   "/entrate",

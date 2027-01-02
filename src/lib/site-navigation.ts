@@ -339,6 +339,7 @@ export const PRIMARY_NAV: readonly NavSection[] = [
       { href: "/studi/patrimoniale", label: "Patrimoniale", group: "Fisco e tasse" },
       { href: "/studi/otto-e-due-per-mille", label: "8 e 2 per mille", group: "Fisco e tasse" },
       { href: "/studi/dai-fondi-ai-posti", label: "Dai fondi ai posti", group: "Welfare, scuola e territori" },
+      { href: "/studi/centri-impiego", label: "Centri per l'Impiego e programma GOL", group: "Welfare, scuola e territori" },
       { href: "/studi/bilancio-stato-2025", label: "Costi evitabili, anomalie ed errori", group: "Conti dello Stato, imprese e sprechi" },
       { href: "/studi/tre-interventi-sprechi", label: "Tre interventi per ridurre gli sprechi", group: "Conti dello Stato, imprese e sprechi" },
       { href: "/studi/ex-ilva", label: "Soldi pubblici per l’ex Ilva", group: "Conti dello Stato, imprese e sprechi" },

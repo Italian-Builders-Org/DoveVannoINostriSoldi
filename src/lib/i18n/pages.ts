@@ -43,6 +43,7 @@ export const ENGLISH_PAGES: readonly string[] = [
   "/studi",
   "/studi/2026-08",
   "/studi/bilancio-stato-2025",
+  "/studi/centri-impiego",
   "/studi/corte-dei-conti-bilanci-locali",
   "/studi/costo-magistratura",
   "/studi/dai-fondi-ai-posti",

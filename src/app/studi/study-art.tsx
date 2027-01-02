@@ -175,6 +175,16 @@ const ART: Record<string, () => ReactNode> = {
       <line x1={10} x2={150} y1={62} y2={62} stroke={MUTED} />
     </>
   ),
+  "centri-impiego": () => (
+    <>
+      {[130, 96, 54].map((width, i) => (
+        <g key={width}>
+          <rect x={15} y={18 + i * 26} width={130} height={14} fill={MUTED} opacity={0.35} />
+          <rect x={15} y={18 + i * 26} width={width} height={14} fill={i === 2 ? ACCENT : INK} opacity={i === 2 ? 1 : 0.7} />
+        </g>
+      ))}
+    </>
+  ),
   superbonus: () => (
     <>
       {[0, 1, 2, 3, 4].map((i) => {

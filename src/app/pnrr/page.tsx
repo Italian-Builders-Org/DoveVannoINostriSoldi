@@ -223,6 +223,7 @@ export default async function PnrrPage({ searchParams }: { searchParams: Promise
             <Collegamenti voci={[
               { href: "/coesione/asili", nome: "Asili e prima infanzia", testo: "Progetti, gare e imprese che le hanno vinte" },
               { href: "/pnrr/studentati", nome: "Studentati universitari", testo: "I posti finanziati, quelli già aperti e chi li gestisce" },
+              { href: "/studi/centri-impiego", nome: "Centri per l'Impiego e programma GOL", testo: "I fondi, le assunzioni e le persone seguite, Regione per Regione" },
               { href: "/coesione/logistica-mercati", nome: "Mercati agroalimentari", testo: "Le graduatorie, i contributi e a che punto sono" },
               { href: "/incarichi/pnrr", nome: "Consulenze e incarichi PNRR", testo: "Quanto si spende per gli esperti e chi riceve gli incarichi" },
             ]} />

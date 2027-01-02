@@ -5009,6 +5009,31 @@
       "publication": null
     },
     {
+      "id": "manovra-2027-editoria",
+      "owner": "Manovra 2027: editoria, emittenti locali e Rai, 2022-2029, con impegnato e pagato 2022-2025",
+      "files": [
+        "src/data/generated/manovra-2027-editoria.json"
+      ],
+      "verificationMode": "source-lock",
+      "offlineCheck": {
+        "command": "python3 scripts/etl/manovra_editoria.py --check",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_manovra_editoria.py"
+      ],
+      "nodeTests": [
+        "tests/manovra-editoria.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/manovra_editoria.py --fetch --write",
+        "requiresNetworkInput": true
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/manovra-2027-editoria.source.json",
+      "trustModel": "Ventidue documenti di Gazzetta Ufficiale, Camera e Ragioneria generale fissati per SHA-256. Ogni azione dei decreti di ripartizione deve essere ricostruita dai suoi capitoli, la Nota di variazioni deve legare il testo del Governo alla legge, i commi citati devono contenere le frasi riportate, e il conto del bilancio deve partire dallo stanziamento di legge e tornare al programma 15.4 e al totale dei residui dell'emittenza. Il pagato è il pagamento dello Stato, non quanto ricevono le testate."
+    },
+    {
       "id": "manovra-2027-popolazione",
       "owner": "Manovra 2027: residenti dei Comuni e delle Regioni per la vista per abitante",
       "files": [

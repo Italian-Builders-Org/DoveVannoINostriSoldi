@@ -1,0 +1,19 @@
+.numeri { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: .8rem; margin: 1.6rem 0 0; }
+.numeri > div { display: grid; gap: .4rem; align-content: start; padding: 1.2rem 1.4rem; background: var(--color-surface); }
+.numeri dt { font-size: var(--text-sm); font-weight: 600; }
+.numeri dd { margin: 0; font-size: var(--text-h1); line-height: 1.05; font-weight: 600; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+.numeri small { font-size: var(--text-sm); color: var(--color-neutral-600); }
+.tendenza { display: flex; align-items: flex-end; gap: 3px; height: 32px; margin-top: .3rem; }
+.tendenza i { width: 10px; background: var(--color-neutral-300); }
+.tendenza i:last-child { background: var(--chart-data-primary); }
+
+.chip { font-style: normal; font-size: var(--text-xs); font-weight: 600; white-space: nowrap; padding: .1rem .45rem; background: var(--color-bg); color: var(--color-neutral-600); justify-self: start; }
+.chip[data-segno="su"] { color: var(--series-1); }
+.chip[data-segno="giu"] { color: var(--series-2); }
+
+.piega summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
+
+@media (max-width: 620px) {
+  .numeri { grid-template-columns: minmax(0, 1fr); }
+  .numeri dd { font-size: var(--text-3xl); }
+}

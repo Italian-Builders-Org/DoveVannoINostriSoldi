@@ -1,0 +1,603 @@
+{
+ "schemaVersion": 1,
+ "version": "2027-01-01",
+ "observedAt": "2027-01-01",
+ "legge": {
+  "id": "legge 30 dicembre 2026, n. 242",
+  "pubblicata": "2026-12-30",
+  "url": "https://www.gazzettaufficiale.it/eli/id/2026/12/30/26G00262/sg"
+ },
+ "anni": [
+  2022,
+  2023,
+  2024,
+  2025,
+  2026,
+  2027
+ ],
+ "gruppi": {
+  "editoria": {
+   "totale": [
+    365371801,
+    460455099,
+    291102753,
+    282752616,
+    346792616,
+    354752616
+   ],
+   "successivi": {
+    "2028": 311652616,
+    "2029": 314452616
+   },
+   "voci": [
+    {
+     "id": "fondo-pluralismo",
+     "nome": "Fondo pluralismo",
+     "capitolo": "2196",
+     "valori": [
+      200683633,
+      245766931,
+      206183633,
+      202079452,
+      266119452,
+      267709452
+     ]
+    },
+    {
+     "id": "interventi-editoria",
+     "nome": "Interventi per l'editoria",
+     "capitolo": "2193",
+     "valori": [
+      55000000,
+      55000000,
+      48450000,
+      46027500,
+      46027500,
+      46027500
+     ]
+    },
+    {
+     "id": "notizie-estero",
+     "nome": "San Marino e notizie all'estero",
+     "capitolo": "2183",
+     "valori": [
+      9688168,
+      9688168,
+      36469120,
+      34645664,
+      34645664,
+      34645664
+     ]
+    },
+    {
+     "id": "fondo-straordinario",
+     "nome": "Fondo straordinario",
+     "capitolo": "7620",
+     "valori": [
+      90000000,
+      140000000,
+      0,
+      0,
+      0,
+      null
+     ]
+    },
+    {
+     "id": "sconti-telefonici",
+     "nome": "Sconti telefonici agli editori",
+     "capitolo": "1501",
+     "valori": [
+      10000000,
+      10000000,
+      0,
+      0,
+      0,
+      null
+     ]
+    },
+    {
+     "id": "web-tax",
+     "nome": "Web tax (comma 289)",
+     "capitolo": null,
+     "valori": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      6370000
+     ]
+    }
+   ]
+  },
+  "emittenti": {
+   "totale": [
+    66903773,
+    67453131,
+    62715870,
+    62608038,
+    54601406,
+    59545246
+   ],
+   "successivi": {
+    "2028": 54540471,
+    "2029": 54549503
+   },
+   "voci": [
+    {
+     "id": "tv-radio-locali",
+     "nome": "TV e radio locali",
+     "capitolo": "3125",
+     "valori": [
+      55000000,
+      55000000,
+      50000000,
+      50000000,
+      50000000,
+      50000000
+     ]
+    },
+    {
+     "id": "parlamento-radio",
+     "nome": "Parlamento in radio",
+     "capitolo": "3021",
+     "valori": [
+      8000000,
+      8000000,
+      8000000,
+      8000000,
+      0,
+      0
+     ]
+    },
+    {
+     "id": "santa-sede",
+     "nome": "Accordo con la Santa Sede",
+     "capitolo": "3130",
+     "valori": [
+      2152000,
+      2724000,
+      3062000,
+      2925800,
+      2925800,
+      2908900
+     ]
+    },
+    {
+     "id": "messaggi-politici",
+     "nome": "Messaggi politici",
+     "capitolo": "3121",
+     "valori": [
+      1431793,
+      1431793,
+      1360204,
+      1360204,
+      1360204,
+      1360204
+     ]
+    },
+    {
+     "id": "altre-spese",
+     "nome": "Altre spese",
+     "capitolo": null,
+     "valori": [
+      319980,
+      297338,
+      293666,
+      322034,
+      315402,
+      276142
+     ]
+    },
+    {
+     "id": "tv-commerciali",
+     "nome": "TV locali (commi 527-528)",
+     "capitolo": null,
+     "valori": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      5000000
+     ]
+    }
+   ]
+  },
+  "rai": {
+   "totale": [
+    1827974605,
+    1845286381,
+    1876554154,
+    1834315267,
+    1835881476,
+    1851658906
+   ],
+   "successivi": {
+    "2028": 1851658906,
+    "2029": 1867576845
+   },
+   "voci": [
+    {
+     "id": "canone",
+     "nome": "Canone",
+     "capitolo": "3836",
+     "valori": [
+      1790166249,
+      1807478025,
+      1408745798,
+      1798397328,
+      1815881476,
+      1831658906
+     ]
+    },
+    {
+     "id": "esenzione-anziani",
+     "nome": "Esenzione canone anziani",
+     "capitolo": "3855",
+     "valori": [
+      37808356,
+      37808356,
+      37808356,
+      35917939,
+      20000000,
+      20000000
+     ]
+    },
+    {
+     "id": "contributo-2024",
+     "nome": "Contributo 2024",
+     "capitolo": "7520",
+     "valori": [
+      0,
+      0,
+      430000000,
+      0,
+      0,
+      null
+     ]
+    }
+   ]
+  }
+ },
+ "bilancio2027": {
+  "editoria": {
+   "leggeVigente": 298382616,
+   "governo": 50000000,
+   "camera": 6370000
+  },
+  "emittenti": {
+   "leggeVigente": 54548315,
+   "governo": -3069,
+   "camera": 5000000
+  },
+  "rai": {
+   "leggeVigente": 1851658906,
+   "governo": 0,
+   "camera": 0
+  }
+ },
+ "consuntivo": [
+  {
+   "anno": 2022,
+   "gruppo": "editoria",
+   "inizialeCent": 36537180100,
+   "definitivoCent": 34722137100,
+   "impegnatoCent": 34191602778,
+   "pagatoCent": 34191602778,
+   "arretratiCent": 4839279700
+  },
+  {
+   "anno": 2022,
+   "gruppo": "emittenti",
+   "inizialeCent": 6690377300,
+   "definitivoCent": 14045307900,
+   "impegnatoCent": 14021649917,
+   "pagatoCent": 1341350276,
+   "arretratiCent": 16979636650
+  },
+  {
+   "anno": 2022,
+   "gruppo": "rai",
+   "inizialeCent": 182797460500,
+   "definitivoCent": 183754204500,
+   "impegnatoCent": 182463301242,
+   "pagatoCent": 182463301242,
+   "arretratiCent": 0
+  },
+  {
+   "anno": 2023,
+   "gruppo": "editoria",
+   "inizialeCent": 46045509900,
+   "definitivoCent": 40004687200,
+   "impegnatoCent": 39741503709,
+   "pagatoCent": 39241503709,
+   "arretratiCent": 0
+  },
+  {
+   "anno": 2023,
+   "gruppo": "emittenti",
+   "inizialeCent": 6745313100,
+   "definitivoCent": 15089051900,
+   "impegnatoCent": 14899872277,
+   "pagatoCent": 3573109360,
+   "arretratiCent": 12509805671
+  },
+  {
+   "anno": 2023,
+   "gruppo": "rai",
+   "inizialeCent": 184528638100,
+   "definitivoCent": 188882038100,
+   "impegnatoCent": 186506006321,
+   "pagatoCent": 186506006321,
+   "arretratiCent": 0
+  },
+  {
+   "anno": 2024,
+   "gruppo": "editoria",
+   "inizialeCent": 29110275300,
+   "definitivoCent": 20949437500,
+   "impegnatoCent": 20949437500,
+   "pagatoCent": 20949437500,
+   "arretratiCent": 36573421
+  },
+  {
+   "anno": 2024,
+   "gruppo": "emittenti",
+   "inizialeCent": 6271587000,
+   "definitivoCent": 14505271900,
+   "impegnatoCent": 14483448996,
+   "pagatoCent": 11946917327,
+   "arretratiCent": 9998883543
+  },
+  {
+   "anno": 2024,
+   "gruppo": "rai",
+   "inizialeCent": 187655415400,
+   "definitivoCent": 185926266500,
+   "impegnatoCent": 183197467613,
+   "pagatoCent": 183197467613,
+   "arretratiCent": 0
+  },
+  {
+   "anno": 2025,
+   "gruppo": "editoria",
+   "inizialeCent": 28275261600,
+   "definitivoCent": 21399413500,
+   "impegnatoCent": 21399413500,
+   "pagatoCent": 21399413500,
+   "arretratiCent": 39566491
+  },
+  {
+   "anno": 2025,
+   "gruppo": "emittenti",
+   "inizialeCent": 6260803800,
+   "definitivoCent": 14222157100,
+   "impegnatoCent": 14141177140,
+   "pagatoCent": 11449486291,
+   "arretratiCent": 3483915068
+  },
+  {
+   "anno": 2025,
+   "gruppo": "rai",
+   "inizialeCent": 183431526700,
+   "definitivoCent": 185275121800,
+   "impegnatoCent": 182783684492,
+   "pagatoCent": 182783684492,
+   "arretratiCent": 0
+  }
+ ],
+ "norme": [
+  {
+   "comma": "289",
+   "nome": "Web tax al Fondo pluralismo",
+   "dentro": "editoria",
+   "importi": {}
+  },
+  {
+   "comma": "527-528",
+   "nome": "TV locali oltre il 100° posto",
+   "dentro": "emittenti",
+   "importi": {
+    "2027": 5000000
+   }
+  },
+  {
+   "comma": "694-695",
+   "nome": "Credito d'imposta carta",
+   "dentro": null,
+   "importi": {
+    "2027": 28000000,
+    "2028": 20000000
+   }
+  },
+  {
+   "comma": "696",
+   "nome": "Prepensionamenti giornalisti",
+   "dentro": null,
+   "importi": {
+    "2027": 6000000,
+    "2028": 6000000,
+    "2029": 6000000,
+    "2030": 6000000,
+    "2031": 6000000
+   }
+  },
+  {
+   "comma": "698",
+   "nome": "Stop al taglio dei contributi diretti",
+   "dentro": null,
+   "importi": {}
+  },
+  {
+   "comma": "699-700",
+   "nome": "Archivi radiofonici",
+   "dentro": "editoria",
+   "importi": {
+    "2027": 2000000
+   }
+  }
+ ],
+ "fuori": [
+  {
+   "id": "credito-pubblicita",
+   "nome": "Credito d'imposta pubblicità",
+   "capitolo": "7811",
+   "valori": [
+    90000000,
+    30000000,
+    30000000,
+    30000000,
+    30000000,
+    30000000
+   ]
+  },
+  {
+   "id": "poste",
+   "nome": "Servizi di Poste, editoria compresa",
+   "capitolo": "1502",
+   "valori": [
+    262400000,
+    262400000,
+    262400000,
+    262400000,
+    262400000,
+    262400000
+   ]
+  }
+ ],
+ "fonti": [
+  {
+   "id": "legge",
+   "label": "Legge 30 dicembre 2026, n. 242, Gazzetta Ufficiale n. 302, supplemento ordinario n. 48/L",
+   "url": "https://www.gazzettaufficiale.it/eli/gu/2026/12/30/302/so/48/sg/pdf",
+   "sha256": "a1690c6bbdbf8eff3ba166481ba3e1219bc0aa711bf8fb8da0af2541b4f5222a"
+  },
+  {
+   "id": "nota",
+   "label": "Camera dei deputati, Nota di variazioni al bilancio 2027-2029 (A.C. 3174-bis/I)",
+   "url": "https://documenti.camera.it/leg19/pdl/pdf/leg.19.pdl.camera.3174-bis.19PDL0226320.pdf",
+   "sha256": "63fef013bf375faf6ea1aef9ea97680bfa09d1c441cc819577b3a196b7663506"
+  },
+  {
+   "id": "dlb2027-mef",
+   "label": "Ragioneria generale, disegno di legge di bilancio 2027-2029, allegato tecnico del MEF",
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/bilancio_di_previsione/bilancio_finanziario/2027-2029/DLB/DLB-04-AT-020-MEF.pdf",
+   "sha256": "1e761ba6b471b6e4a78393e9f0768dc599a159afe276a5d5c8d5c00da26cfc44"
+  },
+  {
+   "id": "dlb2027-imprese",
+   "label": "Ragioneria generale, disegno di legge di bilancio 2027-2029, allegato tecnico del MIMIT",
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/bilancio_di_previsione/bilancio_finanziario/2027-2029/DLB/DLB-04-AT-030-IMPRESE.pdf",
+   "sha256": "44b175cbd378c1e6613bc5b987df753461eb350de24453f41054ce09932315d9"
+  },
+  {
+   "id": "lb2022-mef",
+   "label": "Ragioneria generale, decreto di ripartizione in capitoli 2022, MEF",
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/bilancio_di_previsione/bilancio_finanziario/2022-2024/LB/LB_2022_LB-04-DRC-020-MEF.pdf",
+   "sha256": "3e643b530d9cc14a888939c324fdd452e672ac5c9877b356b8218a98f219d6d0"
+  },
+  {
+   "id": "lb2022-imprese",
+   "label": "Ragioneria generale, decreto di ripartizione in capitoli 2022, MISE",
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/bilancio_di_previsione/bilancio_finanziario/2022-2024/LB/LB_2022_LB-04-DRC-030-MISE.pdf",
+   "sha256": "a0f6085df7e7725b067dc7ddbb4e99dd8b60178a7240948702659b3159e03229"
+  },
+  {
+   "id": "lb2023-mef",
+   "label": "Ragioneria generale, decreto di ripartizione in capitoli 2023, MEF",
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/bilancio_di_previsione/bilancio_finanziario/2023-2025/LB/LB_2023_LB-04-DRC-020-MEF.pdf",
+   "sha256": "c4f31346214820d2f0ce52c4df3dc106dbdba0380f8f8cb5799ccef0a3690a4f"
+  },
+  {
+   "id": "lb2023-imprese",
+   "label": "Ragioneria generale, decreto di ripartizione in capitoli 2023, MIMIT",
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/bilancio_di_previsione/bilancio_finanziario/2023-2025/LB/LB_2023_LB-04-DRC-030-Imprese.pdf",
+   "sha256": "d42079c80301a9f378c2e4fcc0fa360b9f57d44dcf1d855d6103484f65e79df2"
+  },
+  {
+   "id": "lb2024-mef",
+   "label": "Ragioneria generale, decreto di ripartizione in capitoli 2024, MEF",
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/bilancio_di_previsione/bilancio_finanziario/2024-2026/LB/LB_2024_LB-04-DRC-020-MEF.pdf",
+   "sha256": "845b5ee4b64cf4cfffb23e10103e47aa9062726e7cef6d1912ac9a732a1c5d19"
+  },
+  {
+   "id": "lb2024-imprese",
+   "label": "Ragioneria generale, decreto di ripartizione in capitoli 2024, MIMIT",
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/bilancio_di_previsione/bilancio_finanziario/2024-2026/LB/LB_2024_LB-04-DRC-030-Imprese.pdf",
+   "sha256": "b4a008f8fe486b7fb237e523ed9d355886a88f00287591642eabf052b23805be"
+  },
+  {
+   "id": "lb2025-mef",
+   "label": "Ragioneria generale, decreto di ripartizione in capitoli 2025, MEF",
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/bilancio_di_previsione/bilancio_finanziario/2025-2027/LB/LB_2025_LB-04-DRC-020-MEF.pdf",
+   "sha256": "538a39f3a28caada19e26d6fd79700d3e76e9f18f64a98145746a24c5abc598d"
+  },
+  {
+   "id": "lb2025-imprese",
+   "label": "Ragioneria generale, decreto di ripartizione in capitoli 2025, MIMIT",
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/bilancio_di_previsione/bilancio_finanziario/2025-2027/LB/LB_2025_LB-04-DRC-030-Imprese.pdf",
+   "sha256": "61432d182b66e4fa93f8b57f6e49fcd7394e21d37a0bf2474c0bcce0cb782ca3"
+  },
+  {
+   "id": "lb2026-mef",
+   "label": "Ragioneria generale, decreto di ripartizione in capitoli 2026, MEF",
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/bilancio_di_previsione/bilancio_finanziario/2026-2028/LB/LB-04-DRC-020-MEF.pdf",
+   "sha256": "c7a00e5f4cca0c2634007e0d04ca51aba32572f47d5177239161a1feeecd0c37"
+  },
+  {
+   "id": "lb2026-imprese",
+   "label": "Ragioneria generale, decreto di ripartizione in capitoli 2026, MIMIT",
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/bilancio_di_previsione/bilancio_finanziario/2026-2028/LB/LB-04-DRC-030-Imprese.pdf",
+   "sha256": "d288fe1bb62caececf5e60ade1edf613a3ff69b786ca4200c83481e34d0163c2"
+  },
+  {
+   "id": "consuntivo2024-mef",
+   "label": "Ragioneria generale, Conto del bilancio 2024 per capitoli, MEF",
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2024/conti_consuntivi_piani_gestionali/CON_2024_020-6-Finanziario.pdf",
+   "sha256": "a5cae4724035400aea211897c85a312c149a82841973392d585b1e083434cdc0"
+  },
+  {
+   "id": "consuntivo2024-imprese",
+   "label": "Ragioneria generale, Conto del bilancio 2024 per capitoli, MIMIT",
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2024/conti_consuntivi_piani_gestionali/CON_2024_030-2-Finanziario.pdf",
+   "sha256": "18a6378fdbe28108f7df8694b948beeb1d8b6664e827e696791e578e4e3cd635"
+  },
+  {
+   "id": "consuntivo2025-mef",
+   "label": "Ragioneria generale, Conto del bilancio 2025 per capitoli, MEF",
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2025/conti_consuntivi_piani_gestionali/CON_2025_020-6-Finanziario.pdf",
+   "sha256": "b96d68f854a7e0fb874bfc2fafc10e113fcc16a92b8370d86892ea69e8ded3d0"
+  },
+  {
+   "id": "consuntivo2025-imprese",
+   "label": "Ragioneria generale, Conto del bilancio 2025 per capitoli, MIMIT",
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2025/conti_consuntivi_piani_gestionali/CON_2025_030-2-Finanziario.pdf",
+   "sha256": "89808ebb40b18a43c01655b6a582cfa5790031e662d5d294077459e66bf17c55"
+  },
+  {
+   "id": "consuntivo2022-mef",
+   "label": "Ragioneria generale, Conto del bilancio 2022 per capitoli, MEF",
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2022/conti_consuntivi_per_unit_di_voto/CON_2022_020-6-Finanziario.pdf",
+   "sha256": "b6559f522f15e18186134ec8ed3648aa08873cd6e16c052e8e842e1685bd9e5f"
+  },
+  {
+   "id": "consuntivo2022-imprese",
+   "label": "Ragioneria generale, Conto del bilancio 2022 per capitoli, MISE",
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2022/conti_consuntivi_per_unit_di_voto/CON_2022_030-2-Finanziario.pdf",
+   "sha256": "7188ea5c6c453f77a725c0782cd07a202c2cfb8104fc21a0b86ff227d12c0112"
+  },
+  {
+   "id": "consuntivo2023-mef",
+   "label": "Ragioneria generale, Conto del bilancio 2023 per capitoli, MEF",
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2023/conti_consuntivi_per_unit_di_voto/CON_2023_020-6-Finanziario.pdf",
+   "sha256": "e8a87248083579d4c1441040391f63b1e494ff3e77c2d3867984124e5b903d88"
+  },
+  {
+   "id": "consuntivo2023-imprese",
+   "label": "Ragioneria generale, Conto del bilancio 2023 per capitoli, MIMIT",
+   "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2023/conti_consuntivi_piani_gestionali/CON_2023_030-2-Finanziario.pdf",
+   "sha256": "c4b3beeb52c92422c24f7da4feae8dbf899d1a0f5f88931810a27e0b2c66a4f8"
+  }
+ ]
+}

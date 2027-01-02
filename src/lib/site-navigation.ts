@@ -98,6 +98,7 @@ export const PRIMARY_NAV: readonly NavSection[] = [
           { href: "/manovra/2027/bonus", label: "Bonus e aiuti" },
           { href: "/manovra/2027/finanziamenti", label: "Soldi assegnati per nome" },
           { href: "/manovra/2027/contributi", label: "Mappa dei contributi" },
+          { href: "/manovra/2027/editoria", label: "Editoria e Rai" },
           { href: "/manovra/2027/voci-insolite", label: "Voci insolite" },
           { href: "/manovra/2027/testo-governo", label: "Testo del Governo" },
         ],

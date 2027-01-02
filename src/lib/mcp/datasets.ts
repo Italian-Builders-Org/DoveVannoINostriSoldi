@@ -41,8 +41,8 @@ export async function stateSpendingForMcp(
 let cachedDatasetFilters: Map<string, Set<string>> | null = null;
 async function getDatasetFilters(): Promise<Map<string, Set<string>>> {
   if (cachedDatasetFilters) return cachedDatasetFilters;
-  const { datasetCatalog } = await import("@/lib/mcp/catalog");
-  cachedDatasetFilters = new Map(datasetCatalog.map((dataset) => [dataset.id, new Set(dataset.filters)]));
+  const { queryableDatasetCatalog } = await import("@/lib/mcp/catalog");
+  cachedDatasetFilters = new Map(queryableDatasetCatalog.map((dataset) => [dataset.id, new Set(dataset.filters)]));
   return cachedDatasetFilters;
 }
 
@@ -595,6 +595,16 @@ export async function queryPublicDataset(
       const { getCommittedBudgetLawMissionSeries, selectBudgetLawMission } = await import("@/lib/bdap-legge-bilancio");
       const series = getCommittedBudgetLawMissionSeries(query.years);
       return jsonSafe(query.mission === undefined ? series : selectBudgetLawMission(series, query.mission));
+    }
+    case "opencivitas_funzioni": {
+      const { resolveOpenCivitasFunctionRelease } = await import("@/lib/data/opencivitas-function-releases");
+      // One release per request: the pair picks its adapter, so only that snapshot is loaded.
+      const release = await queryPublicDataset({
+        ...query,
+        dataset: resolveOpenCivitasFunctionRelease(query),
+        sector: undefined,
+      }, options) as Record<string, unknown>;
+      return { ...release, datasetId: query.dataset };
     }
     case "opencivitas_polizia_2021": {
       const { queryOpenCivitas2021Polizia } = await import("@/lib/opencivitas-2021-polizia-snapshot");

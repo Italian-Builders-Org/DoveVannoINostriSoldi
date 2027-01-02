@@ -16,12 +16,12 @@ test("FC80TERRVIAB HTTP rejects ambiguous, unbounded or cross-year requests with
 
 test("FC80TERRVIAB API and MCP share pagination, provenance and region alias behavior", async () => {
   const { queryPublicDataset } = await import("../src/lib/mcp/datasets.ts");
-  const { datasetCatalog } = await import("../src/lib/mcp/catalog.ts");
-  const descriptor = datasetCatalog.find((item) => item.id === "opencivitas_viabilita_2022");
+  const { registeredDatasetCatalog } = await import("../src/lib/mcp/catalog.ts");
+  const descriptor = registeredDatasetCatalog.find((item) => item.id === "opencivitas_viabilita_2022");
   assert.equal(descriptor.sources[0].period, "2022");
   assert.equal(descriptor.sources[0].publishedAt, "2025-06-16");
-  const { datasetQuerySchema } = await import("../src/lib/mcp/query-schema.ts");
-  assert.equal(datasetQuerySchema.parse(descriptor.exampleQuery).dataset, descriptor.id);
+  const { mcpQuerySchema } = await import("../src/lib/mcp/query-schema.ts");
+  assert.equal(mcpQuerySchema.parse(descriptor.exampleQuery).dataset, descriptor.id);
   assert.equal((await queryPublicDataset(descriptor.exampleQuery)).referenceYear, 2022);
   const response = GET(new NextRequest(`${base}?regione=Lazio&limit=2&offset=2&anno=2022`));
   assert.equal(response.status, 200);

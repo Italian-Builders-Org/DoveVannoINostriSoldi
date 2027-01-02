@@ -11,6 +11,13 @@ import { sourceCatalog } from "@/lib/sources";
 import { OPENCIVITAS_2018_FUNCTIONS } from "@/lib/data/opencivitas-2018-functions";
 import { OPENCIVITAS_2019_FUNCTIONS } from "@/lib/data/opencivitas-2019-functions";
 import type { OpenCivitasFunctionDescriptor } from "@/lib/data/opencivitas-functions";
+import {
+  OPENCIVITAS_FUNCTION_ALIAS_IDS,
+  OPENCIVITAS_FUNCTION_SECTORS,
+  OPENCIVITAS_FUNCTION_YEARS,
+  OPENCIVITAS_FUNCTIONS_DATASET_ID,
+  resolveOpenCivitasFunctionRelease,
+} from "@/lib/data/opencivitas-function-releases";
 import opencivitas2015Source from "../../../scripts/etl/specs/opencivitas-2015.source.json";
 import opencivitas2016Source from "../../../scripts/etl/specs/opencivitas-2016.source.json";
 import opencivitas2022RifiutiSource from "../../../scripts/etl/specs/opencivitas-2022-rifiuti.source.json";
@@ -49,6 +56,7 @@ export const DATASET_IDS = [
   "openbdap_spesa_legislature",
   "openbdap_legge_bilancio_storico",
   "manovra_2027",
+  "opencivitas_funzioni",
   "opencivitas_polizia_2021",
   "opencivitas_sociale_asili_2021",
   "opencivitas_viabilita_2021",
@@ -241,7 +249,8 @@ export type DatasetDescriptor = {
   freshness: "snapshot" | "live";
   /** When set, a freshness:"live" dataset may serve a committed snapshot on temporary source failure. */
   liveFallback?: DatasetLiveFallback;
-  integration: "active" | "configured";
+  /** "alias": superseded id, still queryable over MCP but not advertised. */
+  integration: "active" | "configured" | "alias";
   publicationCadence?: string;
   filters: string[];
   exampleQuery: DatasetQuery;
@@ -295,6 +304,7 @@ const exampleQueries = {
   openbdap_spesa_legislature: { dataset: "openbdap_spesa_legislature" },
   openbdap_legge_bilancio_storico: { dataset: "openbdap_legge_bilancio_storico", years: 6 },
   manovra_2027: { dataset: "manovra_2027", table: "contributi", region: "Lazio", limit: 20 },
+  opencivitas_funzioni: { dataset: "opencivitas_funzioni", year: 2022, sector: "rifiuti", region: "LAZIO", limit: 20 },
   opencivitas_polizia_2021: { dataset: "opencivitas_polizia_2021", region: "LAZIO", year: 2021, limit: 20 },
   opencivitas_sociale_asili_2021: { dataset: "opencivitas_sociale_asili_2021", region: "LAZIO", year: 2021, limit: 20 },
   opencivitas_viabilita_2021: { dataset: "opencivitas_viabilita_2021", region: "LAZIO", year: 2021, limit: 20 },
@@ -1860,11 +1870,55 @@ const datasetDescriptors: DatasetDescriptorInput[] = [
   },
 ];
 
-export const registeredDatasetCatalog: DatasetDescriptor[] = datasetDescriptors.map((dataset) => {
+const openCivitasFunctionAliasIds = new Set<DatasetId>(OPENCIVITAS_FUNCTION_ALIAS_IDS);
+
+/** One advertised dataset for every per-function release; figures and sources come from the releases. */
+function openCivitasFunctionsDescriptor(): DatasetDescriptorInput {
+  const releases = datasetDescriptors.filter((dataset) => openCivitasFunctionAliasIds.has(dataset.id));
+  if (releases.length !== openCivitasFunctionAliasIds.size) {
+    throw new Error("Release OpenCivitas per funzione non tutte registrate nel catalogo MCP.");
+  }
+  const years = OPENCIVITAS_FUNCTION_YEARS.join(", ");
+  const sectors = OPENCIVITAS_FUNCTION_SECTORS.join(", ");
+  return {
+    id: OPENCIVITAS_FUNCTIONS_DATASET_ID,
+    // Often the only line the assistant planner sees: it must name the functions.
+    title: `Fabbisogni comunali per funzione: istruzione, polizia, viabilità, rifiuti, sociale e asili, amministrazione (${years})`,
+    // The assistant planner reads only the start of the summary: the sector values come first.
+    summary: `Spesa storica e standard dei Comuni RSO; sector: ${sectors}. Livelli dei servizi; year e sector obbligatori.`,
+    sourceIds: ["opencivitas"],
+    customSources: releases.flatMap((release) => release.customSources ?? []),
+    freshness: "snapshot",
+    filters: ["year", "sector", "region", "code", "limit", "offset"],
+    caveat: "Ogni risposta riguarda una sola annualità e una sola funzione, con esclusioni e metodo della propria release: nessuna somma o confronto silenzioso fra funzioni, annualità o servizi totali (opencivitas_fabbisogni). La differenza dalla spesa standard non è spreco né un ranking di efficienza. RSS e aggregati sovracomunali fuori perimetro.",
+    publicMetadata: {
+      period: [`Annualità di riferimento ${years}`],
+      units: [
+        "Spesa storica in euro",
+        "Spesa standard in euro",
+        "Differenza spesa storica − spesa standard in euro",
+        "Livelli dei servizi in unità pubblicate dalla fonte per ciascun indicatore",
+        "Euro per abitante dove pubblicato dalla fonte",
+      ],
+      coverage: "Comuni RSO delle 15 regioni a statuto ordinario; escluse Province autonome, regioni a statuto speciale, aggregati ZZ999… e i Comuni senza dati validi nella singola release. Il numero di Comuni cambia per anno e funzione ed è dichiarato in ogni risposta.",
+      queryNotes: [
+        `year e sector sono obbligatori: year fra ${years}; sector fra ${sectors}.`,
+        "Specificare almeno un filtro fra region e code; limit massimo 100 righe per pagina.",
+        "Gli id opencivitas_<funzione>_<anno> restano interrogabili come alias in via transitoria.",
+      ],
+      references: releases.flatMap((release) => release.publicMetadata?.references ?? []),
+    },
+  };
+}
+
+export const registeredDatasetCatalog: DatasetDescriptor[] = [
+  ...datasetDescriptors,
+  openCivitasFunctionsDescriptor(),
+].map((dataset) => {
   const { customSources, ...descriptor } = dataset;
   return {
     ...descriptor,
-    integration: dataset.integration ?? "active",
+    integration: openCivitasFunctionAliasIds.has(dataset.id) ? "alias" : dataset.integration ?? "active",
     exampleQuery: exampleQueries[dataset.id],
     sources: customSources ?? dataset.sourceIds.map((sourceId) => {
       const source = sourceById.get(sourceId);
@@ -1888,10 +1942,23 @@ export const ACTIVE_DATASET_IDS = datasetCatalog.map(
   (dataset) => dataset.id,
 ) as [DatasetId, ...DatasetId[]];
 
-const activeDatasetIds: ReadonlySet<string> = new Set(ACTIVE_DATASET_IDS);
+/** Advertised datasets plus the superseded ids that existing MCP clients may still send. */
+export const queryableDatasetCatalog = registeredDatasetCatalog.filter(
+  (dataset) => dataset.integration !== "configured",
+);
+
+/** What a query actually reads: for the single OpenCivitas dataset, the selected release. */
+export function datasetDescriptorForQuery(query: DatasetQuery): DatasetDescriptor | undefined {
+  const id = query.dataset === OPENCIVITAS_FUNCTIONS_DATASET_ID
+    ? resolveOpenCivitasFunctionRelease(query)
+    : query.dataset;
+  return registeredDatasetCatalog.find((dataset) => dataset.id === id);
+}
+
+const queryableDatasetIds: ReadonlySet<string> = new Set(queryableDatasetCatalog.map((dataset) => dataset.id));
 /** A name that is not a dataset may be the code of a published group of data. */
 export function resolveDatasetQuery(query: Omit<DatasetQuery, "dataset"> & { dataset: string }): DatasetQuery {
-  if (activeDatasetIds.has(query.dataset)) return query as DatasetQuery;
+  if (queryableDatasetIds.has(query.dataset)) return query as DatasetQuery;
   if (query.code !== undefined) throw new Error(`Dataset non supportato o non disponibile: ${query.dataset}. Usa un id di list_datasets oppure dataset=dati_sito con code.`);
   return { ...query, dataset: "dati_sito", code: query.dataset };
 }

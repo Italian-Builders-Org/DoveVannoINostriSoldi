@@ -1,0 +1,14 @@
+.sedi { margin: 24px 0 20px; }
+.comandi { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 32px; }
+.comandi p { flex: 1 1 18rem; max-width: 26rem; margin: 0; }
+.comandi label { display: block; margin-bottom: 6px; font-size: var(--text-sm); font-weight: 600; }
+.comandi input { width: 100%; min-height: 48px; padding: 0 14px; box-sizing: border-box; border: 1px solid var(--color-neutral-500); background: var(--color-raised); color: var(--color-text); font: inherit; font-size: var(--text-lg); }
+.stato { margin: 12px 0; font-size: var(--text-sm); color: var(--color-neutral-600); }
+.tabella th[scope="row"] { min-width: 9.5rem; font-weight: 600; }
+.tabella th[scope="row"] span, .tabella small { display: block; }
+.tabella small { font-size: var(--text-xs); font-weight: 400; color: var(--color-neutral-600); }
+.conti { margin: 20px 0 12px; }
+.conti [data-aree] tbody tr:last-child { font-weight: 600; }
+.altre { min-height: 48px; margin: 16px 0 0; padding: 0 20px; border: 0; background: var(--color-surface); color: var(--color-text); font: inherit; font-weight: 600; cursor: pointer; }
+.altre:hover { background: var(--color-neutral-300); }
+.metodo { display: grid; gap: 12px; max-width: 78ch; margin: 0 0 24px; padding-left: 1.1rem; line-height: 1.6; }

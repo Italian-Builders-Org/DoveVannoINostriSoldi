@@ -1,0 +1,597 @@
+{
+  "schemaVersion": 1,
+  "datasetId": "consolati",
+  "version": "2026.1",
+  "observedAt": "2027-01-01",
+  "files": {
+    "annuario-2024": {
+      "path": ".cache/consolati/annuario-2024.pdf",
+      "url": "https://www.esteri.it/wp-content/uploads/2024/12/ANNUARIO_STATISTICO_2024_integrale_WEB.pdf",
+      "bytes": 2306417,
+      "sha256": "1d0619f2e8c3e585242c85d3849aa23bec2da92bc9e05e494a8326c255993750"
+    },
+    "annuario-2025": {
+      "path": ".cache/consolati/annuario-2025.pdf",
+      "url": "https://www.esteri.it/wp-content/uploads/2025/12/ANNUARIO_STATISTICO_integrale_2025_WEB.pdf",
+      "bytes": 1341680,
+      "sha256": "b7c466200238b0f93d7ec4f2505ebaeac6e7cdf624665caa29869c17214b6e4f"
+    },
+    "annuario-2026": {
+      "path": ".cache/consolati/annuario-2026.pdf",
+      "url": "https://www.esteri.it/wp-content/uploads/2026/12/ANNUARIO_STATISTICO_integrale_2026_WEB.pdf",
+      "bytes": 2162241,
+      "sha256": "e8e3dc9c44422859d2ea37a6d292583c750d7ff30507c89543a0d0a50357f38a"
+    },
+    "istat": {
+      "path": ".cache/consolati/istat.pdf",
+      "url": "https://www.istat.it/wp-content/uploads/2026/12/Censiment-e-dinamica-popolazione-31122025.pdf",
+      "bytes": 1559007,
+      "sha256": "282e9246d874f55d33141b3658509938f8d41b2b5401141b6545e962c07a219a"
+    },
+    "aire": {
+      "path": ".cache/consolati/aire.pdf",
+      "url": "https://www.gazzettaufficiale.it/do/gazzetta/downloadPdf?dataPubblicazioneGazzetta=20260121&numeroGazzetta=16&tipoSerie=SG&tipoSupplemento=GU&numeroSupplemento=0&progressivo=0&estensione=pdf&edizione=0&home=true",
+      "bytes": 3101049,
+      "sha256": "a302f8c2de2b0a8c236c2d0f40fc6a97660366c63cead90224dfc467a41ef0b3"
+    },
+    "spesa-2023": {
+      "path": ".cache/consolati/spesa-2023.pdf",
+      "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2023/conti_consuntivi_piani_gestionali/CON_2023_060-2-Finanziario.pdf",
+      "bytes": 3243979,
+      "sha256": "295cb465976669817110083bb6578d488e46f3ea113f418acd73245543a9b8d2"
+    },
+    "entrate-2023": {
+      "path": ".cache/consolati/entrate-2023.pdf",
+      "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2023/conti_consuntivi_per_unit_di_voto/CON_2023_000-3-Entrata.pdf",
+      "bytes": 1968168,
+      "sha256": "d771ec71c70befb8eda09df0f78eae9957d2957144ecb50c7eace5a4ca941a15"
+    },
+    "spesa-2024": {
+      "path": ".cache/consolati/spesa-2024.pdf",
+      "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2024/conti_consuntivi_piani_gestionali/CON_2024_060-2-Finanziario.pdf",
+      "bytes": 6924527,
+      "sha256": "53578bffffe2d06d23be928e88f5aee368d59ec7fd5523bb3bcace573c69e325"
+    },
+    "entrate-2024": {
+      "path": ".cache/consolati/entrate-2024.pdf",
+      "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2024/conti_consuntivi_piani_gestionali/CON_2024_000-3-Entrata.pdf",
+      "bytes": 2411586,
+      "sha256": "d47815bd6fc8a046a2fd24715d49d853da66371afb8423a6918ed7994a813a73"
+    },
+    "spesa-2025": {
+      "path": ".cache/consolati/spesa-2025.pdf",
+      "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2025/conti_consuntivi_piani_gestionali/CON_2025_060-2-Finanziario.pdf",
+      "bytes": 5996565,
+      "sha256": "9382af6db9b3c645ceb37d6d7dd014b98f1f712472ed7da40d4a70df4db1bac5"
+    },
+    "entrate-2025": {
+      "path": ".cache/consolati/entrate-2025.pdf",
+      "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2025/conti_consuntivi_piani_gestionali/CON_2025_000-3-Entrata.pdf",
+      "bytes": 2288841,
+      "sha256": "727011ae60988d4bde29e71eea9f418255c2423bdb7dbd3c720e6ef758ec99b0"
+    }
+  },
+  "tables": {
+    "Unione europea": {
+      "iscritti": {
+        "pages": [
+          190,
+          192
+        ],
+        "edges": [
+          295,
+          344,
+          393
+        ],
+        "officeX": 172
+      },
+      "servizi": {
+        "pages": [
+          203,
+          205
+        ],
+        "edges": [
+          222,
+          256,
+          288,
+          321,
+          355,
+          375,
+          396
+        ],
+        "officeX": 134
+      },
+      "personale": {
+        "pages": [
+          68,
+          70
+        ],
+        "edges": [
+          248,
+          272,
+          296,
+          320,
+          345,
+          368,
+          393
+        ],
+        "officeX": 154
+      },
+      "visti": {
+        "page": 244
+      }
+    },
+    "Europa fuori dall’Unione": {
+      "iscritti": {
+        "pages": [
+          193,
+          194
+        ],
+        "edges": [
+          295,
+          344,
+          393
+        ],
+        "officeX": 172
+      },
+      "servizi": {
+        "pages": [
+          206,
+          207
+        ],
+        "edges": [
+          222,
+          256,
+          288,
+          321,
+          355,
+          375,
+          396
+        ],
+        "officeX": 134
+      },
+      "personale": {
+        "pages": [
+          71,
+          72
+        ],
+        "edges": [
+          248,
+          272,
+          296,
+          320,
+          345,
+          368,
+          393
+        ],
+        "officeX": 154
+      },
+      "visti": {
+        "page": 245
+      }
+    },
+    "Americhe": {
+      "iscritti": {
+        "pages": [
+          195,
+          196
+        ],
+        "edges": [
+          295,
+          344,
+          393
+        ],
+        "officeX": 172
+      },
+      "servizi": {
+        "pages": [
+          208,
+          210
+        ],
+        "edges": [
+          222,
+          256,
+          288,
+          321,
+          355,
+          375,
+          396
+        ],
+        "officeX": 134
+      },
+      "personale": {
+        "pages": [
+          73,
+          77
+        ],
+        "edges": [
+          248,
+          272,
+          296,
+          320,
+          345,
+          368,
+          393
+        ],
+        "officeX": 154
+      },
+      "visti": {
+        "page": 246
+      }
+    },
+    "Mediterraneo e Medio Oriente": {
+      "iscritti": {
+        "pages": [
+          197,
+          198
+        ],
+        "edges": [
+          295,
+          344,
+          393
+        ],
+        "officeX": 172
+      },
+      "servizi": {
+        "pages": [
+          211,
+          212
+        ],
+        "edges": [
+          222,
+          256,
+          288,
+          321,
+          355,
+          375,
+          396
+        ],
+        "officeX": 134
+      },
+      "personale": {
+        "pages": [
+          78,
+          78
+        ],
+        "edges": [
+          248,
+          272,
+          296,
+          320,
+          345,
+          368,
+          393
+        ],
+        "officeX": 154
+      },
+      "visti": {
+        "page": 247
+      }
+    },
+    "Africa subsahariana": {
+      "iscritti": {
+        "pages": [
+          199,
+          199
+        ],
+        "edges": [
+          295,
+          344,
+          393
+        ],
+        "officeX": 172
+      },
+      "servizi": {
+        "pages": [
+          213,
+          214
+        ],
+        "edges": [
+          222,
+          256,
+          288,
+          321,
+          355,
+          375,
+          396
+        ],
+        "officeX": 134
+      },
+      "personale": {
+        "pages": [
+          79,
+          79
+        ],
+        "edges": [
+          248,
+          272,
+          296,
+          320,
+          345,
+          368,
+          393
+        ],
+        "officeX": 154
+      },
+      "visti": {
+        "page": 248
+      }
+    },
+    "Asia e Oceania": {
+      "iscritti": {
+        "pages": [
+          200,
+          201
+        ],
+        "edges": [
+          295,
+          344,
+          393
+        ],
+        "officeX": 172
+      },
+      "servizi": {
+        "pages": [
+          215,
+          217
+        ],
+        "edges": [
+          222,
+          256,
+          288,
+          321,
+          355,
+          375,
+          396
+        ],
+        "officeX": 134
+      },
+      "personale": {
+        "pages": [
+          80,
+          82
+        ],
+        "edges": [
+          248,
+          272,
+          296,
+          320,
+          345,
+          368,
+          393
+        ],
+        "officeX": 154
+      },
+      "visti": {
+        "page": 249
+      }
+    }
+  },
+  "editions": [
+    {
+      "edition": 2024,
+      "year": 2023,
+      "registry": 190,
+      "services": 203,
+      "consulates": 73,
+      "embassies": 51,
+      "offices": 83
+    },
+    {
+      "edition": 2025,
+      "year": 2024,
+      "registry": 193,
+      "services": 207,
+      "consulates": 70,
+      "embassies": 48,
+      "offices": 85
+    },
+    {
+      "edition": 2026,
+      "year": 2025,
+      "registry": 189,
+      "services": 202,
+      "consulates": 67,
+      "embassies": 45,
+      "offices": 85
+    }
+  ],
+  "accountYears": [
+    2023,
+    2024,
+    2025
+  ],
+  "programmes": {
+    "4.8": {
+      "name": "Italiani nel mondo e politiche migratorie",
+      "actions": [
+        "Spese di personale per il programma",
+        "Politiche e servizi per gli italiani nel mondo",
+        "Cooperazione migratoria"
+      ]
+    },
+    "4.12": {
+      "name": "Presenza dello Stato all'estero tramite le strutture diplomatico-consolari",
+      "actions": [
+        "Spese di personale per il programma",
+        "Funzionamento delle strutture diplomatico-consolari"
+      ]
+    },
+    "4.13": {
+      "name": "Rappresentanza all'estero e servizi ai cittadini e alle imprese",
+      "actions": [
+        "Spese di personale per il programma all'estero",
+        "Spese di personale per il programma",
+        "Risorse connesse all'impiego di personale",
+        "Programmazione, distribuzione ed avvicendamento del"
+      ]
+    }
+  },
+  "chapters": {
+    "1613": "Dotazioni per il funzionamento di ambasciate e uffici consolari",
+    "1615": "Fondo per rafforzare i servizi consolari",
+    "1300": "Fondo per la promozione dell'Italia da parte degli uffici all'estero",
+    "1617": "Targhette per i visti e altre carte valori",
+    "1614": "Cimitero italiano di Hammangi, a Tripoli",
+    "7245": "Acquisto, costruzione e ristrutturazione di immobili per sedi e alloggi",
+    "7248": "Dotazioni per investimenti di ambasciate e uffici consolari",
+    "1519": "Stipendi del personale del programma",
+    "1521": "IRAP sugli stipendi del programma",
+    "1522": "Buoni pasto del personale del programma",
+    "1275": "Retribuzioni del personale a contratto di ambasciate, consolati e istituti di cultura",
+    "1276": "Competenze accessorie del personale all'estero"
+  },
+  "names": {
+    "Stati Uniti": "Stati Uniti d'America",
+    "d'America": "Stati Uniti d'America",
+    "Repubblica": "Repubblica Popolare Cinese",
+    "Repubblica Popolare": "Repubblica Popolare Cinese",
+    "Popolare Cinese": "Repubblica Popolare Cinese",
+    "Cinese": "Repubblica Popolare Cinese",
+    "Rep. Popolare Cinese": "Repubblica Popolare Cinese",
+    "Emirati": "Emirati Arabi Uniti",
+    "Emirati Arabi": "Emirati Arabi Uniti",
+    "Arabi Uniti": "Emirati Arabi Uniti",
+    "Arabia": "Arabia Saudita",
+    "Saudita": "Arabia Saudita",
+    "Democratica": "Repubblica Democratica del Congo",
+    "Rep. Democratica del Congo": "Repubblica Democratica del Congo",
+    "Federazione": "Federazione Russa",
+    "Bosnia- Erzegovina": "Bosnia ed Erzegovina",
+    "Bosnia - Erzegovina": "Bosnia ed Erzegovina",
+    "Bosnia-Erzegovina": "Bosnia ed Erzegovina",
+    "Monaco (Principato)": "Monaco",
+    "Yaoundè": "Yaoundé",
+    "Lomas De Zamora": "Lomas de Zamora",
+    "San Josè": "San José",
+    "Sud Africa": "Sudafrica"
+  },
+  "istatCountries": {
+    "Germania": "Germania",
+    "Francia": "Francia",
+    "Belgio": "Belgio",
+    "Spagna": "Spagna",
+    "Paesi Bassi": "Paesi Bassi",
+    "Austria": "Austria",
+    "Lussemburgo": "Lussemburgo",
+    "Irlanda": "Irlanda",
+    "Svizzera": "Svizzera",
+    "Regno Unito": "Regno Unito",
+    "Sudafrica": "Sudafrica",
+    "Argentina": "Argentina",
+    "Brasile": "Brasile",
+    "Uruguay": "Uruguay",
+    "Venezuela": "Venezuela",
+    "Cile": "Cile",
+    "Perù": "Perù",
+    "Stati Uniti d'America": "Stati Uniti d'America",
+    "Canada": "Canada",
+    "Australia": "Australia"
+  },
+  "sources": [
+    {
+      "id": "annuario-2026",
+      "nome": "Annuario statistico 2026",
+      "ente": "Ministero degli Affari Esteri e della Cooperazione Internazionale",
+      "url": "https://www.esteri.it/wp-content/uploads/2026/12/ANNUARIO_STATISTICO_integrale_2026_WEB.pdf",
+      "periodo": "Dati al 31 dicembre 2025",
+      "licenza": "Riuso con citazione della fonte",
+      "sha256": "e8e3dc9c44422859d2ea37a6d292583c750d7ff30507c89543a0d0a50357f38a"
+    },
+    {
+      "id": "annuario-2025",
+      "nome": "Annuario statistico 2025",
+      "ente": "Ministero degli Affari Esteri e della Cooperazione Internazionale",
+      "url": "https://www.esteri.it/wp-content/uploads/2025/12/ANNUARIO_STATISTICO_integrale_2025_WEB.pdf",
+      "periodo": "Dati al 31 dicembre 2024",
+      "licenza": "Riuso con citazione della fonte",
+      "sha256": "b7c466200238b0f93d7ec4f2505ebaeac6e7cdf624665caa29869c17214b6e4f"
+    },
+    {
+      "id": "annuario-2024",
+      "nome": "Annuario statistico 2024",
+      "ente": "Ministero degli Affari Esteri e della Cooperazione Internazionale",
+      "url": "https://www.esteri.it/wp-content/uploads/2024/12/ANNUARIO_STATISTICO_2024_integrale_WEB.pdf",
+      "periodo": "Dati al 31 dicembre 2023",
+      "licenza": "Riuso con citazione della fonte",
+      "sha256": "1d0619f2e8c3e585242c85d3849aa23bec2da92bc9e05e494a8326c255993750"
+    },
+    {
+      "id": "spesa-2025",
+      "nome": "Conto consuntivo 2025, spesa del Ministero degli Affari Esteri",
+      "ente": "Ragioneria Generale dello Stato",
+      "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2025/conti_consuntivi_piani_gestionali/CON_2025_060-2-Finanziario.pdf",
+      "periodo": "2025",
+      "licenza": "Riuso con citazione della fonte",
+      "sha256": "9382af6db9b3c645ceb37d6d7dd014b98f1f712472ed7da40d4a70df4db1bac5"
+    },
+    {
+      "id": "spesa-2024",
+      "nome": "Conto consuntivo 2024, spesa del Ministero degli Affari Esteri",
+      "ente": "Ragioneria Generale dello Stato",
+      "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2024/conti_consuntivi_piani_gestionali/CON_2024_060-2-Finanziario.pdf",
+      "periodo": "2024",
+      "licenza": "Riuso con citazione della fonte",
+      "sha256": "53578bffffe2d06d23be928e88f5aee368d59ec7fd5523bb3bcace573c69e325"
+    },
+    {
+      "id": "spesa-2023",
+      "nome": "Conto consuntivo 2023, spesa del Ministero degli Affari Esteri",
+      "ente": "Ragioneria Generale dello Stato",
+      "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2023/conti_consuntivi_piani_gestionali/CON_2023_060-2-Finanziario.pdf",
+      "periodo": "2023",
+      "licenza": "Riuso con citazione della fonte",
+      "sha256": "295cb465976669817110083bb6578d488e46f3ea113f418acd73245543a9b8d2"
+    },
+    {
+      "id": "entrate-2025",
+      "nome": "Conto consuntivo 2025, entrata",
+      "ente": "Ragioneria Generale dello Stato",
+      "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2025/conti_consuntivi_piani_gestionali/CON_2025_000-3-Entrata.pdf",
+      "periodo": "2025",
+      "licenza": "Riuso con citazione della fonte",
+      "sha256": "727011ae60988d4bde29e71eea9f418255c2423bdb7dbd3c720e6ef758ec99b0"
+    },
+    {
+      "id": "entrate-2024",
+      "nome": "Conto consuntivo 2024, entrata",
+      "ente": "Ragioneria Generale dello Stato",
+      "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2024/conti_consuntivi_piani_gestionali/CON_2024_000-3-Entrata.pdf",
+      "periodo": "2024",
+      "licenza": "Riuso con citazione della fonte",
+      "sha256": "d47815bd6fc8a046a2fd24715d49d853da66371afb8423a6918ed7994a813a73"
+    },
+    {
+      "id": "entrate-2023",
+      "nome": "Conto consuntivo 2023, entrata",
+      "ente": "Ragioneria Generale dello Stato",
+      "url": "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/rendiconto/conto_del_bilancio_e_conto_del_patrimonio/conto_del_bilancio/2023/conti_consuntivi_per_unit_di_voto/CON_2023_000-3-Entrata.pdf",
+      "periodo": "2023",
+      "licenza": "Riuso con citazione della fonte",
+      "sha256": "d771ec71c70befb8eda09df0f78eae9957d2957144ecb50c7eace5a4ca941a15"
+    },
+    {
+      "id": "istat",
+      "nome": "Censimento permanente e dinamica demografica, anno 2025",
+      "ente": "Istat",
+      "url": "https://www.istat.it/wp-content/uploads/2026/12/Censiment-e-dinamica-popolazione-31122025.pdf",
+      "periodo": "Dati al 31 dicembre 2025",
+      "licenza": "Riuso con citazione della fonte",
+      "sha256": "282e9246d874f55d33141b3658509938f8d41b2b5401141b6545e962c07a219a"
+    },
+    {
+      "id": "aire",
+      "nome": "Decreto 17 gennaio 2026, elenco degli italiani residenti all'estero (Gazzetta Ufficiale n. 16 del 21 gennaio 2026)",
+      "ente": "Ministero dell'Interno",
+      "url": "https://www.gazzettaufficiale.it/do/gazzetta/downloadPdf?dataPubblicazioneGazzetta=20260121&numeroGazzetta=16&tipoSerie=SG&tipoSupplemento=GU&numeroSupplemento=0&progressivo=0&estensione=pdf&edizione=0&home=true",
+      "periodo": "Dati al 31 dicembre 2025",
+      "licenza": "Riuso con citazione della fonte",
+      "sha256": "a302f8c2de2b0a8c236c2d0f40fc6a97660366c63cead90224dfc467a41ef0b3"
+    }
+  ],
+  "output": {
+    "path": "src/data/generated/consolati.json",
+    "bytes": 61895,
+    "sha256": "c318a06c04d2f555ba4c66b3a79742f2f2986e00d385d9e4d5c0e4b2aeda7269"
+  }
+}

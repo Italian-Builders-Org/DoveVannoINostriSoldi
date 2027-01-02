@@ -253,6 +253,16 @@ export default function StudiesPage() {
           cta: "Leggi lo studio",
         },
         {
+          id: "consolati",
+          kind: "Studio",
+          topic: "Rete all'estero",
+          title: "Consolati italiani: quanto costa la rete e quali servizi offre",
+          href: "/studi/consolati",
+          summary:
+            "La spesa per ambasciate e consolati dal 2023 al 2025, i passaporti e gli altri servizi, il personale e gli italiani iscritti in ogni sede. Il bilancio non separa il costo dei consolati.",
+          cta: "Leggi lo studio",
+        },
+        {
           id: "deficit-e-prestiti",
           kind: "Studio",
           topic: "Deficit e credito",

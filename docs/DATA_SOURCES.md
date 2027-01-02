@@ -1830,6 +1830,22 @@ con `--check`.
   delle entrate il contributo nazionale. I valori dell'Italia 2021-2024 coincidono con la tabella 7 della
   delibera 2/2026 della Corte dei conti, che però somma i dazi al contributo.
 
+### MAECI, Ragioneria Generale dello Stato, Istat · rete consolare
+
+- **Fonti:** Annuario statistico del Ministero degli Affari Esteri, edizioni 2024-2026; conto consuntivo dello Stato 2023-2025, spesa del
+  Ministero (stato di previsione 06) ed entrata; Istat, censimento permanente 2025, prospetto 11; decreto del Ministero dell'Interno
+  17 gennaio 2026 (GU n. 16/2026). Undici PDF bloccati per byte e SHA-256 in `scripts/etl/specs/consolati.source.json`.
+- **Snapshot:** `src/data/generated/consolati.json`, prodotto da `scripts/etl/consolati.py` (serve `pdftotext`): 204 sedi, importi in centesimi.
+- **Pagina:** `/studi/consolati`, statica.
+- **Che cosa misura:** i programmi 4.12 e 4.13 pagano insieme ambasciate e consolati e in parte gli istituti di cultura: nessuna quota dei soli
+  consolati è calcolata, e nemmeno un costo per sede o per pratica. Stanziato, impegnato e pagato restano separati. Gli incassi (capitolo 2121,
+  articoli 2 e 3) sono entrate; l'articolo 3 comprende anche i visti.
+- **Personale:** pubblicato per sede solo per gli 85 uffici consolari. Per ambasciate e per Taipei resta `null`.
+- **Residenti:** il rapporto per addetto usa gli schedari consolari (7.363.513), l'unica fonte per sede. L'elenco elettorale, che unisce AIRE e
+  schedari (legge 459/2001, art. 5), dà 6.630.284 e l'Istat 6.618.055.
+- **Limiti:** «nd» e celle vuote restano `null`. La variazione 2025 degli atti di cittadinanza stampata dall'annuario (+24,19%) non torna con il 2024
+  dell'edizione precedente. I visti sono pubblicati solo per Paese.
+
 ### Eurostat e BCE · deficit e prestiti delle banche
 
 - **Fonti:** Eurostat [gov_10dd_edpt1](https://ec.europa.eu/eurostat/databrowser/view/gov_10dd_edpt1/default/table) (B.9 e D.41

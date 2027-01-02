@@ -23,6 +23,14 @@ export const HOME_UPDATES_MAX = 3;
 
 export const HOME_UPDATES: readonly HomeUpdate[] = [
   {
+    id: "consolati",
+    date: "2027-01-01",
+    href: "/studi/consolati",
+    kind: "Studio",
+    title: "Quanto costano e cosa fanno i consolati",
+    summary: "La spesa per ambasciate e consolati, i passaporti rilasciati e gli italiani iscritti per ogni addetto, sede per sede.",
+  },
+  {
     id: "deficit-e-prestiti",
     date: "2027-01-01",
     href: "/studi/deficit-e-prestiti",
@@ -37,13 +45,5 @@ export const HOME_UPDATES: readonly HomeUpdate[] = [
     kind: "Dati",
     title: "Quanto diamo all'Europa e quanto riceviamo",
     summary: "Versamenti, fondi ricevuti e saldo dell'Italia dal 2000 al 2025, con il confronto fra tutti i Paesi dell'Unione.",
-  },
-  {
-    id: "tribunali",
-    date: "2026-12-29",
-    href: "/tribunali",
-    kind: "Dati",
-    title: "Quanto tempo serve al tuo tribunale",
-    summary: "Giorni per chiudere una causa, cause aperte e arretrato in 140 tribunali e 29 corti d'appello, dal 2019 a giugno 2026.",
   },
 ];

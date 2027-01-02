@@ -1135,6 +1135,11 @@ lock e perimetro sono documentati in [OpenCivitas 2016](OPENCIVITAS_2016.md).
 Con questa annualità la serie ufficiale è coperta per intero: 2015, 2016, 2017,
 2018, 2019, 2021 e 2022; il 2020 non esiste nell'indice della fonte.
 
+Via MCP le funzioni comunali 2018, 2019, 2021 e 2022 si leggono da un solo
+dataset, `opencivitas_funzioni`, con `year` e `sector` obbligatori (vedi
+[Server MCP](MCP.md#funzioni-comunali-opencivitas)). Gli id per anno e funzione
+citati sotto restano interrogabili come alias, fuori dal catalogo pubblico.
+
 È integrata anche la prima funzione oltre i servizi totali: **FC80RIFIUTI 2022**
 (6.557 Comuni RSO), con contratto distinto, `/api/spese/opencivitas-2022-rifiuti`
 e MCP `opencivitas_rifiuti_2022`. Non si somma né si confronta in silenzio con

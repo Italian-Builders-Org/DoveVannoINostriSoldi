@@ -1,6 +1,6 @@
 import { PLANNING_LABEL, type AiActivity } from "@/lib/assistant/activity-contracts";
 import * as z from "zod/v4";
-import { datasetCatalog, type DatasetId, type DatasetQuery } from "@/lib/mcp/catalog";
+import { datasetCatalog, datasetDescriptorForQuery, type DatasetId, type DatasetQuery } from "@/lib/mcp/catalog";
 import { datasetQuerySchema } from "@/lib/mcp/query-schema";
 import { queryPublicDataset } from "@/lib/mcp/datasets";
 import { AI_MAX_QUERIES, AI_MAX_SITE_LINKS, type AiAnswer, type AiConnection, type AiEvidence, type AiMessage, type AiSiteLink } from "@/lib/assistant/byok-contracts";
@@ -13,6 +13,8 @@ import { AiProviderError, AiTurnError, completeProviderText } from "@/lib/assist
 import { raceProviderCall, raceStreamedAnswer, type CallOutcome } from "@/lib/assistant/assistant-race";
 import { FREE_MODEL } from "@/lib/assistant/free-contracts";
 import { FREE_RESERVE_MODEL, regoloReasoningEffort } from "@/lib/assistant/regolo-models";
+import { completeOpenCivitasQuery } from "@/lib/assistant/opencivitas-query";
+import { OPENCIVITAS_FUNCTION_SECTORS, OPENCIVITAS_FUNCTIONS_DATASET_ID } from "@/lib/data/opencivitas-function-releases";
 import { withPlaceCodes } from "@/lib/assistant/place-codes";
 import { FINDER_CONTRACT, finderOptions, finderPrompt, readFinding, siteDataTitles, type SiteFinding } from "@/lib/assistant/site-finder";
 import { findSiteDataGroups, siteDataEvidence, SITE_DATA_GROUPS, withSiteTables, type SiteDataGroup } from "@/lib/assistant/site-data-evidence";
@@ -62,7 +64,7 @@ function rejectsInstructionOverride(prompt: string): boolean {
 }
 
 function evidenceFor(query: DatasetQuery): AiEvidence {
-  const dataset = datasetCatalog.find((entry) => entry.id === query.dataset)!;
+  const dataset = datasetDescriptorForQuery(query)!;
   const sources = dataset.sources.filter((source) => {
     try { const url = new URL(source.url); return url.protocol === "https:" && !url.username && !url.password; }
     catch { return false; }
@@ -72,7 +74,7 @@ function evidenceFor(query: DatasetQuery): AiEvidence {
     ...(source.dataAsOf ? { asOf: source.dataAsOf } : {}),
   }));
   const href = linksForDatasetQuery(query)[0]?.href;
-  return { dataset: dataset.id, title: dataset.title, ...(href ? { href } : {}), sources, ...(dataset.caveat ? { caveat: dataset.caveat } : {}) };
+  return { dataset: query.dataset, title: dataset.title, ...(href ? { href } : {}), sources, ...(dataset.caveat ? { caveat: dataset.caveat } : {}) };
 }
 
 const POPULATION_TITLE = "Popolazione residente";
@@ -113,6 +115,9 @@ function assertDeclaredFilters(raw: unknown) {
     if (!descriptor.filters.includes("limit")) delete (query as { limit?: unknown }).limit;
     // Without a mission this dataset returns every mission and ministry: the words of the topic only select among them.
     if (descriptor.id === "openbdap_spesa_stato" && !descriptor.filters.includes("query")) delete (query as { query?: unknown }).query;
+    // The other datasets on one Comune take its name as query: here the name goes in code.
+    const named = query as { query?: unknown; code?: unknown };
+    if (descriptor.id === OPENCIVITAS_FUNCTIONS_DATASET_ID && named.query !== undefined && named.code === undefined) { named.code = named.query; delete named.query; }
     const refused = Object.keys(query).filter((key) => key !== "dataset" && !descriptor.filters.includes(key));
     if (refused.length) throw new PlanRejection(`${descriptor.id}: filtri non ammessi ${JSON.stringify(refused)}; filtri ammessi ${JSON.stringify(descriptor.filters)}`);
   }
@@ -271,7 +276,8 @@ Singolo Comune: siope_comuni (incassi: siope_entrate_comuni) con query nome o co
 Per contribuenti, reddito complessivo e totali IRPEF territoriali usa mef_irpef_comunale, detail: "summary", level coerente e filtro region, province o code. mef_irpef_dettaglio serve agli incroci per classi di reddito, età o sesso e non offre un filtro per una specifica regione: le prime righe non rappresentano un totale territoriale.
 Spesa dello Stato per un tema o una politica pubblica (scuola, difesa, giustizia, immigrazione…), anche per verificare un'affermazione («è vero che…»): openbdap_spesa_stato senza mission, che riporta tutte le missioni; una sola query basta anche per confrontarle. openbdap_legge_bilancio_storico serve agli stanziamenti e alle serie di più anni. Indica mission solo se la domanda riguarda proprio quella missione: «istruzione» comprende la scuola e l'università.
 Classifiche dei Comuni, anche per abitante: siope_comuni senza query, che riporta i primi 10 per importo e per abitante.
-PNRR di un Comune: pnrr_progetti con territory e il nome del Comune; per provincia o regione usa province o region con il nome. L'app converte i nomi in codici.
+${detailed.has(OPENCIVITAS_FUNCTIONS_DATASET_ID) ? `Spesa di un Comune per una sola funzione: opencivitas_funzioni con sector (${OPENCIVITAS_FUNCTION_SECTORS.join(", ")}) e code con il nome del Comune; year solo se la domanda indica l'anno, altrimenti l'app usa il più recente.
+` : ""}PNRR di un Comune: pnrr_progetti con territory e il nome del Comune; per provincia o regione usa province o region con il nome. L'app converte i nomi in codici.
 needsPopulation è true se la domanda chiede quanto pesa o vale un dato nazionale per ogni persona, abitante o cittadino: l'app aggiunge la popolazione nazionale.
 Un calcolo sulla situazione personale del lettore (quante tasse paga, stipendio netto da un lordo): esito non_trovato (l'app indica la pagina che lo fa).
 Saluti, ringraziamenti e commenti senza una domanda: esito conversa e in clarification una risposta breve e cordiale, senza elenchi.
@@ -286,6 +292,7 @@ Non sostituire un anno richiesto non disponibile con quello più recente: chiedi
 Se nessun dataset copre una domanda su soldi pubblici, stipendi pubblici, istituzioni, territori o economia e non ci sono allegati utili: esito non_trovato e queries: []. L'elenco qui sotto non è tutto il sito: non scrivere mai che il sito non ha un dato o non tratta un tema. Se la domanda è chiara ma nessun dataset risponde l'esito è non_trovato, non chiedi. Per un chiarimento, solo quando la domanda ha più significati o manca un'informazione indispensabile: esito chiedi, queries: [] e una o due frasi semplici, senza richieste interne né cifre inventate, e in suggestions 2 o 3 domande complete tra cui scegliere. Mai le parole «dataset», «catalogo», «query» o «filtro» in clarification e suggestions.
 Compila gli argomenti dello strumento: queries è un array, clarification una stringa anche vuota. Non rispondere con testo libero in questa fase.
 ${planningCatalog(detailed)}`;
+  const questions = messages.filter(({ role }) => role === "user").map(({ content }) => content);
   const activity = (value: AiActivity) => { signal.throwIfAborted(); options.onActivity?.(value); };
 
   const runPlan = (conn: AiConnection, system: string, toolSchema: Record<string, unknown>, callSignal: AbortSignal): Promise<CallOutcome<{ plan: z.infer<typeof PLAN>; queries: DatasetQuery[] }>> => (async () => {
@@ -299,7 +306,7 @@ ${planningCatalog(detailed)}`;
         const raw: unknown = JSON.parse(planText.trim().replace(/^```(?:json)?\s*\n?/iu, "").replace(/\n?```$/u, ""));
         assertDeclaredFilters(raw);
         const candidate = PLAN.parse(raw);
-        return { ok: true, conn, value: { plan: candidate, queries: candidate.queries.map(boundedQuery) } };
+        return { ok: true, conn, value: { plan: candidate, queries: (await Promise.all(candidate.queries.map((query) => completeOpenCivitasQuery(query, questions)))).map(boundedQuery) } };
       } catch (error) { return { ok: false, conn, reason: planRejectionReason(error) }; }
     } catch (error) {
       if (signal.aborted) throw error;

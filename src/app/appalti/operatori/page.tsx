@@ -1,4 +1,5 @@
 import catalog from "@/components/catalog-search.module.css";
+import { PrimeImprese } from "@/components/dvns-appalti/soggetto";
 import { publicPageMetadata } from "@/lib/page-metadata";
 import type { ReactNode } from "react";
 import Link from "next/link";
@@ -764,7 +765,7 @@ export default async function OperatoriPage({ searchParams }: { searchParams: Pr
     <main className={`shell page ${styles.page}`}>
       <div className="page-intro">
         <p className={styles.eyebrow}>
-          <Link href="/appalti">Appalti pubblici</Link> · ANAC
+          <Link href="/appalti">DVNS Appalti</Link> · ANAC
         </p>
         <h1>{showList ? "Elenco completo delle imprese" : "Imprese aggiudicatarie"}</h1>
         <p>
@@ -780,6 +781,7 @@ export default async function OperatoriPage({ searchParams }: { searchParams: Pr
 
       {!showList ? (
         <>
+          {showSearch ? null : <PrimeImprese />}
           <SummaryIntro metaTotals={meta.totals} summaries={summaries} />
           <OperatorSummaryTables summaries={summaries} />
           <section className={styles.listCta} aria-labelledby="operatori-list-cta">
@@ -848,7 +850,7 @@ export default async function OperatoriPage({ searchParams }: { searchParams: Pr
             Metodo e dati richiesti
           </a>
           {" · "}
-          <Link className="link-arrow" href="/appalti">Fascia di soglia sui CIG 2025</Link>
+          <Link className="link-arrow" href="/appalti/procedure#soglie">Fascia di soglia sui CIG 2025</Link>
         </p>
         <div className={styles.links}>
           <a href="https://dati.anticorruzione.it/opendata/dataset/aggiudicatari">Aggiudicatari ANAC</a>
@@ -856,7 +858,7 @@ export default async function OperatoriPage({ searchParams }: { searchParams: Pr
           <a href="https://dati.anticorruzione.it/opendata/dataset?q=cig-+anno&organization=anticorruzione">
             CIG annuali ANAC
           </a>
-          <Link href="/appalti">Torna agli appalti 2025</Link>
+          <Link href="/appalti">Torna a DVNS Appalti</Link>
           <Link href="/enti">Registro enti</Link>
         </div>
       </section>

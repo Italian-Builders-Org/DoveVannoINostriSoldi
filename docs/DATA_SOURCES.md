@@ -1944,3 +1944,38 @@ e punti chiave curati; `soldi` è esplicito e di regola assente. Non è un
 archivio ufficiale completo e declassificare ≠ pubblicare online. Snapshot
 `documenti-declassificati`, UI `/documenti`, API `/api/documenti`, nessun dataset
 MCP. [Perimetro e limiti](DOCUMENTI_DECLASSIFICATI.md).
+
+### DVNS Appalti 2025 · ANAC, IndicePA, ISTAT e TED
+
+La sezione `/appalti` raccoglie i contratti pubblici con CIG pubblicato nel 2025: chi ha
+comprato, che cosa, da chi, per quale importo e con quale procedura.
+
+- **Fonti:** [Banca dati nazionale dei contratti pubblici di ANAC](https://dati.anticorruzione.it/opendata/dataset)
+  (CIG 2025, aggiudicazioni e aggiudicatari), con licenza CC BY-SA 4.0: va citata la fonte e i
+  dati rielaborati si condividono con la stessa licenza. Nome, tipo e sede degli enti vengono da
+  [IndicePA](https://indicepa.gov.it/ipa-dati/) di AgID (CC BY 4.0); Comune, Provincia e Regione
+  dai [codici ISTAT](https://www.istat.it/classificazione/codici-dei-comuni-delle-province-e-delle-regioni/)
+  (CC BY 4.0). Gli indicatori sulle gare con una sola offerta sono quelli di
+  `/appalti/concorrenza`, calcolati su dati ANAC e [TED](https://ted.europa.eu/it/), la gazzetta
+  europea degli appalti, riutilizzabile citando la fonte. Dettagli in
+  `scripts/etl/specs/dvns-appalti-2025.source.json`.
+- **Date:** aggiudicazioni al 15 gennaio 2026, aggiudicatari al 23 gennaio 2026, indicatori di
+  offerta unica al 31 ottobre 2026, anagrafe IndicePA al 2 gennaio 2027.
+- **Costruzione e caricamento:** `scripts/etl/dvns_appalti_2025_build.py` parte dagli snapshot
+  ANAC già prodotti dal progetto e scrive i file con una ricevuta che ne riporta le impronte
+  SHA-256. `scripts/etl/dvns_appalti_2025_load.py` li carica nello schema `dvns_appalti_2025` su
+  Supabase; tabelle, indici e permessi sono nei due file `scripts/etl/dvns_appalti_2025_*.sql`.
+  I dati non sono versionati nel repository.
+- **Lettura:** `src/lib/dvns-appalti-store.ts`, in sola lettura.
+- **Importi:** sono aggiudicazioni dichiarate dagli enti, non pagamenti. Gli importi
+  inverosimili, per esempio un valore aggiudicato da 100.000 euro in su e oltre dieci volte la
+  base d'asta, restano
+  visibili con il motivo della segnalazione ma non entrano nei totali. Quando vincono più
+  imprese insieme, l'importo si conta una volta sola e non viene attribuito a nessuna. Gli
+  accordi quadro sono tenuti distinti dai contratti che ne derivano.
+- **Limiti:** mancano i CIG senza aggiudicazione degli enti fuori da IndicePA. Per i CIG che non
+  compaiono nello storico dei fornitori mancano oggetto e tipo di procedura. La Regione è quella
+  della sede dell'ente. Gli affidamenti diretti ripetuti alla stessa impresa sono segnali
+  statistici da verificare. I fornitori hanno un identificativo interno e il nome pubblico,
+  senza codice fiscale.
+- **MCP:** l'esposizione di questi dati è rinviata a una PR separata.

@@ -281,7 +281,33 @@ const ROUTE_ALIASES: Readonly<Record<string, readonly string[]>> = {
   "/studi/societa-partecipate": ["consulenze societa pubbliche", "perdite partecipate", "contenzioso partecipate"],
   "/mappe/ritardi-treni": ["ritardi ferroviari", "puntualita ferrovie", "stazioni ferroviarie", "fermate soppresse", "ferrovie", "rfi", "trenitalia"],
   "/patrimonio": ["immobili pubblici", "fabbricati fermi", "patrimonio immobiliare"],
-  "/appalti": ["appalti", "contratti", "gare", "acquisti"],
+  "/appalti": [
+    "appalti",
+    "appalto",
+    "contratti",
+    "gare",
+    "acquisti",
+    "appalti pubblici",
+    "contratti pubblici",
+    "gare d'appalto",
+    "gare pubbliche",
+    "acquisti pubblici",
+    "aggiudicazioni",
+    "anac",
+    "bdncp",
+    "banca dati nazionale dei contratti pubblici",
+    "cig",
+    "codice cig",
+    "stazioni appaltanti",
+    "chi vince gli appalti",
+    "cerca appalti",
+  ],
+  "/appalti/affidamenti-ripetuti": ["affidamenti ripetuti", "affidamenti diretti alla stessa impresa", "frazionamento degli appalti", "frazionamento artificioso", "appalti sotto soglia"],
+  "/appalti/concentrazione": ["concentrazione appalti", "concentrazione del mercato", "indice di herfindahl", "herfindahl", "hhi", "primi tre fornitori"],
+  "/appalti/offerta-unica": ["offerta unica", "offerta singola", "una sola offerta", "un solo offerente", "gare con un solo partecipante"],
+  "/appalti/importi-anomali": ["importi anomali", "anomalie appalti", "errori negli importi", "importi errati", "errori nei dati anac"],
+  "/appalti/metodo": ["metodo dvns appalti", "metodologia appalti", "fonti dvns appalti", "valore aggiudicato"],
+  "/appalti/procedure": ["procedure di gara", "procedure appalti", "soglie affidamento diretto", "soglie appalti", "relazione anac", "procedura aperta"],
   "/appalti/dettaglio": ["appalti dettagli", "fornitori"],
   "/imprese/aiuti-di-stato": ["aiuti di stato", "registro nazionale aiuti", "rna", "sovvenzioni imprese", "de minimis", "garanzie statali", "biometano"],
   "/comuni/consumo-suolo": ["consumo di suolo", "cementificazione", "suolo consumato", "permessi di costruire", "oneri di urbanizzazione"],
@@ -338,6 +364,20 @@ const ROUTE_ALIASES: Readonly<Record<string, readonly string[]>> = {
   "/simulatori": ["simulatore", "calcolatore"],
 };
 
+/**
+ * The overview of DVNS Appalti is «Panoramica» in the menu. In search it keeps its full name
+ * and stays among the pages, which are shown before the sections: otherwise «appalti» would
+ * offer its sub-pages first. The plain names of the topic count as the exact title, as
+ * «appalti» did before: a sub-page or a dataset that merely starts with them comes after.
+ */
+const FEATURED_OVERVIEWS: Readonly<Record<string, Readonly<{ title: string; context: string; exact: ReadonlySet<string> }>>> = {
+  "/appalti": {
+    title: "DVNS Appalti",
+    context: "Contratti pubblici",
+    exact: new Set(["appalti", "appalto", "appalti pubblici", "contratti pubblici", "gare", "gare pubbliche", "gare d appalto", "anac"]),
+  },
+};
+
 const PUBLIC_DATASET_TITLES: Readonly<Record<string, string>> = {
   vincitori: "Fornitori per settore e importo",
   "gruppi-vincitori": "Gruppi societari dei fornitori",
@@ -385,10 +425,11 @@ function buildSearchDocuments(): readonly SearchIndexDocument[] {
   for (const group of SITE_MAP_GROUPS) {
     for (const link of group.links) {
       const primary = PRIMARY_NAV.find((section) => section.href === link.href);
+      const featured = FEATURED_OVERVIEWS[link.href];
       const type: SearchIndexDocument["type"] =
         group.title === "Strumenti"
           ? "strumento"
-          : primary
+          : primary && !featured
             ? "sezione"
             : "pagina";
       const sectionLabel = primary?.label ?? group.title;
@@ -400,8 +441,8 @@ function buildSearchDocuments(): readonly SearchIndexDocument[] {
       addDocument(documents, {
         id: `site:${link.href}`,
         href: link.href,
-        title: link.label,
-        context: sectionLabel,
+        title: featured?.title ?? link.label,
+        context: featured?.context ?? sectionLabel,
         type,
         aliases: unique(aliases),
         description: null,
@@ -727,7 +768,9 @@ function resultForIndexedDocument(
   slots: readonly TokenScoreSlot[],
 ): SearchResult | null {
   const document = entry.document;
-  const titleMatch = matchFieldIndexed(entry.title, queryNormalized, slots);
+  const titleMatch = FEATURED_OVERVIEWS[document.href]?.exact.has(queryNormalized)
+    ? MATCH_EXACT
+    : matchFieldIndexed(entry.title, queryNormalized, slots);
   let aliasMatch: FieldMatch | null = null;
   if (!titleMatch) {
     const aliases = entry.aliases;
@@ -784,7 +827,9 @@ function resultForIndexedDocument(
 
 function resultForDocument(entry: PreparedDocument, query: SearchField): SearchResult | null {
   const document = entry.document;
-  const titleMatch = matchField(entry.title, query);
+  const titleMatch = FEATURED_OVERVIEWS[document.href]?.exact.has(query.normalized)
+    ? MATCH_EXACT
+    : matchField(entry.title, query);
   let aliasMatch: FieldMatch | null = null;
   if (!titleMatch) {
     const aliases = entry.aliases;

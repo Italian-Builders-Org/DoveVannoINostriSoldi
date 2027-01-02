@@ -161,4 +161,6 @@
 "{0} enti, pagina {1} di {2}":"{0} bodies, page {1} of {2}",
 "{0}% del totale":"{0}% of the total",
 "{0}% e oltre":"{0}% and over",
-"«Sopra soglia» conta gli affidamenti diretti sopra soglia dal {a} al {b}, le altre colonne il {0} e il {1}.":"“Above threshold” counts direct awards above threshold from {a} to {b}, the other columns {0} and {1}."}
+"«Sopra soglia» conta gli affidamenti diretti sopra soglia dal {a} al {b}, le altre colonne il {0} e il {1}.":"“Above threshold” counts direct awards above threshold from {a} to {b}, the other columns {0} and {1}.",
+"Stesso ente, stessa impresa, più volte":"Same body, same company, several times",
+"Gli affidamenti diretti ripetuti in DVNS Appalti, con i singoli contratti.":"Repeated direct awards in DVNS Appalti, with the individual contracts."}

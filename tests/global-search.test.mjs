@@ -68,6 +68,25 @@ test("la ricerca trova il metodo del DVNS Index anche con il nome completo del l
   }
 });
 
+test("la ricerca porta a DVNS Appalti e alle sue analisi", () => {
+  for (const query of ["appalti", "DVNS Appalti", "appalti pubblici", "contratti pubblici", "codice CIG"]) {
+    assert.equal(searchSiteDocuments(query)[0]?.href, "/appalti", query);
+  }
+  // The first result a reader sees, whichever group it sits in.
+  const shown = searchGlobalLocalFallback({ query: "appalti", limit: 8 }).groups[0].results[0];
+  assert.equal(shown.href, "/appalti");
+  assert.equal(shown.title, "DVNS Appalti");
+  for (const [query, href] of [
+    ["affidamenti ripetuti", "/appalti/affidamenti-ripetuti"],
+    ["indice di Herfindahl", "/appalti/concentrazione"],
+    ["offerta unica", "/appalti/offerta-unica"],
+    ["errori negli importi", "/appalti/importi-anomali"],
+    ["metodo DVNS Appalti", "/appalti/metodo"],
+    ["soglie affidamento diretto", "/appalti/procedure"],
+  ]) assert.equal(searchSiteDocuments(query)[0]?.href, href, query);
+  assert.equal(searchSiteDocuments("appalti senza gara")[0]?.href, "/appalti/senza-gara");
+});
+
 test("global search matches title words regardless of their order", () => {
   const results = searchSiteDocuments("pubblico debito");
   const debt = results.find((result) => result.href === "/debito");

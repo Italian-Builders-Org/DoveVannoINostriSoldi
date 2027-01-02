@@ -15,7 +15,7 @@ export type NavLink = Readonly<{
   group?: string;
 }>;
 
-export type NavIcon = "home" | "news" | "business" | "education" | "society" | "money" | "economy" | "map" | "projects" | "institutions" | "entities" | "checks" | "assistant" | "sources" | "research" | "simulators";
+export type NavIcon = "home" | "news" | "business" | "education" | "society" | "money" | "economy" | "map" | "projects" | "institutions" | "entities" | "checks" | "assistant" | "sources" | "research" | "simulators" | "receipt";
 
 export type NavSection = Readonly<{
   href: string;
@@ -239,7 +239,7 @@ export const PRIMARY_NAV: readonly NavSection[] = [
     href: "/controlli",
     label: "Cosa controllare",
     icon: "checks",
-    aliases: ["/appalti", "/incarichi", "/dati", "/trasparenza", "/controlli/sintesi", "/esplora"],
+    aliases: ["/incarichi", "/dati", "/trasparenza", "/controlli/sintesi", "/esplora"],
     children: [
       { href: "/controlli", label: "Panoramica", group: "Da dove partire" },
       { href: "/controlli/radar-anomalie", label: "Radar anomalie", group: "Da dove partire" },
@@ -250,28 +250,9 @@ export const PRIMARY_NAV: readonly NavSection[] = [
       { href: "/controlli/corte-dei-conti", label: "Atti con importi citati", group: "Da dove partire" },
       { href: "/studi/corte-dei-conti-bilanci-locali", label: "Studio sui bilanci locali", group: "Da dove partire" },
       {
-        href: "/appalti",
-        label: "Appalti",
-        group: "Appalti e incarichi",
-        children: [
-          { href: "/appalti/bandi-aperti", label: "Bandi aperti" },
-          { href: "/appalti/operatori", label: "Imprese aggiudicatarie" },
-          { href: "/appalti/fornitori", label: "Fornitori e aggiudicatari" },
-          { href: "/appalti/affidamenti-diretti", label: "Affidamenti diretti e CIG" },
-          { href: "/appalti/rinnovi-proroghe", label: "Rinnovi e proroghe" },
-          { href: "/appalti/mepa", label: "MePA e bandi Consip" },
-          { href: "/appalti/consip-da-confrontare", label: "Acquisti da rendere confrontabili" },
-          { href: "/appalti/ted", label: "Avvisi TED" },
-          { href: "/appalti/concorrenza", label: "Concorrenza nelle gare" },
-          { href: "/appalti/senza-gara", label: "Appalti senza gara" },
-          { href: "/appalti/dettaglio", label: "Dettaglio e fornitori" },
-          { href: "/appalti/licenze-software", label: "Licenze software della PA" },
-        ],
-      },
-      {
         href: "/incarichi",
         label: "Incarichi",
-        group: "Appalti e incarichi",
+        group: "Incarichi e personale",
         children: [
           { href: "/incarichi/territori", label: "Per territorio" },
           { href: "/incarichi/dettaglio", label: "Dettaglio" },
@@ -294,6 +275,40 @@ export const PRIMARY_NAV: readonly NavSection[] = [
       { href: "/dati", label: "Catalogo dati", group: "Esplora i dati" },
       { href: "/esplora", label: "Esplora relazioni", group: "Esplora i dati" },
       { href: "/esplora/serie", label: "Confronta serie ufficiali", group: "Esplora i dati" },
+    ],
+  },
+  {
+    href: "/appalti",
+    label: "DVNS Appalti",
+    icon: "receipt",
+    // Every page under /appalti, including those that sat in "Cosa controllare".
+    // Search and contract pages stay out of the menu: they are dynamic and noindex.
+    children: [
+      { href: "/appalti", label: "Panoramica", group: "I contratti" },
+      { href: "/appalti/operatori", label: "Imprese aggiudicatarie", group: "I contratti" },
+      { href: "/appalti/procedure", label: "Tutte le procedure", group: "I contratti" },
+      { href: "/appalti/bandi-aperti", label: "Bandi aperti", group: "I contratti" },
+      { href: "/appalti/affidamenti-ripetuti", label: "Affidamenti diretti ripetuti", group: "Analisi e metodo" },
+      { href: "/appalti/concentrazione", label: "Concentrazione dei fornitori", group: "Analisi e metodo" },
+      { href: "/appalti/offerta-unica", label: "Gare con una sola offerta", group: "Analisi e metodo" },
+      { href: "/appalti/importi-anomali", label: "Importi anomali negli appalti", group: "Analisi e metodo" },
+      { href: "/appalti/senza-gara", label: "Appalti senza gara", group: "Analisi e metodo" },
+      { href: "/appalti/concorrenza", label: "Concorrenza nelle gare", group: "Analisi e metodo" },
+      { href: "/appalti/metodo", label: "Metodo e fonti di DVNS Appalti", group: "Analisi e metodo" },
+      { href: "/appalti/mepa", label: "MePA e bandi Consip", group: "Approfondimenti" },
+      { href: "/appalti/ted", label: "Avvisi TED", group: "Approfondimenti" },
+      { href: "/appalti/licenze-software", label: "Licenze software della PA", group: "Approfondimenti" },
+      {
+        href: "/appalti/dettaglio",
+        label: "Dettaglio e fornitori",
+        group: "Approfondimenti",
+        children: [
+          { href: "/appalti/fornitori", label: "Fornitori e aggiudicatari" },
+          { href: "/appalti/affidamenti-diretti", label: "Affidamenti diretti e CIG" },
+          { href: "/appalti/rinnovi-proroghe", label: "Rinnovi e proroghe" },
+          { href: "/appalti/consip-da-confrontare", label: "Acquisti da rendere confrontabili" },
+        ],
+      },
     ],
   },
   { href: "/assistente", label: "Assistente", icon: "assistant" },

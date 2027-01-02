@@ -162,6 +162,10 @@ export const ICON_PATHS = {
     "M9 20.5h6",
   ],
   alert: ["M10.7 4.75a1.5 1.5 0 0 1 2.6 0l7.4 13A1.5 1.5 0 0 1 19.4 20H4.6a1.5 1.5 0 0 1-1.3-2.25Z", "M12 9.5v4.5", "M12 16.75h.01"],
+  // DVNS Appalti: forniture, lavori, servizi.
+  package: ["M12 3 4 7.25v9.5L12 21l8-4.25v-9.5Z", "M4 7.25 12 11.5l8-4.25", "M12 11.5V21", "M8 5.1l8 4.3"],
+  helmet: ["M4.5 16v-2a7.5 7.5 0 0 1 15 0v2", "M3 16h18v3H3Z", "M10 7V4.5h4V7", "M12 4.5V11"],
+  wrench: ["M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.1-3.1a5 5 0 0 1-6.6 6.6l-6.9 6.9a1.8 1.8 0 0 1-2.6-2.6l6.9-6.9a5 5 0 0 1 6.6-6.6Z"],
 } as const satisfies Record<string, readonly string[]>;
 
 export type IconName = keyof typeof ICON_PATHS;

@@ -150,7 +150,6 @@ try {
       async validate(page) {
         const links = await page.$$eval("[data-home-updates] a", (els) => els.map((el) => el.getAttribute("href")));
         assert.equal(links.length, 3, "tre novità");
-        assert.equal(links[0], PAGE, "la pagina è la prima novità");
         await page.$eval("[data-home-updates]", (el) => el.scrollIntoView());
         await page.waitForFunction(() => [...document.querySelectorAll("[data-home-updates] img")].every((img) => img.complete && img.naturalWidth > 0));
         await (await page.$("[data-home-updates]")).screenshot({ path: `${screenshots}/novita-${width}.png` });

@@ -19,6 +19,9 @@ import {
   selectOperatorHistoryPage,
   type OperatorHistoryQuery,
 } from "@/lib/anac-operator-history-query";
+import { ImpresaDellAnno, leggiImpresa } from "@/components/dvns-appalti/soggetto";
+import { edizione, normalizzaCig, percorsoContratto } from "@/lib/dvns-appalti/anni";
+import { appaltiConfigurati } from "@/lib/dvns-appalti-store";
 import styles from "../operatori.module.css";
 
 type PageProps = {
@@ -127,7 +130,12 @@ export default async function OperatoreDetailPage({
     );
   }
   const authoritiesByYear = countAuthoritiesByYear(operator.detail.filterRows);
-  const awards = await readOperatorHistoryAwards(operator, page.positions);
+  const filtrata = Object.entries(query).some(([key, value]) => value !== undefined && !(key === "page" && Number(value) === 1));
+  const [awards, dellAnno] = await Promise.all([
+    readOperatorHistoryAwards(operator, page.positions),
+    filtrata ? null : leggiImpresa(ref),
+  ]);
+  const conSchede = appaltiConfigurati();
   const href = (number: number) =>
     operatorHistoryHref(ref, { ...query, page: number });
   const procedures = [
@@ -176,6 +184,7 @@ export default async function OperatoreDetailPage({
           </span>
         </div>
       </div>
+      <ImpresaDellAnno d={dellAnno} chi={ref} />
       <section className="panel" aria-labelledby="screening-title">
         <h2 id="screening-title">Servizi e forniture 2025</h2>
         {screening.classifiableCigs > 0 ? (
@@ -213,7 +222,7 @@ export default async function OperatoreDetailPage({
             soglia non dimostrano illeciti. Nessuna soglia unica viene applicata
             allo storico.
           </p>
-          <Link prefetch={false} href="/appalti">Analisi dei CIG 2025</Link>
+          <Link prefetch={false} href="/appalti/procedure">Analisi dei CIG 2025</Link>
         </details>
       </section>
       <section aria-labelledby="history-title">
@@ -314,6 +323,8 @@ export default async function OperatoreDetailPage({
               <tbody>
                 {awards.map((award) => {
                   const url = anacCigDetailUrl(award.cig);
+                  const annoCig = award.procedure?.cigYear;
+                  const scheda = conSchede && annoCig && edizione(annoCig) && normalizzaCig(award.cig) ? percorsoContratto(award.cig, annoCig) : null;
                   return (
                     <tr key={`${award.cig}-${award.awardId}`}>
                       <th scope="row">
@@ -331,7 +342,9 @@ export default async function OperatoreDetailPage({
                         </div>
                       </th>
                       <td>
-                        {award.procedure?.description ?? "Oggetto n.d."}
+                        {scheda ? (
+                          <Link prefetch={false} href={scheda}>{award.procedure?.description ?? "Apri la scheda del contratto"}</Link>
+                        ) : award.procedure?.description ?? "Oggetto n.d."}
                         <div className={styles.note}>
                           {award.procedure?.authorityLabel ??
                             "Stazione appaltante n.d."}

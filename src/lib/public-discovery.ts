@@ -15,17 +15,25 @@ export const PUBLISHED_MONTHLY_REPORT_PATHS = [
  * Dynamic entity, project and dataset pages stay out of this static catalog.
  * During the municipality crawl incident, the high-cardinality `/enti/`
  * detail routes also stay outside the sitemap and robots crawl surface even
- * though their identifiers are available in committed snapshots.
+ * though their identifiers are available in committed snapshots. The same holds
+ * for the contract pages of DVNS Appalti (`/appalti/contratti/`) and for its
+ * other years (`/appalti/anni/`).
  */
 export const PUBLIC_INDEXABLE_PATHS = [
   "/",
   "/appalti",
+  "/appalti/affidamenti-ripetuti",
   "/appalti/bandi-aperti",
+  "/appalti/concentrazione",
   "/appalti/concorrenza",
   "/appalti/dettaglio",
+  "/appalti/importi-anomali",
   "/appalti/licenze-software",
   "/appalti/mepa",
+  "/appalti/metodo",
+  "/appalti/offerta-unica",
   "/appalti/operatori",
+  "/appalti/procedure",
   "/appalti/senza-gara",
   "/appalti/ted",
   "/assistente",
@@ -208,6 +216,8 @@ export const PUBLIC_NOINDEX_PATHS = [
   "/snapshot-pages/personale-pa/conto-annuale",
   // Unbounded combinations of Comuni and filters: crawlable, never indexed.
   "/comuni/confronta",
+  // URL-driven contract search over the database.
+  "/appalti/cerca",
 ] as const satisfies readonly PublicPath[];
 
 /** Legacy entry points redirect to canonical pages and stay out of the sitemap. */
@@ -260,6 +270,8 @@ export const LLMS_DISCOVERY_PATHS = [
   "/governi",
   "/programmi",
   "/controlli",
+  "/appalti",
+  "/appalti/metodo",
   "/fonti",
   "/mcp",
   "/assistente",
@@ -281,7 +293,7 @@ export function publicSitemap(
 export function publicRobots(siteUrl: string): MetadataRoute.Robots {
   return {
     rules: [
-      { userAgent: "*", allow: "/", disallow: ["/api/", "/enti/", "/snapshot-pages/"] },
+      { userAgent: "*", allow: "/", disallow: ["/api/", "/enti/", "/snapshot-pages/", "/appalti/contratti/", "/appalti/anni/"] },
     ],
     sitemap: `${siteUrl}/sitemap.xml`,
   };

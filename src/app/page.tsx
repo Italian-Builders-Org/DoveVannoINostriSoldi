@@ -245,6 +245,14 @@ export default async function HomePage({
           </details>
         </div>
         <div className={styles.launches}>
+          <Link prefetch={false} href="/appalti" className={styles.indexLaunch} data-dvns-appalti-launch>
+            <Icon name="receipt" size={28} />
+            <span>
+              <strong>DVNS Appalti</strong>
+              I contratti pubblici uno per uno: chi li vince e per che cosa
+            </span>
+            <Icon name="chevron-right" />
+          </Link>
           <Link prefetch={false} href="/dvns-index" className={styles.indexLaunch} data-dvns-index-launch>
             <Icon name="chart-column" size={28} />
             <span>

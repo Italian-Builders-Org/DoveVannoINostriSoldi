@@ -1085,7 +1085,7 @@ try {
       width,
       validate: async (page) => {
         // The section trail already names the area: the title is the first thing in the page header.
-        for (const path of ["/debito", "/economia", "/appalti", "/pnrr", "/governi", "/controlli", "/spese/panoramica", "/imprese", "/manovra", "/dati", "/stato"]) {
+        for (const path of ["/debito", "/economia", "/appalti/procedure", "/pnrr", "/governi", "/controlli", "/spese/panoramica", "/imprese", "/manovra", "/dati", "/stato"]) {
           await page.goto(new URL(path, page.url()).href, { waitUntil: "domcontentloaded" });
           const before = await page.$eval("main h1", (title) => title.previousElementSibling?.textContent ?? null);
           assert.equal(before, null, `${label}: ${path} ha «${before}» sopra il titolo`);
@@ -1121,7 +1121,7 @@ try {
   }
 
   for (const width of [390, 1280]) {
-    for (const pathname of ["/controlli", "/appalti"]) {
+    for (const pathname of ["/controlli", "/appalti/procedure"]) {
       const label = `Quadro ${pathname} ${width}px`;
       await runScenario(browser, {
         label,
@@ -2359,7 +2359,8 @@ try {
         const headings = await page.$$eval('nav[aria-label="Mappa dei dati"] details > summary h3', (items) =>
           items.map((item) => item.textContent?.trim() ?? ""),
         );
-        assert.equal(headings.length, 12, `${label}: tutti i gruppi restano nella directory`);
+        assert.equal(headings.length, 13, `${label}: tutti i gruppi restano nella directory`);
+        assert.ok(headings.includes("DVNS Appalti"), `${label}: sezione DVNS Appalti assente`);
         assert.ok(headings.includes("Simulatori"), `${label}: sezione Simulatori assente`);
         // Imprese, Istruzione e Povertà sono sottogruppi di Economia e società.
         assert.ok(headings.includes("Economia e società"), `${label}: sezione Economia e società assente`);
@@ -2996,7 +2997,7 @@ try {
   for (const width of [390, 768, 1280]) {
     const label = `Avvisi TED ${width}px`;
     await runScenario(browser, {
-      label, pathname: "/appalti", width, validate: inspectTedNotices,
+      label, pathname: "/appalti/procedure", width, validate: inspectTedNotices,
     });
     completed.push(label);
   }
@@ -3050,7 +3051,7 @@ try {
   for (const width of [390, 1280]) {
     const label = `Bandi aperti e MePA ${width}px`;
     await runScenario(browser, {
-      label, pathname: "/appalti", width, validate: inspectOpenProcurement,
+      label, pathname: "/appalti/procedure", width, validate: inspectOpenProcurement,
     });
     completed.push(label);
   }

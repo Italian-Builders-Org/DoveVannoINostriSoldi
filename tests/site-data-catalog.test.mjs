@@ -79,11 +79,16 @@ test("ogni lettura dal database è dietro un documento registrato, un dataset o 
     // Shared plumbing, and the private list of people waiting for a feature.
     "src/lib/receipt-document-store.ts", "src/lib/data/supabase-archive-range.ts", "src/lib/site-data/internal-access.ts", "src/app/api/dvns-law/lista-attesa/route.ts",
   ]);
+  // Temporary deferral, for this one store only: at the owner's request the MCP server stays
+  // untouched in the PR that launches DVNS Appalti, and its data will be exposed in a separate PR.
+  // Remove this entry there and map the store in `stores`.
+  const deferred = new Set(["src/lib/dvns-appalti-store.ts"]);
+  for (const file of deferred) assert.ok(!stores.has(file) && !served.has(file), `${file}: è già nell'MCP, togli il rinvio`);
   const codes = new Set(siteCatalogRows().map((row) => row.codice));
   const receipts = new Set([...siteFileEntries().values()].filter((entry) => entry.kind === "receipt").map((entry) => entry.path.split("/").at(-1)));
   const readers = [...walk("src/lib"), ...walk("src/app")].filter((file) => /\.tsx?$/u.test(file) && /snapshot-database"|supabase-archive-range"|createReceiptDocumentStore/u.test(readFileSync(file, "utf8")));
   const missing = readers.filter((file) => {
-    if (served.has(file)) return false;
+    if (served.has(file) || deferred.has(file)) return false;
     if (stores.has(file)) return !codes.has(stores.get(file));
     if (file === "src/lib/site-data/documents.ts") return false;
     const named = readFileSync(file, "utf8").match(/[a-z0-9-]+\.receipt\.json/gu) ?? [];

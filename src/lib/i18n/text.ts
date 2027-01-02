@@ -103,11 +103,13 @@ function compile(key: string, output: string): Pattern {
   return { anchor, expression: new RegExp(`^${source}$`, "u"), names, quoted, output };
 }
 
-const PARTICLES = /^(di|del|della|dei|delle|degli|dello|dell|d|de|da|dal|dalla|e|ed|la|il|lo|le|gli|l|i|in|nel|nella|al|alla|a|sul|sulla|su|per|con|n|s|p|c|and|of|the)$/;
+const PARTICLES = /^(di|del|della|dei|delle|degli|dello|dell|d|de|da|dal|dalla|e|ed|la|il|lo|le|gli|l|i|in|nel|nella|nell|al|all|ai|alla|a|sul|sull|sulla|su|dall|per|con|tra|fra|n|s|p|c|and|of|the)$/;
+/** «S.r.l.», «S.c.a.r.l.», «S.c.p.A.»: the legal form of a company, whose lowercase letters are not words. */
+const LEGAL_FORM = /(?<!\p{L})S\.(?:r\.l\.(?:s\.)?|c\.(?:a\.?r\.l|r\.l|p\.[aA])\.|n\.c\.|a\.s\.)/gu;
 
 /** «Comune di Reggio Emilia», «ISTAT», «2019»: every word but the particles has a capital. */
 function isName(text: string): boolean {
-  const words = text.replace(/<\/?\d+\/?>|\{\w+\}/g, " ").match(/\p{L}+/gu) ?? [];
+  const words = text.replace(/<\/?\d+\/?>|\{\w+\}/g, " ").replace(LEGAL_FORM, "S").match(/\p{L}+/gu) ?? [];
   const nouns = words.filter((word) => !PARTICLES.test(word));
   return nouns.length === 0 ? words.length === 0 : nouns.every((word) => /^\p{Lu}/u.test(word));
 }

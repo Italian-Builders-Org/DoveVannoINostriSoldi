@@ -98,6 +98,30 @@ i grandi shard sanitari. Il gate `runtime-cache.mjs` prova HIT, HTML/RSC,
 filtri e dataset inesistenti su produzione locale. Quando aggiungi parametri alla
 pagina, aggiorna l’elenco semantico nel proxy e le prove di esclusione dalla cache.
 
+## DVNS Appalti
+
+I dati stanno nel database e vengono letti in transazioni di sola lettura, sempre con un
+`LIMIT` e un limite di tempo per istruzione. Nessun file grezzo viene letto a ogni richiesta
+e nessuna visita avvia un'acquisizione.
+
+| Percorso | Risposta | Lavoro e limiti |
+| --- | --- | --- |
+| `/appalti`, `/appalti/concentrazione`, `/appalti/offerta-unica`, `/appalti/importi-anomali`, `/appalti/metodo` | ISR con `revalidate` di 21.600 secondi (6 ore), un URL ciascuna, senza parametri | Riepiloghi nazionali precalcolati, tenuti anche in `unstable_cache` per 6 ore (chiave per riepilogo e anno, tag `dvns-appalti`) e nella memoria di ogni istanza. Se un aggiornamento fallisce resta l'ultima lettura valida; un errore non viene mai salvato in cache |
+| `/appalti/procedure` | Statica, un URL | Il quadro delle procedure che prima stava su `/appalti`, da snapshot versionati. Nessuna lettura dal database |
+| `/appalti/cerca` e `/appalti/affidamenti-ripetuti` | Dinamiche, con ricerca, filtri e pagina nell'URL. Le combinazioni non hanno un tetto; `/appalti/cerca` e le viste filtrate degli affidamenti ripetuti sono `noindex` | 20 righe per pagina, al massimo 20 pagine (250 per gli affidamenti ripetuti). Nella ricerca `statement_timeout` è di 5 secondi e le scansioni sono limitate: 1.200 righe con i filtri, 400 per la ricerca testuale, 1.000 dentro un solo ente. Per entrambe, cache LRU per istanza di 300 voci per 10 minuti; richieste uguali in corso condividono una sola lettura |
+| `/appalti/contratti/[cig]` | Dinamica, una pagina per contratto (oltre un milione per anno), `noindex` e fuori da sitemap e `robots.txt` | Due letture per chiave primaria: il contratto e i suoi vincitori. Un codice con forma non valida si ferma prima del database. Nessuna pagina precostruita |
+| `/appalti/anni/[anno]/[[...vista]]` | Dinamica, `noindex` e fuori da sitemap e `robots.txt` | Riservato agli anni diversi da quello corrente; oggi non ce ne sono di pubblicati. Un anno sconosciuto risponde 404 prima di leggere il database |
+| Pannelli in `/appalti/operatori/[ref]` e `/enti/[codice]/appalti` | Dentro le pagine ISR già esistenti, nessun URL in più | Letture facoltative con limite di 4 secondi. Solo nella vista senza filtri. Se falliscono resta un collegamento alla ricerca, così la pagina in cache non perde l'accesso ai dati |
+
+- I link degli elenchi non fanno prefetch.
+- Senza database configurato `/appalti` mostra il quadro delle procedure.
+- `/appalti/cerca` e `/appalti/contratti/` condividono con le altre superfici ANAC il limite
+  del proxy: 30 richieste al minuto per IP e 600 per istanza, per ogni client. Per tornare
+  indietro basta togliere le due route da `isProcurementSurface` in `src/proxy.ts`. È un
+  limite per istanza e non ferma un bot distribuito; la regola WAF
+  `procurement-cloud-browser-check` copre solo enti e operatori. Dopo il rilascio controllare
+  invocazioni, 429 e tempi di risposta di queste route.
+
 ## OpenBDAP MOP
 
 La vista `/opere?cup=...` prepara solo il dettaglio live richiesto. Riepiloghi,

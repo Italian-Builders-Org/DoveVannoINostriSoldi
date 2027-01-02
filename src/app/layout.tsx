@@ -12,6 +12,7 @@ import { SectionContinue } from "@/components/section-continue";
 import { SectionNav } from "@/components/section-nav";
 import { SiteFooterShell } from "@/components/site-footer-shell";
 import { SiteGlobalJsonLd } from "@/components/site-global-json-ld";
+import { forumUrl } from "@/lib/site";
 import { ROOT_SITE_METADATA } from "@/lib/page-metadata";
 import "./design-system.css";
 import "./globals.css";
@@ -64,7 +65,7 @@ export default function RootLayout({
         <a className="skip-link" href="#contenuto-principale">Salta al contenuto principale</a>
         {/* Keep wrappers mounted so soft navigation can restore site chrome. */}
         <ChromeUnlessImmersive>
-          <Navigation />
+          <Navigation forum={forumUrl()} />
         </ChromeUnlessImmersive>
         <div className="site-content">
           <ChromeUnlessImmersive>
@@ -73,8 +74,8 @@ export default function RootLayout({
           <ItalianOnlyNotice />
           <div id="contenuto-principale" tabIndex={-1}>{children}</div>
           <ChromeUnlessImmersive>
-            <SectionContinue />
-            <SiteFooterShell />
+            <SectionContinue forum={forumUrl()} />
+            <SiteFooterShell forum={forumUrl()} />
           </ChromeUnlessImmersive>
         </div>
       </body>

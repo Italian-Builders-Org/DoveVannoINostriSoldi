@@ -177,7 +177,7 @@ Un adapter non deve accettare URL arbitrari, SQL, percorsi file o nomi di funzio
   `https://www.dovevannoinostrisoldi.com/api/mcp`: l'apex senza `www` risponde
   `308` e alcuni client non riprovano il `POST`.
 - Le richieste browser ricevono una preflight CORS solo per origini autorizzate. La superficie HTTP pubblica è intenzionalmente stateless e limitata a `POST` e `OPTIONS`; non espone sessioni SSE tramite `GET` o `DELETE`.
-- In produzione gli host pubblici ammessi vanno dichiarati, separati da virgola, in `MCP_ALLOWED_HOSTS`. Su Vercel vengono considerati anche `VERCEL_PROJECT_PRODUCTION_URL` e `VERCEL_URL`.
+- L'host di `PUBLIC_MCP_ENDPOINT` (`src/lib/site.ts`) è sempre ammesso. Gli altri host pubblici vanno dichiarati, separati da virgola, in `MCP_ALLOWED_HOSTS`. Su Vercel vengono considerati anche `VERCEL_PROJECT_PRODUCTION_URL` e `VERCEL_URL`.
 - Ogni dataset accetta soltanto i filtri dichiarati nel catalogo. Un filtro incompatibile produce un errore esplicito e non viene ignorato.
 - Le risposte non sono memorizzate in cache condivise dal route handler MCP.
 - L'autenticazione MCP non è richiesta finché la superficie resta composta esclusivamente da dati pubblici e operazioni read-only. Prima di introdurre dati privati o mutazioni occorre aggiungere OAuth 2.1 e Protected Resource Metadata.

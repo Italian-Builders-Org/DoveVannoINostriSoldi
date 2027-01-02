@@ -275,9 +275,10 @@ il ruleset gestito **AI Bots → Deny**, pubblicato su autorizzazione del
 responsabile del progetto: può bloccare anche ricerca e accessi AI avviati
 dall'utente. Le eccezioni dei limiter non prevalgono su questo ruleset.
 
-Dal 16 dicembre 2026 **Bot Protection → Challenge** chiede una verifica del browser
-al traffico automatico non riconosciuto. `/api/mcp` e `/mcp` hanno un'eccezione, con un
-limite di richieste per IP: i client MCP non sono browser e non la supererebbero. La regola
+Dal 16 dicembre 2026 **Bot Protection** è passata da Log a **Challenge**: chiede una
+verifica del browser al traffico automatico non riconosciuto, e i client non browser senza
+un'eccezione ricevono 429. `/api/mcp` e `/mcp` passano grazie a `mcp-ai-connector-bypass`,
+con un limite di richieste per IP; ogni nuovo indirizzo per programmi ha bisogno della sua. La regola
 `procurement-cloud-browser-check` applica invece **Challenge** soltanto a
 GET/HEAD da ASN 45102 verso `/enti/[codice]/appalti`, `/appalti/operatori` e
 `/appalti/operatori/[ref]`. Conserva eccezioni per User-Agent dichiarati di

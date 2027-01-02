@@ -90,8 +90,8 @@ Come usare questo file:
 
 | Iniziativa | Copertura | Implementabile | Effort | Issue / PR | Prossimo passo |
 |---|---|---|---|---|---|
-| Home personalizzata / DVNS Boards | Rimosso il 10 dicembre 2026 insieme agli account email | No | - | [#757](https://github.com/Italian-Builders-Org/DoveVannoINostriSoldi/issues/757) | Il sito resta senza account. |
-| Auth, API commerciali, funzioni a pagamento | MCP pubblico gratuito su `main`; nessun account utente | Dipende | Alto | [#757](https://github.com/Italian-Builders-Org/DoveVannoINostriSoldi/issues/757) per Auth cittadino; API a pagamento resta separata | Boards e i suoi account sono stati rimossi. Feedback: T-022, A-010. |
+| Home personalizzata / DVNS Boards | Rimosso il 10 dicembre 2026 insieme agli account email | No | - | [#757](https://github.com/Italian-Builders-Org/DoveVannoINostriSoldi/issues/757) | Gli account esistono solo in DVNS Forum ([#1132](https://github.com/Italian-Builders-Org/DoveVannoINostriSoldi/issues/1132)). |
+| Auth, API commerciali, funzioni a pagamento | MCP pubblico gratuito su `main`; account solo in DVNS Forum | Dipende | Alto | [#757](https://github.com/Italian-Builders-Org/DoveVannoINostriSoldi/issues/757) per Auth cittadino; API a pagamento resta separata | Boards e i suoi account sono stati rimossi. Feedback: T-022, A-010. |
 | Agenti di raccomandazione / piste investigative | Explorer relazioni su `main`; motori automatici no | Dipende | Alto | [#190](https://github.com/Italian-Builders-Org/DoveVannoINostriSoldi/issues/190) chiusa (review metodologica); [#193](https://github.com/Italian-Builders-Org/DoveVannoINostriSoldi/issues/193) chiusa come non pianificata | Solo percorsi conservativi con review umana. Niente tagli automatici. Feedback: T-024. |
 | Contenuti video e post automatici | Fuori dal portale | Sì, ma non nel backlog prodotto | Medio | Nessuna | Workflow editoriale a parte; bozze sempre approvate. Feedback: X-002, X-004, T-025. |
 

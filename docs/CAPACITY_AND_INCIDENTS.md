@@ -305,9 +305,9 @@ per IP, MCP e API rimangono attive. Claude-User, Meta-ExternalFetcher e browser
 normali non corrispondono a queste due regole. Il 3 ottobre è stato pubblicato
 anche **AI Bots → Deny**: può rifiutare agenti esclusi dai limiter, compresi
 accessi AI avviati dall'utente. La precedente possibilità di scraping sotto
-soglia non descrive più l'intera configurazione. **Bot Protection → Log** resta
-osservativo; la challenge aggiunta è limitata alla rete e ai percorsi appalti
-documentati in [Crawler e WAF](RUNTIME_COSTS.md#crawler-e-waf).
+soglia non descrive più l'intera configurazione. **Bot Protection** era
+in Log e dal 16 dicembre 2026 è in Challenge; la regola per rete e percorsi appalti è
+documentata in [Crawler e WAF](RUNTIME_COSTS.md#crawler-e-waf).
 Pro offre IP e JA4 come chiavi; contatori per User-Agent
 richiedono altre opzioni di piano: non prometterli come funzione Pro.
 

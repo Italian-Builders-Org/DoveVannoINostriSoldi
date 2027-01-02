@@ -1,2 +1,2 @@
 // Written by scripts/i18n/version.mjs: do not edit by hand.
-export const DICTIONARY_VERSION = "102eb827a878";
+export const DICTIONARY_VERSION = "03363959e180";

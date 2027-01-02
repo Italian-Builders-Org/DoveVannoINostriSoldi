@@ -559,6 +559,11 @@ const nextConfig: NextConfig = {
         source: "/downloads/cinque-per-mille-af2024-20260617-58e5fc410ce0.zip",
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
+      // The forum's worker answers for the whole host, and a new version must arrive at once.
+      {
+        source: "/forum/sw.js",
+        headers: [{ key: "Service-Worker-Allowed", value: "/" }, { key: "Cache-Control", value: "no-cache" }],
+      },
       // Every file of the national map carries its own hash in the name.
       {
         source: "/mappe/comuni/:path*",

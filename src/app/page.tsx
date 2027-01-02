@@ -21,10 +21,11 @@ import {
 } from "@/lib/siope-snapshot";
 import { SiteDirectory } from "@/components/site-directory";
 import { HOME_ASSISTANT_EXAMPLES, HOME_QUESTION_MAX, assistantHref } from "@/lib/assistant-home";
-import { CHATGPT_PLUGIN_URL, CLAUDE_PLUGIN_URL } from "@/lib/site";
+import { CHATGPT_PLUGIN_URL, CLAUDE_PLUGIN_URL, forumUrl } from "@/lib/site";
 import { IMMERSIVE_MAPS as HOME_MAPS } from "@/lib/immersive-maps";
 import { HomeStudiesRail } from "@/components/home-studies-rail";
 import { HomeUpdates } from "@/components/home-updates";
+import { HomeForum } from "@/components/home-forum";
 import { HomeNewsletterCard } from "@/components/home-newsletter-card";
 import { HOME_STUDIES } from "@/lib/home-studies";
 import { HOME_SHORTCUTS } from "@/lib/home-shortcuts";
@@ -170,6 +171,7 @@ export default async function HomePage({
   const difference = previous && funnel.pa.totalEuro - previous.totalEuro;
   const siope = getSiopeMunicipalSnapshot(year);
   const anomalySignals = getHomeAnomalySignals();
+  const forum = forumUrl();
 
   return (
     <main className={`shell ${styles.hub}`} data-home-editorial="true">
@@ -263,6 +265,7 @@ export default async function HomePage({
           </Link>
         </div>
       </header>
+      {forum && <HomeForum forum={forum} />}
       <HomeUpdates updates={HOME_UPDATES} />
       <HomeNewsletterCard />
       <section className={styles.shortcuts} aria-labelledby="home-shortcuts-title">

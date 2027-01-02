@@ -44,7 +44,7 @@ const GROUP_INTRO: Readonly<Record<CompareMetricGroup, string>> = {
   "Quanto spende": "Pagamenti di cassa per abitante, per grandi voci.",
   "Come spende": "Come si dividono i pagamenti tra funzionamento e investimenti.",
   "Da dove arrivano i soldi": "Incassi di cassa per abitante e peso delle entrate raccolte dal Comune.",
-  "Spesa per servizio": "Spesa storica per abitante delle funzioni fondamentali. I Comuni di Sicilia, Sardegna, Valle d'Aosta, Trentino-Alto Adige e Friuli-Venezia Giulia non sono coperti.",
+  "Spesa per servizio": "Spesa per abitante delle singole funzioni. La spesa storica non copre Sicilia, Sardegna, Valle d'Aosta, Trentino-Alto Adige e Friuli-Venezia Giulia.",
   "Contesto": "Elementi che aiutano a leggere le differenze di spesa.",
 };
 
@@ -79,6 +79,12 @@ function formatDelta(metric: CompareMetric, value: number | null, stat: CompareS
 }
 
 type Marker = Readonly<{ key: string; label: string; value: number; base: boolean; name: string; member: number }>;
+
+function memberValue(metric: CompareMetric, member: CompareMember) {
+  const excluded = member.notComparable[metric.id];
+  if (excluded === undefined) return formatValue(metric, member.values[metric.id]);
+  return <>{formatValue(metric, excluded)}<small className={styles.excluded}>Non confrontabile</small></>;
+}
 
 /**
  * One metric: the group's P10-P90 range, the P25-P75 box, the median and the
@@ -395,7 +401,7 @@ function ComparisonView({ comparison }: { comparison: ComuniComparison }) {
                     <div className={styles.metricHead}>
                       <h3>{metric.label}</h3>
                       <p className={styles.metricValue}>
-                        <strong>{formatValue(metric, own)}</strong>
+                        <strong>{memberValue(metric, base)}</strong>
                         {stat ? <span>mediana {formatValue(metric, stat.median)}</span> : null}
                       </p>
                       {delta ? <p className={styles.metricDelta}>{delta}{percentile !== null ? `, supera il ${numberFormat.format(percentile)}% del gruppo` : ""}</p> : null}
@@ -429,7 +435,7 @@ function ComparisonView({ comparison }: { comparison: ComuniComparison }) {
               {comparison.metrics.map((metric) => (
                 <tr key={metric.id}>
                   <th scope="row">{metric.label}<small>{metric.source}</small></th>
-                  {members.map((m) => <td key={m.codiceIpa}>{formatValue(metric, m.values[metric.id])}</td>)}
+                  {members.map((m) => <td key={m.codiceIpa}>{memberValue(metric, m)}</td>)}
                   <td>{stats[metric.id] ? formatValue(metric, stats[metric.id]!.median) : "n.d."}</td>
                 </tr>
               ))}
@@ -445,6 +451,7 @@ function ComparisonView({ comparison }: { comparison: ComuniComparison }) {
           <li>Pagamenti e incassi sono flussi di cassa SIOPE {comparison.year}, anno completo. Non sono impegni né accertamenti di bilancio.</li>
           <li>I valori per abitante usano la popolazione dell&apos;anagrafica SIOPE; fasce, densità e contribuenti usano la popolazione ISTAT.</li>
           <li>La spesa per servizio viene da OpenCivitas, anno di riferimento 2022, ed esiste solo per i Comuni delle Regioni a statuto ordinario.</li>
+          <li>Anagrafe: stipendi di anagrafe, stato civile ed elezioni dai rendiconti OpenBDAP {comparison.year}, solo per i Comuni confrontabili.</li>
           <li>Il reddito medio è il reddito complessivo dichiarato diviso per i dichiaranti, non il reddito di una famiglia.</li>
           <li>Le statistiche del gruppo richiedono almeno 5 comuni con il dato; mediana e percentili usano l&apos;interpolazione lineare.</li>
         </ul>

@@ -1,5 +1,6 @@
 import "server-only";
 
+import { comuniAnagrafe } from "@/lib/comuni-anagrafe-store";
 import { displayMunicipalityName } from "@/lib/comuni-search";
 import { REGION_NAME_BY_ISTAT_CODE } from "@/lib/italy-regions";
 import { mefIrpefMetadata, mefIrpefMunicipalIncome } from "@/lib/mef-irpef-snapshot";
@@ -94,7 +95,7 @@ export function parseCompareParams(params: Params): CompareRequest {
 export type CompareMetricId =
   | "spesaTotale" | "spesaCorrente" | "investimenti" | "rimborsoPrestiti" | "quotaCorrente" | "quotaInvestimenti"
   | "entrateTributarie" | "trasferimenti" | "extratributarie" | "entrateCapitale" | "autonomia"
-  | "ocTotale" | "ocScostamento" | "ocRifiuti" | "ocIstruzione" | "ocPolizia" | "ocViabilita" | "ocSociale" | "ocAmministrazione"
+  | "ocTotale" | "ocScostamento" | "ocRifiuti" | "ocIstruzione" | "ocPolizia" | "ocViabilita" | "ocSociale" | "ocAmministrazione" | "anagrafe"
   | "redditoMedio" | "contribuenti" | "densita";
 
 export type CompareMetricGroup = "Quanto spende" | "Come spende" | "Da dove arrivano i soldi" | "Spesa per servizio" | "Contesto";
@@ -153,6 +154,8 @@ export const COMPARE_METRICS: readonly CompareMetric[] = [
     description: "Spesa storica per servizi sociali e asili nido." },
   { id: "ocAmministrazione", group: "Spesa per servizio", label: "Amministrazione generale", unit: "euroPerCapita", source: OC_SOURCE,
     description: "Spesa storica per uffici, organi istituzionali e gestione generale." },
+  { id: "anagrafe", group: "Spesa per servizio", label: "Anagrafe: stipendi", unit: "euroPerCapita",
+    source: `OpenBDAP, rendiconti ${COMPARE_YEAR}`, description: "Stipendi per abitante di anagrafe, stato civile ed elezioni." },
   { id: "redditoMedio", group: "Contesto", label: "Reddito medio dichiarato", unit: "euro", source: IRPEF_SOURCE,
     description: "Reddito complessivo dichiarato diviso per chi lo dichiara. Non è il reddito di una famiglia tipo." },
   { id: "contribuenti", group: "Contesto", label: "Contribuenti ogni 100 abitanti", unit: "perHundred", source: IRPEF_SOURCE,
@@ -177,6 +180,7 @@ export type CompareMember = Readonly<{
   values: CompareValues;
   /** Shares of total payments by SIOPE title group, 0-100. */
   composition: Readonly<{ correnti: number; investimenti: number; prestiti: number; altro: number }> | null;
+  notComparable: Readonly<Partial<Record<CompareMetricId, number | null>>>;
 }>;
 
 export type CompareStat = Readonly<{ count: number; p10: number; p25: number; median: number; p75: number; p90: number }>;
@@ -226,6 +230,7 @@ function buildIndex(): Index {
     ocAmministrazione: openCivitasIndex(openCivitas2022AmministrazioneSnapshot.municipalities),
   } as const;
   const income = mefIrpefMunicipalIncome();
+  const anagrafe = comuniAnagrafe().comuni;
   const members: CompareMember[] = [];
   for (const row of rows.values()) {
     const geography: MunicipalityGeography | null =
@@ -246,6 +251,8 @@ function buildIndex(): Index {
     const irpef = income.get(geography.istatCode);
     const incomeAvailable = irpef && irpef.comprehensiveIncomeFrequency && irpef.comprehensiveIncomeAmountCents !== null;
     const population = geography.residentPopulation;
+    const registry = anagrafe.get(geography.istatCode);
+    const registryValue = registry?.anni.find((item) => item.anno === COMPARE_YEAR)?.stipendiPerAbitante ?? null;
     const values: CompareValues = {
       spesaTotale: per(row.totalCents, row.population),
       spesaCorrente: per(t(1), row.population),
@@ -266,6 +273,7 @@ function buildIndex(): Index {
       ocViabilita: ocPer(functions.ocViabilita),
       ocSociale: ocPer(functions.ocSociale),
       ocAmministrazione: ocPer(functions.ocAmministrazione),
+      anagrafe: registry?.confrontabile ? registryValue : null,
       redditoMedio: incomeAvailable ? euros(irpef.comprehensiveIncomeAmountCents!) / irpef.comprehensiveIncomeFrequency! : null,
       contribuenti: irpef && population ? (irpef.taxpayers / population) * 100 : null,
       densita: geography.densityPerSquareKilometre,
@@ -289,6 +297,7 @@ function buildIndex(): Index {
       coastal: geography.coastal,
       values,
       composition,
+      notComparable: registry && !registry.confrontabile ? { anagrafe: registryValue } : {},
     });
   }
   return { members, byIpa: new Map(members.map((member) => [member.codiceIpa, member])) };

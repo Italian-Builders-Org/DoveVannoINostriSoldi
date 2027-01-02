@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "datasetId": "comuni-anagrafe",
+  "version": "2026.1",
+  "observedAt": "2026-12-31",
+  "latestYear": 2025,
+  "baseYear": 2023,
+  "voteYears": [
+    2022,
+    2024,
+    2025
+  ],
+  "voteSource": "https://elezionistorico.interno.gov.it/",
+  "licenses": {
+    "rendiconti": "non dichiarata",
+    "population": "CC BY 4.0",
+    "geography": "CC BY 4.0",
+    "opencivitas": "non dichiarata"
+  },
+  "expectedComuni": 7896,
+  "expectedReported": {
+    "2021": 7872,
+    "2022": 7859,
+    "2023": 7834,
+    "2024": 7815,
+    "2025": 7705
+  },
+  "rendiconti": {
+    "2021": {
+      "path": ".cache/comuni-anagrafe/2021.zip",
+      "url": "https://openbdap.rgs.mef.gov.it/Datasets_FET/Rendiconto/2021/2021_Rendiconto%20-%20Schemi%20di%20bilancio.zip",
+      "bytes": 460196929,
+      "sha256": "bda599155313308d4fdbd749cbe514f16fd082c6c28a8ce7d945ad74988b7288"
+    },
+    "2022": {
+      "path": ".cache/comuni-anagrafe/2022.zip",
+      "url": "https://openbdap.rgs.mef.gov.it/Datasets_FET/Rendiconto/2022/2022_Rendiconto%20-%20Schemi%20di%20bilancio.zip",
+      "bytes": 324342321,
+      "sha256": "6a663ad9f6156b335a0cfce822f3e5eb6cbe707017f2dd329888eb652b041d2c"
+    },
+    "2023": {
+      "path": ".cache/comuni-anagrafe/2023.zip",
+      "url": "https://openbdap.rgs.mef.gov.it/Datasets_FET/Rendiconto/2023/2023_Rendiconto%20-%20Schemi%20di%20bilancio.zip",
+      "bytes": 343640915,
+      "sha256": "39441e7f6054e1b5ee68ea597a55738989223cea553bb26f9c7697211532aa77"
+    },
+    "2024": {
+      "path": ".cache/comuni-anagrafe/2024.zip",
+      "url": "https://openbdap.rgs.mef.gov.it/Datasets_FET/Rendiconto/2024/2024_Rendiconto%20-%20Schemi%20di%20bilancio.zip",
+      "bytes": 346762193,
+      "sha256": "8ba4d66b8c8feef3d29f30cdae0c4a7aca774cd6f3191624190369399f340a7e"
+    },
+    "2025": {
+      "path": ".cache/comuni-anagrafe/2025.zip",
+      "url": "https://openbdap.rgs.mef.gov.it/Datasets_FET/Rendiconto/2025/2025_Rendiconto%20-%20Schemi%20di%20bilancio.zip",
+      "bytes": 352539204,
+      "sha256": "ec6ec4ddc9e0da1fbf505202f7193a7e57472712bcb7ea9eb1a795b3e81f8284"
+    }
+  },
+  "population": {
+    "2021": {
+      "path": ".cache/comuni-anagrafe/POSAS_2022_it_Comuni.zip",
+      "url": "https://demo.istat.it/data/posas/POSAS_2022_it_Comuni.zip",
+      "bytes": 8494380,
+      "sha256": "f170818902a1e653b920f4b8874e81f6ff72b0eebd80dae6e6ec9dd9c8805207"
+    },
+    "2022": {
+      "path": ".cache/comuni-anagrafe/POSAS_2023_it_Comuni.zip",
+      "url": "https://demo.istat.it/data/posas/POSAS_2023_it_Comuni.zip",
+      "bytes": 8508089,
+      "sha256": "b688e6e3147b1d0912e08aae6be10ad9a25efc05cd49377c7885096b117a4f69"
+    },
+    "2023": {
+      "path": ".cache/comuni-anagrafe/POSAS_2024_it_Comuni.zip",
+      "url": "https://demo.istat.it/data/posas/POSAS_2024_it_Comuni.zip",
+      "bytes": 8517397,
+      "sha256": "67ee1f4c9b8ad8db57f671e75d0e78c5fccd7e447c97e22835c4f03ada28a6b0"
+    },
+    "2024": {
+      "path": ".cache/comuni-anagrafe/POSAS_2025_it_Comuni.zip",
+      "url": "https://demo.istat.it/data/posas/POSAS_2025_it_Comuni.zip",
+      "bytes": 8522158,
+      "sha256": "5f549156a3057ca7d4be6dc49cf0e861807ec66e15fda1f9a41fc5aa7271b700"
+    },
+    "2025": {
+      "path": ".cache/comuni-anagrafe/POSAS_2026_it_Comuni.zip",
+      "url": "https://demo.istat.it/data/posas/POSAS_2026_it_Comuni.zip",
+      "bytes": 8530405,
+      "sha256": "398fb24dda25871cfdc328d25294ecfe4d7fe94ee293431c67c52dfdb085c697"
+    }
+  },
+  "geography": {
+    "path": "src/data/generated/istat-municipality-geography.json",
+    "sha256": "0f7f042f631c81bb879160e2a5543132c031160e80d96b0340526697e773bb41",
+    "url": "https://situas.istat.it/web/#/territorio"
+  },
+  "recoding": {
+    "path": "src/data/generated/istat-sardegna-codici-2026.json",
+    "sha256": "60e60a12fccdd42054a4cc1646bae33161bde16c705b72bb1ce3007d649d6bfb"
+  },
+  "opencivitas": {
+    "indicators": {
+      "path": ".cache/comuni-anagrafe/opencivitas-2023-amministrazione.csv",
+      "url": "https://www.opencivitas.it/portale/documents/20118/0/2023_Ind_AMMINISTR_01_IT.csv/45e7ec1b-d282-278d-de7b-73af1b374255",
+      "bytes": 13827444,
+      "sha256": "5a42d9bd418188a684974c5ae2ac942dacadc391b8516318a7b0bfb1b631a31a"
+    },
+    "entities": {
+      "path": ".cache/comuni-anagrafe/opencivitas-2023-enti.xlsx",
+      "url": "https://www.opencivitas.it/portale/documents/20118/0/Metadati_Enti_2023_IT.xlsx/9af2749a-d3a5-cc6f-c78d-08593c7dbc32",
+      "bytes": 541519,
+      "sha256": "6376a370ae4e3c45532d00094b349833bc601bf8e28a81479f9e86ff2fd148c4"
+    }
+  }
+}

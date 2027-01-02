@@ -5,7 +5,7 @@ import test from "node:test";
 import "./helpers/register-ts-alias.mjs";
 import { fill, normalize, Translator } from "../src/lib/i18n/text.ts";
 import { DICTIONARY_VERSION } from "../src/lib/i18n/manifest.ts";
-import { ENGLISH_PAGES } from "../src/lib/i18n/pages.ts";
+import { ENGLISH_PAGES, englishPage, hasEnglish } from "../src/lib/i18n/pages.ts";
 import { italianPlaces, italianQuery, italianStems } from "../src/lib/i18n/search.ts";
 
 const { TRANSLATED_ATTRIBUTES } = await import("../src/lib/i18n/dom.ts");
@@ -70,6 +70,16 @@ test("every page declared in English exists and has its dictionary", () => {
     const name = page === "/" ? "home" : page.slice(1).replaceAll("/", "--");
     const dictionary = JSON.parse(readFileSync(`public/i18n/en/${name}.json`, "utf8"));
     assert.ok(Object.keys(dictionary).length > 0, `${page}: empty dictionary`);
+  }
+});
+
+test("the sheet of one Comune is translated with the dictionary of its page", () => {
+  assert.equal(englishPage("/comuni/anagrafe/c_e897"), "/comuni/anagrafe");
+  assert.equal(englishPage("/comuni/anagrafe/"), "/comuni/anagrafe");
+  assert.equal(englishPage("/debito"), "/debito");
+  for (const path of ["/comuni/anagrafe/c_e897/x", "/comuni", "/comuni/confronta"]) {
+    assert.equal(englishPage(path), null, path);
+    assert.equal(hasEnglish(path), false, path);
   }
 });
 

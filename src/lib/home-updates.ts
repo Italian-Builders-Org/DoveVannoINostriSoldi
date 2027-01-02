@@ -23,6 +23,14 @@ export const HOME_UPDATES_MAX = 3;
 
 export const HOME_UPDATES: readonly HomeUpdate[] = [
   {
+    id: "comuni-anagrafe",
+    date: "2027-01-02",
+    href: "/comuni/anagrafe",
+    kind: "Dati",
+    title: "Quanto spende il tuo Comune per l'anagrafe",
+    summary: "Stipendi e spesa per abitante per anagrafe, stato civile ed elezioni dal 2021 al 2025, tra Comuni di dimensione simile.",
+  },
+  {
     id: "debito-enti-territoriali",
     date: "2027-01-01",
     href: "/debito/enti-territoriali",
@@ -37,13 +45,5 @@ export const HOME_UPDATES: readonly HomeUpdate[] = [
     kind: "Studio",
     title: "Il deficit e i prestiti delle banche",
     summary: "Il deficit dell'Italia accanto ai prestiti arrivati a famiglie e imprese, tolti i rimborsi, anno per anno dal 2004 al 2025.",
-  },
-  {
-    id: "unione-europea",
-    date: "2026-12-31",
-    href: "/unione-europea",
-    kind: "Dati",
-    title: "Quanto diamo all'Europa e quanto riceviamo",
-    summary: "Versamenti, fondi ricevuti e saldo dell'Italia dal 2000 al 2025, con il confronto fra tutti i Paesi dell'Unione.",
   },
 ];

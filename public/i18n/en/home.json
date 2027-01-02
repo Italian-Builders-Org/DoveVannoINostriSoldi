@@ -330,4 +330,7 @@
 "Fonte: <1>Camera dei deputati, {0}</1>":"Source: <1>Chamber of Deputies, {0}</1>",
 "Fonte: <1>ANAC, appalti {0}</1>":"Source: <1>ANAC, {0} contracts</1>",
 "Fonte: <1>ANAC, contratti {0}-{1}</1>":"Source: <1>ANAC, {0}-{1} contracts</1>",
-"Fonte: <1>Corte dei conti, {0}</1>":"Source: <1>Court of Auditors, {0}</1>"}
+"Fonte: <1>Corte dei conti, {0}</1>":"Source: <1>Court of Auditors, {0}</1>",
+"Quanto spende il tuo Comune per l'anagrafe": "What your municipality spends on its civil registry",
+"Stipendi e spesa per abitante per anagrafe, stato civile ed elezioni dal {0} al {1}, tra Comuni di dimensione simile.": "Salaries and spending per resident on civil registry, civil status and elections from {0} to {1}, among municipalities of similar size."
+}

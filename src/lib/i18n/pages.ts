@@ -7,6 +7,7 @@ export const ENGLISH_PAGES: readonly string[] = [
   "/analisi/immobili-italia-2026",
   "/appalti/senza-gara",
   "/cerca",
+  "/comuni/anagrafe",
   "/comuni/consumo-suolo",
   "/comuni/dissesto",
   "/comuni/mappa",
@@ -69,6 +70,14 @@ export const ENGLISH_PAGES: readonly string[] = [
 
 const pages = new Set(ENGLISH_PAGES);
 
+const DETAIL_OF = /^(\/comuni\/anagrafe)\/[^/]+$/;
+
+export function englishPage(pathname: string): string | null {
+  const path = pathname.replace(/(.)\/$/, "$1");
+  const page = DETAIL_OF.exec(path)?.[1] ?? path;
+  return pages.has(page) ? page : null;
+}
+
 export function hasEnglish(pathname: string): boolean {
-  return pages.has(pathname.replace(/(.)\/$/, "$1"));
+  return englishPage(pathname) !== null;
 }

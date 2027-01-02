@@ -50,6 +50,7 @@
     "test:browser:comuni-mappa": "node scripts/browser/comuni-mappa.mjs",
     "test:browser:comuni-dissesto": "node scripts/browser/comuni-dissesto.mjs",
     "test:browser:comuni-riscossione": "node scripts/browser/comuni-riscossione.mjs",
+    "test:browser:comuni-anagrafe": "node scripts/browser/comuni-anagrafe.mjs",
     "test:browser:aiuti-di-stato": "node scripts/browser/aiuti-di-stato.mjs",
     "test:browser:comuni-consumo-suolo": "node scripts/browser/comuni-consumo-suolo.mjs",
     "test:browser:tribunali": "node scripts/browser/tribunali.mjs",

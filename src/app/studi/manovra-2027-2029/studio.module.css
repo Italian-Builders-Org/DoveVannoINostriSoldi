@@ -10,7 +10,7 @@
 .hero h1 { max-width: 20ch; font-size: var(--text-h1); line-height: 1.08; letter-spacing: -.035em; font-weight: 600; margin-block: .85rem 1.2rem; }
 .dek { max-width: 66ch; font-size: var(--text-xl); }
 .status { margin-top: 1.6rem; padding: 1.1rem 1.3rem; background: var(--color-surface); }
-.iter { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .6rem; font-size: var(--text-sm); overflow-wrap: normal; }
+.iter { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .6rem; font-size: var(--text-sm); overflow-wrap: normal; }
 .iter li { border-top: 4px solid var(--color-neutral-300); padding-top: .5rem; line-height: 1.35; color: var(--color-neutral-600); }
 .iter li[data-done] { border-top-color: var(--color-text); color: inherit; }
 .iter strong { display: block; font-size: var(--text-xs); margin-bottom: .2rem; }

@@ -9,6 +9,9 @@
 }
 
 .searchForm input {
+  border-radius: var(--radius-action);
+  padding-inline: 16px;
+  font-size: var(--text-lg);
   width: 100%;
   margin-top: var(--space-2);
 }
@@ -167,3 +170,6 @@
   .suggestions a:hover { color: var(--color-accent-700); }
   .suggestions a:hover svg { color: currentColor; }
 }
+
+/* The technical notes of the datasets exist only in Italian: the English list shows title and source. */
+:global(html[data-language="en"]) .resultGroup[data-kind="dataset"] .resultDescription { display: none; }

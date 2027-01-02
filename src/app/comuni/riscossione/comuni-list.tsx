@@ -8,6 +8,7 @@ import { COLONNE, FASCE, FILTRI_VUOTI, filtraElenco, nomeRegione, ordinaElenco, 
 
 import base from "../dissesto/dissesto.module.css";
 import styles from "./riscossione.module.css";
+import { useItalianSearch } from "@/lib/i18n/use-italian-search";
 
 const PAGE_SIZE = 25;
 const integer = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 0, useGrouping: "always" });
@@ -32,7 +33,9 @@ export function ComuniRiscossioneList({ first, total, year, regions }: { first: 
   const [ordine, setOrdine] = useState<Ordine>({ colonna: "population", crescente: false });
   const [page, setPage] = useState(0);
   const pending = useRef<Promise<void> | null>(null);
-  const deferred = useDeferredValue(filtri);
+  const inItalian = useItalianSearch("places");
+  const typed = useDeferredValue(filtri);
+  const deferred = useMemo(() => ({ ...typed, cerca: inItalian(typed.cerca) }), [typed, inItalian]);
 
   function load() {
     if (rows || pending.current) return;

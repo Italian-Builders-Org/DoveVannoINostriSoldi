@@ -11,6 +11,7 @@ import type { RigaUfficio, SchedaUfficio } from "@/lib/tribunali-contract";
 import { CLASSI_GIORNI, SCELTA_INIZIALE, aperti, cambio, cerca, classe, giorni, ordina, posto, valore, type Colonna, type Lettura, type Scelta } from "@/lib/tribunali-elenco";
 
 import styles from "./tribunali.module.css";
+import { useItalianSearch } from "@/lib/i18n/use-italian-search";
 
 const [, , W, H] = ITALY_REGIONS_VIEWBOX.split(" ").map(Number);
 const ANNI = ["2019", "2020", "2021", "2022", "2023", "2024", "2025", "2026"];
@@ -72,6 +73,7 @@ export function Esplora({ uffici, prima, italia }: Props) {
   const [scelta, setScelta] = useState<Scelta>(SCELTA_INIZIALE);
   const [aperto, setAperto] = useState(prima.id);
   const [vicino, setVicino] = useState<string | null>(null);
+  const inItalian = useItalianSearch("places");
   const [testo, setTesto] = useState("");
   const [ordine, setOrdine] = useState<{ colonna: Colonna; crescente: boolean }>({ colonna: "giorni", crescente: false });
   const [tutti, setTutti] = useState(false);
@@ -93,8 +95,8 @@ export function Esplora({ uffici, prima, italia }: Props) {
   const scheda = aperto === prima.id ? prima : dati?.find((d) => d.id === aperto) ?? null;
   const media = italia[`${scelta.tipo}-${scelta.materia}`][scelta.anno === "2025" ? 6 : 7];
   const sullaMappa = [...elenco].sort((a, b) => aperti(b, scelta) - aperti(a, scelta));
-  const righe = ordina(cerca(elenco, testo), scelta, ordine.colonna, ordine.crescente);
-  const trovati = testo.trim() ? cerca(uffici, testo).slice(0, 6) : [];
+  const righe = ordina(cerca(elenco, inItalian(testo)), scelta, ordine.colonna, ordine.crescente);
+  const trovati = testo.trim() ? cerca(uffici, inItalian(testo)).slice(0, 6) : [];
   const segnalato = elenco.find((x) => x.id === vicino);
 
   const apri = (scelto: RigaUfficio, vai = false) => {

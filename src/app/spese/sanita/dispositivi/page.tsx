@@ -14,6 +14,7 @@ import {
 } from "@/lib/medical-device-spending";
 import { integer } from "@/lib/format";
 import { getDefaultMedicalDeviceAggregate, getMedicalDeviceSpendingHistory } from "@/lib/medical-device-editorial";
+import { CatalogFilters } from "@/components/catalog-filters";
 import catalog from "@/components/catalog-search.module.css";
 import styles from "./dispositivi.module.css";
 import { TerritoryFilters } from "./territory-filters";
@@ -120,20 +121,17 @@ export default async function MedicalDevicesPage({ searchParams }: { searchParam
             <span id="ricerca-title">Cerca un dispositivo</span>
             <input type="search" name="q" defaultValue={q} required minLength={1} maxLength={120} placeholder="Nome, numero, catalogo, fabbricante o CND" />
           </label>
-          <details open={activeFilters.length > 0}>
-            <summary>Filtri{activeFilters.length > 0 && ` (${activeFilters.length})`}</summary>
-            <div className={catalog.fields}>
-              <label className={styles.field}>Tipo
-                <select name="tipo" defaultValue={type ?? ""}>
-                  <option value="">Tutti</option><option value="1">Tipo 1</option><option value="2">Tipo 2</option>
-                </select>
-              </label>
-              <TerritoryFilters
-                years={filterYears} regionLabels={regionLabels} allYears
-                names={["annoRicerca", "regione", "azienda"]}
-                initial={[searchYear ?? "", region ?? "", company ?? ""]} />
-            </div>
-          </details>
+          <CatalogFilters count={activeFilters.length}>
+            <label>Tipo
+              <select name="tipo" defaultValue={type ?? ""}>
+                <option value="">Tutti</option><option value="1">Tipo 1</option><option value="2">Tipo 2</option>
+              </select>
+            </label>
+            <TerritoryFilters
+              years={filterYears} regionLabels={regionLabels} allYears
+              names={["annoRicerca", "regione", "azienda"]}
+              initial={[searchYear ?? "", region ?? "", company ?? ""]} />
+          </CatalogFilters>
           {activeFilters.length > 0 && <Link href={href("/spese/sanita/dispositivi", { q })}>Azzera filtri</Link>}
           <button className="btn btn-primary" type="submit">Cerca</button>
         </form>
@@ -169,13 +167,13 @@ export default async function MedicalDevicesPage({ searchParams }: { searchParam
 
       <Sezione id="aggregati" titolo="Chi spende e per che cosa">
         <p>Scegli l&apos;anno e come raggruppare la spesa. I totali comprendono le rettifiche negative. Non sono prezzi unitari né pagamenti al fabbricante.</p>
-        <form action="/spese/sanita/dispositivi#aggregati" method="get" className={styles.filters}>
+        <form action="/spese/sanita/dispositivi#aggregati" method="get" className={`filter-grid ${styles.filters}`}>
           {q ? <input type="hidden" name="q" value={q} /> : null}
           <TerritoryFilters key={JSON.stringify([aggregateYear, aggregateRegion, aggregateCompany])}
             years={filterYears} regionLabels={regionLabels}
             names={["anno", "regioneAggregati", "aziendaAggregati"]}
             initial={[aggregateYear, aggregateRegion ?? "", aggregateCompany ?? ""]} />
-          <label className={styles.field}>Raggruppa per<select name="dimensione" defaultValue={dimension}><option value="territory">Territorio</option><option value="classification">Classificazione CND</option><option value="manufacturer">Fabbricante o assemblatore</option></select></label>
+          <label>Raggruppa per<select name="dimensione" defaultValue={dimension}><option value="territory">Territorio</option><option value="classification">Classificazione CND</option><option value="manufacturer">Fabbricante o assemblatore</option></select></label>
           <button className="btn btn-primary" type="submit">Aggiorna</button>
         </form>
         {aggregateError ? <p className={styles.error} role="alert">{aggregateError}</p> : aggregate ? <>

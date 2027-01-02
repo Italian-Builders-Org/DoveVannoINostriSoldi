@@ -79,7 +79,6 @@ export default async function ContoAnnualeOccupazioneHubPage({
         <h2 id="serie-nazionale">Italia · personale per tipo di istituzione</h2>
         <p>Totale nazionale ricostruito sommando i tipi ufficiali (non è la somma delle singole istituzioni mostrate qui sotto).</p>
         <StaffSeriesChart
-          id="nazionale"
           label="Italia"
           points={index.nationalSeries.map((point) => ({
             year: point.year,

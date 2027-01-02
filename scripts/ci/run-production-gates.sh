@@ -164,6 +164,10 @@ echo "::group::Browser navigation suite"
 npm run test:browser:navigation
 echo "::endgroup::"
 
+echo "::group::Versione inglese"
+npm run test:browser:english-version
+echo "::endgroup::"
+
 echo "::group::Browser papers suite"
 npm run test:browser:papers
 echo "::endgroup::"

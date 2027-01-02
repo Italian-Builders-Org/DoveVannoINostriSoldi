@@ -130,6 +130,8 @@
   transition: none;
 }
 .coverage[open] summary::after { content: "Riduci" / ""; transform: none; }
+:global(html[data-language="en"]) .coverage summary::after { content: "Show all" / ""; }
+:global(html[data-language="en"]) .coverage[open] summary::after { content: "Show less" / ""; }
 
 /* Under 640px five columns cannot fit, so each row becomes a card: the name
    on top, then one labelled line per column. The column headings stay in the

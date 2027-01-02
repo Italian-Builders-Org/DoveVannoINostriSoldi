@@ -124,6 +124,7 @@ export default function PublicDebtPage() {
         </div>
         <p>La variazione dello stock riconcilia come <strong>fabbisogno + contributo della liquidità + scarti, indicizzazione e cambi = variazione del debito</strong>. Nella tavola BDS, transazioni in strumenti di debito ({signed(change.debtInstrumentTransactionsCents)}) + variazione grezza della liquidità ({signed(change.rawLiquidityChangeCents)}) = fabbisogno.</p>
         <p>Il deficit di competenza e il fabbisogno di cassa non coincidono necessariamente nello stesso periodo. Questi sono flussi netti del mese e non identificano da soli una singola decisione politica o voce di spesa.</p>
+        <p>Il deficit anno per anno, accanto agli interessi e ai prestiti delle banche a famiglie e imprese: <Link href="/studi/deficit-e-prestiti" prefetch={false}>deficit e prestiti dal 2004 al 2025</Link>.</p>
         <p className={styles.meta}>Dato al {longDate(change.referenceDate)} · unità: euro · formula riconciliata · <a href={data.sources.bancaditalia.bdsUrl} target="_blank" rel="noreferrer">Fonte: BDS Banca d’Italia</a></p>
       </section>
 

@@ -108,6 +108,18 @@ a caso.
   modifica UI richiede anche browser a 390/768/1280 px, tastiera, focus, stati di
   errore/caricamento/vuoto, console e overflow (CONTRIBUTING).
 
+### Versione inglese
+
+- Stesse pagine e stessi indirizzi: `src/lib/i18n/` sostituisce i testi nel browser solo a chi sceglie
+  English (`?lang=en` apre un link già in inglese). HTML, metadati, API, MCP e assistente restano in italiano.
+- Le pagine tradotte sono in `src/lib/i18n/pages.ts`; ognuna ha il suo dizionario in `public/i18n/en/`,
+  più `common.json` per menu e testi condivisi e `rest.json` per quelli rari. Sulle altre pagine un avviso dice
+  che il testo è solo in italiano.
+- La chiave è la frase italiana con cifre e date sostituite da `{0}`, `{1}` e i tag da `<1>…</1>`; `{a}` vale per un
+  nome qualsiasi. Una frase cambiata in italiano resta in italiano finché non si aggiorna la sua voce.
+- Dopo una modifica: `node --experimental-strip-types scripts/i18n/missing.mjs /pagina` elenca le frasi scoperte,
+  `node scripts/i18n/version.mjs` aggiorna la versione dei file, `npm run test:browser:english-version` prova il flusso.
+
 ## Runtime e CI
 
 - [Costi delle richieste pubbliche](RUNTIME_COSTS.md): cache ISR, profili finanziari,

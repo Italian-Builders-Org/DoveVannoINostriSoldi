@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "datasetId": "deficit-prestiti",
+  "version": "2026.1",
+  "observedAt": "2027-01-01",
+  "years": [
+    2004,
+    2025
+  ],
+  "files": {
+    "flussi-imprese": {
+      "path": ".cache/deficit-prestiti/flussi-imprese.csv",
+      "url": "https://data-api.ecb.europa.eu/service/data/BSI/M.IT.N.A.A20T.A.4.U6.2240.Z01.E?format=csvdata",
+      "key": "BSI.M.IT.N.A.A20T.A.4.U6.2240.Z01.E",
+      "bytes": 143896,
+      "sha256": "85b9c98550bfe6568291fb5f3f0e0693b3ec0e883b71f7ef296206b62389ff65"
+    },
+    "consistenze-imprese": {
+      "path": ".cache/deficit-prestiti/consistenze-imprese.csv",
+      "url": "https://data-api.ecb.europa.eu/service/data/BSI/M.IT.N.A.A20T.A.1.U6.2240.Z01.E?format=csvdata",
+      "key": "BSI.M.IT.N.A.A20T.A.1.U6.2240.Z01.E",
+      "bytes": 145894,
+      "sha256": "10e788df2d60009207d045367f187c9e57d41c642bc40dfed2e582c77e5edba8"
+    },
+    "crescita-imprese": {
+      "path": ".cache/deficit-prestiti/crescita-imprese.csv",
+      "url": "https://data-api.ecb.europa.eu/service/data/BSI/M.IT.N.A.A20T.A.I.U6.2240.Z01.A?format=csvdata",
+      "key": "BSI.M.IT.N.A.A20T.A.I.U6.2240.Z01.A",
+      "bytes": 138443,
+      "sha256": "6f4b95f3339d4cfffc9495e1babd78dd515ab133f99891bc53f2beafc7821b7e"
+    },
+    "flussi-famiglie": {
+      "path": ".cache/deficit-prestiti/flussi-famiglie.csv",
+      "url": "https://data-api.ecb.europa.eu/service/data/BSI/M.IT.N.A.A20T.A.4.U6.2250.Z01.E?format=csvdata",
+      "key": "BSI.M.IT.N.A.A20T.A.4.U6.2250.Z01.E",
+      "bytes": 156999,
+      "sha256": "8e95885179b55fbf51b4bb68facce39bdc50522828ed989a574d67210d01d9ee"
+    },
+    "consistenze-famiglie": {
+      "path": ".cache/deficit-prestiti/consistenze-famiglie.csv",
+      "url": "https://data-api.ecb.europa.eu/service/data/BSI/M.IT.N.A.A20T.A.1.U6.2250.Z01.E?format=csvdata",
+      "key": "BSI.M.IT.N.A.A20T.A.1.U6.2250.Z01.E",
+      "bytes": 159096,
+      "sha256": "bcbc3d3f290ea1e12545078b7690f7ee2d4baa1877ec5a123833004d88e53c74"
+    },
+    "crescita-famiglie": {
+      "path": ".cache/deficit-prestiti/crescita-famiglie.csv",
+      "url": "https://data-api.ecb.europa.eu/service/data/BSI/M.IT.N.A.A20T.A.I.U6.2250.Z01.A?format=csvdata",
+      "key": "BSI.M.IT.N.A.A20T.A.I.U6.2250.Z01.A",
+      "bytes": 151038,
+      "sha256": "2e594f92b84648c568a7f3f715eaf15609bae7992cd858d33fdbc111f85551a6"
+    },
+    "deficit": {
+      "path": ".cache/deficit-prestiti/deficit.json",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/gov_10dd_edpt1?geo=IT&na_item=B9&na_item=D41PAY&sector=S13&unit=MIO_EUR",
+      "bytes": 4390,
+      "sha256": "45424737fb86f9c2ff229cf69e5d619987625568e686cf3650b34f8c12c004f8"
+    },
+    "deficit-pil": {
+      "path": ".cache/deficit-prestiti/deficit-pil.json",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/gov_10dd_edpt1?geo=IT&na_item=B9&sector=S13&unit=PC_GDP",
+      "bytes": 3832,
+      "sha256": "a13089818992f7013bd1d53f5b1d70501827e370d120e40b0ed5e092f1152316"
+    },
+    "pil": {
+      "path": ".cache/deficit-prestiti/pil.json",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10_gdp?geo=IT&na_item=B1GQ&unit=CP_MEUR",
+      "bytes": 4670,
+      "sha256": "2f2e62e6472761c2e836eed14e492e8ce8538e1fc68d7b7122ab0f96e352d3fb"
+    }
+  },
+  "sources": [
+    {
+      "id": "deficit",
+      "nome": "Deficit e interessi delle amministrazioni pubbliche (gov_10dd_edpt1)",
+      "ente": "Eurostat, su dati ISTAT",
+      "url": "https://ec.europa.eu/eurostat/databrowser/view/gov_10dd_edpt1/default/table",
+      "periodo": "dal 2004 al 2025, aggiornamento del 21 ottobre 2026",
+      "licenza": "CC BY 4.0"
+    },
+    {
+      "id": "pil",
+      "nome": "Prodotto interno lordo a prezzi correnti (nama_10_gdp)",
+      "ente": "Eurostat, su dati ISTAT",
+      "url": "https://ec.europa.eu/eurostat/databrowser/view/nama_10_gdp/default/table",
+      "periodo": "dal 2004 al 2025, aggiornamento del 23 dicembre 2026",
+      "licenza": "CC BY 4.0"
+    },
+    {
+      "id": "imprese",
+      "nome": "Prestiti delle banche alle imprese, flussi mensili corretti per le cessioni",
+      "ente": "Banca centrale europea, su dati Banca d'Italia",
+      "url": "https://data.ecb.europa.eu/data/datasets/BSI/BSI.M.IT.N.A.A20T.A.4.U6.2240.Z01.E",
+      "periodo": "da febbraio 2003 a novembre 2026",
+      "licenza": "riuso libero con citazione della fonte"
+    },
+    {
+      "id": "famiglie",
+      "nome": "Prestiti delle banche alle famiglie, flussi mensili corretti per le cessioni",
+      "ente": "Banca centrale europea, su dati Banca d'Italia",
+      "url": "https://data.ecb.europa.eu/data/datasets/BSI/BSI.M.IT.N.A.A20T.A.4.U6.2250.Z01.E",
+      "periodo": "da febbraio 2003 a novembre 2026",
+      "licenza": "riuso libero con citazione della fonte"
+    }
+  ],
+  "output": {
+    "path": "src/data/generated/deficit-prestiti.json",
+    "bytes": 16543,
+    "sha256": "f21e3bcd7f3d359c06e8e4e4e17088ab619720ecb07b6225193e30b8c4b04d22"
+  }
+}

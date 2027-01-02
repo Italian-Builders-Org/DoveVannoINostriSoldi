@@ -175,7 +175,7 @@ export default async function RgsTerritorialPage({ searchParams }: TerritorialPa
             </Link>
           ))}
         </nav>
-        <form action="/spese/territoriale#tabella" method="get" className={styles.filterForm}>
+        <form action="/spese/territoriale#tabella" method="get" className={`filter-grid ${styles.filterForm}`}>
           <label>
             <span>Livello</span>
             <select name="livello" defaultValue={result.query.level} key={result.query.level}>

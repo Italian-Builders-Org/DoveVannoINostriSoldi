@@ -41,6 +41,12 @@ test("the study cards match the figures of their study", async () => {
   assert.deepEqual(widths(STUDY_FACTS.luminarie), [100, Math.round(100 / ratio)]);
   assert.deepEqual([Math.round(roma.population / 1e5), Math.round(salerno.population / 1e3)], [27, 126]);
 
+  const sisma = await json("src/data/generated/sisma-2016-centro-italia.json");
+  assert.equal(STUDY_FACTS.sismaOpere.visual.bars[0].amount, String(sisma.pubblicaMacrofasi.conclusi.interventi));
+  assert.equal(STUDY_FACTS.sismaOpere.visual.bars[1].amount, sisma.tracciabilita.opere.toLocaleString("it-IT", { useGrouping: "always" }));
+  assert.deepEqual(widths(STUDY_FACTS.sismaOpere), [Math.round((684 / 3_667) * 100), 100]);
+  assert.ok(!STUDY_FACTS.sismaOpere.detail);
+
   const { headline, pipeline } = await json("src/content/studies/childcare.json");
   const projects = pipeline.reduce((sum, row) => sum + row.projects, 0);
   const share = (part, whole) => Math.round((part / whole) * 10);
@@ -78,7 +84,7 @@ test("the study cards match the figures of their study", async () => {
 
 test("every card has a source and a share image and message within the limits", () => {
   const facts = buildHomeFacts();
-  assert.ok(facts.length >= 10);
+  assert.equal(facts.length, 16);
   assert.equal(new Set(facts.map((fact) => fact.id)).size, facts.length);
   for (const fact of facts) {
     assert.match(fact.sourceHref, /^https:\/\//);
@@ -94,7 +100,7 @@ test("every card has a source and a share image and message within the limits", 
 test("a page with its own preview shows it on every network, not the default logo", async () => {
   for (const [file, image] of [
     ["comuni/mappa", "mappa-dei-comuni"], ["comuni/dissesto", "comuni-dissesto"], ["politici", "mappa-politica"],
-    ["comuni/riscossione", "comuni-riscossione"], ["comuni/consumo-suolo", "comuni-consumo-suolo"], ["appalti/senza-gara", "appalti-senza-gara"], ["imprese/aiuti-di-stato", "aiuti-di-stato"], ["studi/leggi-di-bilancio", "leggi-di-bilancio"], ["studi/spesa-informatica", "spesa-informatica"], ["tribunali", "tribunali"], ["simulatori/come-si-potevano-spendere", "simulatore-spesa"],
+    ["comuni/riscossione", "comuni-riscossione"], ["comuni/consumo-suolo", "comuni-consumo-suolo"], ["appalti/senza-gara", "appalti-senza-gara"], ["imprese/aiuti-di-stato", "aiuti-di-stato"], ["studi/leggi-di-bilancio", "leggi-di-bilancio"], ["studi/spesa-informatica", "spesa-informatica"], ["studi/deficit-e-prestiti", "deficit-e-prestiti"], ["tribunali", "tribunali"], ["unione-europea", "unione-europea"], ["simulatori/come-si-potevano-spendere", "simulatore-spesa"],
   ]) {
     const source = await readFile(new URL(`../src/app/${file}/page.tsx`, import.meta.url), "utf8");
     assert.ok(source.includes(`image: "/og/${image}.jpg"`), file);

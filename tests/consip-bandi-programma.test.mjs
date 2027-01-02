@@ -10,10 +10,22 @@ const {
   parseConsipBandiRow,
 } = await import("../src/lib/consip-bandi-programma.ts");
 
+function utcDateLabel(date) {
+  return date.toISOString().slice(0, 10);
+}
+
+function addUtcDays(date, days) {
+  const copy = new Date(date.getTime());
+  copy.setUTCDate(copy.getUTCDate() + days);
+  return copy;
+}
+
 test("Consip open status stays fail-closed without Data_Termine", () => {
+  const asOf = new Date();
+  const futureDeadline = utcDateLabel(addUtcDays(asOf, 365));
   assert.equal(consipBandiOpenStatus(""), "senza-scadenza");
-  assert.equal(consipBandiOpenStatus("2027-01-01"), "aperto");
-  assert.equal(consipBandiOpenStatus("2020-01-01"), "scaduto");
+  assert.equal(consipBandiOpenStatus(futureDeadline, asOf), "aperto");
+  assert.equal(consipBandiOpenStatus("2020-01-01", asOf), "scaduto");
 });
 
 test("Consip bandi page exposes instrument and dataset provenance", async () => {

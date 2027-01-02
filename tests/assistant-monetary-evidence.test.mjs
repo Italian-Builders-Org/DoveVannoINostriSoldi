@@ -137,7 +137,7 @@ test('a single Comune and a named ASL reach the model in euros, within budget, w
   const projected = projectChatEvidence(query, await queryPublicDataset(query));
   const [comune] = projected.municipalities;
   assert.equal(comune.totalEuros, '7463403.64');
-  assert.equal(comune.perCapitaEuros, centsToEuroEvidence(Math.round(746_340_364 / 10_029)));
+  assert.equal(comune.perCapitaEuros, centsToEuroEvidence(Math.round(746_340_364 / 10_071)));
   assert.equal(Object.hasOwn(comune, 'totalCents'), false);
   assert.ok(comune.titles.every((title) => typeof title.amountEuros === 'string' && !Object.hasOwn(title, 'amountCents')));
   assert.doesNotMatch(JSON.stringify(projected), /Estratto degli aggregati/);

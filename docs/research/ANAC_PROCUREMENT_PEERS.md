@@ -14,7 +14,7 @@ Le formule e i denominatori restano quelli del profilo originale.
 
 L’identità comunale è un join esatto fra codice fiscale dell’ente ANAC e
 ISTAT SITUAS al 31/12/2025 (`istat-municipality-geography.json`). La popolazione
-è del **2024**, non del 2025. Popolazione assente o di altro anno non viene
+è del **2025**, lo stesso anno dei CIG. Popolazione assente o di altro anno non viene
 imputata. Profili multipli dello stesso Comune sono tutti esclusi; il nome
 non è una chiave. Nessun codice fiscale di aggiudicatario viene aggiunto.
 
@@ -33,7 +33,7 @@ ANAC/ISTAT né un metodo validato per individuare illeciti**. Sono fisse e non
 vengono allentate quando un Comune ha pochi pari.
 
 Un Comune può partecipare al confronto per numero se dispone di popolazione
-2024, almeno 30 aggiudicazioni e concentrazione calcolabile, almeno 90% delle
+2025, almeno 30 aggiudicazioni e concentrazione calcolabile, almeno 90% delle
 procedure con CPV interpretabile e almeno 90% delle aggiudicazioni con
 aggiudicatari identificati. Le quote per numero pesano le relazioni
 operatore–aggiudicazione; i multipartiti possono avere più relazioni.
@@ -93,8 +93,8 @@ non filtrato. Parametri CPV sulla nuova pagina vengono rifiutati, evitando
 un allargamento silenzioso del perimetro. La lista è paginata a 25 Comuni e
 ordinata stabilmente per codice IPA; i riassunti usano l’intero gruppo.
 
-Nello snapshot: 7.850 Comuni univoci su 23.737 profili ANAC, nessuna
-identità municipale duplicata. 3.418 superano i requisiti per numero e 2.793
+Nello snapshot: 7.893 Comuni univoci su 23.737 profili ANAC, nessuna
+identità municipale duplicata. 3.970 superano i requisiti per numero e 3.222
 quelli per valore. Con la soglia CPV al 70%, circa 1.800 Comuni raggiungono
 dieci altri Comuni per numero. Questa copertura resta un risultato della
 selezione, non una graduatoria nazionale.

@@ -178,9 +178,8 @@ regionalizzabile, non colmato con una stima.
 
 Il 2026, finché l'anno non è chiuso, è etichettato `partial`. Un confronto 2026 con gli anni chiusi
 è descrittivo e non è presentato come trend: servono gli stessi mesi, lo stesso denominatore e una
-popolazione di riferimento coerente. Le popolazioni dell'anagrafica SIOPE non hanno una data di
-riferimento dichiarata dalla fonte, quindi i confronti storici pro capite non vengono promossi a
-confronti temporali omogenei.
+popolazione di riferimento coerente. Ogni anno usa i residenti ISTAT al 31 dicembre dello stesso anno o, finché
+mancano, gli ultimi pubblicati; `methodology.populationYear` dice quale anno è stato usato.
 
 Il raw completo resta un input dell'ETL e non viene caricato nel client. Uno snapshot senza
 `distribution` e hash/provenienza del refresh viene rifiutato dal contratto runtime e non può

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "documentPath": "src/data/generated/comuni-consumo-suolo.json",
-  "codeSha": "24cd924acc06ee51331e0ea8d955c636e8e6543f",
-  "sourceSha256": "937d3d505df1d37eed7936280dacc03405970c6d716b7b0f5d9c993cd6a3e4a4",
-  "sourceBytes": 1237301,
-  "version": "2026.1"
+  "codeSha": "4b9e78f21e73258708d49acc796fbf77f606c24c",
+  "sourceSha256": "81e8d83b7bb4e97ebfc2e0a30a2b07fc0ad2115c838e033843bbcbcba2ced8b2",
+  "sourceBytes": 1237319,
+  "version": "2026.2"
 }

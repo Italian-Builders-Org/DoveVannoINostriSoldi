@@ -42,6 +42,8 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any, Callable, Iterable
 
+from istat_residents import OTHER_TAX_CODES
+
 ROOT = Path(__file__).resolve().parents[2]
 GEN = ROOT / "src/data/generated"
 DEFAULT_SPEC = ROOT / "scripts/etl/specs/dvns-index.source.json"
@@ -341,6 +343,7 @@ def build(spec: dict[str, Any], cache: Path) -> dict[str, Any]:
     weights = rules["weights"]
     geo = load_geography(spec)
     by_tax = {g["tax"]: g["istat"] for g in geo.values() if g["tax"]}
+    by_tax |= {other: by_tax[tax] for other, tax in OTHER_TAX_CODES.items() if tax in by_tax}
     raw: dict[str, dict[str, float]] = defaultdict(dict)
     facts: dict[str, dict[str, Any]] = defaultdict(dict)
 

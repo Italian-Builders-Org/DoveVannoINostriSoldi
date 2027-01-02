@@ -527,11 +527,7 @@ export default async function TerritoriesPage({
             I {exactEuro(data.coverage.paymentsWithoutRegion)} dei Comuni senza abbinamento IPA
             restano nel totale nazionale ma fuori dai totali regionali: non assegniamo una regione
             senza una corrispondenza ufficiale. Il denominatore è la{" "}
-            {data.methodology.populationSource}; {data.methodology.populationReference}; anagrafica
-            aggiornata il{" "}
-            {data.methodology.populationSourceLastModified
-              ? longDate(data.methodology.populationSourceLastModified)
-              : "data non disponibile"}. Fonte SIOPE · {data.source.siopeOwner},
+            {data.methodology.populationSource}; {data.methodology.populationReference}. Fonte SIOPE · {data.source.siopeOwner},
             scaricata il{" "}
             {longDate(data.source.observedAt)}.{" "}
             <Link prefetch={false} className="link-arrow" href="/fonti/stato">Stato di tutte le fonti</Link>

@@ -20,6 +20,11 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Iterable
 
+try:
+    from .istat_residents import is_current, residents_for
+except ImportError:
+    from istat_residents import is_current, residents_for
+
 SIOPE_BASE = "https://www.siope.it/documenti/siope2/open/last"
 SIOPE_REGISTRY_FILE = "SIOPE_ANAGRAFICHE.zip"
 IPA_ADMINISTRATIONS_URL = (
@@ -180,22 +185,6 @@ def parse_ipa_municipality_identifiers(path: Path) -> dict[str, dict[str, str]]:
     return {cf: {"codiceIpa": next(iter(values))} for cf, values in candidates.items() if len(values) == 1}
 
 
-def parse_population(raw: str) -> int | None:
-    cleaned = raw.strip().replace(" ", "").replace(".", "")
-    if not cleaned:
-        return None
-    try:
-        value = float(cleaned.replace(",", "."))
-    except ValueError:
-        return None
-    # The official registry currently uses 00000001 for several municipalities
-    # with thousands of residents. Treat that sentinel as missing instead of
-    # creating multi-million-euro per-capita outliers.
-    if value <= 1:
-        return None
-    return round(value)
-
-
 def parse_siope_provinces(registry_zip: Path) -> dict[str, str]:
     provinces: dict[str, str] = {}
     for row in zip_rows(registry_zip, "ANAG_REG_PROV"):
@@ -229,7 +218,7 @@ def load_municipalities(
     for row in zip_rows(registry_zip, "ANAG_ENTI_SIOPE"):
         if len(row) != 9:
             raise RuntimeError("ANAG_ENTI_SIOPE: schema inatteso; riga non scartabile")
-        code, valid_from, valid_to, cf, name, _municipality, province_code, population, entity_type = (
+        code, valid_from, valid_to, cf, name, _municipality, province_code, _population, entity_type = (
             value.strip() for value in row
         )
         if entity_type.upper() != "COMUNE":
@@ -256,7 +245,7 @@ def load_municipalities(
             "cf": cf,
             "region": region,
             "province": province,
-            "population": parse_population(population),
+            "population": None,
             "codiceIpa": (ipa_identifiers or {}).get(cf, {}).get("codiceIpa"),
             "validFrom": valid_from,
             "validTo": valid_to,
@@ -340,6 +329,7 @@ def aggregate_cash(
         registry_zip, parse_ipa_regions(ipa_path), year,
         parse_ipa_municipality_identifiers(ipa_path),
     )
+    residents_for(year).attach(municipalities)
     totals: dict[str, int] = defaultdict(int)
     by_title: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
     by_month: dict[str, dict[int, int]] = defaultdict(lambda: defaultdict(int))

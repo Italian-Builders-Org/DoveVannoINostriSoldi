@@ -21,6 +21,11 @@ import re
 import sys
 from pathlib import Path
 
+try:
+    from .istat_residents import is_current
+except ImportError:
+    from istat_residents import is_current
+
 DEFAULT_SNAPSHOT_PATH = Path("src/data/generated/siope-municipal.json")
 
 
@@ -103,10 +108,7 @@ def validate_snapshot(data: dict) -> dict:
         assert isinstance(data["source"][field], str) and data["source"][field]
     for field in ("siopeMovementsSha256", "siopeRegistrySha256", "ipaSha256"):
         assert re.fullmatch(r"[0-9a-f]{64}", data["source"][field]), field
-    assert (
-        data["methodology"]["populationSourceLastModified"]
-        == data["source"]["siopeRegistryLastModified"]
-    )
+    assert is_current(data["methodology"], data["year"])
 
     distribution = data.get("distribution")
     assert isinstance(distribution, dict), "Full-population distribution is missing"

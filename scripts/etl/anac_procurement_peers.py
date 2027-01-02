@@ -32,6 +32,7 @@ INPUTS = {
     "cpvSpec": "scripts/etl/specs/anac-procurement-cpv.source.json",
     "geography": "src/data/generated/istat-municipality-geography.json",
 }
+POPULATION_YEAR = 2025
 _PEERS_MUNICIPALITIES: dict[str, list] = {}
 
 
@@ -131,7 +132,7 @@ def _derive_row_core(profile: dict, classification: dict, municipality: list) ->
     population = municipality[5]
     if population is not None and (type(population) is not int or population <= 0):
         raise cpv.ContractError("Peers: popolazione non valida")
-    if population is not None and municipality[6] != 2024:
+    if population is not None and municipality[6] != POPULATION_YEAR:
         population = None  # Do not mix population years or impute a value.
     value_observations = 0
     count_weights: list[int] = []

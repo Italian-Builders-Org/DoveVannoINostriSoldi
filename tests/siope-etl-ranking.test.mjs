@@ -14,10 +14,10 @@ test("SIOPE ETL ranks a low-volume municipality first per capita", async () => {
   ];
   const code = [
     "import json",
-    "from scripts.etl.siope_municipal_snapshot import municipality_rankings, parse_population",
+    "from scripts.etl.siope_municipal_snapshot import municipality_rankings",
     `items = json.loads(${JSON.stringify(JSON.stringify(fixture))})`,
     "by_value, by_per_capita = municipality_rankings(items, 3)",
-    "print(json.dumps({'value': [x['name'] for x in by_value], 'perCapita': [x['name'] for x in by_per_capita], 'sentinel': parse_population('00000001'), 'valid': parse_population('00000125')}))",
+    "print(json.dumps({'value': [x['name'] for x in by_value], 'perCapita': [x['name'] for x in by_per_capita]}))",
   ].join("\n");
   const { stdout } = await execFileAsync(PYTHON_BIN, ["-c", code], {
     cwd: new URL("..", import.meta.url),
@@ -25,8 +25,6 @@ test("SIOPE ETL ranks a low-volume municipality first per capita", async () => {
   const result = JSON.parse(stdout);
   assert.deepEqual(result.value, ["Senza popolazione", "Grande", "Piccolo"]);
   assert.deepEqual(result.perCapita, ["Piccolo", "Grande"]);
-  assert.equal(result.sentinel, null);
-  assert.equal(result.valid, 125);
 });
 
 test("SIOPE ETL resolves official provinces and rejects unknown province codes", async () => {
@@ -149,7 +147,13 @@ test("SIOPE ETL keeps an IPA-unmatched municipality national but not geographic"
   const code = [
     "import json, tempfile, zipfile",
     "from pathlib import Path",
-    "from scripts.etl.siope_municipal_snapshot import build_snapshot",
+    "from scripts.etl.siope_municipal_snapshot import build_snapshot, core",
+    "real = core.residents_for(2026)",
+    "class Fixture:",
+    "    methodology = staticmethod(real.methodology)",
+    "    def attach(self, items):",
+    "        for key, item in items.items(): item['population'] = {'CF-A': 100, 'CF-B': 200, 'CF-C': 300}[item['cf']]",
+    "core.residents_for = lambda year: Fixture()",
     "with tempfile.TemporaryDirectory() as directory:",
     "    root = Path(directory)",
     "    registry = root / 'registry.zip'",
@@ -239,7 +243,8 @@ test("SIOPE refresh skip includes upstream ETag when it is available", async () 
   const code = [
     "import json, tempfile",
     "from pathlib import Path",
-    "from scripts.etl.siope_municipal_snapshot import is_unchanged",
+    "from scripts.etl.siope_municipal_snapshot import is_unchanged, core",
+    "methodology = core.residents_for(2026).methodology()",
     "source = {",
     "  'siopeMovementsLastModified': 'one', 'siopeMovementsEtag': 'etag-one',",
     "  'siopeRegistryLastModified': 'two', 'siopeRegistryEtag': 'etag-two',",
@@ -253,16 +258,18 @@ test("SIOPE refresh skip includes upstream ETag when it is available", async () 
     "}",
     "with tempfile.TemporaryDirectory() as directory:",
     "  path = Path(directory) / 'snapshot.json'",
-    "  path.write_text(json.dumps({'schemaVersion': 3, 'year': 2026, 'source': source, 'distribution': {'schemaVersion': 2}}))",
+    "  path.write_text(json.dumps({'schemaVersion': 3, 'year': 2026, 'source': source, 'methodology': methodology, 'distribution': {'schemaVersion': 2}}))",
     "  same = is_unchanged(path, 2026, validators)",
     "  validators['movements']['etag'] = 'etag-replaced-in-place'",
     "  drift = is_unchanged(path, 2026, validators)",
     "  validators['movements']['etag'] = None",
     "  no_etag = is_unchanged(path, 2026, validators)",
-    "print(json.dumps({'same': same, 'drift': drift, 'noEtag': no_etag}))",
+    "  path.write_text(json.dumps({'schemaVersion': 3, 'year': 2026, 'source': source, 'methodology': {**methodology, 'populationYear': 2020}, 'distribution': {'schemaVersion': 2}}))",
+    "  old_residents = is_unchanged(path, 2026, validators)",
+    "print(json.dumps({'same': same, 'drift': drift, 'noEtag': no_etag, 'oldResidents': old_residents}))",
   ].join("\n");
   const { stdout } = await execFileAsync(PYTHON_BIN, ["-c", code], {
     cwd: new URL("..", import.meta.url),
   });
-  assert.deepEqual(JSON.parse(stdout), { same: true, drift: false, noEtag: true });
+  assert.deepEqual(JSON.parse(stdout), { same: true, drift: false, noEtag: true, oldResidents: false });
 });

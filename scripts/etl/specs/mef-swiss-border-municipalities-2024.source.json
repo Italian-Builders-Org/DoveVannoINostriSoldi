@@ -40,7 +40,7 @@
   "reference": {
     "geography": {
       "path": "src/data/generated/istat-municipality-geography.json",
-      "sha256": "0f7f042f631c81bb879160e2a5543132c031160e80d96b0340526697e773bb41",
+      "sha256": "bd3c622c7d3fb3280cf2d90491066e0ab91ca58accb9e858e0b51534fbd9dab1",
       "listYear": 2023,
       "currentYear": 2025
     },

@@ -11,9 +11,8 @@ add up to the area, and the twenty regions add up to the national page, to the
 building and to the cent. ENEA publishes
 no province or municipality breakdown.
 
-Population is the ISTAT resident population at 31 December 2023 already locked in
-the CPT regional snapshot (src/data/generated/cpt-regional-fiscal.json): it is
-read from there, not downloaded again.
+Population is the ISTAT resident population at the end of the year of the last
+report, or the latest published one, read from the locked municipal register.
 
 Amounts are in euro cents. "Detrazioni maturate" are the deductions accrued for
 completed works, the figure ENEA labels as the burden on the State.
@@ -35,6 +34,8 @@ import re
 import sys
 from pathlib import Path
 from typing import Any
+
+from istat_residents import Residents, region_code, residents_for
 
 ROOT = Path(__file__).resolve().parents[2]
 GEN = ROOT / "src/data/generated"
@@ -187,23 +188,12 @@ def reconcile(national: dict[str, Any], regions: list[dict[str, Any]], expected:
             raise SuperbonusError(f"{national['date']}: somma delle regioni {key} {sum(parts)} invece di {whole}")
 
 
-def population_by_region(spec: dict[str, Any]) -> dict[str, int]:
-    source = spec["population"]
-    data = json.loads((ROOT / source["path"]).read_text(encoding="utf-8"))
-    inputs = [entry for entry in data["provenance"]["inputs"] if entry.get("kind") == "population"]
-    if len(inputs) != 1 or inputs[0]["sha256"] != source["inputSha256"] or inputs[0]["referenceDate"] != source["referenceDate"]:
-        raise SuperbonusError("popolazione: fonte diversa da quella attesa nello snapshot CPT")
-    rows = {row["region"]: row["population"] for row in data["rows"] if row["year"] == source["year"]}
-    result: dict[str, int] = {}
-    for region in spec["regions"]:
-        names = source["aliases"].get(region, [region])
-        values = [rows.get(name) for name in names]
-        if any(not isinstance(value, int) or value <= 0 for value in values):
-            raise SuperbonusError(f"popolazione assente per {region}")
-        result[region] = sum(values)  # type: ignore[arg-type]
-    if sum(result.values()) != source["total"]:
-        raise SuperbonusError(f"popolazione totale {sum(result.values())} invece di {source['total']}")
-    return result
+def population_by_region(spec: dict[str, Any]) -> tuple[dict[str, int], Residents]:
+    residents = residents_for(spec["population"]["year"])
+    result = {region: residents.regions.get(region_code(region) or "", 0) for region in spec["regions"]}
+    if min(result.values()) <= 0 or sum(result.values()) != residents.total:
+        raise SuperbonusError("popolazione: Regioni e totale nazionale diversi")
+    return result, residents
 
 
 def parse_report(spec: dict[str, Any], key: str) -> dict[str, Any]:
@@ -236,14 +226,13 @@ def series_point(report: dict[str, Any]) -> dict[str, Any]:
 
 
 def build(spec: dict[str, Any]) -> dict[str, Any]:
-    population = population_by_region(spec)
+    population, residents = population_by_region(spec)
     parsed = [parse_report(spec, key) for key in sorted(spec["artefacts"])]
     # Full detail for the first and the latest report; every report enters the monthly series.
     reports = [parsed[0], parsed[-1]]
     for report in reports:
         for region in report["regions"]:
             region["population"] = population[region["name"]]
-    source = spec["population"]
     return {
         "schemaVersion": 1,
         "datasetId": spec["datasetId"],
@@ -253,11 +242,11 @@ def build(spec: dict[str, Any]) -> dict[str, Any]:
         "series": [series_point(report) for report in parsed],
         "frauds": parse_frauds(spec),
         "population": {
-            "label": source["label"],
-            "referenceDate": source["referenceDate"],
-            "url": source["url"],
-            "sha256": source["inputSha256"],
-            "total": source["total"],
+            "label": f"ISTAT, popolazione residente al 31 dicembre {residents.population_year}",
+            "referenceDate": f"{residents.population_year}-12-31",
+            "url": residents.url,
+            "sha256": residents.sha256,
+            "total": residents.total,
         },
         "sources": {
             "page": spec["page"],

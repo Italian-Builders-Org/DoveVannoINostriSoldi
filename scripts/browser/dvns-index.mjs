@@ -71,7 +71,7 @@ try {
 
         // The card explains the score: six pillars whose points add up to it.
         const score = Number(await page.$eval("[data-score]", (el) => el.getAttribute("data-score")));
-        assert.equal(score, 84.5);
+        assert.equal(score, 83.6);
         assert.equal((await page.$$("[data-pillar-card]")).length, 6);
         const guide = await page.$eval("[data-read-guide]", (el) => el.textContent ?? "");
         assert.match(guide, /70 vuol dire meglio di 70 Comuni simili su 100/u, "manca la spiegazione di come leggere i valori");
@@ -83,7 +83,7 @@ try {
         assert.equal(await why.evaluate((el) => el.open), false);
         await why.evaluate((el) => el.querySelector("summary").click());
         assert.equal(await why.evaluate((el) => el.open), true);
-        assert.match(main, /1° su 35/u, "posizione tra le città simili");
+        assert.match(main, /2° su 36/u, "posizione tra le città simili");
         assert.match(await page.$eval("[data-regional-rank]", (el) => el.innerText), /In Emilia-Romagna\s+\d+° su \d+/u, "manca la posizione nella Regione");
         const facts = await page.$eval("#scheda", (el) => el.textContent ?? "");
         assert.match(facts, /Ritardo medio ponderato nel pagare le fatture/u, "manca il dato PCC");
@@ -190,7 +190,7 @@ try {
         await Promise.all([page.waitForNavigation({ waitUntil: "domcontentloaded" }), page.keyboard.press("Enter")]);
         await page.waitForSelector("#scheda-title");
         assert.equal(await page.$eval("#scheda-title", (el) => el.textContent), "Gubbio");
-        assert.match(await page.$eval("#scheda", (el) => el.innerText), /86° su 315/u);
+        assert.match(await page.$eval("#scheda", (el) => el.innerText), /84° su 314/u);
         await assertLayout(page, "scheda Gubbio");
 
         await page.type("#dvns-index-q", "z".repeat(60));
@@ -266,7 +266,7 @@ try {
         await page.waitForSelector("[data-dvns-index-badge]");
         const badge = await page.$eval("[data-dvns-index-badge]", (el) => ({ href: el.getAttribute("href"), text: el.textContent ?? "" }));
         assert.equal(badge.href, "/dvns-index?comune=037006#scheda");
-        assert.match(badge.text, /84,5.*9° su 6\.390.*fascia A/u);
+        assert.match(badge.text, /83,6.*17° su 6\.418.*fascia A/u);
         const colors = await page.$eval("[data-dvns-index-badge]", (el) => [...el.querySelectorAll("span, strong")].map((node) => getComputedStyle(node).color));
         assert.ok(colors.every((color) => color !== "rgb(13, 14, 16)"), "testo del badge invisibile sul fondo scuro");
       },

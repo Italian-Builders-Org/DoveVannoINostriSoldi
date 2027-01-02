@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "datasetId": "comuni-consumo-suolo",
-  "version": "2026.1",
+  "version": "2026.2",
   "observedAt": "2026-12-25",
   "expectedComuni": 7894,
   "soilYears": [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024],
@@ -21,7 +21,7 @@
   "catalogUrl": "https://www.istat.it/statistica-sperimentale/aggiornamento-degli-indicatori-del-sistema-informativo-a-misura-di-comune/",
   "geography": {
     "path": "src/data/generated/istat-municipality-geography.json",
-    "sha256": "0f7f042f631c81bb879160e2a5543132c031160e80d96b0340526697e773bb41",
+    "sha256": "bd3c622c7d3fb3280cf2d90491066e0ab91ca58accb9e858e0b51534fbd9dab1",
     "url": "https://situas.istat.it/web/#/territorio",
     "boundaryYear": 2024
   },

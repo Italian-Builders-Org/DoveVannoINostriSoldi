@@ -4,7 +4,7 @@
   "kind": "derived-index",
   "referencePeriod": "2025",
   "geographyReferenceDate": "2025-12-31",
-  "populationYear": 2024,
+  "populationYear": 2025,
   "inputs": {
     "profiles": {
       "path": "src/data/generated/anac-entity-procurement-page/meta.json",
@@ -20,7 +20,7 @@
     },
     "geography": {
       "path": "src/data/generated/istat-municipality-geography.json",
-      "sha256": "0f7f042f631c81bb879160e2a5543132c031160e80d96b0340526697e773bb41"
+      "sha256": "bd3c622c7d3fb3280cf2d90491066e0ab91ca58accb9e858e0b51534fbd9dab1"
     }
   },
   "method": {
@@ -39,7 +39,7 @@
   "limitations": [
     "CIG pubblicati 2025, snapshot cross-temporale, non copertura nazionale corrente",
     "Solo Comuni collegati univocamente per codice fiscale a ISTAT SITUAS 2025",
-    "Popolazione residente riferita al 2024; valori assenti non imputati",
+    "Popolazione residente riferita al 2025; valori assenti non imputati",
     "Gruppi descrittivi selezionati con soglie editoriali, senza inferenza causale o giudizio di integrita",
     "CPV di tutte le procedure; non composizione economica degli acquisti",
     "Importi dichiarati di aggiudicazione, non pagamenti"

@@ -10,7 +10,7 @@ const points = readFileSync(new URL("../scripts/etl/specs/manovra-2027-odg.punti
 test("every Comune of the contributions has its residents, of one declared year", () => {
   const p = parsePopolazione(committed());
   assert.deepEqual(Object.keys(p.comuni).sort(), [...points].sort());
-  assert.equal(p.anno, 2024);
+  assert.equal(p.anno, 2025);
   assert.equal(Object.values(p.regioni).reduce((a, b) => a + b, 0), p.italia);
 });
 

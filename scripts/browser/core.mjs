@@ -1797,7 +1797,7 @@ try {
           label: element.textContent,
         }));
         assert.notEqual(summaryPresentation.background, "rgba(0, 0, 0, 0)");
-        assert.match(summaryPresentation.label, /Per abitante\s*2\.041 €/i);
+        assert.match(summaryPresentation.label, /Per abitante\s*2\.070 €/i);
 
         const trendBars = await page.$$eval("[data-siope-history-chart] > li", (rows) => rows.map((row) => ({
           height: row.querySelector("[aria-hidden='true'] > span")?.style.getPropertyValue("--bar-height"),

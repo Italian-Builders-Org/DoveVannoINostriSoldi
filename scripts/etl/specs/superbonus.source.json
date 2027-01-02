@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "datasetId": "superbonus",
-  "version": "2026.3",
+  "version": "2026.4",
   "observedAt": "2026-12-18",
   "page": "https://www.efficienzaenergetica.enea.it/detrazioni-fiscali/superbonus.html",
   "owner": "ENEA, Portale SuperEcobonus",
@@ -177,22 +177,8 @@
     "Veneto"
   ],
   "population": {
-    "path": "src/data/generated/cpt-regional-fiscal.json",
-    "year": 2023,
-    "referenceDate": "2023-12-31",
-    "inputSha256": "c0aec6bec63a449dc9bca454f8e0af5a63c4dbe10ef24155d42eb8fbbdfd919f",
-    "label": "ISTAT, popolazione residente al 31 dicembre 2023",
-    "url": "https://www.istat.it/wp-content/uploads/2024/12/CENSIMENTO-E-DINAMICA-DELLA-POPOLAZIONE-2023.pdf",
-    "total": 58971230,
-    "aliases": {
-      "Trentino-Alto Adige": [
-        "Provincia autonoma di Trento",
-        "Provincia autonoma di Bolzano/Bozen"
-      ],
-      "Valle d'Aosta": [
-        "Valle d'Aosta/Vallée d'Aoste"
-      ]
-    }
+    "path": "src/data/generated/istat-municipality-geography.json",
+    "year": 2026
   },
   "frauds": {
     "irregular": {

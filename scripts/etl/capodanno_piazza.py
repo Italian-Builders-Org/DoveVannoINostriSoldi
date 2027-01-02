@@ -35,6 +35,7 @@ from pathlib import Path
 from typing import Iterable
 
 import luminarie_natale as L
+from istat_residents import istat_tax_code
 
 ROOT = L.ROOT
 ContractError = L.ContractError
@@ -152,8 +153,8 @@ def classify_row(row: dict[str, str], comuni: dict[str, dict], awards: dict[str,
     if not L.CIG_RE.match(cig):
         raise ContractError(f"CIG non valido: {cig!r}")
     published = row["data_pubblicazione"].strip()[:10]
-    owner_cf = row["cf_amministrazione_appaltante"].strip()
-    delegating = row.get("CF_SA_DELEGANTE", "").strip()
+    owner_cf = istat_tax_code(row["cf_amministrazione_appaltante"].strip())
+    delegating = istat_tax_code(row.get("CF_SA_DELEGANTE", "").strip())
     if row.get("FLAG_DELEGA", "").strip() == "1" and delegating in comuni:
         owner_cf = delegating
     comune = comuni.get(owner_cf)

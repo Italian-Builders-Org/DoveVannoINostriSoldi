@@ -512,7 +512,7 @@ export default function CapodannoPiazzaPage() {
             <li><strong>Solo i Comuni.</strong> Contano gli affidamenti in cui la stazione appaltante, o l&apos;ente che ha delegato la gara, è il Comune. Restano fuori pro loco, fondazioni, società in house (vedi Olbia e Roma) e i contributi che Regioni e Comuni danno ad associazioni senza CIG.</li>
             <li><strong>Parole, non atti.</strong> Riconosciamo il Capodanno dalle parole dell&apos;oggetto (Capodanno, San Silvestro vicino a un evento, notte di fine anno). Togliamo i riferimenti normativi (&quot;D.Lgs. 36/2023&quot;) prima di leggere la stagione; escludiamo i contratti su più stagioni, salvo i contratti attuativi di un accordo quadro, che pagano una sola prestazione.</li>
             <li><strong>Nessun doppio conteggio.</strong> Gli affidamenti già contati nello <Link href="/spese/luminarie-natale">studio sulle luminarie</Link> e quelli di sole luminarie restano fuori. Due affidamenti dello stesso Comune con stesso importo e data, o con lo stesso oggetto e importi entro il 5%, sono sospesi finché non li verifichiamo.</li>
-            <li><strong>Per abitante.</strong> La spesa è divisa per la popolazione residente ISTAT. La soglia tra le due classifiche è {integer.format(data.minPopulation)} abitanti.{" "}
+            <li><strong>Per abitante.</strong> La spesa è divisa per la popolazione residente ISTAT al 31 dicembre {data.comuni[0].populationYear}. La soglia tra le due classifiche è {integer.format(data.minPopulation)} abitanti.{" "}
               {data.comuniWithoutTaxCode.length ? `Non abbiamo potuto abbinare ${data.comuniWithoutTaxCode.join(", ")}, che nel file ISTAT non hanno codice fiscale.` : null}</li>
           </ul>
           <p>

@@ -256,6 +256,8 @@ function getUnpacked(index: YearIndex, row: PackedRow): MunicipalityGeography {
   return geo;
 }
 
+const SIOPE_TAX_CODES: Readonly<Record<string, string>> = { "80102020619": "00150590610" };
+
 export function getMunicipalityGeographyByIstatCode(year: number, code: string): MunicipalityGeography | null {
   const index = getYearIndex(year);
   if (!index) return null;
@@ -372,8 +374,8 @@ function fastComuneDiAsciiMatch(siopeName: string, istatName: string): boolean {
 }
 
 /**
- * ISTAT SITUAS report 61 has a known COD_COM_FISCALE rotation in the Fermo
- * and Salerno clusters. A tax-code hit is usable only when the SIOPE name
+ * ISTAT SITUAS report 61 had swapped tax codes in the Fermo and Salerno
+ * clusters until its 2026 correction. A tax-code hit is usable only when the SIOPE name
  * still identifies the same municipality; otherwise the join must fail closed.
  */
 export function municipalityNamesAgree(siopeName: string, istatName: string): boolean {
@@ -397,7 +399,8 @@ export function getMunicipalityGeographyByTaxCodeIfNameAgrees(
 ): MunicipalityGeography | null {
   const index = getYearIndex(year);
   if (!index) return null;
-  const row = index.byTaxCode.get(taxCode.trim());
+  const code = taxCode.trim();
+  const row = index.byTaxCode.get(SIOPE_TAX_CODES[code] ?? code);
   if (!row || !municipalityNamesAgree(siopeName, row[3])) return null;
   return getUnpacked(index, row);
 }

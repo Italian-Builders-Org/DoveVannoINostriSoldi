@@ -15,11 +15,29 @@ import siope_municipal_core as core
 import siope_municipal_receipts_snapshot as receipts
 import siope_municipal_snapshot as expenditure
 import siope_receipts_spec as spec
+from istat_residents import residents_for
 from siope_receipts_check import check_committed_snapshots, validate_snapshot
+
+
+class FixtureResidents:
+    VALUES = {"00000000001": 100, "00000000002": 200, "00000000003": 300, "00000000005": 500}
+
+    def __init__(self, year):
+        self.year = year
+
+    def attach(self, municipalities):
+        for item in municipalities.values():
+            item["population"] = self.VALUES.get(item["cf"])
+
+    def methodology(self):
+        return residents_for(self.year).methodology()
 
 
 class MunicipalReceiptsTests(unittest.TestCase):
     def setUp(self):
+        stub = patch.object(core, "residents_for", FixtureResidents)
+        stub.start()
+        self.addCleanup(stub.stop)
         self.workspace = tempfile.TemporaryDirectory(prefix=".siope-test-", dir=ROOT)
         self.addCleanup(self.workspace.cleanup)
         self.root = Path(self.workspace.name)
@@ -250,9 +268,16 @@ class MunicipalReceiptsTests(unittest.TestCase):
         detail_output.unlink()
         self.assertFalse(receipts.is_unchanged(output, detail_output, 2026, validators))
 
+    def test_new_residents_rebuild_even_when_siope_is_unchanged(self):
+        summary, detail = self.build()
+        output, detail_output = self.root / "summary.json", self.root / "detail.json"
+        detail_output.write_text(json.dumps(detail), encoding="utf-8")
+        summary["methodology"]["populationSourceSha256"] = "0" * 64
+        output.write_text(json.dumps(summary), encoding="utf-8")
+        self.assertFalse(receipts.is_unchanged(output, detail_output, 2026, self.validators()))
+
     def test_expenditure_uses_same_shared_joins_and_keeps_distribution_rankings(self):
         self.assertIs(expenditure.load_municipalities, core.load_municipalities)
-        self.assertIs(expenditure.parse_population, core.parse_population)
         self.write_movements(self.movement_rows.replace("9.01.01.01.001", "7.01.01.01.001"), "USCITE_2026.csv")
         result = expenditure.build_snapshot(year=2026, movements_zip=self.movements, registry_zip=self.registry, ipa_path=self.ipa, validators=self.validators())
         self.assertEqual(result["schemaVersion"], 3)

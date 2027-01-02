@@ -58,7 +58,7 @@ test("municipality peer benchmark declares the ISTAT population year separately 
   });
   assert.ok(profile?.siope.peerBenchmark);
   assert.equal(profile.siope.peerBenchmark.year, 2026);
-  assert.equal(profile.siope.peerBenchmark.populationYear, 2024);
+  assert.equal(profile.siope.peerBenchmark.populationYear, 2025);
 });
 
 test("municipality ranking coverage distinguishes eligible rows from excluded movements", () => {

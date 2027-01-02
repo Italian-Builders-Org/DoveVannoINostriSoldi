@@ -291,8 +291,8 @@ export default async function MoneyPage({
                   </>
                 ) : (
                   <>
-                    Confronto tra snapshot annuali sulle quote uscite. La popolazione usata per
-                    abitante deve restare la stessa tra gli anni.
+                    Confronto tra snapshot annuali sulle quote uscite. Ogni anno usa la
+                    popolazione ISTAT di fine anno o l&apos;ultima disponibile.
                   </>
                 )}
               </p>
@@ -348,7 +348,7 @@ export default async function MoneyPage({
                 {integer(data.distribution.coverage.municipalitiesWithValidPopulation)} Comuni ·{" "}
                 {integer(data.distribution.coverage.populationCovered)} residenti · periodo{" "}
                 {data.distribution.period.completeness === "partial" ? "parziale" : "chiuso"}.
-                La fonte non dichiara l&apos;anno di riferimento della popolazione SIOPE. Il totale
+                Popolazione ISTAT al {data.methodology.populationReference}. Il totale
                 nazionale include anche{" "}
                 {integer(data.distribution.coverage.municipalitiesWithoutRegion)} Comuni senza un
                 abbinamento regionale IPA, pari a{" "}

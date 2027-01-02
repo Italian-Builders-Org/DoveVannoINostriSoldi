@@ -53,18 +53,14 @@
   },
   "population": {
    "datasetId": "istat-municipality-geography",
-   "generatedAt": "2026-08-25T00:00:00Z",
+   "generatedAt": "2027-01-01T17:08:14Z",
    "year": 2025,
-   "comuniWithoutTaxCode": [
-    "Gravedona ed Uniti",
-    "Pieve di Bono-Prezzo",
-    "Rivignano Teor"
-   ]
+   "comuniWithoutTaxCode": []
   },
   "luminarie": {
    "path": "src/content/studies/luminarie-natale-2025.json",
-   "sha256": "fa3a678e99671f9c1d265fb20318bb8e7353368b53892db60198559644884d9d",
-   "contracts": 1529
+   "sha256": "13fa444ebba9b6ec68e22c6fec9beb95044c5acfbd03cd0170c9b976d7c63986",
+   "contracts": 1541
   },
   "overrides": "scripts/etl/specs/capodanno-piazza-2025.overrides.json",
   "cigDetailUrl": "https://dati.anticorruzione.it/superset/dashboard/dettaglio_cig/?cig="
@@ -158,16 +154,16 @@
   {
    "regionCode": "20",
    "comuni": 377,
-   "population": 1562381,
+   "population": 1553878,
    "comuniWithContracts": 12,
    "contracts": 24,
    "total": "3393010.57",
-   "perCapita": "2.172"
+   "perCapita": "2.184"
   },
   {
    "regionCode": "07",
    "comuni": 234,
-   "population": 1510143,
+   "population": 1510134,
    "comuniWithContracts": 17,
    "contracts": 31,
    "total": "1289757.20",
@@ -176,16 +172,16 @@
   {
    "regionCode": "17",
    "comuni": 131,
-   "population": 530004,
+   "population": 525052,
    "comuniWithContracts": 3,
    "contracts": 5,
    "total": "256400.00",
-   "perCapita": "0.484"
+   "perCapita": "0.488"
   },
   {
    "regionCode": "02",
    "comuni": 74,
-   "population": 122532,
+   "population": 122445,
    "comuniWithContracts": 2,
    "contracts": 2,
    "total": "58586.88",
@@ -194,70 +190,70 @@
   {
    "regionCode": "18",
    "comuni": 404,
-   "population": 1834646,
+   "population": 1826487,
    "comuniWithContracts": 14,
    "contracts": 19,
    "total": "723003.18",
-   "perCapita": "0.394"
+   "perCapita": "0.396"
   },
   {
    "regionCode": "13",
    "comuni": 305,
-   "population": 1269118,
+   "population": 1266694,
    "comuniWithContracts": 4,
    "contracts": 6,
    "total": "471425.82",
-   "perCapita": "0.371"
+   "perCapita": "0.372"
   },
   {
    "regionCode": "08",
    "comuni": 330,
-   "population": 4461998,
+   "population": 4469428,
    "comuniWithContracts": 17,
    "contracts": 42,
    "total": "1468018.86",
-   "perCapita": "0.329"
+   "perCapita": "0.328"
   },
   {
    "regionCode": "16",
    "comuni": 257,
-   "population": 3877395,
+   "population": 3864616,
    "comuniWithContracts": 24,
    "contracts": 38,
    "total": "1247247.76",
-   "perCapita": "0.322"
+   "perCapita": "0.323"
   },
   {
    "regionCode": "19",
    "comuni": 391,
-   "population": 4787390,
+   "population": 4776617,
    "comuniWithContracts": 16,
    "contracts": 21,
    "total": "1528141.85",
-   "perCapita": "0.319"
+   "perCapita": "0.320"
   },
   {
    "regionCode": "15",
    "comuni": 550,
-   "population": 5582337,
+   "population": 5572113,
    "comuniWithContracts": 26,
    "contracts": 39,
    "total": "1710907.23",
-   "perCapita": "0.306"
+   "perCapita": "0.307"
   },
   {
    "regionCode": "10",
    "comuni": 92,
-   "population": 851473,
+   "population": 849262,
    "comuniWithContracts": 6,
    "contracts": 6,
    "total": "238502.12",
-   "perCapita": "0.280"
+   "perCapita": "0.281"
   },
   {
    "regionCode": "09",
    "comuni": 273,
-   "population": 3657716,
+   "population": 3654699,
    "comuniWithContracts": 9,
    "contracts": 13,
    "total": "917949.74",
@@ -266,7 +262,7 @@
   {
    "regionCode": "11",
    "comuni": 225,
-   "population": 1480545,
+   "population": 1477965,
    "comuniWithContracts": 6,
    "contracts": 12,
    "total": "297541.82",
@@ -275,7 +271,7 @@
   {
    "regionCode": "01",
    "comuni": 1180,
-   "population": 4251868,
+   "population": 4250479,
    "comuniWithContracts": 10,
    "contracts": 11,
    "total": "813889.00",
@@ -284,16 +280,16 @@
   {
    "regionCode": "04",
    "comuni": 282,
-   "population": 1086252,
+   "population": 1089532,
    "comuniWithContracts": 5,
    "contracts": 9,
    "total": "190715.31",
-   "perCapita": "0.176"
+   "perCapita": "0.175"
   },
   {
    "regionCode": "06",
    "comuni": 215,
-   "population": 1193284,
+   "population": 1191983,
    "comuniWithContracts": 4,
    "contracts": 6,
    "total": "207400.00",
@@ -302,7 +298,7 @@
   {
    "regionCode": "05",
    "comuni": 560,
-   "population": 4853472,
+   "population": 4854610,
    "comuniWithContracts": 12,
    "contracts": 13,
    "total": "653673.64",
@@ -311,7 +307,7 @@
   {
    "regionCode": "03",
    "comuni": 1502,
-   "population": 10033918,
+   "population": 10056347,
    "comuniWithContracts": 7,
    "contracts": 13,
    "total": "613226.38",
@@ -320,7 +316,7 @@
   {
    "regionCode": "12",
    "comuni": 378,
-   "population": 5709178,
+   "population": 5709515,
    "comuniWithContracts": 11,
    "contracts": 15,
    "total": "334751.62",
@@ -329,11 +325,11 @@
   {
    "regionCode": "14",
    "comuni": 136,
-   "population": 287814,
+   "population": 285498,
    "comuniWithContracts": 1,
    "contracts": 2,
    "total": "12450.00",
-   "perCapita": "0.043"
+   "perCapita": "0.044"
   }
  ],
  "comparison": {
@@ -342,15 +338,15 @@
    "comuni": 377,
    "comuniWithContracts": 12,
    "sharePercent": "3.2",
-   "population": 1562381,
+   "population": 1553878,
    "total": "3393010.57",
-   "perCapita": "2.172"
+   "perCapita": "2.184"
   },
   "rest": {
    "comuni": 7519,
    "comuniWithContracts": 194,
    "sharePercent": "2.6",
-   "population": 57381083,
+   "population": 57353476,
    "total": "13033588.41",
    "perCapita": "0.227"
   }
@@ -412,8 +408,8 @@
    "istat": "091005",
    "name": "Bari Sardo",
    "regionCode": "20",
-   "population": 3807,
-   "populationYear": 2024,
+   "population": 3767,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B945BE1E74",
@@ -434,15 +430,15 @@
    ],
    "group": "piccoli",
    "total": "166393.44",
-   "perCapita": "43.71",
+   "perCapita": "44.17",
    "rank": 1
   },
   {
    "istat": "066084",
    "name": "Roccaraso",
    "regionCode": "13",
-   "population": 1492,
-   "populationYear": 2024,
+   "population": 1465,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9828CDFDE",
@@ -465,15 +461,15 @@
    ],
    "group": "piccoli",
    "total": "63364.00",
-   "perCapita": "42.47",
+   "perCapita": "43.25",
    "rank": 2
   },
   {
    "istat": "090006",
    "name": "Arzachena",
    "regionCode": "20",
-   "population": 13435,
-   "populationYear": 2024,
+   "population": 13455,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B8B21F9327",
@@ -502,15 +498,15 @@
    ],
    "group": "grandi",
    "total": "477272.73",
-   "perCapita": "35.52",
+   "perCapita": "35.47",
    "rank": 1
   },
   {
    "istat": "090047",
    "name": "Olbia",
    "regionCode": "20",
-   "population": 61681,
-   "populationYear": 2024,
+   "population": 61733,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B992CE2044",
@@ -537,15 +533,15 @@
    ],
    "group": "grandi",
    "total": "1226201.00",
-   "perCapita": "19.88",
+   "perCapita": "19.86",
    "rank": 2
   },
   {
    "istat": "092003",
    "name": "Assemini",
    "regionCode": "20",
-   "population": 25630,
-   "populationYear": 2024,
+   "population": 25536,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B94DB03845",
@@ -594,15 +590,15 @@
    ],
    "group": "grandi",
    "total": "264077.00",
-   "perCapita": "10.30",
+   "perCapita": "10.34",
    "rank": 3
   },
   {
    "istat": "052032",
    "name": "Siena",
    "regionCode": "09",
-   "population": 52990,
-   "populationYear": 2024,
+   "population": 53072,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9709AABFA",
@@ -630,15 +626,50 @@
    ],
    "group": "grandi",
    "total": "500000.00",
-   "perCapita": "9.44",
+   "perCapita": "9.42",
    "rank": 4
+  },
+  {
+   "istat": "074005",
+   "name": "Cisternino",
+   "regionCode": "16",
+   "population": 10930,
+   "populationYear": 2025,
+   "contracts": [
+    {
+     "cig": "B981836F22",
+     "published": "2025-12-11",
+     "object": "ANIMAZIONE NOTTE DI SAN SILVESTRO",
+     "amountKind": "aggiudicato",
+     "procedure": "AFFIDAMENTO DIRETTO",
+     "season": "implicita",
+     "status": "incluso",
+     "mix": "solo",
+     "components": [],
+     "amount": "100000.00",
+     "amountSource": "100000.0",
+     "awardees": [
+      {
+       "name": "ASSOCIAZIONE MUSICALE"
+      }
+     ],
+     "check": {
+      "outcome": "non verificabile",
+      "note": "Determina non ancora letta: l'importo è quello registrato in ANAC per il CIG (aggiudicazione, se presente, altrimenti base di gara)."
+     }
+    }
+   ],
+   "group": "grandi",
+   "total": "100000.00",
+   "perCapita": "9.15",
+   "rank": 5
   },
   {
    "istat": "091017",
    "name": "Dorgali",
    "regionCode": "20",
-   "population": 8256,
-   "populationYear": 2024,
+   "population": 8253,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B96D9E82C6",
@@ -684,49 +715,14 @@
    "group": "grandi",
    "total": "75469.46",
    "perCapita": "9.14",
-   "rank": 5
-  },
-  {
-   "istat": "074005",
-   "name": "Cisternino",
-   "regionCode": "16",
-   "population": 11040,
-   "populationYear": 2024,
-   "contracts": [
-    {
-     "cig": "B981836F22",
-     "published": "2025-12-11",
-     "object": "ANIMAZIONE NOTTE DI SAN SILVESTRO",
-     "amountKind": "aggiudicato",
-     "procedure": "AFFIDAMENTO DIRETTO",
-     "season": "implicita",
-     "status": "incluso",
-     "mix": "solo",
-     "components": [],
-     "amount": "100000.00",
-     "amountSource": "100000.0",
-     "awardees": [
-      {
-       "name": "ASSOCIAZIONE MUSICALE"
-      }
-     ],
-     "check": {
-      "outcome": "non verificabile",
-      "note": "Determina non ancora letta: l'importo è quello registrato in ANAC per il CIG (aggiudicazione, se presente, altrimenti base di gara)."
-     }
-    }
-   ],
-   "group": "grandi",
-   "total": "100000.00",
-   "perCapita": "9.06",
    "rank": 6
   },
   {
    "istat": "090035",
    "name": "La Maddalena",
    "regionCode": "20",
-   "population": 10488,
-   "populationYear": 2024,
+   "population": 10459,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B991C68774",
@@ -755,15 +751,15 @@
    ],
    "group": "grandi",
    "total": "91600.00",
-   "perCapita": "8.73",
+   "perCapita": "8.76",
    "rank": 7
   },
   {
    "istat": "078046",
    "name": "Cropalati",
    "regionCode": "18",
-   "population": 969,
-   "populationYear": 2024,
+   "population": 950,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9CC475B8E",
@@ -788,15 +784,15 @@
    ],
    "group": "piccoli",
    "total": "8251.00",
-   "perCapita": "8.51",
+   "perCapita": "8.69",
    "rank": 3
   },
   {
    "istat": "065006",
    "name": "Amalfi",
    "regionCode": "15",
-   "population": 4610,
-   "populationYear": 2024,
+   "population": 4579,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B97B64A062",
@@ -819,15 +815,15 @@
    ],
    "group": "piccoli",
    "total": "39200.00",
-   "perCapita": "8.50",
+   "perCapita": "8.56",
    "rank": 4
   },
   {
    "istat": "111009",
    "name": "Carbonia",
    "regionCode": "20",
-   "population": 25623,
-   "populationYear": 2024,
+   "population": 25390,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B96AFB4F04",
@@ -870,15 +866,15 @@
    ],
    "group": "grandi",
    "total": "187272.71",
-   "perCapita": "7.31",
+   "perCapita": "7.38",
    "rank": 8
   },
   {
    "istat": "099013",
    "name": "Riccione",
    "regionCode": "08",
-   "population": 34340,
-   "populationYear": 2024,
+   "population": 34277,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B8741394E3",
@@ -979,15 +975,15 @@
    ],
    "group": "grandi",
    "total": "245084.18",
-   "perCapita": "7.14",
+   "perCapita": "7.15",
    "rank": 9
   },
   {
    "istat": "095079",
    "name": "Bosa",
    "regionCode": "20",
-   "population": 7346,
-   "populationYear": 2024,
+   "population": 7302,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9AC63AD58",
@@ -1034,15 +1030,15 @@
    ],
    "group": "grandi",
    "total": "49396.23",
-   "perCapita": "6.72",
+   "perCapita": "6.76",
    "rank": 10
   },
   {
    "istat": "082052",
    "name": "Palazzo Adriano",
    "regionCode": "19",
-   "population": 1736,
-   "populationYear": 2024,
+   "population": 1694,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B98490CC1D",
@@ -1067,15 +1063,15 @@
    ],
    "group": "piccoli",
    "total": "10800.00",
-   "perCapita": "6.22",
+   "perCapita": "6.38",
    "rank": 5
   },
   {
    "istat": "004110",
    "name": "Limone Piemonte",
    "regionCode": "01",
-   "population": 1343,
-   "populationYear": 2024,
+   "population": 1328,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9CCD9534B",
@@ -1099,15 +1095,15 @@
    ],
    "group": "piccoli",
    "total": "7800.00",
-   "perCapita": "5.81",
+   "perCapita": "5.87",
    "rank": 6
   },
   {
    "istat": "063014",
    "name": "Capri",
    "regionCode": "15",
-   "population": 6722,
-   "populationYear": 2024,
+   "population": 6678,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B8F3BCFD42",
@@ -1197,15 +1193,15 @@
    ],
    "group": "grandi",
    "total": "36200.00",
-   "perCapita": "5.39",
+   "perCapita": "5.42",
    "rank": 11
   },
   {
    "istat": "089001",
    "name": "Augusta",
    "regionCode": "19",
-   "population": 34717,
-   "populationYear": 2024,
+   "population": 34752,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B934CB13F8",
@@ -1259,8 +1255,8 @@
    "istat": "053018",
    "name": "Orbetello",
    "regionCode": "09",
-   "population": 14020,
-   "populationYear": 2024,
+   "population": 13894,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B8827BF0C9",
@@ -1283,15 +1279,47 @@
    ],
    "group": "grandi",
    "total": "70000.00",
-   "perCapita": "4.99",
+   "perCapita": "5.04",
    "rank": 13
+  },
+  {
+   "istat": "101002",
+   "name": "Caccuri",
+   "regionCode": "18",
+   "population": 1496,
+   "populationYear": 2025,
+   "contracts": [
+    {
+     "cig": "B9D3721CE4",
+     "published": "2025-12-30",
+     "object": "CAPODANNO IN PIAZZA 2025",
+     "amountKind": "aggiudicato",
+     "procedure": "AFFIDAMENTO DIRETTO",
+     "season": "anno-dicembre",
+     "status": "incluso",
+     "mix": "solo",
+     "components": [],
+     "amount": "7500.00",
+     "amountSource": "7500.0",
+     "awardees": [
+      {
+       "name": null,
+       "naturalPerson": true
+      }
+     ]
+    }
+   ],
+   "group": "piccoli",
+   "total": "7500.00",
+   "perCapita": "5.01",
+   "rank": 7
   },
   {
    "istat": "001259",
    "name": "Sauze d'Oulx",
    "regionCode": "01",
-   "population": 1004,
-   "populationYear": 2024,
+   "population": 1006,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B8E7BA3771",
@@ -1316,47 +1344,15 @@
    ],
    "group": "piccoli",
    "total": "5000.00",
-   "perCapita": "4.98",
-   "rank": 7
-  },
-  {
-   "istat": "101002",
-   "name": "Caccuri",
-   "regionCode": "18",
-   "population": 1517,
-   "populationYear": 2024,
-   "contracts": [
-    {
-     "cig": "B9D3721CE4",
-     "published": "2025-12-30",
-     "object": "CAPODANNO IN PIAZZA 2025",
-     "amountKind": "aggiudicato",
-     "procedure": "AFFIDAMENTO DIRETTO",
-     "season": "anno-dicembre",
-     "status": "incluso",
-     "mix": "solo",
-     "components": [],
-     "amount": "7500.00",
-     "amountSource": "7500.0",
-     "awardees": [
-      {
-       "name": null,
-       "naturalPerson": true
-      }
-     ]
-    }
-   ],
-   "group": "piccoli",
-   "total": "7500.00",
-   "perCapita": "4.94",
+   "perCapita": "4.97",
    "rank": 8
   },
   {
    "istat": "062035",
    "name": "Frasso Telesino",
    "regionCode": "15",
-   "population": 1991,
-   "populationYear": 2024,
+   "population": 1941,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9A4ACF456",
@@ -1381,15 +1377,15 @@
    ],
    "group": "piccoli",
    "total": "9500.00",
-   "perCapita": "4.77",
+   "perCapita": "4.89",
    "rank": 9
   },
   {
    "istat": "095038",
    "name": "Oristano",
    "regionCode": "20",
-   "population": 30067,
-   "populationYear": 2024,
+   "population": 29845,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9533E624C",
@@ -1418,15 +1414,49 @@
    ],
    "group": "grandi",
    "total": "140000.00",
-   "perCapita": "4.66",
+   "perCapita": "4.69",
    "rank": 14
+  },
+  {
+   "istat": "078029",
+   "name": "Cassano all'Ionio",
+   "regionCode": "18",
+   "population": 16305,
+   "populationYear": 2025,
+   "contracts": [
+    {
+     "cig": "B9CA0394C4",
+     "published": "2025-12-24",
+     "object": "SERVIZIO DI ORGANIZZAZIONE, GESTIONE E REALIZZAZIONE FESTA DI CAPODANNO",
+     "amountKind": "aggiudicato",
+     "procedure": "AFFIDAMENTO DIRETTO",
+     "season": "implicita",
+     "status": "incluso",
+     "mix": "solo",
+     "components": [],
+     "amount": "69090.91",
+     "awardees": [
+      {
+       "name": "E20 SOCIETA' A RESPONSABILITA' LIMITATA SEMPLIFICATA"
+      }
+     ],
+     "check": {
+      "outcome": "non verificabile",
+      "note": "Determina non ancora letta: l'importo è quello registrato in ANAC per il CIG (aggiudicazione, se presente, altrimenti base di gara)."
+     }
+    }
+   ],
+   "group": "grandi",
+   "total": "69090.91",
+   "perCapita": "4.24",
+   "rank": 15
   },
   {
    "istat": "008008",
    "name": "Bordighera",
    "regionCode": "07",
-   "population": 10218,
-   "populationYear": 2024,
+   "population": 10376,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B91D23C3F0",
@@ -1473,49 +1503,15 @@
    ],
    "group": "grandi",
    "total": "43600.00",
-   "perCapita": "4.27",
-   "rank": 15
-  },
-  {
-   "istat": "078029",
-   "name": "Cassano all'Ionio",
-   "regionCode": "18",
-   "population": 16307,
-   "populationYear": 2024,
-   "contracts": [
-    {
-     "cig": "B9CA0394C4",
-     "published": "2025-12-24",
-     "object": "SERVIZIO DI ORGANIZZAZIONE, GESTIONE E REALIZZAZIONE FESTA DI CAPODANNO",
-     "amountKind": "aggiudicato",
-     "procedure": "AFFIDAMENTO DIRETTO",
-     "season": "implicita",
-     "status": "incluso",
-     "mix": "solo",
-     "components": [],
-     "amount": "69090.91",
-     "awardees": [
-      {
-       "name": "E20 SOCIETA' A RESPONSABILITA' LIMITATA SEMPLIFICATA"
-      }
-     ],
-     "check": {
-      "outcome": "non verificabile",
-      "note": "Determina non ancora letta: l'importo è quello registrato in ANAC per il CIG (aggiudicazione, se presente, altrimenti base di gara)."
-     }
-    }
-   ],
-   "group": "grandi",
-   "total": "69090.91",
-   "perCapita": "4.24",
+   "perCapita": "4.20",
    "rank": 16
   },
   {
    "istat": "020030",
    "name": "Mantova",
    "regionCode": "03",
-   "population": 49607,
-   "populationYear": 2024,
+   "population": 50013,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B86107A8DE",
@@ -1605,15 +1601,15 @@
    ],
    "group": "grandi",
    "total": "205058.00",
-   "perCapita": "4.13",
+   "perCapita": "4.10",
    "rank": 17
   },
   {
    "istat": "027044",
    "name": "Cavallino-Treporti",
    "regionCode": "05",
-   "population": 13186,
-   "populationYear": 2024,
+   "population": 13104,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B984A59EE9",
@@ -1642,15 +1638,15 @@
    ],
    "group": "grandi",
    "total": "53400.00",
-   "perCapita": "4.05",
+   "perCapita": "4.08",
    "rank": 18
   },
   {
    "istat": "083097",
    "name": "Taormina",
    "regionCode": "19",
-   "population": 10480,
-   "populationYear": 2024,
+   "population": 10477,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B99DBD2D2D",
@@ -1684,8 +1680,8 @@
    "istat": "065066",
    "name": "Maiori",
    "regionCode": "15",
-   "population": 5225,
-   "populationYear": 2024,
+   "population": 5217,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B8508364AD",
@@ -1740,8 +1736,8 @@
    "istat": "071060",
    "name": "Vieste",
    "regionCode": "16",
-   "population": 13279,
-   "populationYear": 2024,
+   "population": 13248,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9514F058D",
@@ -1783,15 +1779,15 @@
    ],
    "group": "grandi",
    "total": "49181.82",
-   "perCapita": "3.70",
+   "perCapita": "3.71",
    "rank": 21
   },
   {
    "istat": "027027",
    "name": "Noventa di Piave",
    "regionCode": "05",
-   "population": 7021,
-   "populationYear": 2024,
+   "population": 6998,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B94A9D0E8A",
@@ -1814,15 +1810,15 @@
    ],
    "group": "grandi",
    "total": "24000.00",
-   "perCapita": "3.42",
+   "perCapita": "3.43",
    "rank": 22
   },
   {
    "istat": "027029",
    "name": "Portogruaro",
    "regionCode": "05",
-   "population": 24381,
-   "populationYear": 2024,
+   "population": 24250,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B91194C66E",
@@ -1847,15 +1843,15 @@
    ],
    "group": "grandi",
    "total": "82500.00",
-   "perCapita": "3.38",
+   "perCapita": "3.40",
    "rank": 23
   },
   {
    "istat": "099014",
    "name": "Rimini",
    "regionCode": "08",
-   "population": 150333,
-   "populationYear": 2024,
+   "population": 150423,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B93927DD19",
@@ -2095,8 +2091,8 @@
    "istat": "027019",
    "name": "Jesolo",
    "regionCode": "05",
-   "population": 26994,
-   "populationYear": 2024,
+   "population": 27141,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B968A8B4A7",
@@ -2121,15 +2117,15 @@
    ],
    "group": "grandi",
    "total": "90000.00",
-   "perCapita": "3.33",
+   "perCapita": "3.32",
    "rank": 25
   },
   {
    "istat": "068028",
    "name": "Pescara",
    "regionCode": "13",
-   "population": 118313,
-   "populationYear": 2024,
+   "population": 118321,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9A809760C",
@@ -2203,8 +2199,8 @@
    "istat": "092009",
    "name": "Cagliari",
    "regionCode": "20",
-   "population": 146692,
-   "populationYear": 2024,
+   "population": 145846,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B8CC8DDE1E",
@@ -2303,15 +2299,15 @@
    ],
    "group": "grandi",
    "total": "440783.00",
-   "perCapita": "3.00",
+   "perCapita": "3.02",
    "rank": 27
   },
   {
    "istat": "110009",
    "name": "Trani",
    "regionCode": "16",
-   "population": 54803,
-   "populationYear": 2024,
+   "population": 54798,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B99AE3DF9C",
@@ -2400,8 +2396,8 @@
    "istat": "043049",
    "name": "Sarnano",
    "regionCode": "11",
-   "population": 3036,
-   "populationYear": 2024,
+   "population": 3041,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B979B0A39A",
@@ -2431,8 +2427,8 @@
    "istat": "063019",
    "name": "Casamicciola Terme",
    "regionCode": "15",
-   "population": 7428,
-   "populationYear": 2024,
+   "population": 7356,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B97C095ED6",
@@ -2457,15 +2453,46 @@
    ],
    "group": "grandi",
    "total": "21500.00",
-   "perCapita": "2.89",
+   "perCapita": "2.92",
    "rank": 29
+  },
+  {
+   "istat": "008027",
+   "name": "Diano Marina",
+   "regionCode": "07",
+   "population": 5470,
+   "populationYear": 2025,
+   "contracts": [
+    {
+     "cig": "B95FD616A1",
+     "published": "2025-12-03",
+     "object": "AFFIDAMENTO INCARICO ORGANIZZAZIONE SERATA CAPODANNO IN PIAZZA DEL 31 DICEMBRE 2025",
+     "amountKind": "aggiudicato",
+     "procedure": "AFFIDAMENTO DIRETTO",
+     "season": "anno-dicembre",
+     "status": "incluso",
+     "mix": "solo",
+     "components": [],
+     "amount": "15500.00",
+     "amountSource": "15500.0",
+     "awardees": [
+      {
+       "name": "STAR-M SRL"
+      }
+     ]
+    }
+   ],
+   "group": "grandi",
+   "total": "15500.00",
+   "perCapita": "2.83",
+   "rank": 30
   },
   {
    "istat": "078045",
    "name": "Cosenza",
    "regionCode": "18",
-   "population": 63240,
-   "populationYear": 2024,
+   "population": 63514,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9AEDE1639",
@@ -2522,37 +2549,6 @@
    ],
    "group": "grandi",
    "total": "178000.00",
-   "perCapita": "2.81",
-   "rank": 30
-  },
-  {
-   "istat": "008027",
-   "name": "Diano Marina",
-   "regionCode": "07",
-   "population": 5542,
-   "populationYear": 2024,
-   "contracts": [
-    {
-     "cig": "B95FD616A1",
-     "published": "2025-12-03",
-     "object": "AFFIDAMENTO INCARICO ORGANIZZAZIONE SERATA CAPODANNO IN PIAZZA DEL 31 DICEMBRE 2025",
-     "amountKind": "aggiudicato",
-     "procedure": "AFFIDAMENTO DIRETTO",
-     "season": "anno-dicembre",
-     "status": "incluso",
-     "mix": "solo",
-     "components": [],
-     "amount": "15500.00",
-     "amountSource": "15500.0",
-     "awardees": [
-      {
-       "name": "STAR-M SRL"
-      }
-     ]
-    }
-   ],
-   "group": "grandi",
-   "total": "15500.00",
    "perCapita": "2.80",
    "rank": 31
   },
@@ -2560,8 +2556,8 @@
    "istat": "065157",
    "name": "Vietri sul Mare",
    "regionCode": "15",
-   "population": 6962,
-   "populationYear": 2024,
+   "population": 6867,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B8E7FEAF0E",
@@ -2586,15 +2582,15 @@
    ],
    "group": "grandi",
    "total": "19000.00",
-   "perCapita": "2.73",
+   "perCapita": "2.77",
    "rank": 32
   },
   {
    "istat": "072020",
    "name": "Corato",
    "regionCode": "16",
-   "population": 46938,
-   "populationYear": 2024,
+   "population": 46867,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9BE99D319",
@@ -2616,15 +2612,15 @@
    ],
    "group": "grandi",
    "total": "127272.72",
-   "perCapita": "2.71",
+   "perCapita": "2.72",
    "rank": 33
   },
   {
    "istat": "009029",
    "name": "Finale Ligure",
    "regionCode": "07",
-   "population": 11012,
-   "populationYear": 2024,
+   "population": 10899,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B97F339913",
@@ -2690,15 +2686,15 @@
    ],
    "group": "grandi",
    "total": "28150.00",
-   "perCapita": "2.56",
+   "perCapita": "2.58",
    "rank": 34
   },
   {
    "istat": "049007",
    "name": "Cecina",
    "regionCode": "09",
-   "population": 28062,
-   "populationYear": 2024,
+   "population": 28023,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B92EE07570",
@@ -2729,7 +2725,7 @@
    "name": "Cannobio",
    "regionCode": "01",
    "population": 5017,
-   "populationYear": 2024,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B96C9B8708",
@@ -2781,8 +2777,8 @@
    "istat": "082028",
    "name": "Cerda",
    "regionCode": "19",
-   "population": 4817,
-   "populationYear": 2024,
+   "population": 4758,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9AE70A142",
@@ -2805,15 +2801,15 @@
    ],
    "group": "piccoli",
    "total": "12000.00",
-   "perCapita": "2.49",
+   "perCapita": "2.52",
    "rank": 11
   },
   {
    "istat": "063060",
    "name": "Pozzuoli",
    "regionCode": "15",
-   "population": 75375,
-   "populationYear": 2024,
+   "population": 74633,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B968367025",
@@ -2858,15 +2854,15 @@
    ],
    "group": "grandi",
    "total": "184649.77",
-   "perCapita": "2.45",
+   "perCapita": "2.47",
    "rank": 37
   },
   {
    "istat": "056008",
    "name": "Bolsena",
    "regionCode": "12",
-   "population": 3690,
-   "populationYear": 2024,
+   "population": 3645,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9846375D5",
@@ -2890,15 +2886,15 @@
    ],
    "group": "piccoli",
    "total": "9000.00",
-   "perCapita": "2.44",
+   "perCapita": "2.47",
    "rank": 12
   },
   {
    "istat": "101010",
    "name": "Crotone",
    "regionCode": "18",
-   "population": 58372,
-   "populationYear": 2024,
+   "population": 58117,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9714FD451",
@@ -2923,46 +2919,15 @@
    ],
    "group": "grandi",
    "total": "137724.00",
-   "perCapita": "2.36",
+   "perCapita": "2.37",
    "rank": 38
-  },
-  {
-   "istat": "038003",
-   "name": "Bondeno",
-   "regionCode": "08",
-   "population": 14053,
-   "populationYear": 2024,
-   "contracts": [
-    {
-     "cig": "B9A6CB5DA3",
-     "published": "2025-12-18",
-     "object": "SERVIZIO DI ORGANIZZAZIONE E GESTIONE EVENTO CAPODANNO A STELLATA",
-     "amountKind": "aggiudicato",
-     "procedure": "AFFIDAMENTO DIRETTO",
-     "season": "implicita",
-     "status": "incluso",
-     "mix": "solo",
-     "components": [],
-     "amount": "32786.88",
-     "awardees": [
-      {
-       "name": null,
-       "naturalPerson": true
-      }
-     ]
-    }
-   ],
-   "group": "grandi",
-   "total": "32786.88",
-   "perCapita": "2.33",
-   "rank": 39
   },
   {
    "istat": "077014",
    "name": "Matera",
    "regionCode": "17",
-   "population": 59628,
-   "populationYear": 2024,
+   "population": 59373,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9CF802612",
@@ -2988,6 +2953,37 @@
    ],
    "group": "grandi",
    "total": "137500.00",
+   "perCapita": "2.32",
+   "rank": 39
+  },
+  {
+   "istat": "038003",
+   "name": "Bondeno",
+   "regionCode": "08",
+   "population": 14181,
+   "populationYear": 2025,
+   "contracts": [
+    {
+     "cig": "B9A6CB5DA3",
+     "published": "2025-12-18",
+     "object": "SERVIZIO DI ORGANIZZAZIONE E GESTIONE EVENTO CAPODANNO A STELLATA",
+     "amountKind": "aggiudicato",
+     "procedure": "AFFIDAMENTO DIRETTO",
+     "season": "implicita",
+     "status": "incluso",
+     "mix": "solo",
+     "components": [],
+     "amount": "32786.88",
+     "awardees": [
+      {
+       "name": null,
+       "naturalPerson": true
+      }
+     ]
+    }
+   ],
+   "group": "grandi",
+   "total": "32786.88",
    "perCapita": "2.31",
    "rank": 40
   },
@@ -2995,8 +2991,8 @@
    "istat": "026046",
    "name": "Montebelluna",
    "regionCode": "05",
-   "population": 31142,
-   "populationYear": 2024,
+   "population": 31101,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B91694DBE1",
@@ -3028,8 +3024,8 @@
    "istat": "102027",
    "name": "Pizzo",
    "regionCode": "18",
-   "population": 8744,
-   "populationYear": 2024,
+   "population": 8736,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B99D427943",
@@ -3059,8 +3055,8 @@
    "istat": "090064",
    "name": "Sassari",
    "regionCode": "20",
-   "population": 120510,
-   "populationYear": 2024,
+   "population": 120120,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B95B66EA0B",
@@ -3166,78 +3162,15 @@
    ],
    "group": "grandi",
    "total": "268045.00",
-   "perCapita": "2.22",
+   "perCapita": "2.23",
    "rank": 43
-  },
-  {
-   "istat": "015168",
-   "name": "Parabiago",
-   "regionCode": "03",
-   "population": 28207,
-   "populationYear": 2024,
-   "contracts": [
-    {
-     "cig": "B94D93AF22",
-     "published": "2025-12-01",
-     "object": "AFFIDAMENTO DEL SERVIZIO DI ORGANIZZAZIONE E GESTIONE DI EVENTI DI INTRATTENIMENTO IN PARABIAGO - NATALE E CAPODANNO 2025",
-     "amountKind": "aggiudicato",
-     "procedure": "AFFIDAMENTO DIRETTO",
-     "season": "anno-dicembre",
-     "status": "incluso",
-     "mix": "misto",
-     "components": [],
-     "amount": "61150.00",
-     "amountSource": "61150.0",
-     "awardees": [
-      {
-       "name": null,
-       "naturalPerson": true
-      }
-     ]
-    }
-   ],
-   "group": "grandi",
-   "total": "61150.00",
-   "perCapita": "2.17",
-   "rank": 44
-  },
-  {
-   "istat": "030049",
-   "name": "Lignano Sabbiadoro",
-   "regionCode": "06",
-   "population": 6888,
-   "populationYear": 2024,
-   "contracts": [
-    {
-     "cig": "B944227387",
-     "published": "2025-12-15",
-     "object": "NATALE D'A…MARE 2025. IMPEGNO DI SPESA PER IL SERVIZIO ORGANIZZAZIONE DI DUE SPETTACOLI CAPODANNO IN PIAZZA CON RADIO PITERPAN E BALLIAMOCI SOPRA CON RADIO SORRISO",
-     "amountKind": "aggiudicato",
-     "procedure": "AFFIDAMENTO DIRETTO",
-     "season": "anno-dicembre",
-     "status": "incluso",
-     "mix": "misto",
-     "components": [],
-     "amount": "14900.00",
-     "amountSource": "14900.0",
-     "awardees": [
-      {
-       "name": "KLASSE UNO S.R.L."
-      }
-     ]
-    }
-   ],
-   "group": "grandi",
-   "total": "14900.00",
-   "perCapita": "2.16",
-   "rank": 45
   },
   {
    "istat": "073013",
    "name": "Martina Franca",
    "regionCode": "16",
-   "population": 46754,
-   "populationYear": 2024,
+   "population": 46743,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B960D00AB4",
@@ -3344,47 +3277,46 @@
    "group": "grandi",
    "total": "100630.00",
    "perCapita": "2.15",
-   "rank": 46
+   "rank": 44
   },
   {
-   "istat": "008065",
-   "name": "Ventimiglia",
-   "regionCode": "07",
-   "population": 23024,
-   "populationYear": 2024,
+   "istat": "015168",
+   "name": "Parabiago",
+   "regionCode": "03",
+   "population": 28391,
+   "populationYear": 2025,
    "contracts": [
     {
-     "cig": "B92856C2B6",
-     "published": "2025-11-19",
-     "object": "AFFIDAMENTO DIRETTO PER L'ORGANIZZAZIONE DELLA MANIFESTAZIONE DENOMINATA CAPODANNO IN PIAZZA 2025/2026 ALLA DITTA VAMA SERVICE SAS",
+     "cig": "B94D93AF22",
+     "published": "2025-12-01",
+     "object": "AFFIDAMENTO DEL SERVIZIO DI ORGANIZZAZIONE E GESTIONE DI EVENTI DI INTRATTENIMENTO IN PARABIAGO - NATALE E CAPODANNO 2025",
      "amountKind": "aggiudicato",
      "procedure": "AFFIDAMENTO DIRETTO",
-     "season": "dichiarata",
+     "season": "anno-dicembre",
      "status": "incluso",
-     "mix": "solo",
-     "components": [
-      "palco_service"
-     ],
-     "amount": "49000.00",
-     "amountSource": "49000.0",
+     "mix": "misto",
+     "components": [],
+     "amount": "61150.00",
+     "amountSource": "61150.0",
      "awardees": [
       {
-       "name": "VAMA SERVICE DI PRATICO' MAURIZIO & C. S.A.S."
+       "name": null,
+       "naturalPerson": true
       }
      ]
     }
    ],
    "group": "grandi",
-   "total": "49000.00",
-   "perCapita": "2.13",
-   "rank": 47
+   "total": "61150.00",
+   "perCapita": "2.15",
+   "rank": 45
   },
   {
    "istat": "009065",
    "name": "Varazze",
    "regionCode": "07",
-   "population": 12447,
-   "populationYear": 2024,
+   "population": 12392,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B98E511C78",
@@ -3429,15 +3361,46 @@
    ],
    "group": "grandi",
    "total": "26515.57",
-   "perCapita": "2.13",
-   "rank": 48
+   "perCapita": "2.14",
+   "rank": 46
+  },
+  {
+   "istat": "030049",
+   "name": "Lignano Sabbiadoro",
+   "regionCode": "06",
+   "population": 6970,
+   "populationYear": 2025,
+   "contracts": [
+    {
+     "cig": "B944227387",
+     "published": "2025-12-15",
+     "object": "NATALE D'A…MARE 2025. IMPEGNO DI SPESA PER IL SERVIZIO ORGANIZZAZIONE DI DUE SPETTACOLI CAPODANNO IN PIAZZA CON RADIO PITERPAN E BALLIAMOCI SOPRA CON RADIO SORRISO",
+     "amountKind": "aggiudicato",
+     "procedure": "AFFIDAMENTO DIRETTO",
+     "season": "anno-dicembre",
+     "status": "incluso",
+     "mix": "misto",
+     "components": [],
+     "amount": "14900.00",
+     "amountSource": "14900.0",
+     "awardees": [
+      {
+       "name": "KLASSE UNO S.R.L."
+      }
+     ]
+    }
+   ],
+   "group": "grandi",
+   "total": "14900.00",
+   "perCapita": "2.14",
+   "rank": 47
   },
   {
    "istat": "059008",
    "name": "Formia",
    "regionCode": "12",
-   "population": 36807,
-   "populationYear": 2024,
+   "population": 36731,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B975EAC28F",
@@ -3461,14 +3424,47 @@
    "group": "grandi",
    "total": "78000.00",
    "perCapita": "2.12",
+   "rank": 48
+  },
+  {
+   "istat": "008065",
+   "name": "Ventimiglia",
+   "regionCode": "07",
+   "population": 23102,
+   "populationYear": 2025,
+   "contracts": [
+    {
+     "cig": "B92856C2B6",
+     "published": "2025-11-19",
+     "object": "AFFIDAMENTO DIRETTO PER L'ORGANIZZAZIONE DELLA MANIFESTAZIONE DENOMINATA CAPODANNO IN PIAZZA 2025/2026 ALLA DITTA VAMA SERVICE SAS",
+     "amountKind": "aggiudicato",
+     "procedure": "AFFIDAMENTO DIRETTO",
+     "season": "dichiarata",
+     "status": "incluso",
+     "mix": "solo",
+     "components": [
+      "palco_service"
+     ],
+     "amount": "49000.00",
+     "amountSource": "49000.0",
+     "awardees": [
+      {
+       "name": "VAMA SERVICE DI PRATICO' MAURIZIO & C. S.A.S."
+      }
+     ]
+    }
+   ],
+   "group": "grandi",
+   "total": "49000.00",
+   "perCapita": "2.12",
    "rank": 49
   },
   {
    "istat": "061089",
    "name": "Sparanise",
    "regionCode": "15",
-   "population": 7257,
-   "populationYear": 2024,
+   "population": 7299,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B99652C3C5",
@@ -3491,15 +3487,15 @@
    ],
    "group": "grandi",
    "total": "15000.00",
-   "perCapita": "2.07",
+   "perCapita": "2.06",
    "rank": 50
   },
   {
    "istat": "075006",
    "name": "Aradeo",
    "regionCode": "16",
-   "population": 8836,
-   "populationYear": 2024,
+   "population": 8821,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B99FD96A6F",
@@ -3531,8 +3527,8 @@
    "istat": "077008",
    "name": "Ferrandina",
    "regionCode": "17",
-   "population": 7908,
-   "populationYear": 2024,
+   "population": 7808,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B976FD4AF1",
@@ -3558,15 +3554,15 @@
    ],
    "group": "grandi",
    "total": "15000.00",
-   "perCapita": "1.90",
+   "perCapita": "1.92",
    "rank": 52
   },
   {
    "istat": "049012",
    "name": "Piombino",
    "regionCode": "09",
-   "population": 32367,
-   "populationYear": 2024,
+   "population": 32324,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B957AAFC35",
@@ -3638,11 +3634,42 @@
    "rank": 53
   },
   {
+   "istat": "063088",
+   "name": "Visciano",
+   "regionCode": "15",
+   "population": 4129,
+   "populationYear": 2025,
+   "contracts": [
+    {
+     "cig": "B9B9D5A435",
+     "published": "2025-12-22",
+     "object": "SERVIZIO TRASPORTO SCOLASTICO A.S. 2025/2026",
+     "amountKind": "aggiudicato",
+     "procedure": "AFFIDAMENTO DIRETTO",
+     "season": "dichiarata",
+     "status": "incluso",
+     "mix": "misto",
+     "components": [],
+     "amount": "7678.83",
+     "awardees": [
+      {
+       "name": null,
+       "naturalPerson": true
+      }
+     ]
+    }
+   ],
+   "group": "piccoli",
+   "total": "7678.83",
+   "perCapita": "1.86",
+   "rank": 13
+  },
+  {
    "istat": "008055",
    "name": "Sanremo",
    "regionCode": "07",
-   "population": 53059,
-   "populationYear": 2024,
+   "population": 53060,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B95E2AFF06",
@@ -3759,42 +3786,44 @@
    "rank": 54
   },
   {
-   "istat": "063088",
-   "name": "Visciano",
-   "regionCode": "15",
-   "population": 4143,
-   "populationYear": 2024,
+   "istat": "084001",
+   "name": "Agrigento",
+   "regionCode": "19",
+   "population": 55135,
+   "populationYear": 2025,
    "contracts": [
     {
-     "cig": "B9B9D5A435",
-     "published": "2025-12-22",
-     "object": "SERVIZIO TRASPORTO SCOLASTICO A.S. 2025/2026",
+     "cig": "B9D2A29925",
+     "published": "2025-12-30",
+     "object": "CAPODANNO 2026 - INIZIATIVE ARTISTICO CULTURALI – SERVIZI TECNICI, LOGISTICI AMMINISTRATIVI",
      "amountKind": "aggiudicato",
      "procedure": "AFFIDAMENTO DIRETTO",
      "season": "dichiarata",
      "status": "incluso",
-     "mix": "misto",
-     "components": [],
-     "amount": "7678.83",
+     "mix": "solo",
+     "components": [
+      "artista"
+     ],
+     "amount": "97700.00",
+     "amountSource": "97700.0",
      "awardees": [
       {
-       "name": null,
-       "naturalPerson": true
+       "name": "BELIVE EVENTS SOCIETA'A RESPONSABILITA' LIMITATA SEMPLIFICATA"
       }
      ]
     }
    ],
-   "group": "piccoli",
-   "total": "7678.83",
-   "perCapita": "1.85",
-   "rank": 13
+   "group": "grandi",
+   "total": "97700.00",
+   "perCapita": "1.77",
+   "rank": 55
   },
   {
    "istat": "061042",
    "name": "Grazzanise",
    "regionCode": "15",
-   "population": 6739,
-   "populationYear": 2024,
+   "population": 6797,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B907DC4D38",
@@ -3840,39 +3869,6 @@
    ],
    "group": "grandi",
    "total": "12000.00",
-   "perCapita": "1.78",
-   "rank": 55
-  },
-  {
-   "istat": "084001",
-   "name": "Agrigento",
-   "regionCode": "19",
-   "population": 55252,
-   "populationYear": 2024,
-   "contracts": [
-    {
-     "cig": "B9D2A29925",
-     "published": "2025-12-30",
-     "object": "CAPODANNO 2026 - INIZIATIVE ARTISTICO CULTURALI – SERVIZI TECNICI, LOGISTICI AMMINISTRATIVI",
-     "amountKind": "aggiudicato",
-     "procedure": "AFFIDAMENTO DIRETTO",
-     "season": "dichiarata",
-     "status": "incluso",
-     "mix": "solo",
-     "components": [
-      "artista"
-     ],
-     "amount": "97700.00",
-     "amountSource": "97700.0",
-     "awardees": [
-      {
-       "name": "BELIVE EVENTS SOCIETA'A RESPONSABILITA' LIMITATA SEMPLIFICATA"
-      }
-     ]
-    }
-   ],
-   "group": "grandi",
-   "total": "97700.00",
    "perCapita": "1.77",
    "rank": 56
   },
@@ -3880,8 +3876,8 @@
    "istat": "074009",
    "name": "Latiano",
    "regionCode": "16",
-   "population": 13359,
-   "populationYear": 2024,
+   "population": 13238,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B98CF9A5DC",
@@ -3926,15 +3922,15 @@
    ],
    "group": "grandi",
    "total": "23192.00",
-   "perCapita": "1.74",
+   "perCapita": "1.75",
    "rank": 57
   },
   {
    "istat": "079023",
    "name": "Catanzaro",
    "regionCode": "18",
-   "population": 83313,
-   "populationYear": 2024,
+   "population": 82746,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B99153DD28",
@@ -4018,15 +4014,15 @@
    ],
    "group": "grandi",
    "total": "139237.27",
-   "perCapita": "1.67",
+   "perCapita": "1.68",
    "rank": 58
   },
   {
    "istat": "063024",
    "name": "Castellammare di Stabia",
    "regionCode": "15",
-   "population": 62320,
-   "populationYear": 2024,
+   "population": 62075,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B8FC76B2DA",
@@ -4086,15 +4082,15 @@
    ],
    "group": "grandi",
    "total": "104118.17",
-   "perCapita": "1.67",
+   "perCapita": "1.68",
    "rank": 59
   },
   {
    "istat": "063080",
    "name": "Sorrento",
    "regionCode": "15",
-   "population": 15152,
-   "populationYear": 2024,
+   "population": 14979,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B965461212",
@@ -4113,15 +4109,15 @@
    ],
    "group": "grandi",
    "total": "25000.00",
-   "perCapita": "1.65",
+   "perCapita": "1.67",
    "rank": 60
   },
   {
    "istat": "065158",
    "name": "Bellizzi",
    "regionCode": "15",
-   "population": 13302,
-   "populationYear": 2024,
+   "population": 13333,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9842AC959",
@@ -4153,8 +4149,8 @@
    "istat": "076063",
    "name": "Potenza",
    "regionCode": "17",
-   "population": 63864,
-   "populationYear": 2024,
+   "population": 63412,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B94820F03B",
@@ -4219,15 +4215,15 @@
    ],
    "group": "grandi",
    "total": "103900.00",
-   "perCapita": "1.63",
+   "perCapita": "1.64",
    "rank": 62
   },
   {
    "istat": "072030",
    "name": "Monopoli",
    "regionCode": "16",
-   "population": 47757,
-   "populationYear": 2024,
+   "population": 47633,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B990D98E30",
@@ -4250,15 +4246,15 @@
    ],
    "group": "grandi",
    "total": "78000.00",
-   "perCapita": "1.63",
+   "perCapita": "1.64",
    "rank": 63
   },
   {
    "istat": "007065",
    "name": "Saint-Vincent",
    "regionCode": "02",
-   "population": 4417,
-   "populationYear": 2024,
+   "population": 4421,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B956CD7F9A",
@@ -4287,11 +4283,61 @@
    "rank": 14
   },
   {
+   "istat": "058004",
+   "name": "Allumiere",
+   "regionCode": "12",
+   "population": 3754,
+   "populationYear": 2025,
+   "contracts": [
+    {
+     "cig": "B9D1D85AB6",
+     "published": "2025-12-30",
+     "object": "SPETTACOLO DI FINE ANNO",
+     "amountKind": "aggiudicato",
+     "procedure": "AFFIDAMENTO DIRETTO",
+     "season": "implicita",
+     "status": "incluso",
+     "mix": "solo",
+     "components": [],
+     "amount": "5636.36",
+     "awardees": [
+      {
+       "name": "SPETTACOLISSIMO SOCIETA' A RESPONSABILITA' LIMITATA SEMPLIFICATA"
+      }
+     ]
+    },
+    {
+     "cig": "B9D20735A3",
+     "published": "2025-12-30",
+     "object": "GRAFICA E STAMPA PUBBLICITÀ EVENTO",
+     "amountKind": "aggiudicato",
+     "procedure": "AFFIDAMENTO DIRETTO",
+     "season": "implicita",
+     "status": "incluso",
+     "mix": "misto",
+     "components": [
+      "promozione"
+     ],
+     "amount": "245.90",
+     "amountSource": "245.9",
+     "awardees": [
+      {
+       "name": "OROGRAPHIC SAS DI CAPOLONGHI VITTORIO & C."
+      }
+     ]
+    }
+   ],
+   "group": "piccoli",
+   "total": "5882.26",
+   "perCapita": "1.57",
+   "rank": 15
+  },
+  {
    "istat": "007003",
    "name": "Aosta",
    "regionCode": "02",
-   "population": 33096,
-   "populationYear": 2024,
+   "population": 33103,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9A1F7C3C1",
@@ -4320,8 +4366,8 @@
    "istat": "011015",
    "name": "La Spezia",
    "regionCode": "07",
-   "population": 92706,
-   "populationYear": 2024,
+   "population": 92566,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B97770E19F",
@@ -4391,8 +4437,8 @@
    "istat": "063038",
    "name": "Lacco Ameno",
    "regionCode": "15",
-   "population": 4471,
-   "populationYear": 2024,
+   "population": 4468,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9C9D2E1EB",
@@ -4419,64 +4465,14 @@
    "group": "piccoli",
    "total": "6930.70",
    "perCapita": "1.55",
-   "rank": 15
-  },
-  {
-   "istat": "058004",
-   "name": "Allumiere",
-   "regionCode": "12",
-   "population": 3787,
-   "populationYear": 2024,
-   "contracts": [
-    {
-     "cig": "B9D1D85AB6",
-     "published": "2025-12-30",
-     "object": "SPETTACOLO DI FINE ANNO",
-     "amountKind": "aggiudicato",
-     "procedure": "AFFIDAMENTO DIRETTO",
-     "season": "implicita",
-     "status": "incluso",
-     "mix": "solo",
-     "components": [],
-     "amount": "5636.36",
-     "awardees": [
-      {
-       "name": "SPETTACOLISSIMO SOCIETA' A RESPONSABILITA' LIMITATA SEMPLIFICATA"
-      }
-     ]
-    },
-    {
-     "cig": "B9D20735A3",
-     "published": "2025-12-30",
-     "object": "GRAFICA E STAMPA PUBBLICITÀ EVENTO",
-     "amountKind": "aggiudicato",
-     "procedure": "AFFIDAMENTO DIRETTO",
-     "season": "implicita",
-     "status": "incluso",
-     "mix": "misto",
-     "components": [
-      "promozione"
-     ],
-     "amount": "245.90",
-     "amountSource": "245.9",
-     "awardees": [
-      {
-       "name": "OROGRAPHIC SAS DI CAPOLONGHI VITTORIO & C."
-      }
-     ]
-    }
-   ],
-   "group": "piccoli",
-   "total": "5882.26",
-   "perCapita": "1.55",
    "rank": 16
   },
   {
    "istat": "042045",
    "name": "Senigallia",
    "regionCode": "11",
-   "population": 43863,
-   "populationYear": 2024,
+   "population": 43838,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B978E0DBB7",
@@ -4522,8 +4518,8 @@
    "istat": "044007",
    "name": "Ascoli Piceno",
    "regionCode": "11",
-   "population": 45277,
-   "populationYear": 2024,
+   "population": 45136,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B97164422B",
@@ -4552,8 +4548,8 @@
    "istat": "001164",
    "name": "Nichelino",
    "regionCode": "01",
-   "population": 45830,
-   "populationYear": 2024,
+   "population": 45657,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B96EE0AFF9",
@@ -4583,8 +4579,8 @@
    "istat": "038004",
    "name": "Cento",
    "regionCode": "08",
-   "population": 35474,
-   "populationYear": 2024,
+   "population": 35782,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B90D85BF09",
@@ -4645,48 +4641,15 @@
    ],
    "group": "grandi",
    "total": "51094.42",
-   "perCapita": "1.44",
+   "perCapita": "1.43",
    "rank": 69
-  },
-  {
-   "istat": "009064",
-   "name": "Vado Ligure",
-   "regionCode": "07",
-   "population": 7950,
-   "populationYear": 2024,
-   "contracts": [
-    {
-     "cig": "B983161414",
-     "published": "2025-12-11",
-     "object": "CONCERTO DI CAPODANNO 2025",
-     "amountKind": "aggiudicato",
-     "procedure": "AFFIDAMENTO DIRETTO",
-     "season": "anno-dicembre",
-     "status": "incluso",
-     "mix": "solo",
-     "components": [
-      "artista"
-     ],
-     "amount": "11300.00",
-     "amountSource": "11300.0",
-     "awardees": [
-      {
-       "name": "PHENOMENON S.R.L."
-      }
-     ]
-    }
-   ],
-   "group": "grandi",
-   "total": "11300.00",
-   "perCapita": "1.42",
-   "rank": 70
   },
   {
    "istat": "010015",
    "name": "Chiavari",
    "regionCode": "07",
-   "population": 27452,
-   "populationYear": 2024,
+   "population": 27313,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B90611B68B",
@@ -4729,15 +4692,48 @@
    ],
    "group": "grandi",
    "total": "38700.00",
-   "perCapita": "1.41",
+   "perCapita": "1.42",
+   "rank": 70
+  },
+  {
+   "istat": "009064",
+   "name": "Vado Ligure",
+   "regionCode": "07",
+   "population": 7952,
+   "populationYear": 2025,
+   "contracts": [
+    {
+     "cig": "B983161414",
+     "published": "2025-12-11",
+     "object": "CONCERTO DI CAPODANNO 2025",
+     "amountKind": "aggiudicato",
+     "procedure": "AFFIDAMENTO DIRETTO",
+     "season": "anno-dicembre",
+     "status": "incluso",
+     "mix": "solo",
+     "components": [
+      "artista"
+     ],
+     "amount": "11300.00",
+     "amountSource": "11300.0",
+     "awardees": [
+      {
+       "name": "PHENOMENON S.R.L."
+      }
+     ]
+    }
+   ],
+   "group": "grandi",
+   "total": "11300.00",
+   "perCapita": "1.42",
    "rank": 71
   },
   {
    "istat": "010025",
    "name": "Genova",
    "regionCode": "07",
-   "population": 564080,
-   "populationYear": 2024,
+   "population": 565053,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B84897F32B",
@@ -4805,8 +4801,8 @@
    "istat": "038006",
    "name": "Comacchio",
    "regionCode": "08",
-   "population": 21910,
-   "populationYear": 2024,
+   "population": 21981,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B8E0A24E7D",
@@ -4829,15 +4825,15 @@
    ],
    "group": "grandi",
    "total": "30000.00",
-   "perCapita": "1.37",
+   "perCapita": "1.36",
    "rank": 73
   },
   {
    "istat": "099002",
    "name": "Cattolica",
    "regionCode": "08",
-   "population": 16601,
-   "populationYear": 2024,
+   "population": 16632,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B94BDC0282",
@@ -4880,15 +4876,15 @@
    ],
    "group": "grandi",
    "total": "22200.00",
-   "perCapita": "1.34",
+   "perCapita": "1.33",
    "rank": 74
   },
   {
    "istat": "081005",
    "name": "Castellammare del Golfo",
    "regionCode": "19",
-   "population": 14598,
-   "populationYear": 2024,
+   "population": 14633,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9B1EFBB4F",
@@ -4921,8 +4917,8 @@
    "istat": "087015",
    "name": "Catania",
    "regionCode": "19",
-   "population": 298054,
-   "populationYear": 2024,
+   "population": 297175,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B97F94675A",
@@ -4986,8 +4982,8 @@
    "istat": "054018",
    "name": "Foligno",
    "regionCode": "10",
-   "population": 55303,
-   "populationYear": 2024,
+   "population": 55217,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B98BBFF80C",
@@ -5020,42 +5016,11 @@
    "rank": 77
   },
   {
-   "istat": "043047",
-   "name": "San Severino Marche",
-   "regionCode": "11",
-   "population": 11787,
-   "populationYear": 2024,
-   "contracts": [
-    {
-     "cig": "B99064748D",
-     "published": "2025-12-15",
-     "object": "SERVIZIO DI INTRATTENIMENTO IN OCCASIONE DEL CAPODANNO IN PIAZZA 2025",
-     "amountKind": "aggiudicato",
-     "procedure": "AFFIDAMENTO DIRETTO",
-     "season": "anno-dicembre",
-     "status": "incluso",
-     "mix": "solo",
-     "components": [],
-     "amount": "15250.00",
-     "amountSource": "15250.0",
-     "awardees": [
-      {
-       "name": "FABBRICAEVENTI.COM SRLS"
-      }
-     ]
-    }
-   ],
-   "group": "grandi",
-   "total": "15250.00",
-   "perCapita": "1.29",
-   "rank": 78
-  },
-  {
    "istat": "010001",
    "name": "Arenzano",
    "regionCode": "07",
-   "population": 11156,
-   "populationYear": 2024,
+   "population": 11101,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B96942C6D5",
@@ -5101,6 +5066,37 @@
    ],
    "group": "grandi",
    "total": "14400.00",
+   "perCapita": "1.30",
+   "rank": 78
+  },
+  {
+   "istat": "043047",
+   "name": "San Severino Marche",
+   "regionCode": "11",
+   "population": 11793,
+   "populationYear": 2025,
+   "contracts": [
+    {
+     "cig": "B99064748D",
+     "published": "2025-12-15",
+     "object": "SERVIZIO DI INTRATTENIMENTO IN OCCASIONE DEL CAPODANNO IN PIAZZA 2025",
+     "amountKind": "aggiudicato",
+     "procedure": "AFFIDAMENTO DIRETTO",
+     "season": "anno-dicembre",
+     "status": "incluso",
+     "mix": "solo",
+     "components": [],
+     "amount": "15250.00",
+     "amountSource": "15250.0",
+     "awardees": [
+      {
+       "name": "FABBRICAEVENTI.COM SRLS"
+      }
+     ]
+    }
+   ],
+   "group": "grandi",
+   "total": "15250.00",
    "perCapita": "1.29",
    "rank": 79
   },
@@ -5108,8 +5104,8 @@
    "istat": "021115",
    "name": "Vipiteno/Sterzing",
    "regionCode": "04",
-   "population": 7032,
-   "populationYear": 2024,
+   "population": 7037,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B94A3FBE7A",
@@ -5142,8 +5138,8 @@
    "istat": "089017",
    "name": "Siracusa",
    "regionCode": "19",
-   "population": 115776,
-   "populationYear": 2024,
+   "population": 115542,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9B7944CC2",
@@ -5187,167 +5183,11 @@
    "rank": 81
   },
   {
-   "istat": "036005",
-   "name": "Carpi",
-   "regionCode": "08",
-   "population": 73297,
-   "populationYear": 2024,
-   "contracts": [
-    {
-     "cig": "B933D84DF4",
-     "published": "2025-11-21",
-     "object": "AFFIDAMENTO DEL SERVIZIO DI PROGETTAZIONE ED ORGANIZZAZIONE DI EVENTI PREVISTI IN PIAZZETTA GARIBALDI E PIAZZA MARTIRI IN OCCASIONE DEI FESTEGGIAMENTI DELLA NOTTE DEL 31.12.2025 (CAPODANNO 2025) - IMARTS SRL",
-     "amountKind": "aggiudicato",
-     "procedure": "AFFIDAMENTO DIRETTO",
-     "season": "anno-dicembre",
-     "status": "incluso",
-     "mix": "misto",
-     "components": [],
-     "amount": "70000.00",
-     "amountSource": "70000.0",
-     "awardees": [
-      {
-       "name": "INTERNATIONAL MUSIC AND ARTS SRL"
-      }
-     ]
-    },
-    {
-     "cig": "B9AE488F72",
-     "published": "2025-12-18",
-     "object": "NOTTE DI CAPODANNO - DISCENDENTE N. 1 ACCORDO QUADRO SERVIZI DI IDEAZIONE, PROGETTAZIONE E REALIZZAZIONE DI BRAND IDENTITY, WEB MARKETING VIDEO E FOTO, ANCHE IN FORMATO 3D - ERA TUTTA CAMPAGNA SNC",
-     "amountKind": "aggiudicato",
-     "procedure": "AFFIDAMENTO DIRETTO",
-     "season": "implicita",
-     "status": "incluso",
-     "mix": "solo",
-     "components": [],
-     "amount": "20491.80",
-     "amountSource": "20491.8",
-     "awardees": [
-      {
-       "name": null,
-       "naturalPerson": true
-      }
-     ]
-    }
-   ],
-   "group": "grandi",
-   "total": "90491.80",
-   "perCapita": "1.23",
-   "rank": 82
-  },
-  {
-   "istat": "021008",
-   "name": "Bolzano/Bozen",
-   "regionCode": "04",
-   "population": 106568,
-   "populationYear": 2024,
-   "contracts": [
-    {
-     "cig": "B961A350CE",
-     "published": "2025-12-09",
-     "object": "ORGANIZAZIONE FESTA CAPODANNO",
-     "amountKind": "aggiudicato",
-     "procedure": "AFFIDAMENTO DIRETTO",
-     "season": "implicita",
-     "status": "incluso",
-     "mix": "solo",
-     "components": [],
-     "amount": "12200.00",
-     "amountSource": "12200.0",
-     "awardees": [
-      {
-       "name": "DANCE SENSATION SOCIETA' A RESPONSABILITA' LIMITATA SEMPLIFICATA"
-      }
-     ]
-    },
-    {
-     "cig": "B97106BECA",
-     "published": "2025-12-09",
-     "object": "EVENTO CAPODANNO SERVIZI FIERA",
-     "amountKind": "aggiudicato",
-     "procedure": "AFFIDAMENTO DIRETTO",
-     "season": "implicita",
-     "status": "incluso",
-     "mix": "misto",
-     "components": [],
-     "amount": "33312.50",
-     "amountSource": "33312.5",
-     "awardees": [
-      {
-       "name": "FIERA BOLZANO SPA"
-      }
-     ]
-    },
-    {
-     "cig": "B91FD0851D",
-     "published": "2025-12-16",
-     "object": "SERVIZIO DI PULIZIA DURANTE LA FESTA CAPODANNO A BOLZANO 2025-2026",
-     "amountKind": "aggiudicato",
-     "procedure": "AFFIDAMENTO DIRETTO A SOCIETA' IN HOUSE",
-     "season": "dichiarata",
-     "status": "incluso",
-     "mix": "solo",
-     "components": [
-      "pulizia"
-     ],
-     "amount": "2761.81",
-     "awardees": [
-      {
-       "name": "SEAB SERVIZI ENERGIA AMBIENTE BOLZANO SPA"
-      }
-     ]
-    },
-    {
-     "cig": "B93933983F",
-     "published": "2025-12-16",
-     "object": "SERVIZIO DI ORGANIZZAZIONE E REALIZZAZIONE DELLA FESTA DI CAPODANNO 2025 26",
-     "amountKind": "aggiudicato",
-     "procedure": "AFFIDAMENTO DIRETTO",
-     "season": "anno-dicembre",
-     "status": "incluso",
-     "mix": "solo",
-     "components": [],
-     "amount": "52000.00",
-     "amountSource": "52000.0",
-     "awardees": [
-      {
-       "name": "MIKI PUBLIC RELATIONS S.R.L. - SEMPLIFICATA"
-      }
-     ]
-    },
-    {
-     "cig": "B93947A127",
-     "published": "2025-12-16",
-     "object": "SERVIZIO DI SICUREZZA PER LA FESTA CAPODANNO A BOLZANO 2025 26",
-     "amountKind": "aggiudicato",
-     "procedure": "AFFIDAMENTO DIRETTO",
-     "season": "anno-dicembre",
-     "status": "incluso",
-     "mix": "solo",
-     "components": [
-      "sicurezza"
-     ],
-     "amount": "29250.00",
-     "amountSource": "29250.0",
-     "awardees": [
-      {
-       "name": "SOUTH-TYROL-SERVICE S.R.L."
-      }
-     ]
-    }
-   ],
-   "group": "grandi",
-   "total": "129524.31",
-   "perCapita": "1.22",
-   "rank": 83
-  },
-  {
    "istat": "042002",
    "name": "Ancona",
    "regionCode": "11",
-   "population": 99533,
-   "populationYear": 2024,
+   "population": 100092,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B98A82FE7E",
@@ -5474,14 +5314,170 @@
    "group": "grandi",
    "total": "121660.00",
    "perCapita": "1.22",
+   "rank": 82
+  },
+  {
+   "istat": "036005",
+   "name": "Carpi",
+   "regionCode": "08",
+   "population": 73971,
+   "populationYear": 2025,
+   "contracts": [
+    {
+     "cig": "B933D84DF4",
+     "published": "2025-11-21",
+     "object": "AFFIDAMENTO DEL SERVIZIO DI PROGETTAZIONE ED ORGANIZZAZIONE DI EVENTI PREVISTI IN PIAZZETTA GARIBALDI E PIAZZA MARTIRI IN OCCASIONE DEI FESTEGGIAMENTI DELLA NOTTE DEL 31.12.2025 (CAPODANNO 2025) - IMARTS SRL",
+     "amountKind": "aggiudicato",
+     "procedure": "AFFIDAMENTO DIRETTO",
+     "season": "anno-dicembre",
+     "status": "incluso",
+     "mix": "misto",
+     "components": [],
+     "amount": "70000.00",
+     "amountSource": "70000.0",
+     "awardees": [
+      {
+       "name": "INTERNATIONAL MUSIC AND ARTS SRL"
+      }
+     ]
+    },
+    {
+     "cig": "B9AE488F72",
+     "published": "2025-12-18",
+     "object": "NOTTE DI CAPODANNO - DISCENDENTE N. 1 ACCORDO QUADRO SERVIZI DI IDEAZIONE, PROGETTAZIONE E REALIZZAZIONE DI BRAND IDENTITY, WEB MARKETING VIDEO E FOTO, ANCHE IN FORMATO 3D - ERA TUTTA CAMPAGNA SNC",
+     "amountKind": "aggiudicato",
+     "procedure": "AFFIDAMENTO DIRETTO",
+     "season": "implicita",
+     "status": "incluso",
+     "mix": "solo",
+     "components": [],
+     "amount": "20491.80",
+     "amountSource": "20491.8",
+     "awardees": [
+      {
+       "name": null,
+       "naturalPerson": true
+      }
+     ]
+    }
+   ],
+   "group": "grandi",
+   "total": "90491.80",
+   "perCapita": "1.22",
+   "rank": 83
+  },
+  {
+   "istat": "021008",
+   "name": "Bolzano/Bozen",
+   "regionCode": "04",
+   "population": 106677,
+   "populationYear": 2025,
+   "contracts": [
+    {
+     "cig": "B961A350CE",
+     "published": "2025-12-09",
+     "object": "ORGANIZAZIONE FESTA CAPODANNO",
+     "amountKind": "aggiudicato",
+     "procedure": "AFFIDAMENTO DIRETTO",
+     "season": "implicita",
+     "status": "incluso",
+     "mix": "solo",
+     "components": [],
+     "amount": "12200.00",
+     "amountSource": "12200.0",
+     "awardees": [
+      {
+       "name": "DANCE SENSATION SOCIETA' A RESPONSABILITA' LIMITATA SEMPLIFICATA"
+      }
+     ]
+    },
+    {
+     "cig": "B97106BECA",
+     "published": "2025-12-09",
+     "object": "EVENTO CAPODANNO SERVIZI FIERA",
+     "amountKind": "aggiudicato",
+     "procedure": "AFFIDAMENTO DIRETTO",
+     "season": "implicita",
+     "status": "incluso",
+     "mix": "misto",
+     "components": [],
+     "amount": "33312.50",
+     "amountSource": "33312.5",
+     "awardees": [
+      {
+       "name": "FIERA BOLZANO SPA"
+      }
+     ]
+    },
+    {
+     "cig": "B91FD0851D",
+     "published": "2025-12-16",
+     "object": "SERVIZIO DI PULIZIA DURANTE LA FESTA CAPODANNO A BOLZANO 2025-2026",
+     "amountKind": "aggiudicato",
+     "procedure": "AFFIDAMENTO DIRETTO A SOCIETA' IN HOUSE",
+     "season": "dichiarata",
+     "status": "incluso",
+     "mix": "solo",
+     "components": [
+      "pulizia"
+     ],
+     "amount": "2761.81",
+     "awardees": [
+      {
+       "name": "SEAB SERVIZI ENERGIA AMBIENTE BOLZANO SPA"
+      }
+     ]
+    },
+    {
+     "cig": "B93933983F",
+     "published": "2025-12-16",
+     "object": "SERVIZIO DI ORGANIZZAZIONE E REALIZZAZIONE DELLA FESTA DI CAPODANNO 2025 26",
+     "amountKind": "aggiudicato",
+     "procedure": "AFFIDAMENTO DIRETTO",
+     "season": "anno-dicembre",
+     "status": "incluso",
+     "mix": "solo",
+     "components": [],
+     "amount": "52000.00",
+     "amountSource": "52000.0",
+     "awardees": [
+      {
+       "name": "MIKI PUBLIC RELATIONS S.R.L. - SEMPLIFICATA"
+      }
+     ]
+    },
+    {
+     "cig": "B93947A127",
+     "published": "2025-12-16",
+     "object": "SERVIZIO DI SICUREZZA PER LA FESTA CAPODANNO A BOLZANO 2025 26",
+     "amountKind": "aggiudicato",
+     "procedure": "AFFIDAMENTO DIRETTO",
+     "season": "anno-dicembre",
+     "status": "incluso",
+     "mix": "solo",
+     "components": [
+      "sicurezza"
+     ],
+     "amount": "29250.00",
+     "amountSource": "29250.0",
+     "awardees": [
+      {
+       "name": "SOUTH-TYROL-SERVICE S.R.L."
+      }
+     ]
+    }
+   ],
+   "group": "grandi",
+   "total": "129524.31",
+   "perCapita": "1.21",
    "rank": 84
   },
   {
    "istat": "078101",
    "name": "Praia a Mare",
    "regionCode": "18",
-   "population": 6349,
-   "populationYear": 2024,
+   "population": 6276,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B95FC3B404",
@@ -5506,15 +5502,46 @@
    ],
    "group": "grandi",
    "total": "7600.00",
-   "perCapita": "1.20",
+   "perCapita": "1.21",
    "rank": 85
+  },
+  {
+   "istat": "078040",
+   "name": "Cetraro",
+   "regionCode": "18",
+   "population": 9152,
+   "populationYear": 2025,
+   "contracts": [
+    {
+     "cig": "B9772A6EC0",
+     "published": "2025-12-10",
+     "object": "AFFIDAMENTO DIRETTO AI SENSI DELL'ART. 50, COMMA 1, LETTERA B) DEL D.LGS. 36/2023 PER LA REALIZZAZIONE ED ORGANIZZAZIONE DEGLI EVENTI",
+     "amountKind": "aggiudicato",
+     "procedure": "AFFIDAMENTO DIRETTO",
+     "season": "implicita",
+     "status": "incluso",
+     "mix": "solo",
+     "components": [],
+     "amount": "11000.00",
+     "amountSource": "11000.0",
+     "awardees": [
+      {
+       "name": "AB_CREATIVE SRLS"
+      }
+     ]
+    }
+   ],
+   "group": "grandi",
+   "total": "11000.00",
+   "perCapita": "1.20",
+   "rank": 86
   },
   {
    "istat": "063049",
    "name": "Napoli",
    "regionCode": "15",
-   "population": 909013,
-   "populationYear": 2024,
+   "population": 906298,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B92E303E4A",
@@ -5625,14 +5652,14 @@
    "group": "grandi",
    "total": "1077329.55",
    "perCapita": "1.19",
-   "rank": 86
+   "rank": 87
   },
   {
    "istat": "063074",
    "name": "Sant'Antonio Abate",
    "regionCode": "15",
-   "population": 18931,
-   "populationYear": 2024,
+   "population": 18768,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9CA33F37E",
@@ -5656,46 +5683,15 @@
    ],
    "group": "grandi",
    "total": "22277.27",
-   "perCapita": "1.18",
-   "rank": 87
-  },
-  {
-   "istat": "078040",
-   "name": "Cetraro",
-   "regionCode": "18",
-   "population": 9301,
-   "populationYear": 2024,
-   "contracts": [
-    {
-     "cig": "B9772A6EC0",
-     "published": "2025-12-10",
-     "object": "AFFIDAMENTO DIRETTO AI SENSI DELL'ART. 50, COMMA 1, LETTERA B) DEL D.LGS. 36/2023 PER LA REALIZZAZIONE ED ORGANIZZAZIONE DEGLI EVENTI",
-     "amountKind": "aggiudicato",
-     "procedure": "AFFIDAMENTO DIRETTO",
-     "season": "implicita",
-     "status": "incluso",
-     "mix": "solo",
-     "components": [],
-     "amount": "11000.00",
-     "amountSource": "11000.0",
-     "awardees": [
-      {
-       "name": "AB_CREATIVE SRLS"
-      }
-     ]
-    }
-   ],
-   "group": "grandi",
-   "total": "11000.00",
-   "perCapita": "1.18",
+   "perCapita": "1.19",
    "rank": 88
   },
   {
    "istat": "067025",
    "name": "Giulianova",
    "regionCode": "13",
-   "population": 23584,
-   "populationYear": 2024,
+   "population": 23619,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9C1C509B3",
@@ -5720,15 +5716,15 @@
    ],
    "group": "grandi",
    "total": "27500.00",
-   "perCapita": "1.17",
+   "perCapita": "1.16",
    "rank": 89
   },
   {
    "istat": "009022",
    "name": "Celle Ligure",
    "regionCode": "07",
-   "population": 4795,
-   "populationYear": 2024,
+   "population": 4820,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9560CADC8",
@@ -5754,15 +5750,15 @@
    ],
    "group": "piccoli",
    "total": "5600.00",
-   "perCapita": "1.17",
+   "perCapita": "1.16",
    "rank": 17
   },
   {
    "istat": "056059",
    "name": "Viterbo",
    "regionCode": "12",
-   "population": 66393,
-   "populationYear": 2024,
+   "population": 66799,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B99533C654",
@@ -5785,15 +5781,15 @@
    ],
    "group": "grandi",
    "total": "76200.00",
-   "perCapita": "1.15",
+   "perCapita": "1.14",
    "rank": 90
   },
   {
    "istat": "028032",
    "name": "Cittadella",
    "regionCode": "05",
-   "population": 20022,
-   "populationYear": 2024,
+   "population": 20023,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B930A2BE5B",
@@ -5825,8 +5821,8 @@
    "istat": "080043",
    "name": "Locri",
    "regionCode": "18",
-   "population": 11870,
-   "populationYear": 2024,
+   "population": 11867,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9D5252D4A",
@@ -5856,8 +5852,8 @@
    "istat": "071024",
    "name": "Foggia",
    "regionCode": "16",
-   "population": 145198,
-   "populationYear": 2024,
+   "population": 145039,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9C07E1CF0",
@@ -5908,8 +5904,8 @@
    "istat": "026091",
    "name": "Villorba",
    "regionCode": "05",
-   "population": 17526,
-   "populationYear": 2024,
+   "population": 17502,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B98CC682D4",
@@ -5941,8 +5937,8 @@
    "istat": "078003",
    "name": "Acri",
    "regionCode": "18",
-   "population": 18337,
-   "populationYear": 2024,
+   "population": 18072,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9D4DECC16",
@@ -5967,15 +5963,68 @@
    ],
    "group": "grandi",
    "total": "18000.00",
-   "perCapita": "0.98",
+   "perCapita": "1.00",
    "rank": 95
+  },
+  {
+   "istat": "073012",
+   "name": "Manduria",
+   "regionCode": "16",
+   "population": 29529,
+   "populationYear": 2025,
+   "contracts": [
+    {
+     "cig": "B99A959670",
+     "published": "2025-12-16",
+     "object": "ORGANIZZAZIONE EVENTO MUSICALE, SPETTACOLO ED INTRATTENIMENTO IN OCCASIONE DEL CAPODANNO 2025/2026",
+     "amountKind": "aggiudicato",
+     "procedure": "AFFIDAMENTO DIRETTO",
+     "season": "dichiarata",
+     "status": "incluso",
+     "mix": "solo",
+     "components": [
+      "artista"
+     ],
+     "amount": "9000.00",
+     "amountSource": "9000.0",
+     "awardees": [
+      {
+       "name": "MUSIC ART MANAGEMENT SOCIETA' A RESPONSABILITA' LIMITATA"
+      }
+     ]
+    },
+    {
+     "cig": "B99B16C030",
+     "published": "2025-12-16",
+     "object": "NOLEGGIO DI FORNITURE E SERVIZI IN OCCASIONE DEL CAPODANNO 2025/2026",
+     "amountKind": "aggiudicato",
+     "procedure": "AFFIDAMENTO DIRETTO",
+     "season": "dichiarata",
+     "status": "incluso",
+     "mix": "solo",
+     "components": [
+      "palco_service"
+     ],
+     "amount": "19000.00",
+     "amountSource": "19000.0",
+     "awardees": [
+      {
+       "name": "GRUPPO EVENTI LOVE SOCIETA' A RESPONSABILITA' LIMITATA SEMPLIFICATA"
+      }
+     ]
+    }
+   ],
+   "group": "grandi",
+   "total": "28000.00",
+   "perCapita": "0.95",
+   "rank": 96
   },
   {
    "istat": "017029",
    "name": "Brescia",
    "regionCode": "03",
-   "population": 199853,
-   "populationYear": 2024,
+   "population": 201152,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B91C645445",
@@ -6035,100 +6084,15 @@
    ],
    "group": "grandi",
    "total": "189389.99",
-   "perCapita": "0.95",
-   "rank": 96
-  },
-  {
-   "istat": "073012",
-   "name": "Manduria",
-   "regionCode": "16",
-   "population": 29665,
-   "populationYear": 2024,
-   "contracts": [
-    {
-     "cig": "B99A959670",
-     "published": "2025-12-16",
-     "object": "ORGANIZZAZIONE EVENTO MUSICALE, SPETTACOLO ED INTRATTENIMENTO IN OCCASIONE DEL CAPODANNO 2025/2026",
-     "amountKind": "aggiudicato",
-     "procedure": "AFFIDAMENTO DIRETTO",
-     "season": "dichiarata",
-     "status": "incluso",
-     "mix": "solo",
-     "components": [
-      "artista"
-     ],
-     "amount": "9000.00",
-     "amountSource": "9000.0",
-     "awardees": [
-      {
-       "name": "MUSIC ART MANAGEMENT SOCIETA' A RESPONSABILITA' LIMITATA"
-      }
-     ]
-    },
-    {
-     "cig": "B99B16C030",
-     "published": "2025-12-16",
-     "object": "NOLEGGIO DI FORNITURE E SERVIZI IN OCCASIONE DEL CAPODANNO 2025/2026",
-     "amountKind": "aggiudicato",
-     "procedure": "AFFIDAMENTO DIRETTO",
-     "season": "dichiarata",
-     "status": "incluso",
-     "mix": "solo",
-     "components": [
-      "palco_service"
-     ],
-     "amount": "19000.00",
-     "amountSource": "19000.0",
-     "awardees": [
-      {
-       "name": "GRUPPO EVENTI LOVE SOCIETA' A RESPONSABILITA' LIMITATA SEMPLIFICATA"
-      }
-     ]
-    }
-   ],
-   "group": "grandi",
-   "total": "28000.00",
    "perCapita": "0.94",
    "rank": 97
-  },
-  {
-   "istat": "037009",
-   "name": "Calderara di Reno",
-   "regionCode": "08",
-   "population": 13724,
-   "populationYear": 2024,
-   "contracts": [
-    {
-     "cig": "B942384B45",
-     "published": "2025-11-27",
-     "object": "SERVIZIO DI IDEAZIONE, PROGETTAZIONE, ORGANIZZAZIONE E COORDINAMENTO DEGLI EVENTI PROMOZIONALI DEL TERRITORIO NEL COMUNE DI CALDERARA DI RENO - 3° CONTRATTO ATTUATIVO - NATALE E CAPODANNO 2025",
-     "amountKind": "aggiudicato",
-     "procedure": "AFFIDAMENTO DIRETTO",
-     "season": "anno-dicembre",
-     "status": "incluso",
-     "mix": "misto",
-     "components": [
-      "promozione"
-     ],
-     "amount": "12721.97",
-     "awardees": [
-      {
-       "name": "SDC PRODUZIONI SOCIETA' A RESPONSABILITA' LIMITATA SEMPLIFICATA"
-      }
-     ]
-    }
-   ],
-   "group": "grandi",
-   "total": "12721.97",
-   "perCapita": "0.93",
-   "rank": 98
   },
   {
    "istat": "074003",
    "name": "Ceglie Messapica",
    "regionCode": "16",
-   "population": 18502,
-   "populationYear": 2024,
+   "population": 18329,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9C01CC811",
@@ -6153,6 +6117,38 @@
    ],
    "group": "grandi",
    "total": "17000.00",
+   "perCapita": "0.93",
+   "rank": 98
+  },
+  {
+   "istat": "037009",
+   "name": "Calderara di Reno",
+   "regionCode": "08",
+   "population": 13757,
+   "populationYear": 2025,
+   "contracts": [
+    {
+     "cig": "B942384B45",
+     "published": "2025-11-27",
+     "object": "SERVIZIO DI IDEAZIONE, PROGETTAZIONE, ORGANIZZAZIONE E COORDINAMENTO DEGLI EVENTI PROMOZIONALI DEL TERRITORIO NEL COMUNE DI CALDERARA DI RENO - 3° CONTRATTO ATTUATIVO - NATALE E CAPODANNO 2025",
+     "amountKind": "aggiudicato",
+     "procedure": "AFFIDAMENTO DIRETTO",
+     "season": "anno-dicembre",
+     "status": "incluso",
+     "mix": "misto",
+     "components": [
+      "promozione"
+     ],
+     "amount": "12721.97",
+     "awardees": [
+      {
+       "name": "SDC PRODUZIONI SOCIETA' A RESPONSABILITA' LIMITATA SEMPLIFICATA"
+      }
+     ]
+    }
+   ],
+   "group": "grandi",
+   "total": "12721.97",
    "perCapita": "0.92",
    "rank": 99
   },
@@ -6160,8 +6156,8 @@
    "istat": "069083",
    "name": "San Salvo",
    "regionCode": "13",
-   "population": 19890,
-   "populationYear": 2024,
+   "population": 19912,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B95F452CEC",
@@ -6192,8 +6188,8 @@
    "istat": "063054",
    "name": "Pimonte",
    "regionCode": "15",
-   "population": 5887,
-   "populationYear": 2024,
+   "population": 5882,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9D618DED8",
@@ -6223,8 +6219,8 @@
    "istat": "082053",
    "name": "Palermo",
    "regionCode": "19",
-   "population": 628693,
-   "populationYear": 2024,
+   "population": 627970,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9B266F1DA",
@@ -6268,8 +6264,8 @@
    "istat": "073022",
    "name": "Pulsano",
    "regionCode": "16",
-   "population": 11212,
-   "populationYear": 2024,
+   "population": 11175,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B90C5E74AE",
@@ -6299,8 +6295,8 @@
    "istat": "023091",
    "name": "Verona",
    "regionCode": "05",
-   "population": 255039,
-   "populationYear": 2024,
+   "population": 254891,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9C6883B62",
@@ -6350,8 +6346,8 @@
    "istat": "032006",
    "name": "Trieste",
    "regionCode": "06",
-   "population": 198388,
-   "populationYear": 2024,
+   "population": 198307,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B98815C495",
@@ -6403,8 +6399,8 @@
    "istat": "050026",
    "name": "Pisa",
    "regionCode": "09",
-   "population": 89422,
-   "populationYear": 2024,
+   "population": 89959,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B61B1637BD",
@@ -6470,15 +6466,15 @@
    ],
    "group": "grandi",
    "total": "73865.74",
-   "perCapita": "0.83",
+   "perCapita": "0.82",
    "rank": 106
   },
   {
    "istat": "074001",
    "name": "Brindisi",
    "regionCode": "16",
-   "population": 81723,
-   "populationYear": 2024,
+   "population": 81163,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9D02DDB5E",
@@ -6509,8 +6505,8 @@
    "istat": "017067",
    "name": "Desenzano del Garda",
    "regionCode": "03",
-   "population": 29313,
-   "populationYear": 2024,
+   "population": 29353,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B993BBE36C",
@@ -6557,42 +6553,11 @@
    "rank": 108
   },
   {
-   "istat": "063003",
-   "name": "Agerola",
-   "regionCode": "15",
-   "population": 7760,
-   "populationYear": 2024,
-   "contracts": [
-    {
-     "cig": "B9AF7DA108",
-     "published": "2025-12-19",
-     "object": "AFFIDAMENTO DIRETTO AI SENSI DELL'ART. 50 COMMA 1, LETTERA B), DEL D. LGS. 36/2023 DEL SERVIZIO DI ORGANIZZAZIONE DELL'EVENTO CAPODANNO IN PIAZZA 2026 INSERITO NELLA SESSIONE INVERNALE DEL PROGRAMMA DI EVENTI AGEROLA SUI SENTIERI DEGLI DEI. FESTIVAL DELL'ALTA COSTIERA AMALFITANA",
-     "amountKind": "aggiudicato",
-     "procedure": "AFFIDAMENTO DIRETTO",
-     "season": "dichiarata",
-     "status": "incluso",
-     "mix": "misto",
-     "components": [],
-     "amount": "6000.00",
-     "amountSource": "6000.0",
-     "awardees": [
-      {
-       "name": "AZZURRASPETTACOLI S.R.L."
-      }
-     ]
-    }
-   ],
-   "group": "grandi",
-   "total": "6000.00",
-   "perCapita": "0.77",
-   "rank": 109
-  },
-  {
    "istat": "001272",
    "name": "Torino",
    "regionCode": "01",
-   "population": 853196,
-   "populationYear": 2024,
+   "population": 853762,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B7E07DFEBE",
@@ -6618,14 +6583,14 @@
    "group": "grandi",
    "total": "650000.00",
    "perCapita": "0.76",
-   "rank": 110
+   "rank": 109
   },
   {
    "istat": "057059",
    "name": "Rieti",
    "regionCode": "12",
-   "population": 45083,
-   "populationYear": 2024,
+   "population": 44884,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B94D16ACAF",
@@ -6668,14 +6633,77 @@
    "group": "grandi",
    "total": "34327.87",
    "perCapita": "0.76",
+   "rank": 110
+  },
+  {
+   "istat": "063003",
+   "name": "Agerola",
+   "regionCode": "15",
+   "population": 7845,
+   "populationYear": 2025,
+   "contracts": [
+    {
+     "cig": "B9AF7DA108",
+     "published": "2025-12-19",
+     "object": "AFFIDAMENTO DIRETTO AI SENSI DELL'ART. 50 COMMA 1, LETTERA B), DEL D. LGS. 36/2023 DEL SERVIZIO DI ORGANIZZAZIONE DELL'EVENTO CAPODANNO IN PIAZZA 2026 INSERITO NELLA SESSIONE INVERNALE DEL PROGRAMMA DI EVENTI AGEROLA SUI SENTIERI DEGLI DEI. FESTIVAL DELL'ALTA COSTIERA AMALFITANA",
+     "amountKind": "aggiudicato",
+     "procedure": "AFFIDAMENTO DIRETTO",
+     "season": "dichiarata",
+     "status": "incluso",
+     "mix": "misto",
+     "components": [],
+     "amount": "6000.00",
+     "amountSource": "6000.0",
+     "awardees": [
+      {
+       "name": "AZZURRASPETTACOLI S.R.L."
+      }
+     ]
+    }
+   ],
+   "group": "grandi",
+   "total": "6000.00",
+   "perCapita": "0.76",
    "rank": 111
+  },
+  {
+   "istat": "046017",
+   "name": "Lucca",
+   "regionCode": "09",
+   "population": 88879,
+   "populationYear": 2025,
+   "contracts": [
+    {
+     "cig": "B95ACACCA0",
+     "published": "2025-12-03",
+     "object": "SERVIZIO DI ORGANIZZAZIONE E REALIZZAZIONE TECNICA ONNICOMPRENSIVA DI QUANTO NECESSARIO ALLA REALIZZAZIONE DELLA MANIFESTAZIONE DELL'AMMINISTRAZIONE CAPODANNO 2025 2026 , DA TENERSI IN DATA 31 DICEMBRE 2025 PRESSO PIAZZA SANTA MARIA",
+     "amountKind": "aggiudicato",
+     "procedure": "AFFIDAMENTO DIRETTO",
+     "season": "dichiarata",
+     "status": "incluso",
+     "mix": "misto",
+     "components": [],
+     "amount": "66000.00",
+     "amountSource": "66000.0",
+     "awardees": [
+      {
+       "name": null,
+       "naturalPerson": true
+      }
+     ]
+    }
+   ],
+   "group": "grandi",
+   "total": "66000.00",
+   "perCapita": "0.74",
+   "rank": 112
   },
   {
    "istat": "031012",
    "name": "Monfalcone",
    "regionCode": "06",
-   "population": 30360,
-   "populationYear": 2024,
+   "population": 30722,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B8A6911C3D",
@@ -6720,38 +6748,6 @@
    ],
    "group": "grandi",
    "total": "22700.00",
-   "perCapita": "0.75",
-   "rank": 112
-  },
-  {
-   "istat": "046017",
-   "name": "Lucca",
-   "regionCode": "09",
-   "population": 89002,
-   "populationYear": 2024,
-   "contracts": [
-    {
-     "cig": "B95ACACCA0",
-     "published": "2025-12-03",
-     "object": "SERVIZIO DI ORGANIZZAZIONE E REALIZZAZIONE TECNICA ONNICOMPRENSIVA DI QUANTO NECESSARIO ALLA REALIZZAZIONE DELLA MANIFESTAZIONE DELL'AMMINISTRAZIONE CAPODANNO 2025 2026 , DA TENERSI IN DATA 31 DICEMBRE 2025 PRESSO PIAZZA SANTA MARIA",
-     "amountKind": "aggiudicato",
-     "procedure": "AFFIDAMENTO DIRETTO",
-     "season": "dichiarata",
-     "status": "incluso",
-     "mix": "misto",
-     "components": [],
-     "amount": "66000.00",
-     "amountSource": "66000.0",
-     "awardees": [
-      {
-       "name": null,
-       "naturalPerson": true
-      }
-     ]
-    }
-   ],
-   "group": "grandi",
-   "total": "66000.00",
    "perCapita": "0.74",
    "rank": 113
   },
@@ -6759,8 +6755,8 @@
    "istat": "059032",
    "name": "Terracina",
    "regionCode": "12",
-   "population": 44774,
-   "populationYear": 2024,
+   "population": 45088,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9A583B7CF",
@@ -6787,11 +6783,44 @@
    "rank": 114
   },
   {
+   "istat": "009001",
+   "name": "Alassio",
+   "regionCode": "07",
+   "population": 9911,
+   "populationYear": 2025,
+   "contracts": [
+    {
+     "cig": "B92BB53DFE",
+     "published": "2025-11-20",
+     "object": "REALIZZAZIONE CONCERTO DI CAPODANNO 2026",
+     "amountKind": "aggiudicato",
+     "procedure": "AFFIDAMENTO DIRETTO",
+     "season": "dichiarata",
+     "status": "incluso",
+     "mix": "solo",
+     "components": [
+      "artista"
+     ],
+     "amount": "7200.00",
+     "amountSource": "7200.0",
+     "awardees": [
+      {
+       "name": "ASSOCIAZIONE MUSICALE G.B. PERGOLESI"
+      }
+     ]
+    }
+   ],
+   "group": "grandi",
+   "total": "7200.00",
+   "perCapita": "0.73",
+   "rank": 115
+  },
+  {
    "istat": "009006",
    "name": "Andora",
    "regionCode": "07",
    "population": 7239,
-   "populationYear": 2024,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9A2910B33",
@@ -6815,14 +6844,14 @@
    "group": "grandi",
    "total": "5300.00",
    "perCapita": "0.73",
-   "rank": 115
+   "rank": 116
   },
   {
    "istat": "040008",
    "name": "Cesenatico",
    "regionCode": "08",
-   "population": 26060,
-   "populationYear": 2024,
+   "population": 25944,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B8852A141D",
@@ -6866,14 +6895,14 @@
    "group": "grandi",
    "total": "18777.16",
    "perCapita": "0.72",
-   "rank": 116
+   "rank": 117
   },
   {
    "istat": "009034",
    "name": "Loano",
    "regionCode": "07",
-   "population": 10688,
-   "populationYear": 2024,
+   "population": 10684,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B7FE5F77D3",
@@ -6899,47 +6928,14 @@
    "group": "grandi",
    "total": "7700.00",
    "perCapita": "0.72",
-   "rank": 117
-  },
-  {
-   "istat": "009001",
-   "name": "Alassio",
-   "regionCode": "07",
-   "population": 9960,
-   "populationYear": 2024,
-   "contracts": [
-    {
-     "cig": "B92BB53DFE",
-     "published": "2025-11-20",
-     "object": "REALIZZAZIONE CONCERTO DI CAPODANNO 2026",
-     "amountKind": "aggiudicato",
-     "procedure": "AFFIDAMENTO DIRETTO",
-     "season": "dichiarata",
-     "status": "incluso",
-     "mix": "solo",
-     "components": [
-      "artista"
-     ],
-     "amount": "7200.00",
-     "amountSource": "7200.0",
-     "awardees": [
-      {
-       "name": "ASSOCIAZIONE MUSICALE G.B. PERGOLESI"
-      }
-     ]
-    }
-   ],
-   "group": "grandi",
-   "total": "7200.00",
-   "perCapita": "0.72",
    "rank": 118
   },
   {
    "istat": "034027",
    "name": "Parma",
    "regionCode": "08",
-   "population": 198693,
-   "populationYear": 2024,
+   "population": 199131,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B94FC260AC",
@@ -7066,8 +7062,8 @@
    "istat": "083049",
    "name": "Milazzo",
    "regionCode": "19",
-   "population": 29830,
-   "populationYear": 2024,
+   "population": 29771,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B994469A97",
@@ -7097,8 +7093,8 @@
    "istat": "055032",
    "name": "Terni",
    "regionCode": "10",
-   "population": 106310,
-   "populationYear": 2024,
+   "population": 106101,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B93E8A022C",
@@ -7123,11 +7119,44 @@
    "rank": 121
   },
   {
+   "istat": "063031",
+   "name": "Forio",
+   "regionCode": "15",
+   "population": 17498,
+   "populationYear": 2025,
+   "contracts": [
+    {
+     "cig": "B9185887CB",
+     "published": "2025-11-14",
+     "object": "AFFIDAMENTO DIRETTO DEL SERVIZIO RELATIVO ALL'EVENTO CONCERTO DI FINE ANNO DEL 31 DICEMBRE 2025 CON SPETTACOLO MUSICALE DELL'ARTISTA RAOUL ORCHESTRA SWING, PRESSO VIA MARINA/PIAZZALE DEI MARINAI IN FORIO, RELATIVO AL PROGETTO ISOLA ILLUMINATA - FORIO CHRISTMAS 2025 APPROVATO CON DELIBERAZIONE DI G.M. N. 255 DEL 21/08/2025 E DELIBERAZIONE DI G. M. N. 319 DEL 20.10.2025.",
+     "amountKind": "aggiudicato",
+     "procedure": "AFFIDAMENTO DIRETTO",
+     "season": "anno-dicembre",
+     "status": "incluso",
+     "mix": "solo",
+     "components": [
+      "artista"
+     ],
+     "amount": "12000.00",
+     "amountSource": "12000.0",
+     "awardees": [
+      {
+       "name": "PRESI SOLUTION S.R.L."
+      }
+     ]
+    }
+   ],
+   "group": "grandi",
+   "total": "12000.00",
+   "perCapita": "0.69",
+   "rank": 122
+  },
+  {
    "istat": "075052",
    "name": "Nardò",
    "regionCode": "16",
-   "population": 30752,
-   "populationYear": 2024,
+   "population": 30747,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B99029CDA7",
@@ -7173,47 +7202,14 @@
    "group": "grandi",
    "total": "21000.00",
    "perCapita": "0.68",
-   "rank": 122
-  },
-  {
-   "istat": "063031",
-   "name": "Forio",
-   "regionCode": "15",
-   "population": 17531,
-   "populationYear": 2024,
-   "contracts": [
-    {
-     "cig": "B9185887CB",
-     "published": "2025-11-14",
-     "object": "AFFIDAMENTO DIRETTO DEL SERVIZIO RELATIVO ALL'EVENTO CONCERTO DI FINE ANNO DEL 31 DICEMBRE 2025 CON SPETTACOLO MUSICALE DELL'ARTISTA RAOUL ORCHESTRA SWING, PRESSO VIA MARINA/PIAZZALE DEI MARINAI IN FORIO, RELATIVO AL PROGETTO ISOLA ILLUMINATA - FORIO CHRISTMAS 2025 APPROVATO CON DELIBERAZIONE DI G.M. N. 255 DEL 21/08/2025 E DELIBERAZIONE DI G. M. N. 319 DEL 20.10.2025.",
-     "amountKind": "aggiudicato",
-     "procedure": "AFFIDAMENTO DIRETTO",
-     "season": "anno-dicembre",
-     "status": "incluso",
-     "mix": "solo",
-     "components": [
-      "artista"
-     ],
-     "amount": "12000.00",
-     "amountSource": "12000.0",
-     "awardees": [
-      {
-       "name": "PRESI SOLUTION S.R.L."
-      }
-     ]
-    }
-   ],
-   "group": "grandi",
-   "total": "12000.00",
-   "perCapita": "0.68",
    "rank": 123
   },
   {
    "istat": "074015",
    "name": "San Pancrazio Salentino",
    "regionCode": "16",
-   "population": 9031,
-   "populationYear": 2024,
+   "population": 8963,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9AE0860C8",
@@ -7237,15 +7233,15 @@
    ],
    "group": "grandi",
    "total": "6000.00",
-   "perCapita": "0.66",
+   "perCapita": "0.67",
    "rank": 124
   },
   {
    "istat": "054052",
    "name": "Todi",
    "regionCode": "10",
-   "population": 15481,
-   "populationYear": 2024,
+   "population": 15394,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9AA272648",
@@ -7276,8 +7272,8 @@
    "istat": "016024",
    "name": "Bergamo",
    "regionCode": "03",
-   "population": 120389,
-   "populationYear": 2024,
+   "population": 120520,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9769A1D4E",
@@ -7306,8 +7302,8 @@
    "istat": "058032",
    "name": "Civitavecchia",
    "regionCode": "12",
-   "population": 51582,
-   "populationYear": 2024,
+   "population": 51308,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9A232BDEE",
@@ -7334,11 +7330,77 @@
    "rank": 127
   },
   {
+   "istat": "078033",
+   "name": "Castrovillari",
+   "regionCode": "18",
+   "population": 20413,
+   "populationYear": 2025,
+   "contracts": [
+    {
+     "cig": "B96727979B",
+     "published": "2025-12-04",
+     "object": "PROPOSTA ARTISTICA CONCERTO DI CAPODANNO",
+     "amountKind": "aggiudicato",
+     "procedure": "AFFIDAMENTO DIRETTO",
+     "season": "implicita",
+     "status": "incluso",
+     "mix": "solo",
+     "components": [
+      "artista"
+     ],
+     "amount": "12600.00",
+     "amountSource": "12600.0",
+     "awardees": [
+      {
+       "name": null,
+       "naturalPerson": true
+      }
+     ]
+    }
+   ],
+   "group": "grandi",
+   "total": "12600.00",
+   "perCapita": "0.62",
+   "rank": 128
+  },
+  {
+   "istat": "055022",
+   "name": "Narni",
+   "regionCode": "10",
+   "population": 17599,
+   "populationYear": 2025,
+   "contracts": [
+    {
+     "cig": "B9A16E8F8B",
+     "published": "2025-12-17",
+     "object": "NARNIA NATALIS 2025 GRAN GALÀ DI CAPODANNO",
+     "amountKind": "aggiudicato",
+     "procedure": "AFFIDAMENTO DIRETTO",
+     "season": "anno-dicembre",
+     "status": "incluso",
+     "mix": "misto",
+     "components": [
+      "artista"
+     ],
+     "amount": "10909.09",
+     "awardees": [
+      {
+       "name": "ASSOCIAZIONE CULTURALE IMPRENDITORI DI SOGNI"
+      }
+     ]
+    }
+   ],
+   "group": "grandi",
+   "total": "10909.09",
+   "perCapita": "0.62",
+   "rank": 129
+  },
+  {
    "istat": "111071",
    "name": "Sant'Antioco",
    "regionCode": "20",
-   "population": 10490,
-   "populationYear": 2024,
+   "population": 10405,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9BEA2C919",
@@ -7365,48 +7427,14 @@
    "group": "grandi",
    "total": "6500.00",
    "perCapita": "0.62",
-   "rank": 128
-  },
-  {
-   "istat": "078033",
-   "name": "Castrovillari",
-   "regionCode": "18",
-   "population": 20605,
-   "populationYear": 2024,
-   "contracts": [
-    {
-     "cig": "B96727979B",
-     "published": "2025-12-04",
-     "object": "PROPOSTA ARTISTICA CONCERTO DI CAPODANNO",
-     "amountKind": "aggiudicato",
-     "procedure": "AFFIDAMENTO DIRETTO",
-     "season": "implicita",
-     "status": "incluso",
-     "mix": "solo",
-     "components": [
-      "artista"
-     ],
-     "amount": "12600.00",
-     "amountSource": "12600.0",
-     "awardees": [
-      {
-       "name": null,
-       "naturalPerson": true
-      }
-     ]
-    }
-   ],
-   "group": "grandi",
-   "total": "12600.00",
-   "perCapita": "0.61",
-   "rank": 129
+   "rank": 130
   },
   {
    "istat": "061088",
    "name": "Sessa Aurunca",
    "regionCode": "15",
-   "population": 20093,
-   "populationYear": 2024,
+   "population": 20037,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9D6D8A37A",
@@ -7431,46 +7459,14 @@
    "group": "grandi",
    "total": "12295.08",
    "perCapita": "0.61",
-   "rank": 130
-  },
-  {
-   "istat": "055022",
-   "name": "Narni",
-   "regionCode": "10",
-   "population": 17769,
-   "populationYear": 2024,
-   "contracts": [
-    {
-     "cig": "B9A16E8F8B",
-     "published": "2025-12-17",
-     "object": "NARNIA NATALIS 2025 GRAN GALÀ DI CAPODANNO",
-     "amountKind": "aggiudicato",
-     "procedure": "AFFIDAMENTO DIRETTO",
-     "season": "anno-dicembre",
-     "status": "incluso",
-     "mix": "misto",
-     "components": [
-      "artista"
-     ],
-     "amount": "10909.09",
-     "awardees": [
-      {
-       "name": "ASSOCIAZIONE CULTURALE IMPRENDITORI DI SOGNI"
-      }
-     ]
-    }
-   ],
-   "group": "grandi",
-   "total": "10909.09",
-   "perCapita": "0.61",
    "rank": 131
   },
   {
    "istat": "036023",
    "name": "Modena",
    "regionCode": "08",
-   "population": 184074,
-   "populationYear": 2024,
+   "population": 183633,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B90ADD9AEE",
@@ -7499,75 +7495,11 @@
    "rank": 132
   },
   {
-   "istat": "074017",
-   "name": "San Vito dei Normanni",
-   "regionCode": "16",
-   "population": 17833,
-   "populationYear": 2024,
-   "contracts": [
-    {
-     "cig": "B9A1BF49BE",
-     "published": "2025-12-17",
-     "object": "NOLEGGIO ATTREZZATURE CON TRASPORTO-MONTAGGIO E SMONTAGGIO PER EVENTO DEL 31.12",
-     "amountKind": "aggiudicato",
-     "procedure": "AFFIDAMENTO DIRETTO",
-     "season": "implicita",
-     "status": "incluso",
-     "mix": "solo",
-     "components": [
-      "palco_service"
-     ],
-     "amount": "10500.00",
-     "amountSource": "10500.0",
-     "awardees": [
-      {
-       "name": "GRUPPO EVENTI LOVE SOCIETA' A RESPONSABILITA' LIMITATA SEMPLIFICATA"
-      }
-     ]
-    }
-   ],
-   "group": "grandi",
-   "total": "10500.00",
-   "perCapita": "0.59",
-   "rank": 133
-  },
-  {
-   "istat": "096004",
-   "name": "Biella",
-   "regionCode": "01",
-   "population": 43181,
-   "populationYear": 2024,
-   "contracts": [
-    {
-     "cig": "B9876166FA",
-     "published": "2025-12-12",
-     "object": "SERVIZIO DI IDEAZIONE, REALIZZAZIONE E GESTIONE DELLA SERATA UN CAPODANNO FUORI DAL COMUNE PER IL 31/12/2025",
-     "amountKind": "aggiudicato",
-     "procedure": "AFFIDAMENTO DIRETTO",
-     "season": "anno-dicembre",
-     "status": "incluso",
-     "mix": "solo",
-     "components": [],
-     "amount": "25179.00",
-     "amountSource": "25179.0",
-     "awardees": [
-      {
-       "name": "SIGER SOCIETA' COOPERATIVA A RESPONSABILITA' LIMITATA"
-      }
-     ]
-    }
-   ],
-   "group": "grandi",
-   "total": "25179.00",
-   "perCapita": "0.58",
-   "rank": 134
-  },
-  {
    "istat": "080057",
    "name": "Palmi",
    "regionCode": "18",
-   "population": 17972,
-   "populationYear": 2024,
+   "population": 17948,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B995C536A1",
@@ -7593,6 +7525,70 @@
    ],
    "group": "grandi",
    "total": "10500.00",
+   "perCapita": "0.59",
+   "rank": 133
+  },
+  {
+   "istat": "074017",
+   "name": "San Vito dei Normanni",
+   "regionCode": "16",
+   "population": 17764,
+   "populationYear": 2025,
+   "contracts": [
+    {
+     "cig": "B9A1BF49BE",
+     "published": "2025-12-17",
+     "object": "NOLEGGIO ATTREZZATURE CON TRASPORTO-MONTAGGIO E SMONTAGGIO PER EVENTO DEL 31.12",
+     "amountKind": "aggiudicato",
+     "procedure": "AFFIDAMENTO DIRETTO",
+     "season": "implicita",
+     "status": "incluso",
+     "mix": "solo",
+     "components": [
+      "palco_service"
+     ],
+     "amount": "10500.00",
+     "amountSource": "10500.0",
+     "awardees": [
+      {
+       "name": "GRUPPO EVENTI LOVE SOCIETA' A RESPONSABILITA' LIMITATA SEMPLIFICATA"
+      }
+     ]
+    }
+   ],
+   "group": "grandi",
+   "total": "10500.00",
+   "perCapita": "0.59",
+   "rank": 134
+  },
+  {
+   "istat": "096004",
+   "name": "Biella",
+   "regionCode": "01",
+   "population": 43255,
+   "populationYear": 2025,
+   "contracts": [
+    {
+     "cig": "B9876166FA",
+     "published": "2025-12-12",
+     "object": "SERVIZIO DI IDEAZIONE, REALIZZAZIONE E GESTIONE DELLA SERATA UN CAPODANNO FUORI DAL COMUNE PER IL 31/12/2025",
+     "amountKind": "aggiudicato",
+     "procedure": "AFFIDAMENTO DIRETTO",
+     "season": "anno-dicembre",
+     "status": "incluso",
+     "mix": "solo",
+     "components": [],
+     "amount": "25179.00",
+     "amountSource": "25179.0",
+     "awardees": [
+      {
+       "name": "SIGER SOCIETA' COOPERATIVA A RESPONSABILITA' LIMITATA"
+      }
+     ]
+    }
+   ],
+   "group": "grandi",
+   "total": "25179.00",
    "perCapita": "0.58",
    "rank": 135
   },
@@ -7600,8 +7596,8 @@
    "istat": "108039",
    "name": "Seregno",
    "regionCode": "03",
-   "population": 44982,
-   "populationYear": 2024,
+   "population": 45175,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B97A0C5E32",
@@ -7631,8 +7627,8 @@
    "istat": "021041",
    "name": "Lana/Lana",
    "regionCode": "04",
-   "population": 12680,
-   "populationYear": 2024,
+   "population": 12718,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B4E8E87D12",
@@ -7659,11 +7655,44 @@
    "rank": 137
   },
   {
+   "istat": "011016",
+   "name": "Lerici",
+   "regionCode": "07",
+   "population": 9144,
+   "populationYear": 2025,
+   "contracts": [
+    {
+     "cig": "B8F60C7F32",
+     "published": "2025-11-06",
+     "object": "COMPAGNIA ESECUTRICE CONCERTO DI CAPODANNO 2026",
+     "amountKind": "aggiudicato",
+     "procedure": "AFFIDAMENTO DIRETTO",
+     "season": "dichiarata",
+     "status": "incluso",
+     "mix": "solo",
+     "components": [
+      "artista"
+     ],
+     "amount": "5000.00",
+     "amountSource": "5000.0",
+     "awardees": [
+      {
+       "name": "GAMP S.R.L."
+      }
+     ]
+    }
+   ],
+   "group": "grandi",
+   "total": "5000.00",
+   "perCapita": "0.55",
+   "rank": 138
+  },
+  {
    "istat": "080063",
    "name": "Reggio di Calabria",
    "regionCode": "18",
-   "population": 168779,
-   "populationYear": 2024,
+   "population": 167981,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9AE8E593B",
@@ -7689,78 +7718,14 @@
    "group": "grandi",
    "total": "90500.00",
    "perCapita": "0.54",
-   "rank": 138
-  },
-  {
-   "istat": "011016",
-   "name": "Lerici",
-   "regionCode": "07",
-   "population": 9245,
-   "populationYear": 2024,
-   "contracts": [
-    {
-     "cig": "B8F60C7F32",
-     "published": "2025-11-06",
-     "object": "COMPAGNIA ESECUTRICE CONCERTO DI CAPODANNO 2026",
-     "amountKind": "aggiudicato",
-     "procedure": "AFFIDAMENTO DIRETTO",
-     "season": "dichiarata",
-     "status": "incluso",
-     "mix": "solo",
-     "components": [
-      "artista"
-     ],
-     "amount": "5000.00",
-     "amountSource": "5000.0",
-     "awardees": [
-      {
-       "name": "GAMP S.R.L."
-      }
-     ]
-    }
-   ],
-   "group": "grandi",
-   "total": "5000.00",
-   "perCapita": "0.54",
    "rank": 139
-  },
-  {
-   "istat": "018177",
-   "name": "Vigevano",
-   "regionCode": "03",
-   "population": 62771,
-   "populationYear": 2024,
-   "contracts": [
-    {
-     "cig": "B9513422B5",
-     "published": "2025-12-02",
-     "object": "AFFIDAMENTO DELLE RAPPRESENTAZIONI ARTISTICHE DAL TITOLO ALADIN DA REALIZZARE PRESSO IL CIVICO TEATRO CAGNONI DI VIGEVANO IN DATA 31 DICEMBRE 2025 E 1 GENNAIO 2026",
-     "amountKind": "aggiudicato",
-     "procedure": "AFFIDAMENTO DIRETTO",
-     "season": "dichiarata",
-     "status": "incluso",
-     "mix": "solo",
-     "components": [],
-     "amount": "33000.00",
-     "amountSource": "33000.0",
-     "awardees": [
-      {
-       "name": "LU.DA PRODUZIONI S.R.L."
-      }
-     ]
-    }
-   ],
-   "group": "grandi",
-   "total": "33000.00",
-   "perCapita": "0.53",
-   "rank": 140
   },
   {
    "istat": "081001",
    "name": "Alcamo",
    "regionCode": "19",
-   "population": 44597,
-   "populationYear": 2024,
+   "population": 44570,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9CC6762E8",
@@ -7783,14 +7748,14 @@
    "group": "grandi",
    "total": "23818.18",
    "perCapita": "0.53",
-   "rank": 141
+   "rank": 140
   },
   {
    "istat": "084021",
    "name": "Licata",
    "regionCode": "19",
-   "population": 34173,
-   "populationYear": 2024,
+   "population": 34216,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9C9571F21",
@@ -7815,14 +7780,45 @@
    "group": "grandi",
    "total": "18181.81",
    "perCapita": "0.53",
+   "rank": 141
+  },
+  {
+   "istat": "018177",
+   "name": "Vigevano",
+   "regionCode": "03",
+   "population": 63698,
+   "populationYear": 2025,
+   "contracts": [
+    {
+     "cig": "B9513422B5",
+     "published": "2025-12-02",
+     "object": "AFFIDAMENTO DELLE RAPPRESENTAZIONI ARTISTICHE DAL TITOLO ALADIN DA REALIZZARE PRESSO IL CIVICO TEATRO CAGNONI DI VIGEVANO IN DATA 31 DICEMBRE 2025 E 1 GENNAIO 2026",
+     "amountKind": "aggiudicato",
+     "procedure": "AFFIDAMENTO DIRETTO",
+     "season": "dichiarata",
+     "status": "incluso",
+     "mix": "solo",
+     "components": [],
+     "amount": "33000.00",
+     "amountSource": "33000.0",
+     "awardees": [
+      {
+       "name": "LU.DA PRODUZIONI S.R.L."
+      }
+     ]
+    }
+   ],
+   "group": "grandi",
+   "total": "33000.00",
+   "perCapita": "0.52",
    "rank": 142
   },
   {
    "istat": "103072",
    "name": "Verbania",
    "regionCode": "01",
-   "population": 29953,
-   "populationYear": 2024,
+   "population": 29836,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9BDEEF2EE",
@@ -7854,8 +7850,8 @@
    "istat": "081022",
    "name": "Valderice",
    "regionCode": "19",
-   "population": 11278,
-   "populationYear": 2024,
+   "population": 11262,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B98B083DE0",
@@ -7887,8 +7883,8 @@
    "istat": "072043",
    "name": "Terlizzi",
    "regionCode": "16",
-   "population": 25982,
-   "populationYear": 2024,
+   "population": 25972,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9121A7B95",
@@ -7913,8 +7909,8 @@
    "istat": "057027",
    "name": "Fara in Sabina",
    "regionCode": "12",
-   "population": 13885,
-   "populationYear": 2024,
+   "population": 13975,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B93C51D40A",
@@ -7945,8 +7941,8 @@
    "istat": "001191",
    "name": "Pinerolo",
    "regionCode": "01",
-   "population": 35439,
-   "populationYear": 2024,
+   "population": 35400,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B913F68955",
@@ -7979,8 +7975,8 @@
    "istat": "072006",
    "name": "Bari",
    "regionCode": "16",
-   "population": 315831,
-   "populationYear": 2024,
+   "population": 316493,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9C8F5CA42",
@@ -8027,8 +8023,8 @@
    "istat": "040012",
    "name": "Forlì",
    "regionCode": "08",
-   "population": 117535,
-   "populationYear": 2024,
+   "population": 117802,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B7E436D427",
@@ -8058,8 +8054,8 @@
    "istat": "109006",
    "name": "Fermo",
    "regionCode": "11",
-   "population": 35727,
-   "populationYear": 2024,
+   "population": 35809,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9D08D1505",
@@ -8089,8 +8085,8 @@
    "istat": "035033",
    "name": "Reggio nell'Emilia",
    "regionCode": "08",
-   "population": 172284,
-   "populationYear": 2024,
+   "population": 172124,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B96E97CDC3",
@@ -8120,8 +8116,8 @@
    "istat": "074008",
    "name": "Francavilla Fontana",
    "regionCode": "16",
-   "population": 34550,
-   "populationYear": 2024,
+   "population": 34382,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9BAC118D4",
@@ -8152,8 +8148,8 @@
    "istat": "054039",
    "name": "Perugia",
    "regionCode": "10",
-   "population": 162050,
-   "populationYear": 2024,
+   "population": 161978,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9970AF3B6",
@@ -8182,8 +8178,8 @@
    "istat": "022205",
    "name": "Trento",
    "regionCode": "04",
-   "population": 118640,
-   "populationYear": 2024,
+   "population": 119053,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B8E8802CED",
@@ -8215,8 +8211,8 @@
    "istat": "008031",
    "name": "Imperia",
    "regionCode": "07",
-   "population": 42580,
-   "populationYear": 2024,
+   "population": 42592,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9951478E3",
@@ -8246,8 +8242,8 @@
    "istat": "063050",
    "name": "Nola",
    "regionCode": "15",
-   "population": 34111,
-   "populationYear": 2024,
+   "population": 34121,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9AA2A3EB5",
@@ -8279,8 +8275,8 @@
    "istat": "037032",
    "name": "Imola",
    "regionCode": "08",
-   "population": 69403,
-   "populationYear": 2024,
+   "population": 69497,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9B45F33C6",
@@ -8311,8 +8307,8 @@
    "istat": "059007",
    "name": "Fondi",
    "regionCode": "12",
-   "population": 39916,
-   "populationYear": 2024,
+   "population": 40227,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9A8344B52",
@@ -8344,8 +8340,8 @@
    "istat": "075029",
    "name": "Galatina",
    "regionCode": "16",
-   "population": 25319,
-   "populationYear": 2024,
+   "population": 25178,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9C9439DA9",
@@ -8373,11 +8369,45 @@
    "rank": 159
   },
   {
+   "istat": "063035",
+   "name": "Gragnano",
+   "regionCode": "15",
+   "population": 27414,
+   "populationYear": 2025,
+   "contracts": [
+    {
+     "cig": "B9C796278A",
+     "published": "2025-12-24",
+     "object": "CONCERTO 1 GENNAIO",
+     "amountKind": "aggiudicato",
+     "procedure": "AFFIDAMENTO DIRETTO",
+     "season": "implicita",
+     "status": "incluso",
+     "mix": "solo",
+     "components": [
+      "artista"
+     ],
+     "amount": "9000.00",
+     "amountSource": "9000.0",
+     "awardees": [
+      {
+       "name": null,
+       "naturalPerson": true
+      }
+     ]
+    }
+   ],
+   "group": "grandi",
+   "total": "9000.00",
+   "perCapita": "0.33",
+   "rank": 160
+  },
+  {
    "istat": "110001",
    "name": "Andria",
    "regionCode": "16",
-   "population": 96750,
-   "populationYear": 2024,
+   "population": 96550,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9CAE7865D",
@@ -8424,48 +8454,14 @@
    "group": "grandi",
    "total": "31169.00",
    "perCapita": "0.32",
-   "rank": 160
-  },
-  {
-   "istat": "063035",
-   "name": "Gragnano",
-   "regionCode": "15",
-   "population": 27694,
-   "populationYear": 2024,
-   "contracts": [
-    {
-     "cig": "B9C796278A",
-     "published": "2025-12-24",
-     "object": "CONCERTO 1 GENNAIO",
-     "amountKind": "aggiudicato",
-     "procedure": "AFFIDAMENTO DIRETTO",
-     "season": "implicita",
-     "status": "incluso",
-     "mix": "solo",
-     "components": [
-      "artista"
-     ],
-     "amount": "9000.00",
-     "amountSource": "9000.0",
-     "awardees": [
-      {
-       "name": null,
-       "naturalPerson": true
-      }
-     ]
-    }
-   ],
-   "group": "grandi",
-   "total": "9000.00",
-   "perCapita": "0.32",
    "rank": 161
   },
   {
    "istat": "100005",
    "name": "Prato",
    "regionCode": "09",
-   "population": 197057,
-   "populationYear": 2024,
+   "population": 196861,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B3E98B5355",
@@ -8496,8 +8492,8 @@
    "istat": "073027",
    "name": "Taranto",
    "regionCode": "16",
-   "population": 186011,
-   "populationYear": 2024,
+   "population": 185037,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9D08AC67C",
@@ -8527,8 +8523,8 @@
    "istat": "029041",
    "name": "Rovigo",
    "regionCode": "05",
-   "population": 49922,
-   "populationYear": 2024,
+   "population": 49994,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B96B6ABE65",
@@ -8557,8 +8553,8 @@
    "istat": "036040",
    "name": "Sassuolo",
    "regionCode": "08",
-   "population": 41116,
-   "populationYear": 2024,
+   "population": 41049,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B97A0B61D5",
@@ -8589,8 +8585,8 @@
    "istat": "088009",
    "name": "Ragusa",
    "regionCode": "19",
-   "population": 73878,
-   "populationYear": 2024,
+   "population": 74235,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B90C378291",
@@ -8621,8 +8617,8 @@
    "istat": "051017",
    "name": "Cortona",
    "regionCode": "09",
-   "population": 20834,
-   "populationYear": 2024,
+   "population": 20678,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9655A094F",
@@ -8655,8 +8651,8 @@
    "istat": "059011",
    "name": "Latina",
    "regionCode": "12",
-   "population": 127796,
-   "populationYear": 2024,
+   "population": 127169,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9A209F3E5",
@@ -8728,8 +8724,8 @@
    "istat": "070006",
    "name": "Campobasso",
    "regionCode": "14",
-   "population": 47547,
-   "populationYear": 2024,
+   "population": 47308,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B99A6BF0D8",
@@ -8781,8 +8777,8 @@
    "istat": "004003",
    "name": "Alba",
    "regionCode": "01",
-   "population": 30987,
-   "populationYear": 2024,
+   "population": 30995,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B97B13706A",
@@ -8813,8 +8809,8 @@
    "istat": "026086",
    "name": "Treviso",
    "regionCode": "05",
-   "population": 85652,
-   "populationYear": 2024,
+   "population": 85540,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B942B866FD",
@@ -8844,8 +8840,8 @@
    "istat": "058104",
    "name": "Tivoli",
    "regionCode": "12",
-   "population": 55115,
-   "populationYear": 2024,
+   "population": 55235,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B99311AB7F",
@@ -8873,11 +8869,44 @@
    "rank": 172
   },
   {
+   "istat": "024012",
+   "name": "Bassano del Grappa",
+   "regionCode": "05",
+   "population": 42226,
+   "populationYear": 2025,
+   "contracts": [
+    {
+     "cig": "B98EA3BF6A",
+     "published": "2025-12-12",
+     "object": "PRESTAZIONI DI ORCHESTRA PER CONCERTO PER IL NUOVO ANNO",
+     "amountKind": "aggiudicato",
+     "procedure": "AFFIDAMENTO DIRETTO",
+     "season": "implicita",
+     "status": "incluso",
+     "mix": "solo",
+     "components": [
+      "artista"
+     ],
+     "amount": "9091.00",
+     "amountSource": "9091.0",
+     "awardees": [
+      {
+       "name": "REALE CORTE ARMONICA CATERINA CORNARO"
+      }
+     ]
+    }
+   ],
+   "group": "grandi",
+   "total": "9091.00",
+   "perCapita": "0.22",
+   "rank": 173
+  },
+  {
    "istat": "072028",
    "name": "Mola di Bari",
    "regionCode": "16",
-   "population": 24245,
-   "populationYear": 2024,
+   "population": 24130,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B975C575E5",
@@ -8900,14 +8929,14 @@
    "group": "grandi",
    "total": "5327.87",
    "perCapita": "0.22",
-   "rank": 173
+   "rank": 174
   },
   {
    "istat": "063059",
    "name": "Portici",
    "regionCode": "15",
-   "population": 51429,
-   "populationYear": 2024,
+   "population": 51313,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9B2F9D521",
@@ -8933,47 +8962,14 @@
    "group": "grandi",
    "total": "11000.00",
    "perCapita": "0.21",
-   "rank": 174
-  },
-  {
-   "istat": "024012",
-   "name": "Bassano del Grappa",
-   "regionCode": "05",
-   "population": 42299,
-   "populationYear": 2024,
-   "contracts": [
-    {
-     "cig": "B98EA3BF6A",
-     "published": "2025-12-12",
-     "object": "PRESTAZIONI DI ORCHESTRA PER CONCERTO PER IL NUOVO ANNO",
-     "amountKind": "aggiudicato",
-     "procedure": "AFFIDAMENTO DIRETTO",
-     "season": "implicita",
-     "status": "incluso",
-     "mix": "solo",
-     "components": [
-      "artista"
-     ],
-     "amount": "9091.00",
-     "amountSource": "9091.0",
-     "awardees": [
-      {
-       "name": "REALE CORTE ARMONICA CATERINA CORNARO"
-      }
-     ]
-    }
-   ],
-   "group": "grandi",
-   "total": "9091.00",
-   "perCapita": "0.21",
    "rank": 175
   },
   {
    "istat": "045010",
    "name": "Massa",
    "regionCode": "09",
-   "population": 65814,
-   "populationYear": 2024,
+   "population": 65485,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B92AD17EDE",
@@ -9006,8 +9002,8 @@
    "istat": "065050",
    "name": "Eboli",
    "regionCode": "15",
-   "population": 37571,
-   "populationYear": 2024,
+   "population": 37712,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9D00CB601",
@@ -9041,8 +9037,8 @@
    "istat": "065014",
    "name": "Battipaglia",
    "regionCode": "15",
-   "population": 49361,
-   "populationYear": 2024,
+   "population": 49392,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9B68BFAE1",
@@ -9074,8 +9070,8 @@
    "istat": "054001",
    "name": "Assisi",
    "regionCode": "10",
-   "population": 27468,
-   "populationYear": 2024,
+   "population": 27367,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9D92139CF",
@@ -9107,8 +9103,8 @@
    "istat": "028060",
    "name": "Padova",
    "regionCode": "05",
-   "population": 207412,
-   "populationYear": 2024,
+   "population": 208056,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9BE045D25",
@@ -9141,8 +9137,8 @@
    "istat": "072029",
    "name": "Molfetta",
    "regionCode": "16",
-   "population": 57229,
-   "populationYear": 2024,
+   "population": 57033,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9522EAE33",
@@ -9168,15 +9164,15 @@
    ],
    "group": "grandi",
    "total": "9440.00",
-   "perCapita": "0.16",
+   "perCapita": "0.17",
    "rank": 181
   },
   {
    "istat": "088006",
    "name": "Modica",
    "regionCode": "19",
-   "population": 53483,
-   "populationYear": 2024,
+   "population": 53597,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9D0DF857E",
@@ -9205,8 +9201,8 @@
    "istat": "039014",
    "name": "Ravenna",
    "regionCode": "08",
-   "population": 156340,
-   "populationYear": 2024,
+   "population": 156262,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B94B2CD964",
@@ -9259,8 +9255,8 @@
    "istat": "006003",
    "name": "Alessandria",
    "regionCode": "01",
-   "population": 92522,
-   "populationYear": 2024,
+   "population": 93291,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9B28FFF2F",
@@ -9292,8 +9288,8 @@
    "istat": "082006",
    "name": "Bagheria",
    "regionCode": "19",
-   "population": 53100,
-   "populationYear": 2024,
+   "population": 53254,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B83613A5E4",
@@ -9322,8 +9318,8 @@
    "istat": "037006",
    "name": "Bologna",
    "regionCode": "08",
-   "population": 390151,
-   "populationYear": 2024,
+   "population": 390841,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B8F65ADA09",
@@ -9355,8 +9351,8 @@
    "istat": "030129",
    "name": "Udine",
    "regionCode": "06",
-   "population": 98279,
-   "populationYear": 2024,
+   "population": 98333,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B94BBD7EF5",
@@ -9386,8 +9382,8 @@
    "istat": "063084",
    "name": "Torre del Greco",
    "regionCode": "15",
-   "population": 79397,
-   "populationYear": 2024,
+   "population": 78976,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B839AE9003",
@@ -9419,8 +9415,8 @@
    "istat": "022050",
    "name": "Cavalese",
    "regionCode": "04",
-   "population": 4010,
-   "populationYear": 2024,
+   "population": 4023,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B985823FF5",
@@ -9455,8 +9451,8 @@
    "istat": "091051",
    "name": "Nuoro",
    "regionCode": "20",
-   "population": 33054,
-   "populationYear": 2024,
+   "population": 32717,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B94C14D0A4",
@@ -9572,8 +9568,8 @@
    "istat": "065116",
    "name": "Salerno",
    "regionCode": "15",
-   "population": 126000,
-   "populationYear": 2024,
+   "population": 125220,
+   "populationYear": 2025,
    "contracts": [
     {
      "cig": "B9B569E503",

@@ -39,7 +39,7 @@ test("the study cards match the figures of their study", async () => {
   assert.ok(ratio > 9 && ratio < 10, "«più di 9 volte» non regge più");
   assert.equal(STUDY_FACTS.luminarie.visual.bars[1].amount, `${Math.round(Number(roma.total) / 1000)} mila €`);
   assert.deepEqual(widths(STUDY_FACTS.luminarie), [100, Math.round(100 / ratio)]);
-  assert.deepEqual([Math.round(roma.population / 1e5), Math.round(salerno.population / 1e3)], [27, 126]);
+  assert.deepEqual([Math.round(roma.population / 1e5), Math.round(salerno.population / 1e3)], [27, 125]);
 
   const sisma = await json("src/data/generated/sisma-2016-centro-italia.json");
   assert.equal(STUDY_FACTS.sismaOpere.visual.bars[0].amount, String(sisma.pubblicaMacrofasi.conclusi.interventi));
@@ -70,12 +70,12 @@ test("the study cards match the figures of their study", async () => {
   assert.equal((await json("src/data/generated/studentati-pnrr.receipt.json")).sourceSha256,
     "ceabffe1c29741d4bcb7b8988cd0aada62168a7fd77f1177f4775d0f21964d94", "ricontrolla la card degli studentati");
   assert.equal((await json("src/data/generated/comuni-dissesto.receipt.json")).sourceSha256,
-    "460bd9151537c26dc8167323b8e2f9676055c0a6da1b8fdad886ced4ba192394", "ricontrolla la card dei dissesti");
+    "e894bda29098d546d3d0571f54319862fcfdea44d936658b418084e6cc600661", "ricontrolla la card dei dissesti");
   for (const [study, sha256] of [
-    ["comuni-consumo-suolo", "937d3d505df1d37eed7936280dacc03405970c6d716b7b0f5d9c993cd6a3e4a4"],
+    ["comuni-consumo-suolo", "81e8d83b7bb4e97ebfc2e0a30a2b07fc0ad2115c838e033843bbcbcba2ced8b2"],
     ["appalti-senza-gara", "033eb9333e7e7df421484390de4ff2975dedf9967d077444e9019e6627ec79c4"],
     ["per-mille", "517342979347d223823d2e9d2d3172fad063dac7b326a68739d4c23222a2c3db"],
-    ["superbonus", "ee47ad6bffee7105026bba7754d2033a14bce70ac5258e3160ad91869821d63c"],
+    ["superbonus", "ccdadb312346023819e1fb918396b9e41697ec4736f2a1ecbc7fbced2c521901"],
     ["tax-credit-natale", "2b8a345f5130a90b5d60ac3302c115fbbc154a914c40e5906c193ef93805e52a"],
   ]) {
     assert.equal((await json(`src/data/generated/${study}.receipt.json`)).sourceSha256, sha256, `ricontrolla la card di ${study}`);

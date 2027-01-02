@@ -94,7 +94,7 @@ const ISTAT_TAX_CODE_ROTATION_SIOPE_NAMES = new Set([
   "COMUNE DI SAN MANGO PIEMONTE",
 ]);
 
-test("SIOPE↔ISTAT geography join fails closed on the known COD_COM_FISCALE rotation", async () => {
+test("SIOPE↔ISTAT geography join accepts corrected tax codes and still fails closed on another name", async () => {
   const { getSiopeMunicipalityDetail } = await import("../src/lib/siope-municipality-detail.ts");
   const detail2025 = (await import("../src/data/generated/siope-municipal-detail-2025.json", { with: { type: "json" } })).default;
 
@@ -102,21 +102,20 @@ test("SIOPE↔ISTAT geography join fails closed on the known COD_COM_FISCALE rot
   assert.ok(benevento);
   assert.equal(benevento.istatCode, "062008");
 
-  const rotated = detail2025.municipalities.filter((row) => ISTAT_TAX_CODE_ROTATION_SIOPE_NAMES.has(row[2]));
-  assert.equal(rotated.length, 15);
+  assert.equal(getMunicipalityGeographyByTaxCodeIfNameAgrees(2025, "80102020619", "COMUNE DI CAPUA")?.istatCode, "061015");
+  assert.equal(getMunicipalityGeographyByTaxCodeIfNameAgrees(2025, "80102020619", "COMUNE DI BENEVENTO"), null);
 
-  for (const [taxCode, , siopeName] of rotated) {
-    const mismatched = getMunicipalityGeographyByTaxCode(2025, taxCode);
-    assert.ok(mismatched, `ISTAT still indexes ${taxCode}`);
-    assert.notEqual(mismatched.name.toLocaleUpperCase("it-IT"), siopeName.replace(/^COMUNE DI /u, ""));
-    assert.equal(municipalityNamesAgree(siopeName, mismatched.name), false);
-    assert.equal(getMunicipalityGeographyByTaxCodeIfNameAgrees(2025, taxCode, siopeName), null);
+  const corrected = detail2025.municipalities.filter((row) => ISTAT_TAX_CODE_ROTATION_SIOPE_NAMES.has(row[2]));
+  assert.equal(corrected.length, 15);
+
+  for (const [taxCode, , siopeName, , , population] of corrected) {
+    const geography = getMunicipalityGeographyByTaxCodeIfNameAgrees(2025, taxCode, siopeName);
+    assert.ok(geography, siopeName);
+    assert.equal(geography.residentPopulation, population);
+    assert.equal(getMunicipalityGeographyByTaxCodeIfNameAgrees(2025, taxCode, "COMUNE DI BENEVENTO"), null);
 
     const detail = getSiopeMunicipalityDetail(taxCode);
     assert.ok(detail);
-    assert.ok(
-      detail.years.every((year) => year.geography === null && year.perSquareKmCents === null),
-      `${siopeName} must not publish a km² figure from the swapped ISTAT tax code`,
-    );
+    assert.ok(detail.years.every((year) => year.geography !== null && year.perSquareKmCents !== null), siopeName);
   }
 });

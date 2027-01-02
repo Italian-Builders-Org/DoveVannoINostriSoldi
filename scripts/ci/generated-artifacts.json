@@ -219,7 +219,7 @@
       },
       "refreshWorkflow": null,
       "sourceSpec": "scripts/etl/specs/anac-procurement-peers.source.json",
-      "trustModel": "Derived index of unique municipal fiscal-code joins to ISTAT SITUAS 2025, population 2024. Complete offline rederivation verifies locked ANAC profile/CPV shards, geography provenance, exact rational concentration and identity exclusions. Runtime verifies bounded payload hashes and parent snapshot locks; peer selection keeps missing data, distinct count/value denominators and minimum cohorts explicit."
+      "trustModel": "Derived index of unique municipal fiscal-code joins to ISTAT SITUAS 2025, population 2025. Complete offline rederivation verifies locked ANAC profile/CPV shards, geography provenance, exact rational concentration and identity exclusions. Runtime verifies bounded payload hashes and parent snapshot locks; peer selection keeps missing data, distinct count/value denominators and minimum cohorts explicit."
     },
     {
       "id": "anac-procurement-cpv",
@@ -1262,7 +1262,7 @@
     },
     {
       "id": "superbonus",
-      "owner": "Studio sul Superbonus 110%: report mensili ENEA del Portale SuperEcobonus per regione (31/12/2025 e 31/10/2026) e popolazione ISTAT al 31/12/2023 dallo snapshot CPT",
+      "owner": "Studio sul Superbonus 110%: report mensili ENEA del Portale SuperEcobonus per regione (31/12/2025 e 31/10/2026) e popolazione ISTAT più recente dal registro comunale",
       "files": [
         "src/data/generated/superbonus.receipt.json"
       ],
@@ -1284,7 +1284,7 @@
       },
       "refreshWorkflow": null,
       "sourceSpec": "scripts/etl/specs/superbonus.source.json",
-      "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato: ETL locale + import Supabase. Source lock su byte e SHA-256 di ogni report ENEA; popolazione letta dallo snapshot CPT con verifica dello SHA-256 della fonte ISTAT. ETL e reader fail-closed: in ogni area i quattro tipi di edificio sommano ai totali e in ogni report le venti regioni sommano al dato nazionale, all'edificio e al centesimo.",
+      "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato: ETL locale + import Supabase. Source lock su byte e SHA-256 di ogni report ENEA; popolazione sommata per Regione dal registro comunale ISTAT, con totale nazionale riconciliato. ETL e reader fail-closed: in ogni area i quattro tipi di edificio sommano ai totali e in ogni report le venti regioni sommano al dato nazionale, all'edificio e al centesimo.",
       "publication": null
     },
     {

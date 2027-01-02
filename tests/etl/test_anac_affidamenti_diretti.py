@@ -203,7 +203,7 @@ class RegioniTest(unittest.TestCase):
     def test_tutte_le_province_hanno_una_regione(self):
         self.assertEqual(len(MODULE.PROVINCE), 107)
         self.assertEqual(len(set(MODULE.PROVINCE.values())), 20)
-        self.assertEqual(set(MODULE.POPOLAZIONE), set(MODULE.PROVINCE.values()))
+        self.assertTrue(all(MODULE.region_code(name) for name in MODULE.PROVINCE.values()))
 
     def test_valore_oltre_soglia_ue_separato(self):
         cigs = [cig("U1", provincia="BRESCIA", importo="91235000"), cig("U2", provincia="BRESCIA", importo="60000")]

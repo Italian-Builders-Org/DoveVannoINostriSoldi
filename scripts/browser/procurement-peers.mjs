@@ -19,10 +19,10 @@ try {
     await runScenario(browser, {
       label: `procurement peers ${width}`, pathname: `${root}/confronti`, width, baseUrl, suite: "procurement-peers", readySelector: "#comparison-title",
       validate: async (page) => {
-        assert.equal(await page.$eval("#comparison-title", (el) => el.textContent), "Il confronto con 288 altri Comuni");
+        assert.equal(await page.$eval("#comparison-title", (el) => el.textContent), "Il confronto con 289 altri Comuni");
         assert.equal(await page.$$eval("main article", (els) => els.length), 3);
         assert.equal(await page.$$eval("main tbody tr", (els) => els.length), 25);
-        assert.equal(await page.$eval("main", (el) => el.textContent.includes("70%") && el.textContent.includes("2024")), true);
+        assert.equal(await page.$eval("main", (el) => el.textContent.includes("70%") && el.textContent.includes("Popolazione 2025")), true);
         const links = await page.$$eval("main article a", (els) => els.map((el) => el.getAttribute("href")));
         assert.deepEqual(links, ["top1", "top10", "all"].map((selection) => `${root}?view=concentration&metric=count&selection=${selection}`));
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), true, `page overflow at ${width}px`);

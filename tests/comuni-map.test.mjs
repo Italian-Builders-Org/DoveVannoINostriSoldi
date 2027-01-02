@@ -80,6 +80,25 @@ test("the payments of the Comuni add up to their Region and to the SIOPE total, 
   }
 });
 
+test("no Comune shows less than SIOPE gives it in a closed year, mergers can only add", () => {
+  const byName = new Map();
+  for (const item of listing.comuni) {
+    const key = `${listing.regions[item.region].name}|${item.name.split("/")[0].toUpperCase()}`;
+    byName.set(key, [...(byName.get(key) ?? []), item.istat]);
+  }
+  for (const [side, file] of [["out", "siope-municipal-detail-2024"], ["in", "siope-municipal-receipts-detail-2024"]]) {
+    let compared = 0;
+    for (const [, , name, , region, , cents] of json(`src/data/generated/${file}.json`).municipalities) {
+      const found = byName.get(`${region}|${name.replace(/^COMUNE DI /u, "")}`);
+      if (found?.length !== 1 || cents === null) continue;
+      const shown = sum(place[found[0]]["2024"][side]);
+      assert.ok(shown >= cents / 100 - Math.max(50, cents / 2000), `${side} ${name}: ${shown} ${cents / 100}`);
+      compared += 1;
+    }
+    assert.ok(compared > 6000, `${side}: ${compared}`);
+  }
+});
+
 test("the moving dots stand for the amounts written beside them, in the months and places of the data", () => {
   const seats = flows.regionalSeats(listing), year = summary.years["2025"], name = (index) => listing.comuni[index].name;
   assert.equal(name(seats.rome), "Roma");

@@ -97,7 +97,7 @@ export const SIOPE_RECEIPTS_CAVEATS = [
   "Incassi di cassa SIOPE dei soli Comuni: non accertamenti né entrate di competenza.",
   "Il 2026 può essere parziale; il periodo indica l’ultimo mese osservato, non un anno intero garantito.",
   "Gli aggregati regionali seguono la sede IPA, non il luogo in cui il denaro è stato raccolto; gli incassi senza Regione restano nel nazionale.",
-  "I valori pro capite usano la popolazione dell’anagrafica SIOPE, con data di riferimento non dichiarata; i valori per km² usano la superficie ISTAT abbinata per codice fiscale.",
+  "I valori pro capite usano la popolazione residente ISTAT al 31 dicembre dell’anno o, se manca, l’ultima disponibile; i valori per km² usano la superficie ISTAT abbinata per codice fiscale.",
   "Entrate e uscite sono flussi di cassa distinti. Nessun saldo di bilancio, residuo fiscale o ranking di efficienza o spreco viene calcolato.",
   "Le somme nazionali includono trasferimenti fra enti e partite di giro: non sono entrate consolidate della PA né pressione fiscale.",
   "national resta il contesto nazionale anche con filtri; selection descrive tutti i Comuni selezionati, non soltanto la pagina restituita. Gli importi nazionali sono in euro, i campi con suffisso Cents in centesimi.",

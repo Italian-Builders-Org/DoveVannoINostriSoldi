@@ -185,7 +185,7 @@ test("SIOPE municipal payments answer for one named Comune, exact name first", a
   assert.equal(row.codiceIpa, "c_e784");
   assert.equal(row.year, 2025);
   assert.equal(row.totalCents, 746_340_364);
-  assert.equal(row.perCapitaCents, Math.round(746_340_364 / 10_029));
+  assert.equal(row.perCapitaCents, Math.round(746_340_364 / 10_071));
   assert.equal(row.titles.reduce((sum, title) => sum + title.amountCents, 0), row.totalCents);
   assert.equal(row.page, "/enti/c_e784");
   // A short name matches several Comuni: the exact one comes first and the others stay listed.

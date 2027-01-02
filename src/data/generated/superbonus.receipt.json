@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "documentPath": "src/data/generated/superbonus.json",
-  "codeSha": "9313229fb961575c1a8ba1f952d543a0ca3fa0e2",
-  "sourceSha256": "ee47ad6bffee7105026bba7754d2033a14bce70ac5258e3160ad91869821d63c",
-  "sourceBytes": 63897,
-  "version": "2026.3"
+  "codeSha": "4b9e78f21e73258708d49acc796fbf77f606c24c",
+  "sourceSha256": "ccdadb312346023819e1fb918396b9e41697ec4736f2a1ecbc7fbced2c521901",
+  "sourceBytes": 63885,
+  "version": "2026.4"
 }

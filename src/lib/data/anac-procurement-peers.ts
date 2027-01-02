@@ -124,7 +124,7 @@ function isPeerEligible(row: AnacPeerRow, dimension: AnacPeerDimension): boolean
 
 export function peerExclusions(row: AnacPeerRow, dimension: AnacPeerDimension): string[] {
   const reasons: string[] = [];
-  if (row.population === null) reasons.push("Popolazione 2024 non disponibile");
+  if (row.population === null) reasons.push(`Popolazione ${anacPeerSource.populationYear} non disponibile`);
   if (!coverage90(mixTotal(row.mix), row.procedures)) reasons.push("CPV interpretabile in meno del 90% delle procedure");
   if (row.awards < 30 || row.count === null) reasons.push("Meno di 30 aggiudicazioni con indicatore calcolabile");
   if (!coverage90(row.stableAwards, row.awards)) reasons.push("Aggiudicatari identificati in meno del 90% delle aggiudicazioni");

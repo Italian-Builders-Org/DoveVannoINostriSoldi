@@ -241,7 +241,6 @@ export const DATASET_SITE_LINKS: Readonly<Record<DatasetId, DatasetLinkResolver>
     { href: "/studi/leggi-di-bilancio", title: "Dieci leggi di bilancio: quanto ognuna riscrive le precedenti", description: "Le leggi di bilancio 2017-2026 comma per comma: richiami, modifiche, proroghe e rifinanziamenti delle manovre precedenti" },
     { href: "/manovra", title: "Manovra a confronto", description: "Confronto delle misure e delle missioni della Legge di Bilancio" },
   ],
-  opencivitas_funzioni: OPENCIVITAS_RESOLVER,
   opencivitas_polizia_2021: OPENCIVITAS_RESOLVER,
   opencivitas_sociale_asili_2021: OPENCIVITAS_RESOLVER,
   opencivitas_viabilita_2021: OPENCIVITAS_RESOLVER,

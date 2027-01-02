@@ -90,6 +90,10 @@
       "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
     },
     {
+      "path": "src/data/generated/enti-debito.json",
+      "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
+    },
+    {
       "path": "src/data/generated/bilancio-ue.json",
       "reason": "Payload runtime in dvns_snapshots; output ETL locale non versionato."
     },
@@ -5315,6 +5319,32 @@
       "refreshWorkflow": null,
       "sourceSpec": "scripts/etl/specs/tribunali.source.json",
       "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato. Tre cartelle del Ministero con SHA-256 nel source spec; giorni e cause aperte ricalcolati per ufficio e per l'Italia devono coincidere con le tavole degli indicatori del Ministero; i mesi mancanti dei flussi sono contati e mai trattati come zero; reader fail-closed che ricalcola le somme.",
+      "publication": null
+    },
+    {
+      "id": "enti-debito",
+      "owner": "Debito di Regioni, Province e Città metropolitane (/debito/enti-territoriali): interessi pagati e prestiti rimborsati da ogni ente, per codice SIOPE, 2024-2026, accanto al totale dei pagamenti. Anno 2026 parziale. Comuni e società partecipate esclusi",
+      "files": [
+        "src/data/generated/enti-debito.receipt.json"
+      ],
+      "verificationMode": "source-lock",
+      "offlineCheck": {
+        "command": "python3 scripts/etl/enti_debito.py --check",
+        "coveredBy": "standalone"
+      },
+      "reconciliationTests": [
+        "tests/etl/test_enti_debito.py"
+      ],
+      "nodeTests": [
+        "tests/enti-debito.test.mjs"
+      ],
+      "generator": {
+        "command": "python3 scripts/etl/enti_debito.py --write --code-sha SHA",
+        "requiresNetworkInput": false
+      },
+      "refreshWorkflow": null,
+      "sourceSpec": "scripts/etl/specs/siope-nonmunicipal.source.json",
+      "trustModel": "Receipt tipizzato + payload in dvns_snapshots.documents. Il JSON completo non è versionato ma si ricostruisce offline dai tre dataset SIOPE del corpus e deve avere gli stessi byte della ricevuta. Totale, titolo 4 e mesi di ogni ente devono coincidere con la scheda dell'ente; una voce del debito senza classe ferma la generazione; un codice senza righe resta assente, mai zero; reader fail-closed che ricalcola le somme.",
       "publication": null
     },
     {

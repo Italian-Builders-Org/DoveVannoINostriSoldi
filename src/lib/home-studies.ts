@@ -21,6 +21,14 @@ export type HomeStudy = Readonly<{
 
 export const HOME_STUDIES: readonly HomeStudy[] = [
   {
+    id: "deficit-e-prestiti",
+    href: "/studi/deficit-e-prestiti",
+    kind: "Studio",
+    topic: "Bilancio",
+    title: "Il deficit e i prestiti delle banche",
+    preview: { source: "live", target: { kind: "element", selector: "main figure" } },
+  },
+  {
     id: "spesa-informatica",
     href: "/studi/spesa-informatica",
     kind: "Studio",

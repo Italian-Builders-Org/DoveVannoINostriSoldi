@@ -21,9 +21,6 @@ test("MCP catalog has one descriptor per stable dataset id and valid source refe
     for (const sourceId of dataset.sourceIds) assert.ok(knownSources.has(sourceId), sourceId);
     if (dataset.id.startsWith("company_") || dataset.id.startsWith("education_") || dataset.id === "salute_posti_letto" || dataset.id === "salute_dispositivi_medici" || dataset.id === "anac_operatori" || dataset.id === "manovra_2027") {
       assert.ok(dataset.sources.length > 0, `${dataset.id}: custom source metadata missing`);
-    } else if (dataset.id === "opencivitas_funzioni") {
-      // One pinned file per (year, function) release, all from the same source.
-      assert.equal(new Set(dataset.sources.map((source) => source.sha256)).size, 24);
     } else {
       assert.equal(dataset.sources.length, dataset.sourceIds.length);
     }

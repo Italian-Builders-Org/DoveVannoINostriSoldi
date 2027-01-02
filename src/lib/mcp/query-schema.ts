@@ -74,7 +74,7 @@ export const datasetQuerySchema = z.object({
     .describe("Modalità di sesso per i dataset che la espongono: F, M oppure T (totale, che NON è la somma di F e M).")
     .optional(),
   sector: z.string().max(20)
-    .describe("Codice settore: una sezione ATECO per imprese, un settore istituzionale (per esempio S1 o S13_15) per ISTAT EPEA, ESA S13/S1311/S1313/S1314 per Eurostat taxag, oppure la funzione comunale per opencivitas_funzioni (per esempio rifiuti).")
+    .describe("Codice settore: una sezione ATECO per imprese, un settore istituzionale (per esempio S1 o S13_15) per ISTAT EPEA, oppure ESA S13/S1311/S1313/S1314 per Eurostat taxag.")
     .optional(),
   band: z.string().max(30)
     .describe("Codice fascia (produzione imprese) oppure ampiezza demografica (es. 2, INH_OTH_UN5000) per istat_poverta_soglia_assoluta.")

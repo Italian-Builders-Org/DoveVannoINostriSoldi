@@ -1,3 +1,4 @@
+import { OPENCIVITAS_FUNCTIONS_DATASET_ID } from "@/lib/data/opencivitas-function-releases";
 import { REGION_NAME_BY_ISTAT_CODE } from "@/lib/italy-regions";
 import type { DatasetId, DatasetQuery } from "@/lib/mcp/catalog";
 import { municipalityNameKey } from "@/lib/municipality-name-match";
@@ -35,8 +36,25 @@ async function municipalityCode(name: string, what: string): Promise<string> {
   return matches[0].istatCode;
 }
 
+/** ISTAT code of the one Comune a question names as «Comune di …»; undefined when there is none, or more than one. */
+export async function municipalityNamedIn(question: string): Promise<string | undefined> {
+  const mentions = [...question.matchAll(/\bcomune\s+di\s+([^,.;:?!()]+)/giu)];
+  if (mentions.length !== 1) return undefined;
+  const words = mentions[0][1].trim().split(/\s+/u).slice(0, 7);
+  // The longest name wins: «San Giovanni in Persiceto per i rifiuti» is not «San Giovanni».
+  for (let length = words.length; length > 0; length -= 1) {
+    const code = await municipalityCode(words.slice(0, length).join(" "), "Comune").catch(() => undefined);
+    if (code) return code;
+  }
+  return undefined;
+}
+
 /** The same query with ISTAT codes where the planner wrote names. */
 export async function withPlaceCodes(query: DatasetQuery): Promise<DatasetQuery> {
+  // Here only the Comune is a code: the region is a name.
+  if (query.dataset === OPENCIVITAS_FUNCTIONS_DATASET_ID) {
+    return query.code && !isCode(query.code) ? { ...query, code: await municipalityCode(query.code, "Comune") } : query;
+  }
   if (!DATASETS_WITH_PLACE_CODES.includes(query.dataset)) return query;
   const { region, province, territory } = query;
   return {

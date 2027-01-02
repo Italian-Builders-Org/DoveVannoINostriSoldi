@@ -221,8 +221,7 @@ Serve il via libera di chi gestisce il progetto per ogni passo.
    Per ultimo: gli avvisi inviati prima che il sito risponda vanno persi.
 5. **Testi**: fatto. La sezione sul forum in `/privacy` compare insieme al link in home,
    quando il forum apre a tutti. Il testo di `src/app/forum/privacy/page.tsx` è stato
-   approvato il 29 dicembre 2026 da chi gestisce il progetto. Resta da far controllare a chi si occupa
-   di privacy, in particolare il contratto con Vercel e la verifica dell'età.
+   approvato il 29 dicembre 2026 da chi gestisce il progetto, che si occupa anche della privacy.
 6. Entrare con l'email di chi amministra, prima di aprire a tutti: da quel momento le nuove issue
    entrano da sole. Quelle vecchie si aggiungono in Amministrazione, sotto «GitHub».
 7. Quando tutto risponde, `DVNS_OS_OPEN=1` in Production e un nuovo deployment: solo
@@ -232,12 +231,12 @@ Serve il via libera di chi gestisce il progetto per ogni passo.
 
 Oggi due protezioni di Vercel fermano i programmi: «AI Bots → Deny» risponde 403 a Claude e
 ChatGPT, «Bot Protection → Challenge» risponde 429 a Cursor, all'avviso di GitHub e al servizio
-di GitHub che carica le immagini. Servono due regole, tutte e due solo per l'host
-`forum.dovevannoinostrisoldi.com`, prima delle altre e in quest'ordine:
+di GitHub che carica le immagini. Per questo ci sono due regole, tutte e due solo per l'host
+`forum.dovevannoinostrisoldi.com`, in quest'ordine:
 
-1. **Rate limit**, 120 richieste al minuto per IP, sul percorso
+1. **Rate limit** (`dvns-os-cap`), 600 richieste al minuto per IP, sul percorso
    `^/api/forum/(?:mcp|github|oauth/(?:register|token))$`.
-2. **Bypass** per uno di questi casi:
+2. **Bypass** (`dvns-os-bypass`) per uno di questi casi:
    - `POST` sullo stesso percorso;
    - `GET` su `/api/forum/mcp`, che deve rispondere 405;
    - `GET` su `^/api/forum/immagini/[0-9a-f-]{36}$` con User-Agent che inizia per `github-camo`,

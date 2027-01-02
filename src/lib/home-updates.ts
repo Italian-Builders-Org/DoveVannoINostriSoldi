@@ -23,6 +23,14 @@ export const HOME_UPDATES_MAX = 3;
 
 export const HOME_UPDATES: readonly HomeUpdate[] = [
   {
+    id: "spesa-scuola-e-risultati",
+    date: "2027-01-01",
+    href: "/studi/spesa-scuola-e-risultati",
+    kind: "Studio",
+    title: "Quanto si spende per ogni alunno",
+    summary: "La spesa per la scuola in 18 regioni accanto ai risultati delle prove INVALSI, con i dati del 2024.",
+  },
+  {
     id: "deficit-e-prestiti",
     date: "2027-01-01",
     href: "/studi/deficit-e-prestiti",
@@ -37,13 +45,5 @@ export const HOME_UPDATES: readonly HomeUpdate[] = [
     kind: "Dati",
     title: "Quanto diamo all'Europa e quanto riceviamo",
     summary: "Versamenti, fondi ricevuti e saldo dell'Italia dal 2000 al 2025, con il confronto fra tutti i Paesi dell'Unione.",
-  },
-  {
-    id: "tribunali",
-    date: "2026-12-29",
-    href: "/tribunali",
-    kind: "Dati",
-    title: "Quanto tempo serve al tuo tribunale",
-    summary: "Giorni per chiudere una causa, cause aperte e arretrato in 140 tribunali e 29 corti d'appello, dal 2019 a giugno 2026.",
   },
 ];

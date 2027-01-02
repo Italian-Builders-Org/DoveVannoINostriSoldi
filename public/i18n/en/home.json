@@ -328,4 +328,7 @@
 "Fonte: <1>Camera dei deputati, {0}</1>":"Source: <1>Chamber of Deputies, {0}</1>",
 "Fonte: <1>ANAC, appalti {0}</1>":"Source: <1>ANAC, {0} contracts</1>",
 "Fonte: <1>ANAC, contratti {0}-{1}</1>":"Source: <1>ANAC, {0}-{1} contracts</1>",
-"Fonte: <1>Corte dei conti, {0}</1>":"Source: <1>Court of Auditors, {0}</1>"}
+"Fonte: <1>Corte dei conti, {0}</1>":"Source: <1>Court of Auditors, {0}</1>",
+"Quanto si spende per ogni alunno":"How much is spent per pupil",
+"La spesa per la scuola in {0} regioni accanto ai risultati delle prove INVALSI, con i dati del {1}.":"School spending in {0} regions alongside INVALSI test results, with data for {1}."
+}

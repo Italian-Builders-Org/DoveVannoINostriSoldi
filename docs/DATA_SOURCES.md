@@ -1845,6 +1845,24 @@ con `--check`.
 - **Controlli:** la crescita annua ricalcolata dai flussi coincide con quella della BCE, il deficit sul PIL con quello di Eurostat. Un mese
   mancante ferma la generazione. Il 2003 ha undici mesi e resta fuori dagli anni.
 
+### SIOPE · interessi e prestiti di Regioni, Province e Città metropolitane
+
+- **Fonte:** nessuna nuova. Sono i dataset `siope-uscite-regioni`, `siope-uscite-province` e
+  `siope-uscite-citta-metropolitane` già nel corpus, con la stessa versione e la stessa data.
+- **Snapshot:** `src/data/generated/enti-debito.json` in `dvns_snapshots`, con ricevuta versionata;
+  prodotto da `scripts/etl/enti_debito.py`. `--check` lo ricostruisce offline e confronta i byte.
+- **Dopo un aggiornamento SIOPE** il controllo avvisa e non si ferma: la pagina resta alla versione
+  precedente, con la sua data, finché non si rilancia `--write --code-sha SHA` e si ricarica il payload.
+- **Pagina:** `/debito/enti-territoriali`.
+- **Che cosa misura:** interessi, codici `1.07`, e rimborso di prestiti, titolo 4, per ente, anno e
+  codice. Le due voci non si sommano: la prima è un costo, la seconda riduce il debito. La quota è sul
+  totale dei pagamenti dell'ente: tra Regioni si confronta male, perché solo Sardegna, Friuli-Venezia
+  Giulia, Valle d'Aosta, Trento e Bolzano pagano da questi conti anche la sanità. I derivati sono una voce a parte e mostrano solo le uscite.
+- **Limiti:** non è il debito residuo. Il 2026 è parziale e non si confronta con un anno intero. Un
+  codice senza righe è assente, non zero. Comuni e società partecipate non sono compresi. Le
+  anticipazioni di tesoreria rimborsate nel titolo 5 non sono contate. I pagamenti tra enti non sono
+  consolidati.
+
 ### Ministero della Giustizia · tempi dei tribunali
 
 - **Fonte:** [DG Statistica del Ministero della Giustizia](https://datiestatistiche.giustizia.it/), tre

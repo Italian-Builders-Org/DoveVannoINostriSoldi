@@ -1,4 +1,4 @@
-import { appendFileSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -135,12 +135,8 @@ async function main() {
   const today = new Date();
   const open = results.filter((result) => needsAttention(result, today));
   const line = (result) => `${result.ente} (${result.codiceIpa}): ${result.state}, verificata il ${result.verificatoIl} ${result.fonte}`;
-  for (const result of results.filter((item) => item.state === "illeggibile" && !open.includes(item))) console.log(`::warning title=Accesso civico::${line(result)}`);
-  for (const result of open) console.log(`::error title=Accesso civico::${line(result)}`);
-  if (process.env.GITHUB_STEP_SUMMARY) {
-    const rows = results.filter((result) => result.state === "cambiata" || result.state === "illeggibile");
-    appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## Procedure da rivedere: ${open.length}\n\n${rows.map((result) => `- ${line(result)}`).join("\n")}\n`);
-  }
+  console.log(`\nDa rivedere: ${open.length}`);
+  for (const result of open) console.log(line(result));
   process.exitCode = open.length > 0 ? 1 : 0;
 }
 

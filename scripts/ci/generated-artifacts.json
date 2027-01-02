@@ -636,7 +636,7 @@
         "command": null,
         "requiresNetworkInput": false
       },
-      "refreshWorkflow": ".github/workflows/accesso-civico-check.yml",
+      "refreshWorkflow": null,
       "trustModel": "Curated by hand from the official page of each administration, with source URL and verification date per entry. Validated by Node contract tests; entities not listed are shown as not verified."
     },
     {

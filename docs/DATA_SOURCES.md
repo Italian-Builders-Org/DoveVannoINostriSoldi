@@ -5,7 +5,7 @@ Questa è la mappa iniziale delle fonti. Il criterio è semplice: prima fonti is
 ## Registro integrato row-level
 
 Oltre alle pipeline istituzionali descritte sotto, il repository contiene un
-rilascio integrato di dataset curati. I conteggi aggiornati (oggi 135 dataset,
+rilascio integrato di dataset curati. I conteggi aggiornati (oggi 162 dataset,
 21.030.226 righe sorgente, 8.047.880 righe pubbliche, 51.303 elementi
 inventariati e 34.071 identità di fonte) e le equazioni di chiusura sono nel
 [registro integrato](INTEGRATED_SOURCE_LEDGER.md), che resta la fonte da
@@ -1834,6 +1834,21 @@ con `--check`.
 - **Controlli:** in ogni anno le rubriche danno il totale di ogni Paese, i Paesi il totale dell'Unione, le voci
   delle entrate il contributo nazionale. I valori dell'Italia 2021-2024 coincidono con la tabella 7 della
   delibera 2/2026 della Corte dei conti, che però somma i dazi al contributo.
+
+### Eurostat e BCE · deficit e prestiti delle banche
+
+- **Fonti:** Eurostat [gov_10dd_edpt1](https://ec.europa.eu/eurostat/databrowser/view/gov_10dd_edpt1/default/table) (B.9 e D.41
+  delle amministrazioni pubbliche) e [nama_10_gdp](https://ec.europa.eu/eurostat/databrowser/view/nama_10_gdp/default/table), CC BY 4.0;
+  BCE, statistiche sui bilanci bancari, serie `BSI.M.IT.N.A.A20T.A.4.U6.2240.Z01.E` (imprese) e `…2250…` (famiglie), riuso con citazione.
+  Risposte bloccate per byte e SHA-256 in `scripts/etl/specs/deficit-prestiti.source.json`.
+- **Snapshot:** `src/data/generated/deficit-prestiti.json`, prodotto da `scripts/etl/deficit_prestiti.py`.
+  Contiene i conti annuali 2004-2025 e tutti i mesi dei prestiti da febbraio 2003, flussi e consistenze.
+- **Pagina:** `/studi/deficit-e-prestiti`, statica.
+- **Che cosa misura:** il deficit è l'indebitamento netto, per competenza. I prestiti netti sono nuovi prestiti meno rimborsi, corretti
+  per cessioni e cartolarizzazioni: la serie non corretta (`A20`) scambia le vendite di crediti per rimborsi. Le due grandezze non si
+  sommano e il confronto non dimostra una causa.
+- **Controlli:** la crescita annua ricalcolata dai flussi coincide con quella della BCE, il deficit sul PIL con quello di Eurostat. Un mese
+  mancante ferma la generazione. Il 2003 ha undici mesi e resta fuori dagli anni.
 
 ### Ministero della Giustizia · tempi dei tribunali
 

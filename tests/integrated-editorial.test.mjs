@@ -16,7 +16,7 @@ const catalog = JSON.parse(
 const catalogById = new Map(catalog.datasets.map((dataset) => [dataset.id, dataset]));
 
 test("the editorial hierarchy reaches every curated dataset without changing its identity", () => {
-  assert.equal(EDITORIAL_TOPICS.length, 21);
+  assert.equal(EDITORIAL_TOPICS.length, 22);
   const catalogIds = new Set(catalog.datasets.map((dataset) => dataset.id));
   const routes = EDITORIAL_TOPICS.map((topic) => `/${topic.section}/${topic.slug}`);
   assert.equal(new Set(routes).size, routes.length, "rotte editoriali duplicate");

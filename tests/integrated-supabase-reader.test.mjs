@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { gunzipSync } from 'node:zlib';
 import './helpers/register-ts-alias.mjs';
 const { loadIntegratedSourceBundle } = await import('../src/lib/integrated-sources.ts');
-const { validateDatabaseChunk, readDatabaseChunk, databaseConnectionUrl } = await import('../src/lib/integrated-supabase-reader.ts');
+const { validateDatabaseChunk, readDatabaseChunk, selectDatabaseReceipt, databaseConnectionUrl } = await import('../src/lib/integrated-supabase-reader.ts');
 
 const bundle = await loadIntegratedSourceBundle();
 const dataset = bundle.datasetsById.get('consip-winners-2024');
@@ -24,6 +24,27 @@ test('DB corruption, missing/duplicate ordinals and wrong release digest fail cl
  await assert.rejects(validateDatabaseChunk(dataset,0,records.slice(1),bundle.datasetProof.artifactSha256[proofKey]));
  await assert.rejects(validateDatabaseChunk(dataset,0,[records[0],...records.slice(0,-1)],bundle.datasetProof.artifactSha256[proofKey]));
  await assert.rejects(validateDatabaseChunk(dataset,0,records,'0'.repeat(64)));
+});
+test('every published chunk has the proof needed to read it from the database', async () => {
+ // Production builds read the database and stop on the first chunk without a proof; CI reads local files and would not notice.
+ const proofs = JSON.parse(await readFile('src/data/supabase-chunk-digests.json', 'utf8'));
+ const chunks = Object.entries(bundle.datasetProof.artifactSha256).filter(([path]) => path.includes('/integrated/rows/'));
+ assert.ok(chunks.length > 0);
+ assert.deepEqual(chunks.filter(([, hash]) => !proofs[hash]).map(([path]) => path), []);
+ assert.equal(Object.keys(proofs).length, new Set(chunks.map(([, hash]) => hash)).size);
+});
+test('unchanged datasets are read from the import that verified them, whatever release it belongs to', () => {
+ const hash = bundle.datasetProof.artifactSha256[proofKey];
+ const receipt = {
+  snapshot_id: 'a'.repeat(64), metadata: structuredClone(dataset), compressed_sha256: hash, rows_count: rows.length,
+  verified_rows: String(dataset.publicRows), rows_sha256: 'c'.repeat(64), expected_rows_sha256: 'c'.repeat(64),
+ };
+ const older = { ...receipt, snapshot_id: 'b'.repeat(64), metadata: { ...dataset, title: 'Titolo precedente' } };
+ assert.equal(selectDatabaseReceipt([older, receipt], dataset, hash).snapshot_id, receipt.snapshot_id);
+ for (const broken of [
+  [], [older], [{ ...receipt, compressed_sha256: 'd'.repeat(64) }],
+  [{ ...receipt, verified_rows: dataset.publicRows - 1 }], [{ ...receipt, rows_sha256: 'e'.repeat(64) }],
+ ]) assert.throws(() => selectDatabaseReceipt(broken, dataset, hash), /assente o divergente/);
 });
 // Own id: memory is shared by the process and other cases must not find this chunk in it.
 const retainedDataset = { ...dataset, id: 'consip-winners-2024-memoria' };

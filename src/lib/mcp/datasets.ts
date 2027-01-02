@@ -339,7 +339,7 @@ export async function queryPublicDataset(
           limit: query.limit,
           cursor: query.cursor,
           signal: options.signal,
-        })), 128);
+        })), 140);
       }
       if (view === "device") {
         return jsonSafe({
@@ -471,7 +471,7 @@ export async function queryPublicDataset(
           filters: { code: code ?? null, query: name ?? null, region },
           ...found,
           caveat: "Pagamenti di cassa SIOPE del Comune nell'anno: non sono il bilancio, gli impegni né la qualità dei servizi. Con completeness \"partial\" l'anno è aggiornato fino a latestMonth. Un nome breve può corrispondere a più Comuni: verifica provincia e regione. Nessun risultato significa nessun Comune trovato, non spesa zero.",
-        }), 128);
+        }), 140);
       }
       if (!regionInput) {
         const cachedNational = siopeNationalCache.get(year);
@@ -553,7 +553,7 @@ export async function queryPublicDataset(
           regions: territorialNormalization.regions.filter((item) => item.region === canonicalRegion),
           topMunicipalitiesByPerSquareKm: territorialNormalization.topMunicipalitiesByPerSquareKm.filter((item) => item.region === canonicalRegion),
         },
-      }), 128);
+      }), 140);
     }
     case "openbdap_spesa_stato": {
       const period = referencePeriod(query);
@@ -1389,7 +1389,7 @@ export async function queryPublicDataset(
         detail: query.detail,
         limit: query.limit,
         offset: query.offset,
-      })), 128);
+      })), 140);
     }
     case "ipa_enti": {
       const { getIpaEntityByCode, searchIpaEntities } = await import("@/lib/ipa");

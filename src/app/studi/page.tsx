@@ -253,6 +253,16 @@ export default function StudiesPage() {
           cta: "Leggi lo studio",
         },
         {
+          id: "deficit-e-prestiti",
+          kind: "Studio",
+          topic: "Deficit e credito",
+          title: "Deficit pubblico e prestiti delle banche, anno per anno",
+          href: "/studi/deficit-e-prestiti",
+          summary:
+            "Il deficit dell'Italia e i prestiti delle banche a famiglie e imprese, tolti i rimborsi, dal 2004 al 2025. Chi ha ricevuto credito, quanto pesano gli interessi sul debito e la tabella completa.",
+          cta: "Leggi lo studio",
+        },
+        {
           id: "superbonus",
           kind: "Studio",
           topic: "Casa e bonus edilizi",
@@ -280,6 +290,16 @@ export default function StudiesPage() {
           href: "/studi/spesa-informatica",
           summary:
             "Pagamenti 2019-2026 di Regioni, sanità, Comuni e università per software, licenze e computer. Come comprano, quali imprese vincono di più, gli importi impossibili nei dati ANAC e la quota di contratti con un subappalto.",
+          cta: "Leggi lo studio",
+        },
+        {
+          id: "sisma-2016-centro-italia",
+          kind: "Studio",
+          topic: "Ricostruzione",
+          title: "Sisma 2016 Centro Italia: fondi e stato dei lavori",
+          href: "/studi/sisma-2016-centro-italia",
+          summary:
+            "Quanto è stato concesso e pagato per le case, a che punto sono le 3.667 opere pubbliche, quali contratti hanno varianti o sospensioni e che cosa manca nei dati.",
           cta: "Leggi lo studio",
         },
         {

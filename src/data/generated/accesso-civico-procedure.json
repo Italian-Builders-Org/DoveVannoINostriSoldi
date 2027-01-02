@@ -1,0 +1,617 @@
+{
+  "schemaVersion": 1,
+  "verificatoIl": "2027-01-01",
+  "procedure": [
+    {
+      "codiceIpa": "avvst",
+      "ente": "Avvocatura dello Stato",
+      "fonte": "https://www.avvocaturastato.it/accesso-civico-generalizzato",
+      "verificatoIl": "2026-12-31",
+      "documento": "Non serve con firma digitale",
+      "destinatario": null,
+      "recapiti": [
+        {
+          "tipo": "PEC",
+          "valore": "ufficio1.affarigenerali@mailcert.avvocaturastato.it",
+          "ufficio": "URP"
+        },
+        {
+          "tipo": "Email",
+          "valore": "ufficio1.affarigenerali@avvocaturastato.it",
+          "ufficio": "URP"
+        }
+      ]
+    },
+    {
+      "codiceIpa": "c_a271",
+      "ente": "Comune di Ancona",
+      "fonte": "https://municipium-images-production.s3-eu-west-1.amazonaws.com/s3/223/allegati/documenti-pubblici/gestione-documentale/regolamento-accesso-documentale-civico-semplice-e-civico-generalizzato.pdf",
+      "verificatoIl": "2027-01-01",
+      "documento": "Serve con firma autografa",
+      "destinatario": null,
+      "recapiti": [
+        {
+          "tipo": "Online",
+          "valore": "https://sportellotelematico.comune.ancona.it/action%3As_italia%3Aaccesso.civico%3Bgeneralizzato",
+          "ufficio": "Sportello telematico"
+        },
+        {
+          "tipo": "PEC",
+          "valore": "comune.ancona@emarche.it",
+          "ufficio": "Protocollo generale"
+        },
+        {
+          "tipo": "Email",
+          "valore": "info@comune.ancona.it",
+          "ufficio": "Protocollo generale"
+        }
+      ]
+    },
+    {
+      "codiceIpa": "c_a326",
+      "ente": "Comune di Aosta",
+      "fonte": "https://trasparenza.partout.it/enti/AOSTA/altri-contenuti/altri-contenuti-accesso/8940-accesso-civico--art--5--comma-2-",
+      "verificatoIl": "2026-12-31",
+      "documento": null,
+      "destinatario": null,
+      "recapiti": [
+        {
+          "tipo": "Online",
+          "valore": "https://sportellotelematico.comune.aosta.it/procedure%3As_italia%3Aaccesso.civico%3Bgeneralizzato",
+          "ufficio": "Modulo online"
+        }
+      ]
+    },
+    {
+      "codiceIpa": "c_a345",
+      "ente": "Comune di L'Aquila",
+      "fonte": "https://trasparenza.comune.laquila.it/archivio5_modulistica_0_16591.html",
+      "verificatoIl": "2027-01-01",
+      "documento": "Sempre",
+      "destinatario": "Ufficio che detiene i dati o URP telematico",
+      "recapiti": []
+    },
+    {
+      "codiceIpa": "c_a662",
+      "ente": "Comune di Bari",
+      "fonte": "https://trasparenza.comune.bari.it/comunebari/archivio/220078-accesso-civico",
+      "verificatoIl": "2026-12-31",
+      "documento": null,
+      "destinatario": null,
+      "recapiti": [
+        {
+          "tipo": "PEC",
+          "valore": "archiviogenerale.comunebari@pec.rupar.puglia.it",
+          "ufficio": "Archivio generale"
+        },
+        {
+          "tipo": "Email",
+          "valore": "urp@comune.bari.it",
+          "ufficio": "URP"
+        }
+      ]
+    },
+    {
+      "codiceIpa": "c_a944",
+      "ente": "Comune di Bologna",
+      "fonte": "https://www.comune.bologna.it/amministrazione-trasparente/altri-contenuti/accesso-civico/accesso-civico-generalizzato",
+      "verificatoIl": "2026-12-31",
+      "documento": "Serve con posta o fax",
+      "destinatario": null,
+      "recapiti": [
+        {
+          "tipo": "PEC",
+          "valore": "protocollogenerale@pec.comune.bologna.it",
+          "ufficio": "Protocollo generale"
+        }
+      ]
+    },
+    {
+      "codiceIpa": "c_b354",
+      "ente": "Comune di Cagliari",
+      "fonte": "https://www.comune.cagliari.it/portale/page/it/accesso_civico_generalizzato_it_1?contentId=SRV10203",
+      "verificatoIl": "2026-12-31",
+      "documento": null,
+      "destinatario": null,
+      "recapiti": [
+        {
+          "tipo": "PEC",
+          "valore": "protocollogenerale@comune.cagliari.legalmail.it",
+          "ufficio": "URP"
+        },
+        {
+          "tipo": "Email",
+          "valore": "richieste.urp@comune.cagliari.it",
+          "ufficio": "URP"
+        }
+      ]
+    },
+    {
+      "codiceIpa": "c_b519",
+      "ente": "Comune di Campobasso",
+      "fonte": "https://egov.comune.campobasso.it/campobasso2/zf/index.php/trasparenza/index/index/categoria/363",
+      "verificatoIl": "2027-01-01",
+      "documento": null,
+      "destinatario": null,
+      "recapiti": [
+        {
+          "tipo": "PEC",
+          "valore": "comune.campobasso.protocollo@pec.it",
+          "ufficio": "Protocollo generale"
+        }
+      ]
+    },
+    {
+      "codiceIpa": "c_c352",
+      "ente": "Comune di Catanzaro",
+      "fonte": "https://old.comune.catanzaro.it/amm-trasparente/altri-contenuti/accesso-civico/accesso-civico-3/",
+      "verificatoIl": "2026-12-31",
+      "documento": null,
+      "destinatario": null,
+      "recapiti": [
+        {
+          "tipo": "PEC",
+          "valore": "accessocivico@certificata.comune.catanzaro.it",
+          "ufficio": "Accesso civico"
+        }
+      ]
+    },
+    {
+      "codiceIpa": "c_d612",
+      "ente": "Comune di Firenze",
+      "fonte": "https://amministrazionetrasparente.comune.firenze.it/pagina/amministrazione-trasparente-altri-contenuti/accesso-civico",
+      "verificatoIl": "2026-12-31",
+      "documento": "Non serve con firma digitale o PEC",
+      "destinatario": null,
+      "recapiti": [
+        {
+          "tipo": "Online",
+          "valore": "https://amministrazionetrasparente.comune.firenze.it/pagina/amministrazione-trasparente-altri-contenuti/accesso-civico",
+          "ufficio": "Modulo online"
+        }
+      ]
+    },
+    {
+      "codiceIpa": "c_d969",
+      "ente": "Comune di Genova",
+      "fonte": "https://www.comune.genova.it/servizi/amministrazione/accesso-civico-generalizzato",
+      "verificatoIl": "2026-12-31",
+      "documento": "Non serve con firma digitale",
+      "destinatario": null,
+      "recapiti": [
+        {
+          "tipo": "Online",
+          "valore": "https://fascicolo.comune.genova.it/procedure%3Ac_d969%3Aaccesso.civico.generalizzato",
+          "ufficio": "Modulo online"
+        },
+        {
+          "tipo": "PEC",
+          "valore": "comunegenova@postemailcertificata.it",
+          "ufficio": "Comune"
+        }
+      ]
+    },
+    {
+      "codiceIpa": "c_f205",
+      "ente": "Comune di Milano",
+      "fonte": "https://www.comune.milano.it/amministrazione/amministrazione-trasparente/altri-contenuti/accesso-civico/accesso-civico-generalizzato",
+      "verificatoIl": "2026-12-31",
+      "documento": "Non serve con firma digitale",
+      "destinatario": null,
+      "recapiti": [
+        {
+          "tipo": "Online",
+          "valore": "https://servizicrm.comune.milano.it/accessocivico/generalizzato/crea",
+          "ufficio": "Modulo online"
+        },
+        {
+          "tipo": "PEC",
+          "valore": "protocollo@postacert.comune.milano.it",
+          "ufficio": "Protocollo generale"
+        },
+        {
+          "tipo": "Email",
+          "valore": "protocollo@comune.milano.it",
+          "ufficio": "Protocollo generale"
+        }
+      ]
+    },
+    {
+      "codiceIpa": "c_f839",
+      "ente": "Comune di Napoli",
+      "fonte": "https://trasparenza.comune.napoli.it/flex/cm/pages/ServeBLOB.php/L/IT/IDPagina/23478",
+      "verificatoIl": "2026-12-31",
+      "documento": "Non serve con firma digitale o PEC",
+      "destinatario": null,
+      "recapiti": [
+        {
+          "tipo": "PEC",
+          "valore": "accessogeneralizzato@pec.comune.napoli.it",
+          "ufficio": "Accesso generalizzato"
+        },
+        {
+          "tipo": "Email",
+          "valore": "accessogeneralizzato@comune.napoli.it",
+          "ufficio": "Accesso generalizzato"
+        }
+      ]
+    },
+    {
+      "codiceIpa": "c_g273",
+      "ente": "Comune di Palermo",
+      "fonte": "https://trasparenza.comune.palermo.it/page/10912/accesso-civico-generalizzato.html",
+      "verificatoIl": "2026-12-31",
+      "documento": "Sempre",
+      "destinatario": null,
+      "recapiti": [
+        {
+          "tipo": "Email",
+          "valore": "urp@comune.palermo.it",
+          "ufficio": "URP"
+        },
+        {
+          "tipo": "PEC",
+          "valore": "protocollo@cert.comune.palermo.it",
+          "ufficio": "Responsabile trasparenza"
+        }
+      ]
+    },
+    {
+      "codiceIpa": "c_g478",
+      "ente": "Comune di Perugia",
+      "fonte": "https://amministrazionetrasparente.comune.perugia.it/pagine/accesso-civico",
+      "verificatoIl": "2026-12-31",
+      "documento": "Non serve con firma digitale o PEC",
+      "destinatario": null,
+      "recapiti": [
+        {
+          "tipo": "PEC",
+          "valore": "comune.perugia@postacert.umbria.it",
+          "ufficio": "Comune"
+        }
+      ]
+    },
+    {
+      "codiceIpa": "c_h501",
+      "ente": "Roma Capitale",
+      "fonte": "https://www.comune.roma.it/web/it/scheda-servizi.page?contentId=INF47043&pagina=3",
+      "verificatoIl": "2026-12-31",
+      "documento": "Serve con posta",
+      "destinatario": "Ufficio competente o URP",
+      "recapiti": []
+    },
+    {
+      "codiceIpa": "c_l219",
+      "ente": "Comune di Torino",
+      "fonte": "https://trasparenza.comune.torino.it/altri-contenuti/accesso-civico",
+      "verificatoIl": "2026-12-31",
+      "documento": "Non serve con firma digitale o PEC",
+      "destinatario": null,
+      "recapiti": [
+        {
+          "tipo": "Email",
+          "valore": "urp@comune.torino.it",
+          "ufficio": "URP"
+        },
+        {
+          "tipo": "Email",
+          "valore": "trasparenza@comune.torino.it",
+          "ufficio": "Ufficio trasparenza"
+        }
+      ]
+    },
+    {
+      "codiceIpa": "c_l378",
+      "ente": "Comune di Trento",
+      "fonte": "https://www.comune.trento.it/Servizi/Richiesta-di-accesso-generalizzato",
+      "verificatoIl": "2026-12-31",
+      "documento": "Serve con email o fax",
+      "destinatario": "Ufficio competente o URP",
+      "recapiti": []
+    },
+    {
+      "codiceIpa": "c_l424",
+      "ente": "Comune di Trieste",
+      "fonte": "https://amministrazionetrasparente.comune.trieste.it/altri-contenuti/accesso-civico/accesso-civico-generalizzato/",
+      "verificatoIl": "2026-12-31",
+      "documento": null,
+      "destinatario": null,
+      "recapiti": [
+        {
+          "tipo": "Online",
+          "valore": "https://www.comune.trieste.it/it/servizi-227101/accesso-civico-semplice-e-generalizzato-231989",
+          "ufficio": "Modulo online"
+        },
+        {
+          "tipo": "Email",
+          "valore": "accesso.civico.trasparenza@comune.trieste.it",
+          "ufficio": "Trasparenza"
+        }
+      ]
+    },
+    {
+      "codiceIpa": "c_l736",
+      "ente": "Comune di Venezia",
+      "fonte": "https://www.comune.venezia.it/it/content/accesso-civico-concernente-dati-e-documenti-ulteriori",
+      "verificatoIl": "2026-12-31",
+      "documento": "Non serve con firma digitale o PEC",
+      "destinatario": "Ufficio competente o URP",
+      "recapiti": []
+    },
+    {
+      "codiceIpa": "KH5RHFCV",
+      "ente": "Ministero dell'Università e della Ricerca",
+      "fonte": "https://trasparenza.mur.gov.it/pagina770_accesso-civico.html",
+      "verificatoIl": "2026-12-31",
+      "documento": "Non serve con firma digitale o PEC",
+      "destinatario": null,
+      "recapiti": [
+        {
+          "tipo": "Email",
+          "valore": "urp@mur.gov.it",
+          "ufficio": "URP"
+        }
+      ]
+    },
+    {
+      "codiceIpa": "m_ae",
+      "ente": "Ministero degli Affari Esteri e della Cooperazione Internazionale",
+      "fonte": "https://www.esteri.it/it/trasparenza_comunicazioni_legali/altri-contenuti-canale/accesso-civico-altri-contenuti-accesso-civico/accesso-civico-generalizzato-c/",
+      "verificatoIl": "2026-12-31",
+      "documento": null,
+      "destinatario": null,
+      "recapiti": [
+        {
+          "tipo": "PEC",
+          "valore": "urp.foia@cert.esteri.it",
+          "ufficio": "URP"
+        },
+        {
+          "tipo": "Email",
+          "valore": "FOIA@urp.esteri.it",
+          "ufficio": "URP"
+        },
+        {
+          "tipo": "Online",
+          "valore": "https://urp.esteri.it",
+          "ufficio": "Portale URP"
+        }
+      ]
+    },
+    {
+      "codiceIpa": "m_amte",
+      "ente": "Ministero dell'Ambiente e della Sicurezza Energetica",
+      "fonte": "https://www.mase.gov.it/portale/altri-contenuti-accesso-civico",
+      "verificatoIl": "2026-12-31",
+      "documento": null,
+      "destinatario": "Ufficio competente",
+      "recapiti": []
+    },
+    {
+      "codiceIpa": "m_bac",
+      "ente": "Ministero della Cultura",
+      "fonte": "https://trasparenza.cultura.gov.it/contenuto36_accesso-civico-generalizzato_770.html",
+      "verificatoIl": "2026-12-31",
+      "documento": null,
+      "destinatario": null,
+      "recapiti": [
+        {
+          "tipo": "Email",
+          "valore": "accessocivico@cultura.gov.it",
+          "ufficio": "Accesso civico"
+        },
+        {
+          "tipo": "Email",
+          "valore": "urp@cultura.gov.it",
+          "ufficio": "URP"
+        }
+      ]
+    },
+    {
+      "codiceIpa": "m_d",
+      "ente": "Ministero della Difesa",
+      "fonte": "https://www.difesa.it/amministrazione-trasparente/accessocivico/3007.html",
+      "verificatoIl": "2026-12-31",
+      "documento": "Sempre",
+      "destinatario": "Ufficio competente o URP",
+      "recapiti": []
+    },
+    {
+      "codiceIpa": "m_dg",
+      "ente": "Ministero della Giustizia",
+      "fonte": "https://www.giustizia.it/giustizia/page/it/accesso_civico",
+      "verificatoIl": "2026-12-31",
+      "documento": null,
+      "destinatario": null,
+      "recapiti": [
+        {
+          "tipo": "PEC",
+          "valore": "prot.dag@giustiziacert.it",
+          "ufficio": "Dipartimento affari di giustizia"
+        },
+        {
+          "tipo": "Email",
+          "valore": "accesso.civico.dag@giustizia.it",
+          "ufficio": "Dipartimento affari di giustizia"
+        }
+      ]
+    },
+    {
+      "codiceIpa": "m_ef",
+      "ente": "Ministero dell'Economia e delle Finanze",
+      "fonte": "https://www.dag.mef.gov.it/attivita-del-dag/trasparenza/diritto_di_accesso/",
+      "verificatoIl": "2026-12-31",
+      "documento": null,
+      "destinatario": null,
+      "recapiti": [
+        {
+          "tipo": "PEC",
+          "valore": "dci.dag@pec.mef.gov.it",
+          "ufficio": "URP"
+        },
+        {
+          "tipo": "Email",
+          "valore": "urp@mef.gov.it",
+          "ufficio": "URP"
+        }
+      ]
+    },
+    {
+      "codiceIpa": "m_inf",
+      "ente": "Ministero delle Infrastrutture e dei Trasporti",
+      "fonte": "https://www.mit.gov.it/accesso-civico-generalizzato-foia",
+      "verificatoIl": "2026-12-31",
+      "documento": "Non serve con firma digitale",
+      "destinatario": "Ufficio competente o URP",
+      "recapiti": []
+    },
+    {
+      "codiceIpa": "m_it",
+      "ente": "Ministero dell'Interno",
+      "fonte": "https://www.interno.gov.it/it/amministrazione-trasparente/altri-contenuti-accesso-civico/accesso-civico-generalizzato",
+      "verificatoIl": "2026-12-31",
+      "documento": "Sempre",
+      "destinatario": null,
+      "recapiti": [
+        {
+          "tipo": "PEC",
+          "valore": "gabinetto.ministro@pec.interno.it",
+          "ufficio": "Gabinetto del ministro"
+        },
+        {
+          "tipo": "PEC",
+          "valore": "affarilegislativi.prot@pec.interno.it",
+          "ufficio": "Affari legislativi"
+        },
+        {
+          "tipo": "PEC",
+          "valore": "gabinetto.dlci@pecdlci.interno.it",
+          "ufficio": "Libertà civili e immigrazione"
+        },
+        {
+          "tipo": "PEC",
+          "valore": "accessocivicogeneralizzato@cert.vigilfuoco.it",
+          "ufficio": "Vigili del fuoco"
+        },
+        {
+          "tipo": "PEC",
+          "valore": "dippersciv.uff.1capodip.prot@pec.interno.it",
+          "ufficio": "Personale e risorse"
+        }
+      ]
+    },
+    {
+      "codiceIpa": "m_lps",
+      "ente": "Ministero del Lavoro e delle Politiche Sociali",
+      "fonte": "https://trasparenza.lavoro.gov.it/contenuto57_accesso-civico-generalizzato_770.html",
+      "verificatoIl": "2026-12-31",
+      "documento": "Non serve con firma digitale o PEC",
+      "destinatario": null,
+      "recapiti": [
+        {
+          "tipo": "PEC",
+          "valore": "accessogeneralizzatoMLPS@pec.lavoro.gov.it",
+          "ufficio": "URP"
+        },
+        {
+          "tipo": "Email",
+          "valore": "accessogeneralizzatoMLPS@lavoro.gov.it",
+          "ufficio": "URP"
+        }
+      ]
+    },
+    {
+      "codiceIpa": "m_paf",
+      "ente": "Ministero dell'Agricoltura, della Sovranità alimentare e delle Foreste",
+      "fonte": "https://www.masaf.gov.it/flex/cm/pages/ServeBLOB.php/L/IT/IDPagina/11117",
+      "verificatoIl": "2026-12-31",
+      "documento": "Non serve con firma digitale",
+      "destinatario": null,
+      "recapiti": [
+        {
+          "tipo": "PEC",
+          "valore": "urp@pec.masaf.gov.it",
+          "ufficio": "URP"
+        },
+        {
+          "tipo": "Email",
+          "valore": "accessocivico@masaf.gov.it",
+          "ufficio": "URP"
+        }
+      ]
+    },
+    {
+      "codiceIpa": "m_pi",
+      "ente": "Ministero dell'Istruzione e del Merito",
+      "fonte": "https://www.mim.gov.it/web/urp/accesso-civico-generalizzato-foia-",
+      "verificatoIl": "2026-12-31",
+      "documento": null,
+      "destinatario": null,
+      "recapiti": [
+        {
+          "tipo": "Email",
+          "valore": "urp@istruzione.it",
+          "ufficio": "URP"
+        }
+      ]
+    },
+    {
+      "codiceIpa": "m_sa",
+      "ente": "Ministero della Salute",
+      "fonte": "https://www.salute.gov.it/new/it/amministrazione-trasparente/accesso-civico-generalizzato/",
+      "verificatoIl": "2026-12-31",
+      "documento": null,
+      "destinatario": "Ufficio competente o URP",
+      "recapiti": []
+    },
+    {
+      "codiceIpa": "m_svec",
+      "ente": "Ministero delle Imprese e del Made in Italy",
+      "fonte": "https://www.mimit.gov.it/it/amministrazione-trasparente/altri-contenuti/accesso-civico",
+      "verificatoIl": "2026-12-31",
+      "documento": null,
+      "destinatario": "Ufficio competente o URP",
+      "recapiti": []
+    },
+    {
+      "codiceIpa": "PCM",
+      "ente": "Presidenza del Consiglio dei Ministri",
+      "fonte": "https://presidenza.governo.it/AmministrazioneTrasparente/AltriContenuti/AccessoCivico/index.html",
+      "verificatoIl": "2026-12-31",
+      "documento": "Non serve con firma digitale",
+      "destinatario": null,
+      "recapiti": [
+        {
+          "tipo": "PEC",
+          "valore": "accessogeneralizzatoUSG@pec.governo.it",
+          "ufficio": "Segretario generale"
+        },
+        {
+          "tipo": "Email",
+          "valore": "accessogeneralizzatoUSG@governo.it",
+          "ufficio": "Segretario generale"
+        }
+      ]
+    },
+    {
+      "codiceIpa": "WQF3ZW8F",
+      "ente": "Ministero del Turismo",
+      "fonte": "https://www.ministeroturismo.gov.it/amministrazione-trasparente/accesso-civico-generalizzato-foia/",
+      "verificatoIl": "2026-12-31",
+      "documento": "Non serve con firma digitale o PEC",
+      "destinatario": null,
+      "recapiti": [
+        {
+          "tipo": "PEC",
+          "valore": "urp@pec.ministeroturismo.gov.it",
+          "ufficio": "URP"
+        },
+        {
+          "tipo": "Email",
+          "valore": "urp@ministeroturismo.gov.it",
+          "ufficio": "URP"
+        }
+      ]
+    }
+  ]
+}

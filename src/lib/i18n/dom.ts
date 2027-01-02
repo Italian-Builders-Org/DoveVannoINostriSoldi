@@ -9,6 +9,7 @@ import { fill, hasWords, normalize, Translator } from "@/lib/i18n/text";
 const INLINE = new Set(["A", "ABBR", "B", "BDI", "BR", "CITE", "CODE", "DATA", "DFN", "EM", "I", "KBD", "MARK", "Q", "S", "SMALL",
   "SPAN", "STRONG", "SUB", "SUP", "TIME", "U", "VAR", "WBR", "tspan", "BUTTON", "SVG", "svg", "IMG"]);
 const SKIPPED = "script,style,noscript,textarea,pre,[translate=no],[data-italian]";
+const SKIPPED_ATTRIBUTES = "script,style,noscript,pre,[translate=no],[data-italian]";
 export const TRANSLATED_ATTRIBUTES = ["aria-label", "title", "placeholder", "alt", "aria-description", "aria-valuetext", "aria-roledescription", "label", "data-label"] as const;
 
 export type Unit = { root: Element; segments: { slot: number; nodes: Text[] }[]; key: string; values: string[] };
@@ -245,7 +246,7 @@ export class PageTranslator {
   }
 
   private translateAttributes(element: Element): void {
-    if (element.closest(SKIPPED) || !this.ready(element)) return;
+    if (element.closest(SKIPPED_ATTRIBUTES) || !this.ready(element)) return;
     for (const name of TRANSLATED_ATTRIBUTES) {
       const value = element.getAttribute(name);
       if (!value) continue;

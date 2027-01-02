@@ -48,8 +48,9 @@ export function EntityInformation({
           <h2 id="entity-contacts-title">Contatti</h2>
           {snapshotOnly ? (
             <p>
-              Contatti e responsabile non sono disponibili. Per i recapiti aggiornati fa
-              fede Indice PA.
+              <Link className="link-arrow" href={`/enti/${encodeURIComponent(entity.codiceIpa)}/accesso-civico`} prefetch={false}>
+                Accesso civico
+              </Link>
             </p>
           ) : (
             <dl className={styles.definitions}>

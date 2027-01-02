@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   getIpaEntityByCode,
@@ -237,16 +238,21 @@ export default async function EntityPage({ params, searchParams }: PageProps) {
           ) : null}
         </div>
 
-        {entity.sitoIstituzionale ? (
-          <a
-            className={`${styles.institutionalLink} link-external`}
-            href={entity.sitoIstituzionale}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Sito istituzionale
-          </a>
-        ) : null}
+        <div className={styles.headActions}>
+          <Link className="btn btn-primary" href={`/enti/${encodeURIComponent(entity.codiceIpa)}/accesso-civico`} prefetch={false}>
+            Accesso civico
+          </Link>
+          {entity.sitoIstituzionale ? (
+            <a
+              className={`${styles.institutionalLink} link-external`}
+              href={entity.sitoIstituzionale}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Sito istituzionale
+            </a>
+          ) : null}
+        </div>
       </div>
 
       {isMunicipality && latestMunicipalityYear ? (

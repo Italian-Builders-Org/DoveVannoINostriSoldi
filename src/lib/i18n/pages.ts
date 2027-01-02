@@ -15,6 +15,7 @@ export const ENGLISH_PAGES: readonly string[] = [
   "/dvns-law",
   "/dvns-law/errori",
   "/dvns-law/normativa",
+  "/enti/[codice]/accesso-civico",
   "/manovra",
   "/manovra/2027",
   "/manovra/2027/bonus",
@@ -69,6 +70,18 @@ export const ENGLISH_PAGES: readonly string[] = [
 
 const pages = new Set(ENGLISH_PAGES);
 
+const patterns = ENGLISH_PAGES.filter((page) => page.includes("["))
+  .map((page) => [new RegExp(`^${page.replace(/\[[^\]]+\]/g, "[^/]+")}$`), page] as const);
+
+export function englishPage(pathname: string): string | null {
+  const path = pathname.replace(/(.)\/$/, "$1");
+  return pages.has(path) ? path : patterns.find(([expression]) => expression.test(path))?.[1] ?? null;
+}
+
+export function dictionaryName(page: string): string {
+  return page.split("/").filter((segment) => segment && !segment.startsWith("[")).join("--") || "home";
+}
+
 export function hasEnglish(pathname: string): boolean {
-  return pages.has(pathname.replace(/(.)\/$/, "$1"));
+  return englishPage(pathname) !== null;
 }

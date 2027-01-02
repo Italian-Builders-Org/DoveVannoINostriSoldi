@@ -5,7 +5,7 @@ import { useEffect, useLayoutEffect, useRef } from "react";
 import { publicSurfacePath } from "@/lib/snapshot-routing";
 import { getLanguage, subscribeToLanguage } from "@/lib/i18n/language";
 import { DICTIONARY_VERSION } from "@/lib/i18n/manifest";
-import { hasEnglish } from "@/lib/i18n/pages";
+import { dictionaryName, englishPage, hasEnglish } from "@/lib/i18n/pages";
 import type { PageTranslator } from "@/lib/i18n/dom";
 
 const loaded = new Map<string, Promise<void>>();
@@ -21,10 +21,6 @@ function load(page: PageTranslator, group: string): Promise<void> {
     request.catch(() => loaded.delete(group));
   }
   return request;
-}
-
-function groupOf(pathname: string): string {
-  return pathname.split("/").filter(Boolean).join("--") || "home";
 }
 
 /**
@@ -63,7 +59,8 @@ export function PageLanguage() {
         const { PageTranslator } = await import("@/lib/i18n/dom");
         page.current ??= new PageTranslator();
         const translator = page.current;
-        const group = hasEnglish(pathname) ? groupOf(pathname) : null;
+        const english = englishPage(pathname);
+        const group = english ? dictionaryName(english) : null;
         await Promise.all([load(translator, "common"), group ? load(translator, group) : null]);
         if (!current || getLanguage() !== "en") return;
         root.lang = "en";

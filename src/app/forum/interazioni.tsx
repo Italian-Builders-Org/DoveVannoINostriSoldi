@@ -228,8 +228,10 @@ export function useOsForm(action: (state: FormState, form: FormData) => Promise<
   }, [state]);
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const submitter = (event.nativeEvent as SubmitEvent).submitter;
-    const data = new FormData(event.currentTarget, submitter);
+    const data = new FormData(event.currentTarget);
+    // The button that was pressed carries the choice between yes and no.
+    const { submitter } = event.nativeEvent as SubmitEvent;
+    if (submitter instanceof HTMLButtonElement && submitter.name) data.append(submitter.name, submitter.value);
     start(() => send(data));
   };
   return { state, pending, form: { ref: form, action: send, onSubmit, noValidate: true } as const };

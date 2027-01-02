@@ -10,7 +10,7 @@ const { commentBody, issueBody, marker, plainText, readMarker, topicsOf, validSi
 const { commentTree, dayName, mainTopic } = await import("../src/lib/os/model.ts");
 const { insidePath, mentionPattern, PLACES, rankSimilar, searchWords, SITE_PAGES, sitePages, topicOfPage } = await import("../src/lib/os/links.ts");
 const { flattenNavLinks, PRIMARY_NAV, NAV_SERVICE_PATHS } = await import("../src/lib/site-navigation.ts");
-const { check, commentSchema, discussionSchema, feedbackSchema, issueNumber, phoneSchema, profileSchema, signUpSchema, topicSchema, voteSchema } = await import("../src/lib/os/validation.ts");
+const { check, commentSchema, discussionSchema, feedbackSchema, fields, issueNumber, phoneSchema, pushAddress, profileSchema, signUpSchema, topicSchema, voteSchema } = await import("../src/lib/os/validation.ts");
 const { pushKeys, pushMessage } = await import("../src/lib/os/push-text.ts");
 const { osDatabaseUrl } = await import("../src/lib/os/store.ts");
 const { osOrigin, outsideOrigin } = await import("../src/lib/os/outside.ts");
@@ -221,6 +221,20 @@ test("the site calls only the push services of the browsers, never an address ch
   for (const address of ["https://fcm.googleapis.com/fcm/send/abc:def", "https://updates.push.services.mozilla.com/wpush/v2/abc", "https://web.push.apple.com/abc", "https://wns2-am3p.notify.windows.com/w/?token=abc%2b"]) assert.ok(accepted(address), address);
   for (const address of ["http://fcm.googleapis.com/a", "https://fcm.googleapis.com:8443/a", "https://fcm.googleapis.com.evil.example/a", "https://evil.example/fcm.googleapis.com", "https://a@fcm.googleapis.com/a",
     "https://169.254.169.254/latest", "https://localhost/a", "https://notify.windows.com.evil.example/a", "https://fcm.googleapis.com/../a", "javascript:alert(1)", ""]) assert.ok(!accepted(address), address);
+});
+
+test("a notice leaves only for a service of the list, even if the saved address is wrong", () => {
+  for (const address of ["https://fcm.googleapis.com/fcm/send/abc:d-e_f", "https://jmt17.google.com/fcm/send/abc", "https://updates.push.services.mozilla.com/wpush/v2/abc", "https://web.push.apple.com/abc", "https://wns2-am3p.notify.windows.com/w/?token=abc%2b%2f"]) assert.equal(pushAddress(address)?.href, address);
+  for (const address of ["https://evil.example/a", "https://169.254.169.254/latest", "http://fcm.googleapis.com/a", "https://a.b.push.apple.com/x", "https://push.apple.com/x", ""]) assert.equal(pushAddress(address), null, address);
+});
+
+test("a field of a form never touches the prototype of the values read", () => {
+  const form = new FormData();
+  for (const [name, value] of [["__proto__", "x"], ["nome", "prima"], ["nome", "dopo"]]) form.append(name, value);
+  form.append("file", new Blob(["x"]), "x.jpg");
+  const values = fields(form);
+  assert.deepEqual(Object.entries(values), [["__proto__", "x"], ["nome", "dopo"]]);
+  assert.equal(Object.getPrototypeOf(values), Object.prototype);
 });
 
 test("the push keys stay the same for one secret, change with it, and have the length browsers want", () => {

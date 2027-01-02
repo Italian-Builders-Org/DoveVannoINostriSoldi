@@ -11,6 +11,12 @@ export function outsideOrigin(origin: string): string {
   return origin;
 }
 
+/** The same for a whole address. */
+export function outsideAddress(address: URL): URL {
+  const origin = outsideOrigin(address.origin);
+  return origin === address.origin ? address : new URL(`${origin}${address.pathname}${address.search}`);
+}
+
 /** Address used in emails and on GitHub, never taken from the request. */
 export function osOrigin(): string {
   const local = process.env.DVNS_OS_LOCAL_ORIGIN;

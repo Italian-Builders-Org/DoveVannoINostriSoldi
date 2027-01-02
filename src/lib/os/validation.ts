@@ -114,12 +114,31 @@ export const topicSchema = z.object({
 }).transform((topic) => ({ ...topic, id: topic.nome.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/gu, "-").replace(/^-|-$/gu, "") }))
   .refine((topic) => /^[a-z0-9-]{2,30}$/u.test(topic.id), { message: TOPIC_NAME, path: ["nome"] });
 /** The services of Chrome and Edge, Firefox, Safari and Windows. The site calls this address, so no other host is allowed. */
-const PUSH_HOST = /^(?:fcm\.googleapis\.com|jmt17\.google\.com|updates\.push\.services\.mozilla\.com|[a-z0-9-]+\.push\.apple\.com|[a-z0-9-]+\.notify\.windows\.com)$/u;
+const PUSH_SERVICES = ["https://fcm.googleapis.com", "https://jmt17.google.com", "https://updates.push.services.mozilla.com"];
+/** Apple and Microsoft have many servers: the first part of the name changes. */
+const PUSH_SERVER = /^([a-z0-9-]+)\.(push\.apple|notify\.windows)\.com$/u;
+function pushService(hostname: string): string | null {
+  const service = PUSH_SERVICES.find((known) => known === `https://${hostname}`);
+  if (service) return service;
+  const [, server, owner] = PUSH_SERVER.exec(hostname) ?? [];
+  return server ? `https://${encodeURIComponent(server)}.${owner === "push.apple" ? "push.apple.com" : "notify.windows.com"}` : null;
+}
 const PHONE = "Questo browser non supporta le notifiche.";
 export const phoneAddress = z.string({ error: PHONE }).max(1_000, PHONE).refine((value) => {
   const url = URL.canParse(value) ? new URL(value) : null;
-  return url?.protocol === "https:" && !url.port && !url.username && !url.password && PUSH_HOST.test(url.hostname) && url.href === value;
+  return url?.protocol === "https:" && !url.port && !url.username && !url.password && pushService(url.hostname) !== null && url.href === value;
 }, { message: PHONE });
+/** Where to send a notice: the service comes from the list above, only what follows it from the saved address. */
+export function pushAddress(saved: string): URL | null {
+  if (!phoneAddress.safeParse(saved).success) return null;
+  const { hostname, pathname, search } = new URL(saved);
+  const service = pushService(hostname);
+  if (!service) return null;
+  const url = new URL(service);
+  url.pathname = pathname;
+  url.search = search;
+  return url;
+}
 export const phoneSchema = z.object({
   indirizzo: phoneAddress,
   p256dh: z.string({ error: PHONE }).regex(/^[\w-]{87}$/u, PHONE),
@@ -150,9 +169,7 @@ export function check<T>(schema: z.ZodType<T>, input: unknown): Checked<T> {
 
 /** Every form arrives as FormData: files are read apart. */
 export function fields(form: FormData): Record<string, string> {
-  const result: Record<string, string> = {};
-  for (const [key, value] of form) if (typeof value === "string") result[key] = value;
-  return result;
+  return Object.fromEntries([...form].filter((entry): entry is [string, string] => typeof entry[1] === "string"));
 }
 /** Categories and topics are the only field with more than one value. */
 export const discussionFields = (form: FormData) => ({ ...fields(form), argomenti: form.getAll("argomenti") });

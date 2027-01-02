@@ -1,8 +1,9 @@
 import "server-only";
 import { osSecret } from "@/lib/os/github";
-import { outsideOrigin } from "@/lib/os/outside";
+import { outsideAddress } from "@/lib/os/outside";
 import { pushKeys, pushMessage, type Message } from "@/lib/os/push-text";
 import { osEnabled, store, type Phone } from "@/lib/os/store";
+import { pushAddress } from "@/lib/os/validation";
 import { PUBLIC_OS_URL } from "@/lib/site";
 
 export const pushPublicKey = () => {
@@ -11,14 +12,15 @@ export const pushPublicKey = () => {
 };
 
 async function send(phone: Phone, message: Message, secret: string): Promise<void> {
+  const address = pushAddress(phone.indirizzo);
+  if (!address) return;
   // Loaded only when there is something to send: every page of a member needs the public key, not this.
   const { generateRequestDetails } = await import("web-push");
   const { headers, body } = generateRequestDetails(
     { endpoint: phone.indirizzo, keys: { p256dh: phone.p256dh, auth: phone.auth } }, JSON.stringify(message),
     { vapidDetails: { subject: PUBLIC_OS_URL, ...pushKeys(secret) }, TTL: 86_400, contentEncoding: "aes128gcm" },
   );
-  const { origin, pathname, search } = new URL(phone.indirizzo);
-  const response = await fetch(`${outsideOrigin(origin)}${pathname}${search}`, {
+  const response = await fetch(outsideAddress(address), {
     method: "POST", headers: headers as Record<string, string>, body: new Uint8Array(body!), cache: "no-store", redirect: "error", signal: AbortSignal.timeout(8_000),
   });
   await response.body?.cancel().catch(() => undefined);

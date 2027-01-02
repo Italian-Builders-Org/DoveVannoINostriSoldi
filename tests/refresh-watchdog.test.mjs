@@ -9,6 +9,8 @@ import {
   cronIntervalHours,
   planIssueAction,
   renderReport,
+  renderRunSummary,
+  runAndSummarize,
   runWatchdog,
   scheduledRefreshWorkflows,
   staleAfterHours,
@@ -169,4 +171,61 @@ test("the workflow runs daily on canonical main with only actions read and issue
   );
   assert.equal(job.environment, undefined, "no data-bot environment or secrets");
   assert.doesNotMatch(JSON.stringify(wf), /secrets\.(?!GITHUB_TOKEN)/u);
+});
+
+test("the run summary separates suspensions and snapshot dates from successful runs", async () => {
+  const gh = fakeGitHub({
+    workflows: { "siope-refresh.yml": "disabled_manually", "budget-law-refresh.yml": "active" },
+    successes: { "budget-law-refresh.yml": hoursAgo(1) },
+  });
+  const result = await runWatchdog({ github: gh, workflows: watched, now: NOW });
+  const inventory = [
+    "| `municipal` | 2024 | 2025-02-10 | https://example.org | daily | `.github/workflows/siope-refresh.yml` | PR automatica | check |",
+    "| `budget` | 2017-2025 | non dichiarato | n.d. | monthly | `.github/workflows/budget-law-refresh.yml` | PR automatica | check |",
+  ].join("\n");
+  const summary = renderRunSummary(result, inventory);
+  assert.match(summary, /Sospesi manualmente: 1 su 2/u);
+  assert.match(summary, /siope-refresh\.yml.*sospeso.*municipal.*2024.*2025-02-10/u);
+  assert.match(summary, /budget-law-refresh\.yml.*ok.*budget.*2017-2025.*non dichiarato/u);
+  assert.doesNotMatch(result.report, /municipal/u);
+  assert.deepEqual(gh.writes, []);
+});
+
+test("multiple artifacts stay distinct and missing mappings never inherit another period", () => {
+  const results = [{ file: "a-refresh.yml", status: "sospeso" }, { file: "b-refresh.yml", status: "sospeso" }];
+  const inventory = ["one", "two"].map((id) =>
+    `| \`${id}\` | 2023/24 | n.d. | url | daily | \`.github/workflows/a-refresh.yml\` | mode | check |`).join("\n");
+  const summary = renderRunSummary({ results, report: "report", action: "none" }, inventory, true);
+  assert.match(summary, /Sospesi manualmente: 2 su 2/u);
+  assert.match(summary, /a-refresh\.yml.*one.*2023\/24/u);
+  assert.match(summary, /a-refresh\.yml.*two.*2023\/24/u);
+  assert.match(summary, /b-refresh\.yml.*assente in inventario.*n\.d\..*n\.d\./u);
+  assert.match(summary, /dry run/u);
+});
+
+test("the committed inventory resolves every watched workflow and excludes dispatch-only caches", () => {
+  const results = scheduledRefreshWorkflows(WORKFLOWS).map((w) => ({ ...w, status: "ok" }));
+  const inventory = fs.readFileSync(path.join(import.meta.dirname, "../docs/SOURCE_SNAPSHOT_INVENTORY.md"), "utf8");
+  const summary = renderRunSummary({ results, report: "report", action: "none" }, inventory);
+  assert.doesNotMatch(summary, /assente in inventario|source-refresh\.yml/u);
+  for (const { file } of results) assert.ok(summary.includes(file), file);
+});
+
+test("an unreadable inventory cannot block the watchdog or misreport absent mappings", async () => {
+  const gh = fakeGitHub({
+    workflows: { "siope-refresh.yml": "disabled_manually", "budget-law-refresh.yml": "active" },
+    successes: {},
+  });
+  const summary = await runAndSummarize(
+    { github: gh, workflows: watched, now: NOW },
+    path.join(WORKFLOWS, "missing-inventory.md"),
+  );
+  assert.equal(gh.writes.length, 1);
+  assert.equal(gh.writes[0].route, "/issues");
+  assert.ok(summary.startsWith(gh.writes[0].body.body));
+  assert.match(summary, /Azione: open/u);
+  assert.match(summary, /Sospesi manualmente: 1 su 2/u);
+  assert.match(summary, /Inventario non leggibile/u);
+  assert.doesNotMatch(summary, /assente in inventario/u);
+  assert.doesNotMatch(gh.writes[0].body.body, /Inventario non leggibile/u);
 });

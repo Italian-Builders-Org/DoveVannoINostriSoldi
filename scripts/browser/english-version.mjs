@@ -44,6 +44,7 @@ try {
         assert.ok(mail.href.startsWith(`mailto:${mail.text}?subject=`), "la richiesta parte verso l'indirizzo mostrato");
         await page.screenshot({ path: `${screenshots}/dialog-${width}.png` });
         await page.keyboard.press("Escape");
+        await page.waitForFunction(() => document.activeElement?.matches("[data-language-toggle] > button"));
         const english = await state(page);
         assert.equal(english.dialog, false);
         assert.match(english.focus, width < 380 ? /Italiano/u : /English/u, "il focus torna al selettore, sul pulsante visibile");
